@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -74,6 +74,7 @@ export function swapsFor(cfg: Cfg, id: string, skip?: string[] | null) {
   const mainOf = (m: MuscleMap | undefined) => Object.keys(m || {}).filter(k => m![k] >= 1).sort(), key = (m: MuscleMap | undefined) => JSON.stringify(Object.entries(m || {}).filter(x => x[1] > 0).sort());
   const dp = (x: string) => swappable(cfg, x);
   const mine = mainOf(e.m), own = Object.keys(cfg.ex).filter(dp), stop = stopOf(cfg);   // (в эталоне нет) стоп-упражнения в заменах не предлагаются (rules.ts, stopOf)
+  const avoid = avoidOf(cfg);                                         // (в эталоне нет) упражнения, где основная мышца «Не тренировать», в заменах не предлагаются (rules.ts, avoidOf)
   const side = (n: string) => /(^|\s)лев/i.test(n) ? 'l' : /(^|\s)прав/i.test(n) ? 'r' : '';                 // the left wrist is not changed for the right one
   if (!mine.length || !dp(id)) return out;
   const pool: Swap[] = own.map(x => ({ id: x, n: cfg.ex[x].n, m: cfg.ex[x].m || {}, uni: !!cfg.ex[x].uni }))
@@ -81,7 +82,7 @@ export function swapsFor(cfg: Cfg, id: string, skip?: string[] | null) {
   for (const c of pool) {
     if (c.id === id || (skip || []).includes(c.id) || c.uni !== !!e.uni || (side(c.n) && side(e.n) && side(c.n) !== side(e.n)) || stop(c.id, c.def)) continue;
     const cm = mainOf(c.m), shared = cm.filter(x => mine.includes(x)).length;
-    if (!shared) continue;
+    if (!shared || cm.some(x => avoid[x])) continue;
     /* how alike two muscle maps are: what they share over what they cover together */
     const ks = [...new Set(Object.keys(c.m).concat(Object.keys(e.m || {})))], like = ks.reduce((a, k) => a + Math.min(c.m[k] || 0, e.m[k] || 0), 0) / (ks.reduce((a, k) => a + Math.max(c.m[k] || 0, e.m[k] || 0), 0) || 1);
     if (shared === mine.length && cm.length === mine.length) out.same.push(Object.assign(c, { exact: key(c.m) === key(e.m), like }));
@@ -370,7 +371,10 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
   const isDp = (id: string) => { const k = kindOf(c2, id); return k === 'compound' || k === 'iso'; };
   const days = SLOTS.filter(sl => slots[sl.id].length).length ? SLOTS.filter(sl => slots[sl.id].length) : SLOTS.slice();
   const stop = stopOf(c2);                                                     // (в эталоне нет) стоп-упражнение кнопка «+» не ставит
-  const pool = Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id)).concat(LIB.filter(L => !c2.ex[L.id] && !stop(L.id, L.def) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));
+  /* (в эталоне нет) и упражнение, где основная — мышца «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts, avoidOf): выравнивание после замены
+     в программе и на тренировке поднимает трицепс подходом, а не отжиманиями на брусьях, когда грудь отмечена */
+  const avoid = avoidOf(c2), shun = (m0: MuscleMap) => Object.keys(m0).some(x => avoid[x] && m0[x] >= 1);
+  const pool = Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id) && !shun(mOf(id))).concat(LIB.filter(L => !c2.ex[L.id] && !stop(L.id, L.def) && !shun(L.def.m) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));
   let best = null as { sc: number; sl: Slot; id: string; isAdd: boolean } | null, why = '', full = 0;                              // full: 1 — the week is full, 2 — one set is free but a new exercise takes two
   const rate = (sl: Slot, id: string, sets: number, isAdd: boolean) => {
     const c = mOf(id)[m] || 0, cost = sets * uniF(id), ms = Object.entries(mOf(id)).filter(x => x[1] > 0);
@@ -428,7 +432,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   const focus = opts.focus && isCycle(cfg, opts.focus) ? opts.focus : null, hold = !!focus && opts.others !== 'grow';
   let strong = !focus && !!opts.strength;                             // силовой режим (в эталоне его нет: решение владельца, 19 ноября 2026); без базовых в программе он ничего не значит
   const solo = !!focus && !!opts.strength;                            // сила в одном базовом (в эталоне нет: решение владельца, 19 ноября 2026): оно идёт до трёх дней в неделю, дня «на массу» нет, подсобка — как в силовом режиме
-  const group = !focus && !strong && PRIOS.find(g => g.id === opts.prio) || null, caps = cfg.caps;
+  const group = !focus && !strong && prioGroups(PRIOS, opts.prio, cfg.ignore) || null, caps = cfg.caps;   // (в эталоне нет) с днями «День N» — до двух групп (prioGroups)
   const budget = Math.max(10, Math.min(caps.week, +opts.budget! > 0 ? +opts.budget! : caps.week));
   /* (в эталоне нет) упражнений в дне — от времени на тренировку (решение владельца, 23 ноября 2026): с днями «День N» и выбранным временем день заполняется,
      пока укладывается в него; без времени и с таблицей дней эталона — девять упражнений (rules.ts). moreT — следующее время из списка: его называют заметки,
@@ -466,6 +470,14 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   const mOf = (id: string) => (c2.ex[id] || {} as ExDef).m || {};
   const setGoal = (id: string, g: string | null) => { goals[id] = g || null; if (g) c2.ex[id].goal = g; else delete c2.ex[id].goal; };
   const define = (id: string, def: ExDef) => { create[id] = def; c2.ex[id] = placed(c2, Object.assign({ n: id }, def)); };
+  /* (в эталоне нет) порядок упражнений в дне (rules.ts, dayOrder; шаг в конце сборки) — здесь, а не только в конце: с выбранным временем порядок меняет
+     разминку (первое упражнение на мышцу — с разминочными подходами), и день, который укладывался во время, после перестановки мог не уложиться
+     (на встроенном справочнике с мышцами в приоритете — на 2–5 минут). Поэтому попытка уровня проверяет время уже переставленных дней (attempt, settle) */
+  const ownM = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), pmO = group && !ownM.every(m => group.m.includes(m)) ? group.m.filter(m => !cfg.ignore[m]) : aimM.length && !ownM.every(m => aimM.includes(m)) ? aimM : [];
+  const mainsE = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]);
+  const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return focus && (e.ex === focus || e.ex === focus + '_light' || e.ex === focus + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
+  const sideE = (e: ProgEntry) => (c2.ex[e.ex] || {} as ExDef).uni ? JSON.stringify(Object.entries(mOf(e.ex)).sort()) : null;
+  const orderOf = (L: ProgEntry[]) => dayOrder(L, tierE, mainsE, sideE);
   /* a day for a new exercise: no heavy work for the same muscles that day, at most one new exercise a day, the shortest day first */
   const pickDay = (def: ExDef, skip?: ((sl: Slot) => boolean) | null) => {
     const T = now();
@@ -488,13 +500,17 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   };
 
   /* (в эталоне нет) Стоп-упражнения (решение владельца, 25 ноября 2026; rules.ts, stopOf): то, что стоит в днях, сборка меняет на первую замену
-     на те же мышцы (swapsFor, где стоп-упражнений нет), а базовое или упражнение без замены убирает. Цель «Силы» и «Гибрида» атлет выбрал сам — она остаётся */
-  const stop = stopOf(c2);
+     на те же мышцы (swapsFor, где стоп-упражнений нет), а базовое или упражнение без замены убирает. Цель «Силы» и «Гибрида» атлет выбрал сам — она остаётся.
+     (просьба владельца, 29 ноября 2026; rules.ts, avoidOf) Упражнение, где основная — мышца «Не тренировать», сборка убирает: замены на те же мышцы
+     у него нет по смыслу, а базовое, которое стоит в днях, иначе осталось бы (базовые сборка не трогает). Цель «Силы» и «Гибрида» остаётся и здесь */
+  const stop = stopOf(c2), avoid = avoidOf(c2), shunned = (id: string) => Object.entries((c2.ex[id] || {} as ExDef).m || {}).some(([x, v]) => avoid[x] && v >= 1);
   for (const sl of SLOTS) {
     const L = slots[sl.id];
     for (let i = L.length - 1; i >= 0; i--) {
       const e = L[i];
-      if (!stop(e.ex) || e.ex === opts.focus || aims.includes(e.ex)) continue;
+      if (e.ex === opts.focus || aims.includes(e.ex)) continue;
+      if (shunned(e.ex)) { L.splice(i, 1); note(nm(e.ex) + ' — не в программе (' + sl.s.toLowerCase() + ')', 'Не тренировать: упражнения, где основная мышца отмечена, сборка не ставит.'); continue; }
+      if (!stop(e.ex)) continue;
       const k = kindOf(c2, e.ex), sw = k === 'compound' || k === 'iso' ? swapsFor(c2, e.ex, L.map(x => x.ex)) : null, to = sw && sw.same.concat(sw.near).find(x => !isCycle(c2, x.id));   // (в эталоне нет) базовое сюда не встаёт: в «Массе» сборка базовые сама не ставит
       if (to) { if (!c2.ex[to.id]) define(to.id, clone(to.def!)); L[i] = Object.assign({}, e, { ex: to.id, was: e.ex }); note(nm(e.ex) + ' → ' + nm(to.id) + ' (' + sl.s.toLowerCase() + ')', 'Стоп-упражнение: сборка его не ставит. Вместо него — упражнение на те же мышцы.'); }
       else { L.splice(i, 1); note(nm(e.ex) + ' — не в программе (' + sl.s.toLowerCase() + ')', 'Стоп-упражнение: сборка его не ставит, а замены на те же мышцы в справочнике нет.'); }
@@ -527,7 +543,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
      силовой роли у них там нет (пункт 8), и первым в дне им стоять незачем — упражнения подбираются по мышцам из остального справочника.
      Базовые, которые в программе уже стоят, остаются; в «Силе» и «Гибриде» — как было */
   if (scratch && !(appRules() && !focus && !opts.strength)) {
-    const ls = Object.keys(cfg.ex).filter(id => isCycle(cfg, id) && (id === focus || aims.includes(id) || !stop(id)));   // (в эталоне нет) стоп-упражнение с нуля не встаёт; цель атлет выбрал сам
+    const ls = Object.keys(cfg.ex).filter(id => isCycle(cfg, id) && (id === focus || aims.includes(id) || (!stop(id) && !shunned(id))));   // (в эталоне нет) стоп-упражнение и «Не тренировать» с нуля не встают; цель атлет выбрал сам
     if (focus) { ls.splice(ls.indexOf(focus), 1); ls.unshift(focus); }
     if (tri) ls.sort((a, b) => aims.indexOf(a) - aims.indexOf(b));   // (в эталоне нет) тройка встаёт по дням в своём порядке: приседания, жим лежа, становая
     if (oneBase) for (const id of pickOut(ls, ls.slice().reverse())) ls.splice(ls.indexOf(id), 1);   // с нуля лишнее — последнее по списку
@@ -813,7 +829,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
          поэтому после выравнивания поиск идёт ещё раз на том же уровне, и снова выравнивание — пока раскладка меняется (не больше трёх раз) */
       for (let pass = 0; pass < 3; pass++) {
       if (pass) {
-        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.id === 'glutes', maint }, define);
+        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define);
         r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
         if (shape() === was) break;
       }
@@ -904,12 +920,25 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       }
       }
     };
+    /* (в эталоне нет) день, который после перестановки (orderOf) не укладывается во время, переставляется, и поиск идёт ещё раз на том же уровне:
+       сначала он укорачивает такой день (шаг 0c), потом добирает. Не больше трёх раз; дни, которые и так укладываются, не трогаются — их порядок
+       ставит шаг в конце сборки и пишет о нём заметку */
+    const settle = (S: ProgSlots, lv: number, r: OptRes) => {
+      for (let pass = 0; pass < 3; pass++) {
+        const late = SLOTS.filter(sl => S[sl.id].length && !inTime(estMinutes(c2, orderOf(S[sl.id])), time));
+        if (!late.length) return;
+        for (const sl of late) S[sl.id] = orderOf(S[sl.id]);
+        const r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define);
+        r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
+      }
+    };
     let start = clone(slots);
     let why = null as string | null, pick = null as { level: number; res: OptRes; slots: ProgSlots; ev: Ev } | null;
     const tried: Record<number, { res: OptRes; slots: ProgSlots; ev: Ev }> = {};   // (в эталоне нет) последняя попытка каждого уровня: по ней видно, что остановило следующий
     const attempt = (lv: number) => {
-      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.id === 'glutes', maint }, define), ev = newEv();
+      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
       if (byTime) evenDays(trial, lv, r, ev);                            // (в эталоне нет) с днями «День N» уровень судится по выровненным дням
+      if (byTime && time) settle(trial, lv, r);                          // (в эталоне нет) и по времени дней в том порядке, в каком они встанут
       if (!pick) why = r.hit;
       tried[lv] = { res: r, slots: trial, ev };
       if (!pick || r.left.length < pick.res.left.length || (r.left.length === pick.res.left.length && lv > pick.level)) pick = { level: lv, res: r, slots: trial, ev };
@@ -1117,14 +1146,11 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     if (off.length) note(list(off.map(nm)) + ' — по двойной прогрессии', (opts.strength ? 'Под «Силой»' : 'В «Гибриде» с остальными базовыми «как подсобка»') + ' по проценту идёт только цель. ' + (off.length > 1 ? 'Остальные базовые — обычные многосуставные' : 'Это базовое — обычное многосуставное') + ': ' + TYPE.compound.lo + '–' + (TYPE.compound.lo + TYPE.compound.w) + ' повторов ' + rirText(cfg, off) + ', после цели, подходов — сколько нужно мышцам.');
   }
   if (appRules()) {
-    const own = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), pm = group && !own.every(m => group.m.includes(m)) ? group.m.filter(m => !cfg.ignore[m]) : aimM.length && !own.every(m => aimM.includes(m)) ? aimM : [];
-    const mains = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]);
-    const tier = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return focus && (e.ex === focus || e.ex === focus + '_light' || e.ex === focus + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mains(e).some(m => pm.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
-    const side = (e: ProgEntry) => (c2.ex[e.ex] || {} as ExDef).uni ? JSON.stringify(Object.entries(mOf(e.ex)).sort()) : null;
-    const turned: string[] = [];
+    const pm = pmO, turned: string[] = [];
     for (const sl of SLOTS) {
-      const L = slots[sl.id], to = dayOrder(L, tier, mains, side);
+      const L = slots[sl.id], to = orderOf(L);
       if (to === L) continue;
+      if (time && !inTime(estMinutes(c2, to), time) && inTime(estMinutes(c2, L), time)) continue;   // (в эталоне нет) переставленный день не укладывается во время, а как стоит — укладывается: время важнее порядка (settle)
       slots[sl.id] = to;
       const had = (cur[sl.id] || []).map(e => e.ex), seq = (A: ProgEntry[]) => A.filter(e => had.includes(e.ex)).map(e => e.ex).join();
       if (seq(L) !== seq(to)) turned.push(sl.s.toLowerCase());

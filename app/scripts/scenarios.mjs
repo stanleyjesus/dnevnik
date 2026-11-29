@@ -710,11 +710,22 @@ export const SCENARIOS = [
       + expect(goalIs('mass') + ' && ' + listIs('pm', 'even') + ' && !document.querySelector("#pl, #ps")', 'по умолчанию — масса, всем поровну; уточняющий список один')
       + expect(listOf('pm') + ' === "even,m:legs,m:glutes,m:upper,m:back,m:chest,m:delts,m:arms"', 'в списке мышц — «всем поровну» и семь групп')
       + expect('[...document.getElementById("pm").options].map(o => o.textContent).join("|") === "Всем поровну|Ноги и ягодицы|Ягодицы|Верх тела|Спина|Грудь и плечи|Плечи|Руки"', 'названия пунктов')
-      + expect('!document.getElementById("pf")', 'прежнего списка «Как собрать» нет') + expect(progTitle + ' === "Равномерно на всё тело"', 'название программы')],
+      + expect('!document.getElementById("pf")', 'прежнего списка «Как собрать» нет') + expect(progTitle + ' === "Равномерно на всё тело"', 'название программы')
+      + expect('(' + AT('goal') + '!document.getElementById("pm2"))', 'при «Всем поровну» списка «Ещё в приоритете» нет')],
     ['масса: плечи в приоритете', pick('#pm', 'm:delts') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:delts'), 'в списке — плечи')
       + expect(progTitle + ' === "Приоритет: плечи"', 'название программы')],
     ['масса: спина в приоритете', pick('#pm', 'm:back') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:back'), 'цель та же, в списке — спина')
       + expect(progTitle + ' === "Приоритет: спина"', 'название программы')],
+    /* (просьба владельца, 29 ноября 2026) вторая группа в приоритете — список «Ещё в приоритете»: без групп внутри спины и вокруг неё («Верх тела») */
+    ['масса: ещё в приоритете — руки', expect(listOf('pm2') + ' === "m:back,m:back,legs,m:back,glutes,m:back,chest,m:back,delts,m:back,arms" && ' + listIs('pm2', 'm:back'), 'во втором списке — «Нет» и пять групп, без «Верха тела»')
+      + expect('(' + AT('goal') + '[...document.getElementById("pm2").options].map(o => o.textContent).join("|") === "Нет|Ноги и ягодицы|Ягодицы|Грудь и плечи|Плечи|Руки")', 'названия пунктов')
+      + pick('#pm2', 'm:back,arms') + settle + expect(listIs('pm', 'm:back') + ' && ' + listIs('pm2', 'm:back,arms'), 'в приоритете спина и руки') + expect(progTitle + ' === "Приоритет: спина, руки"', 'название программы')],
+    ['масса: вторую группу убрать', pick('#pm2', 'm:back') + settle + expect(listIs('pm2', 'm:back') + ' && ' + progTitle + ' === "Приоритет: спина"', 'снова одна спина')],
+    /* «Не тренировать» (просьба владельца, 29 ноября 2026): мышцы группы — вне расчёта, упражнений, где они основные, сборка не ставит */
+    ['не тренировать: грудь', click('#avoid-chest') + settle + expect('JSON.stringify(' + cfgMain + '.avoid) === \'["chest"]\' && (' + AT('goal') + 'document.getElementById("avoid-chest").getAttribute("aria-pressed") === "true")', 'грудь отмечена и сохранена в настройке профиля')
+      + expect('!' + draftRows + '.flat().some(n => /^(Жим лежа|Жим гантелей лежа|Жим гантелей под углом|Жим штанги под углом|Жим в тренажере на грудь|Бабочка|Сведение|Разводка)(?! узким)/.test(n))', 'в программе нет упражнений, где грудь основная')],
+    ['грудь — на поддержание: из «Не тренировать» уходит', click('#maint-chest') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["chest"]\' && !("avoid" in ' + cfgMain + ')', 'группа — в одной из двух строк')],
+    ['грудь снова растёт', click('#maint-chest') + settle + expect('!("maint" in ' + cfgMain + ') && !("avoid" in ' + cfgMain + ') && ' + progTitle + ' === "Приоритет: спина"', 'отметок нет')],
     ['лимит недели — сам', expect(noPicks + ' && ' + capOf + ' === 100', 'списка «Подходов в неделю» нет: лимит недели — 100, потолок методики')],
     ['гибрид: первая цель', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl" && ' + listIs('pl', 'l:bench') + ' && !document.querySelector("#pm, #ps")', 'цель «Гибрид»: в списке восемь движений, выбрано первое')
       + expect('[...document.getElementById("pl").options].map(o => o.textContent).join("|") === "Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'в списке — названия; того, чего в справочнике нет, — по встроенному')
@@ -761,7 +772,8 @@ export const SCENARIOS = [
     ['старт', go('overview') + settle + expect(onbAt(1, 7) + ' && ' + tabsOff, 'онбординг, шаг 1 из 7, без вкладок')],
     ['собрать программу: цель и время', click('#onb-build') + settle + expect(onbAt(2, 7), 'шаг 2 из 7') + expect(goalIs('mass') + ' && ' + listIs('pm', 'even'), 'цель «Масса», «Всем поровну»')
       + expect(goals + ' === "Масса,Сила,Гибрид"', 'кнопки цели без «Вручную»: своя программа выбирается на старте')
-      + expect('!document.getElementById("pp")', 'дней подряд на этом шаге нет: их спрашивает шаг 4, у дней программы')],
+      + expect('!document.getElementById("pp")', 'дней подряд на этом шаге нет: их спрашивает шаг 4, у дней программы')
+      + expect('["maint", "avoid"].every(k => [...document.querySelectorAll("#pv-" + k + " button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы") && !document.querySelector("#pv button[aria-pressed=true]")', '«Поддерживать» и «Не тренировать» — по шесть групп, ничего не отмечено (просьба владельца, 29 ноября 2026)')],
     /* дни подряд — на шаге 4, у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026) */
     ['три дня: дальше, что беречь', click('#onb-next') + settle + expect(onbAt(3, 7), 'шаг 3 из 7')],
     ['дальше: программа и дни подряд', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
@@ -781,7 +793,7 @@ export const SCENARIOS = [
     ['время на тренировку: полтора часа', pick('#pt', 90) + settle + expect(cfgMain + '.time === 90', 'время 90 минут в настройке профиля')
       + expect('!document.getElementById("onb-sum") && !document.querySelector("#onb > .note")', 'под выбором ни итога, ни пояснения: текст убран (просьба владельца, 25 ноября 2026)')],
     ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(3, 7), 'шаг 3 из 7') + expect('[...document.querySelectorAll("#care .picks[aria-label=\'Что болит\'] button")].map(b => b.textContent).join() === "Плечо,Локоть,Запястье,Поясница,Тазобедренный сустав,Колено"', 'шесть мест')
-      + expect('[...document.querySelectorAll("#care .picks[aria-label=\'Поддерживать\'] button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы" && !document.querySelector("#care [id^=maint-][aria-pressed=true]")', 'на поддержании — шесть групп, ничего не отмечено (пункт 11 вопросов владельца, 28 ноября 2026)')],
+      + expect('!document.querySelector("#care [id^=maint-], #care [id^=avoid-], #pv")', '«Поддерживать» и «Не тренировать» — не здесь, а на шаге «Цель и время» (выбор владельца, 29 ноября 2026)')],
     ['болит плечо', click('#care-shoulder') + settle + expect('document.getElementById("care-shoulder").getAttribute("aria-pressed") === "true" && JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\'', 'плечо отмечено и сохранено в настройке профиля')],
     ['стоп-упражнение: приседания со штангой', pick('#stop-add', 'squat') + settle + expect(cfgMain + '.ex.squat.stop === true && document.getElementById("stop-list").textContent.startsWith("Приседания со штангой")', 'приседания — стоп-упражнение')],
     ['дальше: программа', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7') + 'const r = ' + draftRows + ';'
@@ -866,7 +878,8 @@ export const SCENARIOS = [
 
   /* только в приложении: дни подряд на «Программе» и что беречь в мастере новой программы (решения владельца, 25 ноября 2026, пункты 6 и 2; с 29 ноября 2026 в «Настройке» её нет): пара дней сохраняется
      в настройке профиля, сборка пишет заметку «Дни подряд»; все дни подряд не бывают; больное колено — красные пилюли у упражнений, которые его нагружают;
-     руки на поддержании (28 ноября 2026, пункт 11) — заметка «На поддержании», всё на поддержании не бывает */
+     руки на поддержании (28 ноября 2026, пункт 11; с 29 ноября 2026 — на шаге «Цель и время» мастера) — заметка «На поддержании», всё на поддержании не бывает;
+     «Не тренировать» всё тоже не бывает (просьба владельца, 29 ноября 2026) */
   { name: 'программа: дни подряд и что беречь', app: true, steps: [
     ['программа: дни подряд', go('program') + settle + expect('[...(__t.at("prog"), document).querySelectorAll("#pp button")].map(b => b.textContent).join() === "1–2,2–3,3–1" && !document.querySelector("#pp button[aria-pressed=true]")', 'три пары соседних дней, ничего не отмечено')],
     ['дни 1 и 2 подряд', click('#pp-mon-wed') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && document.getElementById("pp-mon-wed").getAttribute("aria-pressed") === "true"', 'пара сохранена в настройке профиля')
@@ -878,11 +891,15 @@ export const SCENARIOS = [
     ['настройка: что беречь — не здесь', go('setup') + settle + click('#setup-more > summary') + settle + expect('document.querySelector("#setup-more > summary").textContent === "Остальные настройки: профили, данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'в «Настройке» нет «Что беречь»')],
     ['мастер: что беречь', go('program') + settle + '__t.at("care");' + settle + expect('__t.wizStep() === "build:care" && !!document.getElementById("care-knee")', 'шаг «Что беречь» мастера новой программы')],
     ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && document.getElementById("care-knee").getAttribute("aria-pressed") === "true"', 'колено отмечено и сохранено')],
-    /* (пункт 11 вопросов владельца, 28 ноября 2026, вариант «Поддерживать») группы мышц на поддержании: треть уровня, не меньше четырёх в неделю */
-    ['руки на поддержании', click('#maint-arms') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && document.getElementById("maint-arms").getAttribute("aria-pressed") === "true"', 'руки отмечены и сохранены в настройке профиля')],
+    /* (пункт 11 вопросов владельца, 28 ноября 2026, вариант «Поддерживать») группы мышц на поддержании: треть уровня, не меньше четырёх в неделю;
+       с 29 ноября 2026 (выбор владельца) — на шаге «Цель и время» мастера, рядом с «Не тренировать» */
+    ['руки на поддержании', go('program') + settle + click('#maint-arms') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && document.getElementById("maint-arms").getAttribute("aria-pressed") === "true"', 'руки отмечены и сохранены в настройке профиля')],
     ['всё на поддержании нельзя', click('#maint-chest') + settle + click('#maint-back') + settle + click('#maint-delts') + settle + click('#maint-thighs') + settle + click('#maint-glutes') + settle
       + expect(toastIs('Всё на поддержании не бывает: тогда расти нечему'), 'сообщение') + expect(cfgMain + '.maint.length === 5 && document.getElementById("maint-glutes").getAttribute("aria-pressed") === "false"', 'шестая группа не отмечена')],
     ['снова только руки', click('#maint-chest') + settle + click('#maint-back') + settle + click('#maint-delts') + settle + click('#maint-thighs') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\'', 'на поддержании — руки')],
+    ['не тренировать всё нельзя', click('#avoid-chest') + settle + click('#avoid-back') + settle + click('#avoid-delts') + settle + click('#avoid-thighs') + settle + click('#avoid-glutes') + settle
+      + expect(toastIs('Не тренировать всё нельзя: хотя бы одна группа должна расти'), 'сообщение') + expect(cfgMain + '.avoid.length === 4 && JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && document.getElementById("avoid-glutes").getAttribute("aria-pressed") === "false"', 'ягодицы не отмечены, руки — на поддержании')],
+    ['снова все растут, кроме рук', click('#avoid-chest') + settle + click('#avoid-back') + settle + click('#avoid-delts') + settle + click('#avoid-thighs') + settle + expect('!("avoid" in ' + cfgMain + ')', '«Не тренировать» пусто')],
     ['программа: пилюли «Колено»', go('program') + settle + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .tag.crit")].length > 0 && [...d.querySelectorAll(".pday .tag.crit")].every(t => t.textContent === "Колено")', 'у упражнений на ноги — красная пилюля «Колено»')
       + expect(WHY + '.split("\\n").some(l => l.startsWith("На поддержании: бицепс и трицепс"))', 'в заметках сборки — «На поддержании: бицепс и трицепс»')],
     ['после перезагрузки то же', RELOAD]
