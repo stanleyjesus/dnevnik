@@ -71,10 +71,11 @@ try { const r = await fresh('sw.js'); version = r.ok ? ((await r.text()).match(/
 const same = check(version === files.version, 'адрес отдаёт ту же версию', version ? (version === files.version ? version : 'на сайте ' + version + (behind ? ' — ' + behind : ' — GitHub ещё не опубликовал этот коммит или публикация не прошла: смотри вкладку Actions репозитория')) : 'sw.js не получен');
 if (same) {
   const off = [];
-  for (const f of files.filter(x => x.file !== 'sw.js')) {
+  const all = files.filter(x => x.file !== 'sw.js').concat(files.pics);   // и рисунки «Как делать»: у них свой запас (build.mjs)
+  for (const f of all) {
     try { const r = await fresh(f.file); if (!r.ok || sha(Buffer.from(await r.arrayBuffer())) !== sha(fs.readFileSync(path.join(dist, f.file)))) off.push(f.file); } catch { off.push(f.file); }
   }
-  check(!off.length, 'адрес отдаёт те же файлы, что в сборке', off.length ? 'отличаются или не получены: ' + off.join(', ') : (files.length - 1) + ' из ' + (files.length - 1));
+  check(!off.length, 'адрес отдаёт те же файлы, что в сборке', off.length ? 'отличаются или не получены: ' + off.join(', ') : all.length + ' из ' + all.length);
 }
 
 /* 3. настоящий браузер, ширина телефона */

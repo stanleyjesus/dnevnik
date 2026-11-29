@@ -34,6 +34,9 @@ export async function build({ dev = false, dir = outDir(dev) } = {}) {
   });
   for (const f of ['index.html', 'style.css', 'theme.css', 'manifest.webmanifest']) fs.copyFileSync(path.join(src, f), path.join(dist, f));
   for (const f of fs.readdirSync(path.join(src, 'icons'))) if (f.endsWith('.png')) fs.copyFileSync(path.join(src, 'icons', f), path.join(dist, f));
+  /* рисунки «Как делать» (howto.ts): своя папка, чтобы не смешивать сотню файлов со страницей */
+  fs.mkdirSync(path.join(dist, 'howto'));
+  for (const f of fs.readdirSync(path.join(src, 'howto'))) if (f.endsWith('.svg')) fs.copyFileSync(path.join(src, 'howto', f), path.join(dist, 'howto', f));
   const css = [];
   for (const [pkg, family, weights] of FONTS) for (const w of weights) for (const [subset, range] of SUBSETS) {
     const file = pkg + '-' + subset + '-' + w + '-normal.woff2';
@@ -48,21 +51,28 @@ export async function build({ dev = false, dir = outDir(dev) } = {}) {
 }
 
 /** Работа без сети: список файлов сборки и отпечаток их содержимого уходят в sw.js.
-    Изменился хоть один файл — отпечаток другой, и у браузера будет новый запас. Возвращает файлы сборки с размерами */
+    Изменился хоть один файл — отпечаток другой, и у браузера будет новый запас. Возвращает файлы сборки с размерами.
+    Рисунки «Как делать» (папка howto/) лежат в отдельном запасе со своим отпечатком (просьба владельца, 29 ноября 2026; howto.ts):
+    новая версия приложения их заново не скачивает, пока сами рисунки не изменились. Они — в files.pics, отпечаток — files.picsVersion */
 export function stampSw(dist) {
-  const files = [];
+  const files = [], pics = [];
   /* служебные файлы с точкой в начале имени (.nojekyll) в запас не идут: хостинг их наружу не отдаёт */
-  const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (path.relative(dist, p) !== 'sw.js' && !f.startsWith('.')) files.push({ file: path.relative(dist, p).replace(/\\/g, '/'), size: fs.statSync(p).size }); } };
+  const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (path.relative(dist, p) !== 'sw.js' && !f.startsWith('.')) { const file = path.relative(dist, p).replace(/\\/g, '/'); (file.startsWith('howto/') ? pics : files).push({ file, size: fs.statSync(p).size }); } } };
   walk(dist);
+  const stamp = (list, extra) => {
+    const hash = crypto.createHash('sha256');
+    if (extra) hash.update(extra);
+    for (const f of list.slice().sort((a, b) => a.file < b.file ? -1 : 1)) { hash.update(f.file); hash.update(fs.readFileSync(path.join(dist, f.file))); }
+    return hash.digest('hex').slice(0, 12);
+  };
   const template = fs.readFileSync(path.join(src, 'sw.js'), 'utf8');
-  const hash = crypto.createHash('sha256');
-  hash.update(template);                                               // правка самого sw.js — тоже новая версия
-  for (const f of files.slice().sort((a, b) => a.file < b.file ? -1 : 1)) { hash.update(f.file); hash.update(fs.readFileSync(path.join(dist, f.file))); }
-  const version = hash.digest('hex').slice(0, 12);
-  const sw = template.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(['./'].concat(files.map(f => f.file))));
+  const picsVersion = stamp(pics, '');
+  const version = stamp(files, template + picsVersion);                // правка самого sw.js и рисунков — тоже новая версия
+  const sw = template.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(['./'].concat(files.map(f => f.file))))
+    .replace('__PICS_VERSION__', picsVersion).replace('__PICS__', JSON.stringify(pics.map(f => f.file)));
   fs.writeFileSync(path.join(dist, 'sw.js'), sw);
   files.push({ file: 'sw.js', size: Buffer.byteLength(sw) });
-  return Object.assign(files, { version });
+  return Object.assign(files, { version, pics, picsVersion });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -70,4 +80,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const kb = n => (n / 1024).toFixed(1) + ' КБ';
   console.log('Собрано в app/' + path.basename(outDir(dev)) + ': ' + files.length + ' файлов, ' + kb(files.reduce((a, f) => a + f.size, 0)) + ', версия ' + files.version);
   for (const f of files.filter(x => !x.file.endsWith('.woff2'))) console.log('  ' + f.file.padEnd(22) + kb(f.size));
+  console.log('  ' + ('howto/ (' + files.pics.length + ')').padEnd(22) + kb(files.pics.reduce((a, f) => a + f.size, 0)));
 }
