@@ -336,7 +336,7 @@
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"]}
 экран: как в шаге 2
 
-=== 6. настройка: что беречь
+=== 6. настройка: что беречь — не здесь
 адрес: "#setup"
 шапка: правки к шагу 5
 @@ 23 -2 +2
@@ -360,7 +360,6 @@
   gear-to-leg_press=
   gear-to-pullup=
   gear-to-abs=
-  stop-add=
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
   pr-new=
@@ -375,7 +374,7 @@
       | Новое упражнение
     div#starter-tools.row(style="margin-bottom:14px")
      button#starter-sort.btn.sm(title=#8d9078b3f3) Разложить по снарядам: 6
-     button#starter-add.btn.sm(title=#9c8d458e94)
+     button#starter-add.btn.sm(title="Добавить в справочник распространённые упражнения, которых в нём нет")
       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
       | Типовые упражнения: 55
     div(style="margin-bottom:14px")
@@ -383,13 +382,14 @@
       div.eyebrow Снаряды
      p.note(style="margin-bottom:10px") Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.
      div.gear-grid
-      div#gear-machine.pday
-       div.pday-h(style="align-items:center")
+      details#gear-machine.pday.gear-box
+       summary
         b Тренажёр
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
+        span.cnt " 6"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Бицепс бедра на тренажере лежа на животе
@@ -437,13 +437,14 @@
         button#gear-btn-machine.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-cable.pday
-       div.pday-h(style="align-items:center")
+      details#gear-cable.pday.gear-box
+       summary
         b Блок
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
+        span.cnt " 4"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Кисть на блоке левая
@@ -485,13 +486,14 @@
         button#gear-btn-cable.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-barbell.pday
-       div.pday-h(style="align-items:center")
+      details#gear-barbell.pday.gear-box
+       summary
         b Штанга
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
+        span.cnt " 2"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Бицепс со штангой стоя
@@ -527,13 +529,14 @@
         button#gear-btn-barbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-dumbbell.pday
-       div.pday-h(style="align-items:center")
+      details#gear-dumbbell.pday.gear-box
+       summary
         b Гантель
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
+        span.cnt " 5"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Жим гантелей под углом 45
@@ -578,11 +581,11 @@
         button#gear-btn-dumbbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-none.pday.gear-loose
-       div.pday-h(style="align-items:center")
-        b
-         | Без снаряда
-         span#gear-loose-n.cnt " 6"
+      details#gear-none.pday.gear-box.gear-loose
+       summary
+        b Без снаряда
+        span#gear-loose-n.cnt " 6"
+       div.row.gear-tools
         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
          | Шаг, кг
          input#gear-step-none.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Без снаряда")
@@ -717,52 +720,12 @@
         div.kw-n Пресс
         div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
    details#setup-more.morebox(open="")
-    summary Остальные настройки: что беречь, профили, справочник, данные
-    section#care-card.card
-     div.sec-h
-      h2 Что беречь
-     div#care
-      div.eyebrow(style="margin-bottom:4px") Что болит
-      p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
-      div.picks(role="group" aria-label="Что болит")
-       button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
-       button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
-       button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
-       button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
-       button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
-       button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
-      div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
-      p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
-      select#stop-add(aria-label="Добавить стоп-упражнение")
-       option(value="" selected="") Добавить стоп-упражнение…
-       option(value="pec_fly") Бабочка
-       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-       option(value="barbell_curl") Бицепс со штангой стоя
-       option(value="bayesian_curl") Бицепс Bayesian curl
-       option(value="lat_pulldown") Вертикальная тяга в тренажере
-       option(value="row_machine") Горизонтальная тяга в тренажере
-       option(value="tbar_row") Горизонтальная тяга Т-бар
-       option(value="incline_db") Жим гантелей под углом 45
-       option(value="bench") Жим лежа
-       option(value="leg_press") Жим ногами
-       option(value="wrist_cable_l") Кисть на блоке левая
-       option(value="wrist_cable_r") Кисть на блоке правая
-       option(value="wrist_db_l") Кисть с гантелью левая рука
-       option(value="wrist_db_r") Кисть с гантелью правая рука
-       option(value="lat_raise_db") Махи с гантелями на плечи
-       option(value="hammer") Молотки с гантелями
-       option(value="pullup") Подтягивания
-       option(value="abs") Пресс
-       option(value="leg_ext") Разгибания ног в тренажере
-       option(value="lat_raise_machine") Средние дельты в тренажере
-       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-       option(value="tri_pushdown") Трицепс с косичкой на блоке
+    summary Остальные настройки: профили, данные
     section.card
      div.sec-h
       div
        h2 Профили
-       p.note У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: Мой дневник.
+       p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
      div.plan-list
       div.plan-row(style="align-items:center")
        input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
@@ -770,6 +733,7 @@
       div.plan-row(style="align-items:center")
        input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
        button.btn.sm Открыть
+       button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
      div.row(style="margin-top:12px;align-items:flex-end")
       label.f.grow
        span Новый профиль
@@ -780,110 +744,6 @@
       button#pr-add.btn
        svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
        | Добавить
-    section#catalogue.card
-     div.sec-h
-      div
-       h2 Справочник упражнений
-       p.note Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.
-     div.plan-list
-      div.plan-row
-       span.n Бабочка
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Грудь, Передние дельты ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс бедра на тренажере лежа на животе
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Бицепс бедра
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс бедра сидя в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Бицепс бедра
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс со штангой стоя
-       span.sub(style="flex:2 1 220px") штанга · шаг 2.5 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс Bayesian curl
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Вертикальная тяга в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Широчайшие, Верх спины ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Горизонтальная тяга Т-бар
-       span.sub(style="flex:2 1 220px") штанга · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим гантелей под углом 45
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Грудь, Передние дельты ½, Трицепс ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим лежа
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Грудь, Трицепс ½, Передние дельты ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим ногами
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Квадрицепс, Ягодицы ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть на блоке левая
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть на блоке правая
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть с гантелью левая рука
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть с гантелью правая рука
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Молотки с гантелями
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Подтягивания
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Широчайшие, Верх спины ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Разгибания ног в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Квадрицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Средние дельты в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Средние дельты
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Трицепс из за головы на блоке с косичкой
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Трицепс с косичкой на блоке
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Горизонтальная тяга в тренажере
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Махи с гантелями на плечи
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Средние дельты
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Пресс
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Пресс
-       button.btn.ghost.sm Изменить
     section.card
      div.sec-h
       div
@@ -896,147 +756,114 @@
      p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
      p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 7. болит колено
-записи:
-  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"]}
-экран: правки к шагу 6
-@@ 365 -1 +1
--      button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
-+      button#care-knee.btn.sm(type="button" aria-pressed="true") Колено
-
-=== 8. руки на поддержании
+=== 7. мастер: что беречь
 адрес: "#program"
 шапка: как в шаге 1
 поля: целиком
-  pm=even
-  pt=0
-записи:
-  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms"]}
+  stop-add=
 экран: правки к шагу 5
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-+  section#onb.card(data-step="goal" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 5 -2 +0
++  section#onb.card(data-step="care" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
+@@ 6 -1 +0
 -    i.on
--    i.on
-@@ 10 -0 +2
-+    i
+@@ 10 -0 +1
 +    i
 @@ 12 -1 +1
 -     b Готово на 67%
-+     b Готово на 33%
-@@ 16 -2 +2
--     div#onb-n.eyebrow Шаг 4 из 6
--     h2 Программа
-+     div#onb-n.eyebrow Шаг 2 из 6
-+     h2 Цель и время
-@@ 19 -144 +53
-+    div#pg.pf
-+     span Цель
-+     div.seg.multi(role="group" aria-label="Цель программы")
-+      button#pg-mass(type="button" aria-pressed="true") Масса
-+      button#pg-force(type="button" aria-pressed="false") Сила
-+      button#pg-mix(type="button" aria-pressed="false") Гибрид
-+    label.f
-+     span Мышцы в приоритете
-+     select#pm
-+      option(value="even" selected="") Всем поровну
-+      option(value="m:legs") Ноги и ягодицы
-+      option(value="m:glutes") Ягодицы
-+      option(value="m:upper") Верх тела
-+      option(value="m:back") Спина
-+      option(value="m:chest") Грудь и плечи
-+      option(value="m:delts") Плечи
-+      option(value="m:arms") Руки
-+    div#pd.pf
-+     span Дней в неделю
-+     div.seg(role="group" aria-label="Тренировочных дней в неделю")
-+      button#pd-2(type="button" aria-pressed="false") 2
-+      button#pd-3(type="button" aria-pressed="true") 3
-+      button#pd-4(type="button" aria-pressed="false") 4
-+    label.f
-+     span Время на тренировку
-+     select#pt
-+      option(value="0" selected="") не ограничено
-+      option(value="60") до 1 ч
-+      option(value="75") до 1 ч 15 мин
-+      option(value="90") до 1 ч 30 мин
-+      option(value="105") до 1 ч 45 мин
-+      option(value="120") до 2 ч
-+      option(value="135") до 2 ч 15 мин
-+      option(value="150") до 2 ч 30 мин
-+   div#pv
-+    div#pv-maint.pf(style="margin-bottom:10px")
-+     span Поддерживать
-+     div.picks(role="group" aria-label="Поддерживать")
-+      button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
-+      button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
-+      button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#maint-arms.btn.sm(type="button" aria-pressed="true") Руки
-+      button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
-+    div#pv-avoid.pf(style="margin-bottom:10px")
-+     span Не тренировать
-+     div.picks(role="group" aria-label="Не тренировать")
-+      button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
-+      button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
-+      button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
-+      button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
++     b Готово на 50%
+@@ 16 -147 +49
++     div#onb-n.eyebrow Шаг 3 из 6
++     h2 Что беречь
++   p.note(style="margin-bottom:12px") Нечего отмечать — жми «Дальше».
++   div#care
++    div.eyebrow(style="margin-bottom:4px") Что болит
++    p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
++    div.picks(role="group" aria-label="Что болит")
++     button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
++     button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
++     button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
++     button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
++     button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
++     button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
++    div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
++    p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
++    select#stop-add(aria-label="Добавить стоп-упражнение")
++     option(value="" selected="") Добавить стоп-упражнение…
++     option(value="pec_fly") Бабочка
++     option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
++     option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++     option(value="barbell_curl") Бицепс со штангой стоя
++     option(value="bayesian_curl") Бицепс Bayesian curl
++     option(value="lat_pulldown") Вертикальная тяга в тренажере
++     option(value="row_machine") Горизонтальная тяга в тренажере
++     option(value="tbar_row") Горизонтальная тяга Т-бар
++     option(value="incline_db") Жим гантелей под углом 45
++     option(value="bench") Жим лежа
++     option(value="leg_press") Жим ногами
++     option(value="wrist_cable_l") Кисть на блоке левая
++     option(value="wrist_cable_r") Кисть на блоке правая
++     option(value="wrist_db_l") Кисть с гантелью левая рука
++     option(value="wrist_db_r") Кисть с гантелью правая рука
++     option(value="lat_raise_db") Махи с гантелями на плечи
++     option(value="hammer") Молотки с гантелями
++     option(value="pullup") Подтягивания
++     option(value="abs") Пресс
++     option(value="leg_ext") Разгибания ног в тренажере
++     option(value="lat_raise_machine") Средние дельты в тренажере
++     option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++     option(value="tri_pushdown") Трицепс с косичкой на блоке
++    div.eyebrow(style="margin:14px 0 4px") Поддерживать
++    p.note(style="margin-bottom:8px") Не растить сейчас: треть подходов, не меньше 4 в неделю.
++    div.picks(role="group" aria-label="Поддерживать")
++     button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
++     button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
++     button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
++     button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
++     button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
++     button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
 @@ 165 -1 +1
 -    button#onb-accept.btn.primary(type="button") Принять программу
 +    button#onb-next.btn.primary(type="button") Дальше
 
-=== 9. всё на поддержании нельзя
+=== 8. болит колено
+записи:
+  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"]}
+экран: правки к шагу 7
+@@ 2 -1 +1
+-  section#onb.card(data-step="care" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++  section#onb.card(data-step="care" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
+@@ 28 -1 +1
+-     button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
++     button#care-knee.btn.sm(type="button" aria-pressed="true") Колено
+
+=== 9. руки на поддержании
+записи:
+  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms"]}
+экран: правки к шагу 8
+@@ 62 -1 +1
+-     button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
++     button#maint-arms.btn.sm(type="button" aria-pressed="true") Руки
+
+=== 10. всё на поддержании нельзя
 сообщение: "Всё на поддержании не бывает: тогда расти нечему"
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms","chest","back","delts","thighs"]}
 экран: правки к шагу 8
-@@ 57 -3 +3
--      button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
--      button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
--      button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#maint-chest.btn.sm(type="button" aria-pressed="true") Грудь
-+      button#maint-back.btn.sm(type="button" aria-pressed="true") Спина
-+      button#maint-delts.btn.sm(type="button" aria-pressed="true") Плечи
-@@ 61 -1 +1
--      button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#maint-thighs.btn.sm(type="button" aria-pressed="true") Бёдра
+@@ 59 -5 +5
++     button#maint-chest.btn.sm(type="button" aria-pressed="true") Грудь
++     button#maint-back.btn.sm(type="button" aria-pressed="true") Спина
++     button#maint-delts.btn.sm(type="button" aria-pressed="true") Плечи
++     button#maint-arms.btn.sm(type="button" aria-pressed="true") Руки
++     button#maint-thighs.btn.sm(type="button" aria-pressed="true") Бёдра
 
-=== 10. снова только руки
+=== 11. снова только руки
 сообщение: ""
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms"]}
-экран: как в шаге 8
+экран: как в шаге 9
 
-=== 11. не тренировать всё нельзя
-сообщение: "Не тренировать всё нельзя: хотя бы одна группа должна расти"
-записи:
-  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms"],"avoid":["chest","back","delts","thighs"]}
-экран: правки к шагу 8
-@@ 32 -3 +0
--      option(value="m:back") Спина
--      option(value="m:chest") Грудь и плечи
--      option(value="m:delts") Плечи
-@@ 66 -3 +3
--      button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
--      button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
--      button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#avoid-chest.btn.sm(type="button" aria-pressed="true") Грудь
-+      button#avoid-back.btn.sm(type="button" aria-pressed="true") Спина
-+      button#avoid-delts.btn.sm(type="button" aria-pressed="true") Плечи
-@@ 70 -1 +1
--      button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#avoid-thighs.btn.sm(type="button" aria-pressed="true") Бёдра
-
-=== 12. снова все растут, кроме рук
-сообщение: ""
-записи:
-  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"pairs":["mon-wed"],"care":["knee"],"maint":["arms"]}
-экран: как в шаге 8
-
-=== 13. программа: пилюли «Колено»
+=== 12. программа: пилюли «Колено»
 поля: —
 экран: правки к шагу 5
 @@ 2 -1 +1
@@ -1113,11 +940,11 @@
 -        button#sw-fri-8.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +        button#sw-fri-7.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 
-=== 14. после перезагрузки то же
-экран: правки к шагу 12
+=== 13. после перезагрузки то же
+экран: правки к шагу 11
 @@ 2 -12 +1
 +  section.card
-@@ 16 -59 +131
+@@ 16 -52 +131
 +     div.eyebrow Действует сейчас
 +     h2 Своя программа
 +    span.sub 67 подходов в неделю

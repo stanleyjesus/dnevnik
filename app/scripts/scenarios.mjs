@@ -96,6 +96,10 @@ const ALL = click('#import-all') + settle;
 /* встроенный справочник упражнений: сколько упражнений лежит на снарядах, сколько «без снаряда», сообщение внизу экрана */
 const chips = 'document.querySelectorAll("#view .gear-grid .chip").length', looseN = 'document.getElementById("gear-loose-n").textContent.trim()';
 const toastIs = text => 'document.getElementById("toast").textContent === ' + J(text);
+/* «Настройка»: группы снарядов и имена профилей в «Профилях» */
+const gearBoxes = '[...document.querySelectorAll("#view .gear-box")]', profRows = '[...document.querySelectorAll("input[id^=\\"pr-n-\\"]")].map(e => e.value).join()';
+/* убрать упражнения из справочника открытого профиля прямо в настройке: кнопки «Убрать» с днями «День N» нет (просьба владельца, 29 ноября 2026) */
+const dropEx = (...ids) => go('setup') + settle + '{ const S = window.__dnevnik.S, raw = JSON.parse(JSON.stringify(S.cfgRaw)); for (const id of ' + J(ids) + ') delete raw.ex[id]; S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null; await S.db.doc(' + J('config/main') + ').set(raw); }';   // как «Убрать» было: план и черновик программы считаются заново
 /* черновик программы: текст первой строки каждого дня — название упражнения вместе с его метками */
 const firstRows = '[...' + DRAFT + '.querySelectorAll(".pday")].map(d => (d.querySelector(".prow .pn") || { textContent: "" }).textContent)';
 /* то же для профиля, у которого программа уже есть: дни черновика — в последней сетке на странице; по каждому дню — тексты всех строк */
@@ -337,7 +341,8 @@ export const SCENARIOS = [
       + expect('!!document.getElementById("gear-g_pullup")', 'есть снаряд «Подтягивания»') + expect('!document.getElementById("starter-tools")', 'кнопок справочника нет: раскладывать и добавлять нечего')
       + expect(stored + ' === "[]"', 'список встроен: в хранилище по-прежнему пусто')],
     ['блока «Лимиты и методика» нет', click('#setup-more > summary') + settle + expect('!document.getElementById("st-start") && !document.getElementById("view").textContent.includes("Лимиты и методика")', 'в «Остальных настройках» нет лимитов и методики')
-      + expect('[...document.querySelectorAll("#setup-more section.card h2")].map(x => x.textContent).join() === "Что беречь,Профили,Справочник упражнений,Данные"', 'в «Остальных настройках» четыре раздела: что беречь, профили, справочник, данные')],
+      /* (просьба владельца, 29 ноября 2026) «Что беречь» — в мастере, справочник зашит в приложение: в свёрнутой части только профили и данные */
+      + expect('[...document.querySelectorAll("#setup-more section.card h2")].map(x => x.textContent).join() === "Профили,Данные" && document.querySelector("#setup-more > summary").textContent === "Остальные настройки: профили, данные"', 'в «Остальных настройках» два раздела: профили и данные')],
     /* с днями «День N» на «Программе» вместо блока сборки — кнопка, которая открывает мастер (просьба владельца, 28 ноября 2026) */
     ['программа: кнопка «Собрать программу»', go('program') + settle + expect('document.getElementById("prog-new").textContent === "Собрать программу" && !document.getElementById("onb")', 'на «Программе» пустого дневника — кнопка «Собрать программу», мастер не открыт')],
     ['своя программа: в списке дня — весь справочник', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && ' + tabsOff, 'мастер на весь экран, без вкладок: «Своя программа» — сразу дни')
@@ -518,12 +523,13 @@ export const SCENARIOS = [
     ['обзор нового профиля', go('overview')],
     ['настройка нового профиля', go('setup')],
     ['открыть свой дневник кнопкой', press('Открыть')],
-    ['справочник: изменить', press('Изменить', 2)],
-    ['справочник: без названия', type('input[id^="xf-"][id$="-n"]', '') + press('Сохранить упражнение')],
-    ['справочник: сохранить', type('input[id^="xf-"][id$="-n"]', 'Новое имя') + pickAt('select[id$="-mode"]', 1) + pickAt('select[id$="-pat"]', 2) + pickAt('select[id$="-gear"]', 2) + type('input[id$="-lo"]', 6) + type('input[id$="-hi"]', 10)
-      + click('input[id$="-uni"]') + pickAt('select[id$="-m-chest"]', 2) + press('Сохранить упражнение')],
-    ['справочник: открыть другое', press('Изменить', 4)],
-    ['справочник: отмена', press('Отмена')],
+    /* с днями «День N» карточки «Справочник упражнений» нет (просьба владельца, 29 ноября 2026): справочник зашит в приложение, эти шаги пропускаются */
+    ['справочник: изменить', maybe(press('Изменить', 2))],
+    ['справочник: без названия', maybe(type('input[id^="xf-"][id$="-n"]', '') + press('Сохранить упражнение'))],
+    ['справочник: сохранить', maybe(type('input[id^="xf-"][id$="-n"]', 'Новое имя') + pickAt('select[id$="-mode"]', 1) + pickAt('select[id$="-pat"]', 2) + pickAt('select[id$="-gear"]', 2) + type('input[id$="-lo"]', 6) + type('input[id$="-hi"]', 10)
+      + click('input[id$="-uni"]') + pickAt('select[id$="-m-chest"]', 2) + press('Сохранить упражнение'))],
+    ['справочник: открыть другое', maybe(press('Изменить', 4))],
+    ['справочник: отмена', maybe(press('Отмена'))],
     /* с днями «День N» в «Данных» только «Сохранить» и «Загрузить» (просьба владельца, 28 ноября 2026): кнопок CSV нет, эти шаги пропускаются */
     ['данные: скачать таблицу', maybe(press('Скачать CSV'))],
     ['данные: скопировать таблицу', maybe(press('Скопировать CSV'))],
@@ -868,7 +874,7 @@ export const SCENARIOS = [
       + expect('/подход|Новое упражнение/.test(' + HAND + ')', 'в черновике — ходы выравнивания («Поправлено вручную»)')]
   ] },
 
-  /* только в приложении: дни подряд на «Программе» и что беречь в «Настройке» (решения владельца, 25 ноября 2026, пункты 6 и 2): пара дней сохраняется
+  /* только в приложении: дни подряд на «Программе» и что беречь в мастере новой программы (решения владельца, 25 ноября 2026, пункты 6 и 2; с 29 ноября 2026 в «Настройке» её нет): пара дней сохраняется
      в настройке профиля, сборка пишет заметку «Дни подряд»; все дни подряд не бывают; больное колено — красные пилюли у упражнений, которые его нагружают;
      руки на поддержании (28 ноября 2026, пункт 11; с 29 ноября 2026 — на шаге «Цель и время» мастера) — заметка «На поддержании», всё на поддержании не бывает;
      «Не тренировать» всё тоже не бывает (просьба владельца, 29 ноября 2026) */
@@ -879,7 +885,9 @@ export const SCENARIOS = [
     ['и дни 2 и 3', click('#pp-wed-fri') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed","wed-fri"]\'', 'две пары')],
     ['все три подряд нельзя', click('#pp-fri-mon') + settle + expect(toastIs('Все дни подряд не бывают: между последним и первым днём недели есть отдых'), 'сообщение') + expect('document.getElementById("pp-fri-mon").getAttribute("aria-pressed") === "false"', 'третья пара не отмечена')],
     ['снять дни 2 и 3', click('#pp-wed-fri') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'одна пара')],
-    ['настройка: что беречь', go('setup') + settle + click('#setup-more > summary') + settle + expect('document.querySelector("#setup-more > summary").textContent === "Остальные настройки: что беречь, профили, справочник, данные" && !!document.getElementById("care-card")', 'в свёрнутой части — «Что беречь» первым')],
+    /* (просьба владельца, 29 ноября 2026) «Что беречь» — только в мастере новой программы: в «Настройке» этой карточки нет */
+    ['настройка: что беречь — не здесь', go('setup') + settle + click('#setup-more > summary') + settle + expect('document.querySelector("#setup-more > summary").textContent === "Остальные настройки: профили, данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'в «Настройке» нет «Что беречь»')],
+    ['мастер: что беречь', go('program') + settle + '__t.at("care");' + settle + expect('__t.wizStep() === "build:care" && !!document.getElementById("care-knee")', 'шаг «Что беречь» мастера новой программы')],
     ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && document.getElementById("care-knee").getAttribute("aria-pressed") === "true"', 'колено отмечено и сохранено')],
     /* (пункт 11 вопросов владельца, 28 ноября 2026, вариант «Поддерживать») группы мышц на поддержании: треть уровня, не меньше четырёх в неделю;
        с 29 ноября 2026 (выбор владельца) — на шаге «Цель и время» мастера, рядом с «Не тренировать» */
@@ -941,11 +949,13 @@ export const SCENARIOS = [
 
   { name: 'программа: цели нет в справочнике', data: 'empty', app: true, steps: [
     ['гибрид вокруг жима лежа', go('program') + settle + mode('l:bench') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:bench'), 'цель «Гибрид», жим лежа') + expect(progTitle + ' === "Пауэрбилдинг: жим лежа"', 'название программы')],
-    ['убрать жим лежа из справочника', go('setup') + settle + click('#setup-more > summary') + settle + click('#ex-del-bench') + settle + expect(toastIs('Убрано из справочника: Жим лежа'), 'сообщение «Убрано из справочника»')],
+    /* справочник без базовых — как у профиля со своим справочником. Кнопки «Убрать» с днями «День N» нет (карточки «Справочник упражнений» нет,
+       просьба владельца, 29 ноября 2026), поэтому справочник без жима лежа записывается в настройку профиля прямо — тем же вызовом, которым его пишет экран */
+    ['справочник без жима лежа', dropEx('bench') + settle + expect('!' + cfgMain + '.ex.bench && Object.keys(' + cfgMain + '.ex).length === 77', 'в справочнике профиля 77 упражнений, жима лежа нет')],
     ['программа: гибрид вокруг жима на месте', go('program') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:bench') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl"', 'выбор тот же, жим лежа в списке остался')
       + expect(progTitle + ' === "Пауэрбилдинг: жим лежа" && ' + draftRows + '[0][0].startsWith("Жим лежа")', 'жим лежа — первым в день 1: сборка взяла его из встроенного справочника')],
     ['сила в подтягиваниях со своим лимитом недели', click('#pg-force') + settle + pick('#ps', 's:pullup') + settle + expect(goalIs('force') + ' && ' + listIs('ps', 's:pullup') + ' && ' + capOf + ' === 80', 'цель «Сила», подтягивания, лимит 80') + expect(progTitle + ' === "Сила: подтягивания"', 'название программы')],
-    ['убрать оставшиеся базовые', go('setup') + settle + click('#ex-del-leg_press') + settle + click('#ex-del-pullup') + settle + expect(toastIs('Убрано из справочника: Подтягивания'), 'сообщение «Убрано из справочника»')],
+    ['справочник без оставшихся базовых', dropEx('leg_press', 'pullup') + settle + expect('!' + cfgMain + '.ex.leg_press && !' + cfgMain + '.ex.pullup && Object.keys(' + cfgMain + '.ex).length === 75', 'в справочнике профиля 75 упражнений, жима ногами и подтягиваний нет')],
     ['программа: базовых в справочнике нет, а «Сила» и «Гибрид» есть', go('program') + settle + expect(goals + ' === "Масса,Сила,Гибрид"', 'цели «Сила» и «Гибрид» на месте: их цель сборка берёт из встроенного справочника')
       + expect(goalIs('force') + ' && ' + listIs('ps', 's:pullup') + ' && ' + progTitle + ' === "Сила: подтягивания"', 'выбор тот же: «Сила», подтягивания')
       + expect(draftRows + '.flat().filter(t => t.startsWith("Подтягивания")).length === 2', 'подтягивания — в двух днях: тяжёлый и лёгкий (выводы аудита)')],
@@ -1072,13 +1082,11 @@ export const SCENARIOS = [
     ['телефон', size(390, 844)],
     ['сила в одном движении при четырёх днях: два дня из четырёх', mode('s:bench') + settle + expect(draftRows + '.filter(d => d.some(t => t.startsWith("Жим лежа"))).length === 2', 'жим лежа — в двух днях из четырёх: тяжёлый и лёгкий (выводы аудита)')],
     ['поровну и принять программу на четыре дня', mode('even') + settle + click('#prog-accept') + settle + expect('Object.keys(' + cfgMain + '.program.slots).join() === "mon,wed,fri,d4"', 'в программе четыре дня: прежние три и d4')],
-    /* упражнение, которое стоит только в четвёртом дне принятой программы и которого нет в журнале: при трёх днях его нельзя убрать из справочника */
+    /* упражнение, которое стоит только в четвёртом дне принятой программы и которого нет в журнале */
     ['типовые упражнения — в справочник', go('setup') + settle + click('#starter-add') + settle + expect('document.getElementById("toast").textContent.startsWith("Добавлено упражнений: ")', 'типовые упражнения добавлены')],
     ['своя программа: упражнение только в четвёртый день', go('program') + settle + mode('manual') + settle + pick('#pa-d4', 'cable_crunch') + click('#pb-d4') + settle + click('#prog-accept') + settle + accepted
       + 'const P4 = ' + cfgMain + '.program.slots;' + expect('P4.d4.some(e => e.ex === "cable_crunch") && !["mon", "wed", "fri"].some(d => P4[d].some(e => e.ex === "cable_crunch"))', '«Скручивания на блоке» — только в четвёртом дне программы')],
     ['три дня: четвёртый день вне недели', click('#pd-3') + settle + expect('!!(__t.at("tab"), document).getElementById("pd-away") && (__t.at("tab"), document).getElementById("pd-away").textContent.startsWith("День 4 сейчас не в неделе: ")', 'подсказка о четвёртом дне')],
-    ['настройка: упражнение четвёртого дня не убрать', go('setup') + settle + click('#setup-more > summary') + settle + expect('!!document.getElementById("ex-del-lunge")', 'у упражнения, которого нет ни в программе, ни в журнале, «Убрать» есть')
-      + expect('!document.getElementById("ex-del-cable_crunch")', 'у упражнения четвёртого дня её нет: день вернётся вместе с числом дней')],
     ['снова четыре дня', go('program') + settle + click('#pd-4') + settle + expect(cfgMain + '.days === 4 && !(__t.at("tab"), document).getElementById("pd-away")', 'четыре дня, подсказки нет')],
     ['тренировка: дней четыре', go('workout') + settle + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent).join() === "День 1,День 2,День 3,День 4"', 'в планировщике четыре дня')],
     /* в четвёртом дне базового нет (их три), поэтому тренировка — только подсобка */
@@ -1270,6 +1278,33 @@ export const SCENARIOS = [
     ['после перезагрузки то же', RELOAD]
   ] },
 
+  /* только в приложении: «Настройка» короче (просьба владельца, 29 ноября 2026). Снаряд — раскрывающаяся группа: на входе во вкладку все свёрнуты,
+     раскрытая остаётся раскрытой, пока работаешь на вкладке. В «Остальных настройках» — только «Профили» и «Данные». Профиль, который сейчас не открыт,
+     удаляется после подтверждения вместе со всеми его записями; «Мой дневник» тоже, и тогда он не возвращается пустым; последний профиль удалить нельзя */
+  { name: 'настройка: снаряды свёрнуты и удаление профиля', app: true, steps: [
+    ['настройка: все снаряды свёрнуты', go('setup') + settle + expect(gearBoxes + '.length >= 5 && ' + gearBoxes + '.every(d => !d.open)', 'все группы снарядов свёрнуты')
+      + expect(gearBoxes + '.every(d => /^\\S.* \\d+$/.test(d.querySelector("summary").textContent))', 'в строке группы — снаряд и число упражнений')
+      + expect(gearBoxes + '.reduce((n, d) => n + +d.querySelector("summary .cnt").textContent, 0) === ' + chips, 'числа в строках сходятся с упражнениями внутри')],
+    ['раскрыть первый снаряд', click('#view .gear-box > summary') + settle + expect(gearBoxes + '.map(d => d.open).join() === [true, ...' + gearBoxes + '.slice(1).map(() => false)].join()', 'раскрыт только первый снаряд')],
+    ['шаг веса в раскрытой группе: она не свернулась', type('#view .gear-box input[id^="gear-step-"]', '5') + settle + expect('document.querySelector("#view .gear-box").open', 'группа раскрыта и после сохранения шага')],
+    ['уйти и вернуться: всё снова свёрнуто', go('overview') + settle + go('setup') + settle + expect(gearBoxes + '.every(d => !d.open)', 'все группы снарядов снова свёрнуты')],
+    ['остальные настройки: профили и данные', click('#setup-more > summary') + settle + expect('[...document.querySelectorAll("#setup-more section.card h2")].map(x => x.textContent).join() === "Профили,Данные"', 'два раздела: профили и данные')
+      + expect('!document.getElementById("pr-del-me") && !!document.getElementById("pr-del-p2")', '«Удалить» — только у профиля, который сейчас не открыт')],
+    ['удалить второй профиль: сначала вопрос', click('#pr-del-p2') + settle + expect('document.getElementById("pr-ask").textContent.startsWith("Удалить профиль «Второй профиль»?") && !document.getElementById("pr-del-p2")', 'подтверждение в строке профиля')],
+    ['передумал', click('#pr-del-no') + settle + expect('!document.getElementById("pr-ask") && !!document.getElementById("pr-del-p2") && ' + stored + '.includes("config/p2")', 'вопрос закрыт, профиль на месте')],
+    ['удалить второй профиль', click('#pr-del-p2') + settle + click('#pr-del-go') + settle + expect(toastIs('Профиль удалён: Второй профиль'), 'сообщение «Профиль удалён»')
+      + 'const L = JSON.parse(' + stored + ');' + expect('!L.some(x => /^(config\\/p2|workouts_p2\\/|body_p2\\/|notes\\/coach_p2)/.test(x[0])) && L.some(x => x[0].startsWith("workouts/"))', 'записей второго профиля в хранилище нет, свои на месте')
+      + expect(profRows + ' === "Мой дневник" && !document.getElementById("prof")', 'остался один профиль, переключателя в шапке нет')],
+    ['единственный профиль удалить нельзя', expect('!document.querySelector("button[id^=\\"pr-del-\\"]")', 'кнопки «Удалить» нет')],
+    ['новый профиль', type('#pr-new', 'Новый') + click('#pr-add') + settle
+      + expect('document.getElementById("prof").selectedOptions[0].textContent === "Новый" && !!document.getElementById("pr-del-me")', 'открыт новый профиль, у «Моего дневника» — «Удалить»')],
+    ['удалить «Мой дневник»', click('#pr-del-me') + settle + click('#pr-del-go') + settle + expect(toastIs('Профиль удалён: Мой дневник'), 'сообщение «Профиль удалён»')
+      + 'const L = JSON.parse(' + stored + '), P = L.find(x => x[0] === "config/profiles")[1];' + expect('!L.some(x => x[0] === "config/main" || x[0] === "notes/coach" || /^(workouts|body)\\//.test(x[0]))', 'записей «Моего дневника» в хранилище нет')
+      + expect('P.me === false && P.list.map(p => p.n).join() === "Новый"', 'в списке профилей — только «Новый», с пометкой me: false') + expect(profRows + ' === "Новый"', 'на экране — один профиль')],
+    ['после перезагрузки «Мой дневник» не вернулся', RELOAD],
+    ['профиль после перезагрузки', go('setup') + settle + click('#setup-more > summary') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')]
+  ] },
+
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */
   { name: 'новый профиль без копии упражнений', app: true, steps: [
     ['настройка', go('setup') + settle + click('#setup-more > summary')],
@@ -1294,8 +1329,9 @@ export const SCENARIOS = [
   ] },
 
   /* только в приложении: встроенный справочник для профиля со своими упражнениями. Сам он ничего не меняет — только по кнопкам:
-     разложить по снарядам то, что лежит «без снаряда», добавить упражнения списка, которых нет, убрать неиспользуемое упражнение */
-  { name: 'справочник: разложить, добавить, убрать', app: true, steps: [
+     разложить по снарядам то, что лежит «без снаряда», и добавить упражнения списка, которых нет. Карточки «Справочник упражнений»
+     с «Изменить» и «Убрать» с днями «День N» нет (просьба владельца, 29 ноября 2026) */
+  { name: 'справочник: разложить и добавить', app: true, steps: [
     ['план до раскладки', go('workout') + settle + 'sessionStorage.setItem("plan", document.getElementById("view").innerText);'],
     ['настройка: есть что разложить и добавить', go('setup') + settle + expect('!!document.getElementById("starter-sort") && !!document.getElementById("starter-add")', 'кнопки «Разложить по снарядам» и «Типовые упражнения»')
       + expect(looseN + ' !== "0"', 'есть упражнения без снаряда') + 'sessionStorage.setItem("n", String(' + chips + ')); sessionStorage.setItem("loose", ' + looseN + ');'],
@@ -1305,12 +1341,9 @@ export const SCENARIOS = [
     ['добавить типовые упражнения', go('setup') + settle + click('#starter-add') + settle + expect('document.getElementById("toast").textContent === "Добавлено упражнений: " + (78 - +sessionStorage.getItem("n"))', 'сообщение с числом добавленных')
       + expect(chips + ' === 78', 'упражнений стало 78') + expect(looseN + ' === "0"', '«без снаряда» пусто') + expect('!document.getElementById("starter-tools")', 'кнопок справочника больше нет')],
     ['в списке дня программы есть типовые', go('program') + settle + mode('manual') + settle + expect('[...document.querySelectorAll("#pa-mon option")].some(o => o.value === "face_pull")', 'в списке понедельника есть «Тяга к лицу на блоке»')],
-    ['справочник: «Убрать» только у неиспользуемого', go('setup') + settle + click('#setup-more > summary') + settle + expect('!!document.getElementById("ex-del-cable_crunch")', 'у «Скручиваний на блоке» есть «Убрать»')
-      + expect('!document.getElementById("ex-del-bench")', 'у упражнения из журнала кнопки «Убрать» нет')],
-    ['убрать упражнение', click('#ex-del-cable_crunch') + settle + expect(toastIs('Убрано из справочника: Скручивания на блоке'), 'сообщение «Убрано из справочника»') + expect(chips + ' === 77', 'упражнений стало 77')
-      + expect('document.getElementById("starter-add").textContent.trim() === "Типовые упражнения: 1"', 'убранное можно вернуть кнопкой «Типовые упражнения: 1»')],
+    ['справочника и «Убрать» на «Настройке» нет', go('setup') + settle + click('#setup-more > summary') + settle + expect('!document.getElementById("catalogue") && !document.querySelector("button[id^=\\"ex-del-\\"]") && !document.getElementById("view").textContent.includes("Справочник упражнений")', 'карточки «Справочник упражнений» и кнопок «Убрать» нет')],
     ['после перезагрузки то же', RELOAD],
-    ['справочник после перезагрузки', go('setup') + settle + expect(chips + ' === 77', '77 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')]
+    ['справочник после перезагрузки', go('setup') + settle + expect(chips + ' === 78', '78 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')]
   ] },
 
   /* промежуточные ширины экрана: разметка от ширины зависит только в графиках, а страница нигде не должна стать шире экрана */

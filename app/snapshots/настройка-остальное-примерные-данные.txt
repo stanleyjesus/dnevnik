@@ -44,7 +44,6 @@
   gear-to-leg_press=
   gear-to-pullup=
   gear-to-abs=
-  stop-add=
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
   pr-new=
@@ -93,7 +92,7 @@
       | Новое упражнение
     div#starter-tools.row(style="margin-bottom:14px")
      button#starter-sort.btn.sm(title=#8d9078b3f3) Разложить по снарядам: 6
-     button#starter-add.btn.sm(title=#9c8d458e94)
+     button#starter-add.btn.sm(title="Добавить в справочник распространённые упражнения, которых в нём нет")
       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
       | Типовые упражнения: 55
     div(style="margin-bottom:14px")
@@ -101,13 +100,14 @@
       div.eyebrow Снаряды
      p.note(style="margin-bottom:10px") Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.
      div.gear-grid
-      div#gear-machine.pday
-       div.pday-h(style="align-items:center")
+      details#gear-machine.pday.gear-box
+       summary
         b Тренажёр
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
+        span.cnt " 6"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Бицепс бедра на тренажере лежа на животе
@@ -155,13 +155,14 @@
         button#gear-btn-machine.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-cable.pday
-       div.pday-h(style="align-items:center")
+      details#gear-cable.pday.gear-box
+       summary
         b Блок
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
+        span.cnt " 4"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Кисть на блоке левая
@@ -203,13 +204,14 @@
         button#gear-btn-cable.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-barbell.pday
-       div.pday-h(style="align-items:center")
+      details#gear-barbell.pday.gear-box
+       summary
         b Штанга
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
+        span.cnt " 2"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Бицепс со штангой стоя
@@ -245,13 +247,14 @@
         button#gear-btn-barbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-dumbbell.pday
-       div.pday-h(style="align-items:center")
+      details#gear-dumbbell.pday.gear-box
+       summary
         b Гантель
-        div.row(style="gap:4px;flex-wrap:nowrap")
-         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-          | Шаг, кг
-          input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
+        span.cnt " 5"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
        div.chips(style="justify-content:flex-start;margin:8px 0")
         span.chip
          | Жим гантелей под углом 45
@@ -296,11 +299,11 @@
         button#gear-btn-dumbbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
-      div#gear-none.pday.gear-loose
-       div.pday-h(style="align-items:center")
-        b
-         | Без снаряда
-         span#gear-loose-n.cnt " 6"
+      details#gear-none.pday.gear-box.gear-loose
+       summary
+        b Без снаряда
+        span#gear-loose-n.cnt " 6"
+       div.row.gear-tools
         label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
          | Шаг, кг
          input#gear-step-none.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Без снаряда")
@@ -435,52 +438,12 @@
         div.kw-n Пресс
         div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
    details#setup-more.morebox
-    summary Остальные настройки: что беречь, профили, справочник, данные
-    section#care-card.card
-     div.sec-h
-      h2 Что беречь
-     div#care
-      div.eyebrow(style="margin-bottom:4px") Что болит
-      p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
-      div.picks(role="group" aria-label="Что болит")
-       button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
-       button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
-       button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
-       button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
-       button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
-       button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
-      div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
-      p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
-      select#stop-add(aria-label="Добавить стоп-упражнение")
-       option(value="" selected="") Добавить стоп-упражнение…
-       option(value="pec_fly") Бабочка
-       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-       option(value="barbell_curl") Бицепс со штангой стоя
-       option(value="bayesian_curl") Бицепс Bayesian curl
-       option(value="lat_pulldown") Вертикальная тяга в тренажере
-       option(value="row_machine") Горизонтальная тяга в тренажере
-       option(value="tbar_row") Горизонтальная тяга Т-бар
-       option(value="incline_db") Жим гантелей под углом 45
-       option(value="bench") Жим лежа
-       option(value="leg_press") Жим ногами
-       option(value="wrist_cable_l") Кисть на блоке левая
-       option(value="wrist_cable_r") Кисть на блоке правая
-       option(value="wrist_db_l") Кисть с гантелью левая рука
-       option(value="wrist_db_r") Кисть с гантелью правая рука
-       option(value="lat_raise_db") Махи с гантелями на плечи
-       option(value="hammer") Молотки с гантелями
-       option(value="pullup") Подтягивания
-       option(value="abs") Пресс
-       option(value="leg_ext") Разгибания ног в тренажере
-       option(value="lat_raise_machine") Средние дельты в тренажере
-       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-       option(value="tri_pushdown") Трицепс с косичкой на блоке
+    summary Остальные настройки: профили, данные
     section.card
      div.sec-h
       div
        h2 Профили
-       p.note У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: Мой дневник.
+       p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
      div.plan-list
       div.plan-row(style="align-items:center")
        input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
@@ -488,6 +451,7 @@
       div.plan-row(style="align-items:center")
        input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
        button.btn.sm Открыть
+       button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
      div.row(style="margin-top:12px;align-items:flex-end")
       label.f.grow
        span Новый профиль
@@ -498,110 +462,6 @@
       button#pr-add.btn
        svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
        | Добавить
-    section#catalogue.card
-     div.sec-h
-      div
-       h2 Справочник упражнений
-       p.note Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.
-     div.plan-list
-      div.plan-row
-       span.n Бабочка
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Грудь, Передние дельты ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс бедра на тренажере лежа на животе
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Бицепс бедра
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс бедра сидя в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Бицепс бедра
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс со штангой стоя
-       span.sub(style="flex:2 1 220px") штанга · шаг 2.5 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Бицепс Bayesian curl
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Вертикальная тяга в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Широчайшие, Верх спины ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Горизонтальная тяга Т-бар
-       span.sub(style="flex:2 1 220px") штанга · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим гантелей под углом 45
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Грудь, Передние дельты ½, Трицепс ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим лежа
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Грудь, Трицепс ½, Передние дельты ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Жим ногами
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Квадрицепс, Ягодицы ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть на блоке левая
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть на блоке правая
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть с гантелью левая рука
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Кисть с гантелью правая рука
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Предплечья
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Молотки с гантелями
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Бицепс, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Подтягивания
-       span.sub(style="flex:2 1 220px") без снаряда · базовое, шаг 2.5 кг · Широчайшие, Верх спины ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Разгибания ног в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Квадрицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Средние дельты в тренажере
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Средние дельты
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Трицепс из за головы на блоке с косичкой
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n Трицепс с косичкой на блоке
-       span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Горизонтальная тяга в тренажере
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Махи с гантелями на плечи
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Средние дельты
-       button.btn.ghost.sm Изменить
-      div.plan-row
-       span.n
-        | Пресс
-        span.muted " · не в программе"
-       span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Пресс
-       button.btn.ghost.sm Изменить
     section.card
      div.sec-h
       div
@@ -616,7 +476,7 @@
 
 === 2. раскрыть остальные настройки
 экран: правки к шагу 1
-@@ 351 -1 +1
+@@ 355 -1 +1
 -  details#setup-more.morebox
 +  details#setup-more.morebox(open="")
 
@@ -626,12 +486,16 @@
 -     option(value="p2") Второй профиль
 +     option(value="p2") Гость
 поля: правки к шагу 2
-@@ 18 -1 +1
+@@ 17 -1 +1
 - pr-n-p2=Второй профиль
 + pr-n-p2=Гость
 сообщение: "Имя сохранено"
 записи:
   + config/profiles {"list":[{"id":"me","n":"Мой дневник"},{"id":"p2","n":"Гость"}]}
+экран: правки к шагу 2
+@@ 369 -1 +1
+-      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
++      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Гость") Удалить
 
 === 4. новый профиль без имени
 сообщение: "Назови профиль"
@@ -719,7 +583,7 @@
 + kw-work-tri_pushdown=
 + kw-workR-tri_pushdown=
 + kw-max-tri_pushdown=
-@@ 19 -0 +1
+@@ 18 -0 +1
 + pr-n-pmhvtwwaw=Гость
 сообщение: "Дневник: Гость"
 записи:
@@ -728,12 +592,12 @@
 черновик:
   + td-profile pmhvtwwaw
 экран: правки к шагу 4
-@@ 273 -0 +1
+@@ 277 -0 +1
 +    p.sub В программе пока нет упражнений.
-@@ 274 -1 +1
+@@ 278 -1 +1
 -     summary.sub(style="cursor:pointer") Уже в журнале: 23 — веса берутся из него
 +     summary.sub(style="cursor:pointer") Остальные упражнения: 23
-@@ 277 -4 +5
+@@ 281 -4 +5
 -       div.kw-n
 -        | Жим лежа
 -        span.tag(style="margin-left:6px") базовое
@@ -743,7 +607,7 @@
 +       input#kw-workR-pec_fly.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бабочка")
 +       input#kw-max-pec_fly.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бабочка")
 +       div#kw-out-pec_fly.kw-out.sub вес подберёшь на первой тренировке
-@@ 282 -2 +5
+@@ 286 -2 +5
 -       div.kw-n Вертикальная тяга в тренажере
 -       div.kw-log.sub Есть в журнале: 55 кг × 12, 10 ноя — веса берутся из него.
 +       div.kw-n Бицепс бедра на тренажере лежа на животе
@@ -751,13 +615,13 @@
 +       input#kw-workR-leg_curl_lying.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс бедра на тренажере лежа на животе")
 +       input#kw-max-leg_curl_lying.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс бедра на тренажере лежа на животе")
 +       div#kw-out-leg_curl_lying.kw-out.sub вес подберёшь на первой тренировке
-@@ 286 -1 +4
+@@ 290 -1 +4
 -       div.kw-log.sub Есть в журнале: 37.5 кг × 11, 10 ноя — веса берутся из него.
 +       input#kw-work-leg_curl_seated.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Бицепс бедра сидя в тренажере")
 +       input#kw-workR-leg_curl_seated.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс бедра сидя в тренажере")
 +       input#kw-max-leg_curl_seated.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс бедра сидя в тренажере")
 +       div#kw-out-leg_curl_seated.kw-out.sub вес подберёшь на первой тренировке
-@@ 288 -2 +5
+@@ 292 -2 +5
 -       div.kw-n Средние дельты в тренажере
 -       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 10 ноя — веса берутся из него.
 +       div.kw-n Бицепс со штангой стоя
@@ -765,7 +629,7 @@
 +       input#kw-workR-barbell_curl.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс со штангой стоя")
 +       input#kw-max-barbell_curl.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс со штангой стоя")
 +       div#kw-out-barbell_curl.kw-out.sub вес подберёшь на первой тренировке
-@@ 291 -2 +5
+@@ 295 -2 +5
 -       div.kw-n Трицепс из за головы на блоке с косичкой
 -       div.kw-log.sub Есть в журнале: 20 кг × 9, 10 ноя — веса берутся из него.
 +       div.kw-n Бицепс Bayesian curl
@@ -773,7 +637,7 @@
 +       input#kw-workR-bayesian_curl.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс Bayesian curl")
 +       input#kw-max-bayesian_curl.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс Bayesian curl")
 +       div#kw-out-bayesian_curl.kw-out.sub вес подберёшь на первой тренировке
-@@ 294 -2 +5
+@@ 298 -2 +5
 -       div.kw-n Молотки с гантелями
 -       div.kw-log.sub Есть в журнале: 16 кг × 10, 10 ноя — веса берутся из него.
 +       div.kw-n Вертикальная тяга в тренажере
@@ -781,7 +645,7 @@
 +       input#kw-workR-lat_pulldown.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Вертикальная тяга в тренажере")
 +       input#kw-max-lat_pulldown.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Вертикальная тяга в тренажере")
 +       div#kw-out-lat_pulldown.kw-out.sub вес подберёшь на первой тренировке
-@@ 297 -2 +5
+@@ 301 -2 +5
 -       div.kw-n Разгибания ног в тренажере
 -       div.kw-log.sub Есть в журнале: 50 кг × 12, 7 ноя — веса берутся из него.
 +       div.kw-n Горизонтальная тяга в тренажере
@@ -789,7 +653,7 @@
 +       input#kw-workR-row_machine.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Горизонтальная тяга в тренажере")
 +       input#kw-max-row_machine.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Горизонтальная тяга в тренажере")
 +       div#kw-out-row_machine.kw-out.sub вес подберёшь на первой тренировке
-@@ 300 -0 +12
+@@ 304 -0 +12
 +       div.kw-n Горизонтальная тяга Т-бар
 +       input#kw-work-tbar_row.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Горизонтальная тяга Т-бар")
 +       input#kw-workR-tbar_row.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Горизонтальная тяга Т-бар")
@@ -802,7 +666,7 @@
 +       input#kw-max-incline_db.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Жим гантелей под углом 45")
 +       div#kw-out-incline_db.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 301 -0 +8
+@@ 305 -0 +8
 +        | Жим лежа
 +        span.tag(style="margin-left:6px") базовое
 +       input#kw-work-bench.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим лежа")
@@ -811,13 +675,13 @@
 +       div#kw-out-bench.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
 +       div.kw-n
-@@ 303 -1 +4
+@@ 307 -1 +4
 -       div.kw-log.sub Есть в журнале: 195 кг × 3, 5 ноя — веса берутся из него.
 +       input#kw-work-leg_press.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим ногами")
 +       input#kw-workR-leg_press.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Жим ногами")
 +       input#kw-max-leg_press.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Жим ногами")
 +       div#kw-out-leg_press.kw-out.sub вес подберёшь на первой тренировке
-@@ 305 -2 +5
+@@ 309 -2 +5
 -       div.kw-n Жим гантелей под углом 45
 -       div.kw-log.sub Есть в журнале: 24 кг × 9, 5 ноя — веса берутся из него.
 +       div.kw-n Кисть на блоке левая
@@ -825,7 +689,7 @@
 +       input#kw-workR-wrist_cable_l.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Кисть на блоке левая")
 +       input#kw-max-wrist_cable_l.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Кисть на блоке левая")
 +       div#kw-out-wrist_cable_l.kw-out.sub вес подберёшь на первой тренировке
-@@ 308 -2 +5
+@@ 312 -2 +5
 -       div.kw-n Горизонтальная тяга Т-бар
 -       div.kw-log.sub Есть в журнале: 30 кг × 11, 5 ноя — веса берутся из него.
 +       div.kw-n Кисть на блоке правая
@@ -833,7 +697,7 @@
 +       input#kw-workR-wrist_cable_r.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Кисть на блоке правая")
 +       input#kw-max-wrist_cable_r.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Кисть на блоке правая")
 +       div#kw-out-wrist_cable_r.kw-out.sub вес подберёшь на первой тренировке
-@@ 311 -2 +5
+@@ 315 -2 +5
 -       div.kw-n Бицепс со штангой стоя
 -       div.kw-log.sub Есть в журнале: 30 кг, 5 ноя — веса берутся из него.
 +       div.kw-n Кисть с гантелью левая рука
@@ -841,7 +705,7 @@
 +       input#kw-workR-wrist_db_l.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Кисть с гантелью левая рука")
 +       input#kw-max-wrist_db_l.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Кисть с гантелью левая рука")
 +       div#kw-out-wrist_db_l.kw-out.sub вес подберёшь на первой тренировке
-@@ 314 -2 +5
+@@ 318 -2 +5
 -       div.kw-n Кисть на блоке правая
 -       div.kw-log.sub Есть в журнале: 15 кг × 9, 5 ноя — веса берутся из него.
 +       div.kw-n Кисть с гантелью правая рука
@@ -849,7 +713,7 @@
 +       input#kw-workR-wrist_db_r.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Кисть с гантелью правая рука")
 +       input#kw-max-wrist_db_r.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Кисть с гантелью правая рука")
 +       div#kw-out-wrist_db_r.kw-out.sub вес подберёшь на первой тренировке
-@@ 317 -2 +5
+@@ 321 -2 +5
 -       div.kw-n Кисть на блоке левая
 -       div.kw-log.sub Есть в журнале: 12.5 кг × 14, 5 ноя — веса берутся из него.
 +       div.kw-n Махи с гантелями на плечи
@@ -857,20 +721,20 @@
 +       input#kw-workR-lat_raise_db.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Махи с гантелями на плечи")
 +       input#kw-max-lat_raise_db.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Махи с гантелями на плечи")
 +       div#kw-out-lat_raise_db.kw-out.sub вес подберёшь на первой тренировке
-@@ 320 -0 +6
+@@ 324 -0 +6
 +       div.kw-n Молотки с гантелями
 +       input#kw-work-hammer.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Молотки с гантелями")
 +       input#kw-workR-hammer.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Молотки с гантелями")
 +       input#kw-max-hammer.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Молотки с гантелями")
 +       div#kw-out-hammer.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 323 -1 +4
+@@ 327 -1 +4
 -       div.kw-log.sub Есть в журнале: 92.5 кг × 4, 7 ноя — веса берутся из него.
 +       input#kw-work-pullup.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Подтягивания")
 +       input#kw-workR-pullup.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Подтягивания")
 +       input#kw-max-pullup.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Подтягивания")
 +       div#kw-out-pullup.kw-out.sub вес подберёшь на первой тренировке
-@@ 325 -2 +5
+@@ 329 -2 +5
 -       div.kw-n Бабочка
 -       div.kw-log.sub Есть в журнале: 45 кг × 14, 7 ноя — веса берутся из него.
 +       div.kw-n Пресс
@@ -878,7 +742,7 @@
 +       input#kw-workR-abs.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Пресс")
 +       input#kw-max-abs.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Пресс")
 +       div#kw-out-abs.kw-out.sub вес подберёшь на первой тренировке
-@@ 328 -2 +5
+@@ 332 -2 +5
 -       div.kw-n Бицепс бедра на тренажере лежа на животе
 -       div.kw-log.sub Есть в журнале: 32.5 кг × 8, 7 ноя — веса берутся из него.
 +       div.kw-n Разгибания ног в тренажере
@@ -886,7 +750,7 @@
 +       input#kw-workR-leg_ext.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Разгибания ног в тренажере")
 +       input#kw-max-leg_ext.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Разгибания ног в тренажере")
 +       div#kw-out-leg_ext.kw-out.sub вес подберёшь на первой тренировке
-@@ 331 -2 +5
+@@ 335 -2 +5
 -       div.kw-n Трицепс с косичкой на блоке
 -       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 7 ноя — веса берутся из него.
 +       div.kw-n Средние дельты в тренажере
@@ -894,7 +758,7 @@
 +       input#kw-workR-lat_raise_machine.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Средние дельты в тренажере")
 +       input#kw-max-lat_raise_machine.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Средние дельты в тренажере")
 +       div#kw-out-lat_raise_machine.kw-out.sub вес подберёшь на первой тренировке
-@@ 334 -2 +5
+@@ 338 -2 +5
 -       div.kw-n Бицепс Bayesian curl
 -       div.kw-log.sub Есть в журнале: 10 кг × 16, 7 ноя — веса берутся из него.
 +       div.kw-n Трицепс из за головы на блоке с косичкой
@@ -902,192 +766,21 @@
 +       input#kw-workR-tri_overhead.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Трицепс из за головы на блоке с косичкой")
 +       input#kw-max-tri_overhead.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Трицепс из за головы на блоке с косичкой")
 +       div#kw-out-tri_overhead.kw-out.sub вес подберёшь на первой тренировке
-@@ 337 -14 +5
+@@ 341 -14 +5
 +       div.kw-n Трицепс с косичкой на блоке
 +       input#kw-work-tri_pushdown.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Трицепс с косичкой на блоке")
 +       input#kw-workR-tri_pushdown.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Трицепс с косичкой на блоке")
 +       input#kw-max-tri_pushdown.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Трицепс с косичкой на блоке")
 +       div#kw-out-tri_pushdown.kw-out.sub вес подберёшь на первой тренировке
-@@ 397 -1 +1
--      p.note У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: Мой дневник.
-+      p.note У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: Гость.
-@@ 401 -1 +1
+@@ 365 -1 +2
 -      span.tag.accent открыт
 +      button.btn.sm Открыть
-@@ 405 -0 +3
++      button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
+@@ 370 -0 +3
 +     div.plan-row(style="align-items:center")
 +      input#pr-n-pmhvtwwaw(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +      span.tag.accent открыт
-@@ 422 -1 +3
--      span.n Бабочка
-+      span.n
-+       | Бабочка
-+       span.muted " · не в программе"
-@@ 425 -0 +1
-+      button#ex-del-pec_fly.btn.ghost.sm(aria-label="Убрать из справочника: Бабочка") Убрать
-@@ 426 -1 +3
--      span.n Бицепс бедра на тренажере лежа на животе
-+      span.n
-+       | Бицепс бедра на тренажере лежа на животе
-+       span.muted " · не в программе"
-@@ 429 -0 +1
-+      button#ex-del-leg_curl_lying.btn.ghost.sm(aria-label="Убрать из справочника: Бицепс бедра на тренажере лежа на животе") Убрать
-@@ 430 -1 +3
--      span.n Бицепс бедра сидя в тренажере
-+      span.n
-+       | Бицепс бедра сидя в тренажере
-+       span.muted " · не в программе"
-@@ 433 -0 +1
-+      button#ex-del-leg_curl_seated.btn.ghost.sm(aria-label="Убрать из справочника: Бицепс бедра сидя в тренажере") Убрать
-@@ 434 -1 +3
--      span.n Бицепс со штангой стоя
-+      span.n
-+       | Бицепс со штангой стоя
-+       span.muted " · не в программе"
-@@ 437 -0 +1
-+      button#ex-del-barbell_curl.btn.ghost.sm(aria-label="Убрать из справочника: Бицепс со штангой стоя") Убрать
-@@ 438 -1 +3
--      span.n Бицепс Bayesian curl
-+      span.n
-+       | Бицепс Bayesian curl
-+       span.muted " · не в программе"
-@@ 441 -0 +1
-+      button#ex-del-bayesian_curl.btn.ghost.sm(aria-label="Убрать из справочника: Бицепс Bayesian curl") Убрать
-@@ 442 -1 +3
--      span.n Вертикальная тяга в тренажере
-+      span.n
-+       | Вертикальная тяга в тренажере
-+       span.muted " · не в программе"
-@@ 445 -0 +1
-+      button#ex-del-lat_pulldown.btn.ghost.sm(aria-label="Убрать из справочника: Вертикальная тяга в тренажере") Убрать
-@@ 446 -1 +10
--      span.n Горизонтальная тяга Т-бар
-+      span.n
-+       | Горизонтальная тяга в тренажере
-+       span.muted " · не в программе"
-+      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-+      button.btn.ghost.sm Изменить
-+      button#ex-del-row_machine.btn.ghost.sm(aria-label="Убрать из справочника: Горизонтальная тяга в тренажере") Убрать
-+     div.plan-row
-+      span.n
-+       | Горизонтальная тяга Т-бар
-+       span.muted " · не в программе"
-@@ 449 -0 +1
-+      button#ex-del-tbar_row.btn.ghost.sm(aria-label="Убрать из справочника: Горизонтальная тяга Т-бар") Убрать
-@@ 450 -1 +3
--      span.n Жим гантелей под углом 45
-+      span.n
-+       | Жим гантелей под углом 45
-+       span.muted " · не в программе"
-@@ 453 -0 +1
-+      button#ex-del-incline_db.btn.ghost.sm(aria-label="Убрать из справочника: Жим гантелей под углом 45") Убрать
-@@ 454 -1 +3
--      span.n Жим лежа
-+      span.n
-+       | Жим лежа
-+       span.muted " · не в программе"
-@@ 457 -0 +1
-+      button#ex-del-bench.btn.ghost.sm(aria-label="Убрать из справочника: Жим лежа") Убрать
-@@ 458 -1 +3
--      span.n Жим ногами
-+      span.n
-+       | Жим ногами
-+       span.muted " · не в программе"
-@@ 461 -0 +1
-+      button#ex-del-leg_press.btn.ghost.sm(aria-label="Убрать из справочника: Жим ногами") Убрать
-@@ 462 -1 +3
--      span.n Кисть на блоке левая
-+      span.n
-+       | Кисть на блоке левая
-+       span.muted " · не в программе"
-@@ 465 -0 +1
-+      button#ex-del-wrist_cable_l.btn.ghost.sm(aria-label="Убрать из справочника: Кисть на блоке левая") Убрать
-@@ 466 -1 +3
--      span.n Кисть на блоке правая
-+      span.n
-+       | Кисть на блоке правая
-+       span.muted " · не в программе"
-@@ 469 -0 +1
-+      button#ex-del-wrist_cable_r.btn.ghost.sm(aria-label="Убрать из справочника: Кисть на блоке правая") Убрать
-@@ 470 -1 +3
--      span.n Кисть с гантелью левая рука
-+      span.n
-+       | Кисть с гантелью левая рука
-+       span.muted " · не в программе"
-@@ 473 -0 +1
-+      button#ex-del-wrist_db_l.btn.ghost.sm(aria-label="Убрать из справочника: Кисть с гантелью левая рука") Убрать
-@@ 474 -1 +3
--      span.n Кисть с гантелью правая рука
-+      span.n
-+       | Кисть с гантелью правая рука
-+       span.muted " · не в программе"
-@@ 477 -0 +1
-+      button#ex-del-wrist_db_r.btn.ghost.sm(aria-label="Убрать из справочника: Кисть с гантелью правая рука") Убрать
-@@ 478 -1 +10
--      span.n Молотки с гантелями
-+      span.n
-+       | Махи с гантелями на плечи
-+       span.muted " · не в программе"
-+      span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Средние дельты
-+      button.btn.ghost.sm Изменить
-+      button#ex-del-lat_raise_db.btn.ghost.sm(aria-label="Убрать из справочника: Махи с гантелями на плечи") Убрать
-+     div.plan-row
-+      span.n
-+       | Молотки с гантелями
-+       span.muted " · не в программе"
-@@ 481 -0 +1
-+      button#ex-del-hammer.btn.ghost.sm(aria-label="Убрать из справочника: Молотки с гантелями") Убрать
-@@ 482 -1 +3
--      span.n Подтягивания
-+      span.n
-+       | Подтягивания
-+       span.muted " · не в программе"
-@@ 485 -0 +1
-+      button#ex-del-pullup.btn.ghost.sm(aria-label="Убрать из справочника: Подтягивания") Убрать
-@@ 486 -2 +4
--      span.n Разгибания ног в тренажере
--      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Квадрицепс
-+      span.n
-+       | Пресс
-+       span.muted " · не в программе"
-+      span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Пресс
-@@ 489 -0 +1
-+      button#ex-del-abs.btn.ghost.sm(aria-label="Убрать из справочника: Пресс") Убрать
-@@ 490 -2 +4
--      span.n Средние дельты в тренажере
--      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Средние дельты
-+      span.n
-+       | Разгибания ног в тренажере
-+       span.muted " · не в программе"
-+      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Квадрицепс
-@@ 493 -0 +1
-+      button#ex-del-leg_ext.btn.ghost.sm(aria-label="Убрать из справочника: Разгибания ног в тренажере") Убрать
-@@ 494 -8 +0
-@@ 503 -1 +1
--       | Горизонтальная тяга в тренажере
-+       | Средние дельты в тренажере
-@@ 505 -1 +1
--      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Верх спины, Широчайшие ½, Задние дельты ½, Бицепс ½, Предплечья ½
-+      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Средние дельты
-@@ 507 -0 +1
-+      button#ex-del-lat_raise_machine.btn.ghost.sm(aria-label="Убрать из справочника: Средние дельты в тренажере") Убрать
-@@ 509 -1 +1
--       | Махи с гантелями на плечи
-+       | Трицепс из за головы на блоке с косичкой
-@@ 511 -1 +1
--      span.sub(style="flex:2 1 220px") гантель · шаг 2 кг · Средние дельты
-+      span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-@@ 513 -0 +1
-+      button#ex-del-tri_overhead.btn.ghost.sm(aria-label="Убрать из справочника: Трицепс из за головы на блоке с косичкой") Убрать
-@@ 515 -1 +1
--       | Пресс
-+       | Трицепс с косичкой на блоке
-@@ 517 -1 +1
--      span.sub(style="flex:2 1 220px") без снаряда · шаг 2.5 кг · Пресс
-+      span.sub(style="flex:2 1 220px") блок · шаг 2.5 кг · Трицепс
-@@ 519 -0 +1
-+      button#ex-del-tri_pushdown.btn.ghost.sm(aria-label="Убрать из справочника: Трицепс с косичкой на блоке") Убрать
-@@ 523 -1 +1
+@@ 384 -1 +1
 -      p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
 +      p.note Записей в дневнике: 0. Они хранятся на этом устройстве и никуда не отправляются.
 
@@ -1163,402 +856,28 @@
 сообщение: "Дневник: Мой дневник"
 черновик:
   + td-profile me
-экран: правки к шагу 2
-@@ 405 -0 +3
+экран: правки к шагу 3
+@@ 370 -0 +4
 +     div.plan-row(style="align-items:center")
 +      input#pr-n-pmhvtwwaw(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +      button.btn.sm Открыть
++      button#pr-del-pmhvtwwaw.btn.ghost.sm.danger(aria-label="Удалить профиль: Гость") Удалить
 
 === 9. справочник: изменить
-поля: правки к шагу 8
-@@ 22 -0 +22
-+ xf-leg_curl_seated-n=Бицепс бедра сидя в тренажере
-+ xf-leg_curl_seated-mode=dp
-+ xf-leg_curl_seated-pat=iso
-+ xf-leg_curl_seated-gear=
-+ xf-leg_curl_seated-lo=8
-+ xf-leg_curl_seated-hi=12
-+ xf-leg_curl_seated-uni=false
-+ xf-leg_curl_seated-m-chest=0
-+ xf-leg_curl_seated-m-lats=0
-+ xf-leg_curl_seated-m-upper_back=0
-+ xf-leg_curl_seated-m-delt_front=0
-+ xf-leg_curl_seated-m-delt_mid=0
-+ xf-leg_curl_seated-m-delt_rear=0
-+ xf-leg_curl_seated-m-biceps=0
-+ xf-leg_curl_seated-m-triceps=0
-+ xf-leg_curl_seated-m-forearms=0
-+ xf-leg_curl_seated-m-abs=0
-+ xf-leg_curl_seated-m-erectors=0
-+ xf-leg_curl_seated-m-quads=0
-+ xf-leg_curl_seated-m-hams=1
-+ xf-leg_curl_seated-m-glutes=0
-+ xf-leg_curl_seated-m-calves=0
+пропущен: кнопки шага на этих записях нет
 сообщение: ""
-экран: правки к шагу 8
-@@ 432 -4 +135
--     div.plan-row
--      span.n Бицепс бедра сидя в тренажере
--      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Бицепс бедра
--      button.btn.ghost.sm Изменить
-+     div.card(style="margin:8px 0")
-+      div.stack(style="gap:12px")
-+       div.form-grid
-+        label.f
-+         span Название
-+         input#xf-leg_curl_seated-n(type="text")
-+        label.f
-+         span Прогрессия
-+         select#xf-leg_curl_seated-mode
-+          option(value="dp" selected="") Двойная прогрессия
-+          option(value="cycle") Волна от максимума
-+        label.f
-+         span Тип движения
-+         select#xf-leg_curl_seated-pat
-+          option(value="h_push") Горизонтальный жим
-+          option(value="v_push") Вертикальный жим
-+          option(value="h_pull") Горизонтальная тяга
-+          option(value="v_pull") Вертикальная тяга
-+          option(value="knee") Присед и жим ногами
-+          option(value="hinge") Тяга с наклоном
-+          option(value="iso" selected="") Изолирующие
-+        label.f
-+         span Снаряд (шаг веса — от него)
-+         select#xf-leg_curl_seated-gear
-+          option(value="" selected="") по названию
-+          option(value="machine") Тренажёр · шаг 2.5 кг
-+          option(value="cable") Блок · шаг 2.5 кг
-+          option(value="barbell") Штанга · шаг 2.5 кг
-+          option(value="dumbbell") Гантель · шаг 2 кг
-+          option(value="none") без снаряда · шаг 2.5 кг
-+        label.f
-+         span Диапазон повторов по умолчанию
-+         div.row
-+          input#xf-leg_curl_seated-lo.num.sm(type="text" inputmode="numeric" aria-label="Нижняя граница")
-+          | –
-+          input#xf-leg_curl_seated-hi.num.sm(type="text" inputmode="numeric" aria-label="Верхняя граница")
-+       label.row(style="font-size:13px")
-+        input#xf-leg_curl_seated-uni(type="checkbox")
-+        | Правая и левая сторона записаны отдельными упражнениями (каждое считается за половину подхода)
-+       div
-+        div.eyebrow(style="margin-bottom:6px") Какие мышцы работают
-+        div.mgrid
-+         label
-+          | Грудь
-+          select#xf-leg_curl_seated-m-chest
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Широчайшие
-+          select#xf-leg_curl_seated-m-lats
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Верх спины
-+          select#xf-leg_curl_seated-m-upper_back
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Передние дельты
-+          select#xf-leg_curl_seated-m-delt_front
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Средние дельты
-+          select#xf-leg_curl_seated-m-delt_mid
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Задние дельты
-+          select#xf-leg_curl_seated-m-delt_rear
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Бицепс
-+          select#xf-leg_curl_seated-m-biceps
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Трицепс
-+          select#xf-leg_curl_seated-m-triceps
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Предплечья
-+          select#xf-leg_curl_seated-m-forearms
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Пресс
-+          select#xf-leg_curl_seated-m-abs
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Разгибатели спины
-+          select#xf-leg_curl_seated-m-erectors
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Квадрицепс
-+          select#xf-leg_curl_seated-m-quads
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Бицепс бедра
-+          select#xf-leg_curl_seated-m-hams
-+           option(value="0") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1" selected="") основная · 1
-+         label
-+          | Ягодицы
-+          select#xf-leg_curl_seated-m-glutes
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Икры
-+          select#xf-leg_curl_seated-m-calves
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+       div.row
-+        button.btn.primary Сохранить упражнение
-+        button.btn Отмена
 
 === 10. справочник: без названия
-поля: правки к шагу 9
-@@ 22 -1 +1
-- xf-leg_curl_seated-n=Бицепс бедра сидя в тренажере
-+ xf-leg_curl_seated-n=
-сообщение: "Назови упражнение"
+пропущен: кнопки шага на этих записях нет
 
 === 11. справочник: сохранить
-поля: как в шаге 8
-сообщение: "Упражнение сохранено"
-записи:
-  + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Новое имя","pat":"h_pull","m":{"chest":1,"hams":1},"gear":"cable","mode":"cycle","lo":6,"hi":10,"uni":true},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}}}
-экран: правки к шагу 9
-@@ 31 -4 +0
--        | Бицепс бедра сидя в тренажере
--        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс бедра сидя в тренажере")
--         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
--       span.chip
-@@ 67 -0 +1
-+        option(value="leg_curl_seated") Новое имя (блок)
-@@ 89 -0 +4
-+        | Новое имя
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Новое имя")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-@@ 105 -1 +0
--        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-@@ 145 -1 +0
--        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-@@ 155 -0 +1
-+        option(value="leg_curl_seated") Новое имя (блок)
-@@ 199 -1 +0
--        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-@@ 206 -0 +1
-+        option(value="leg_curl_seated") Новое имя (блок)
-@@ 285 -1 +3
--       div.kw-n Бицепс бедра сидя в тренажере
-+       div.kw-n
-+        | Новое имя
-+        span.tag(style="margin-left:6px") базовое
-@@ 372 -1 +0
--      option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-@@ 387 -0 +1
-+      option(value="leg_curl_seated") Новое имя
-@@ 432 -135 +0
-@@ 614 -0 +4
-+      button.btn.ghost.sm Изменить
-+     div.plan-row
-+      span.n Новое имя
-+      span.sub(style="flex:2 1 220px") блок · базовое, шаг 2.5 кг · Грудь, Бицепс бедра
+пропущен: кнопки шага на этих записях нет
 
 === 12. справочник: открыть другое
-поля: правки к шагу 11
-@@ 22 -0 +22
-+ xf-lat_pulldown-n=Вертикальная тяга в тренажере
-+ xf-lat_pulldown-mode=dp
-+ xf-lat_pulldown-pat=v_pull
-+ xf-lat_pulldown-gear=
-+ xf-lat_pulldown-lo=8
-+ xf-lat_pulldown-hi=12
-+ xf-lat_pulldown-uni=false
-+ xf-lat_pulldown-m-chest=0
-+ xf-lat_pulldown-m-lats=1
-+ xf-lat_pulldown-m-upper_back=0.5
-+ xf-lat_pulldown-m-delt_front=0
-+ xf-lat_pulldown-m-delt_mid=0
-+ xf-lat_pulldown-m-delt_rear=0
-+ xf-lat_pulldown-m-biceps=0.5
-+ xf-lat_pulldown-m-triceps=0
-+ xf-lat_pulldown-m-forearms=0.5
-+ xf-lat_pulldown-m-abs=0
-+ xf-lat_pulldown-m-erectors=0
-+ xf-lat_pulldown-m-quads=0
-+ xf-lat_pulldown-m-hams=0
-+ xf-lat_pulldown-m-glutes=0
-+ xf-lat_pulldown-m-calves=0
-сообщение: ""
-экран: правки к шагу 11
-@@ 442 -4 +135
--     div.plan-row
--      span.n Вертикальная тяга в тренажере
--      span.sub(style="flex:2 1 220px") тренажёр · шаг 2.5 кг · Широчайшие, Верх спины ½, Бицепс ½, Предплечья ½
--      button.btn.ghost.sm Изменить
-+     div.card(style="margin:8px 0")
-+      div.stack(style="gap:12px")
-+       div.form-grid
-+        label.f
-+         span Название
-+         input#xf-lat_pulldown-n(type="text")
-+        label.f
-+         span Прогрессия
-+         select#xf-lat_pulldown-mode
-+          option(value="dp" selected="") Двойная прогрессия
-+          option(value="cycle") Волна от максимума
-+        label.f
-+         span Тип движения
-+         select#xf-lat_pulldown-pat
-+          option(value="h_push") Горизонтальный жим
-+          option(value="v_push") Вертикальный жим
-+          option(value="h_pull") Горизонтальная тяга
-+          option(value="v_pull" selected="") Вертикальная тяга
-+          option(value="knee") Присед и жим ногами
-+          option(value="hinge") Тяга с наклоном
-+          option(value="iso") Изолирующие
-+        label.f
-+         span Снаряд (шаг веса — от него)
-+         select#xf-lat_pulldown-gear
-+          option(value="" selected="") по названию
-+          option(value="machine") Тренажёр · шаг 2.5 кг
-+          option(value="cable") Блок · шаг 2.5 кг
-+          option(value="barbell") Штанга · шаг 2.5 кг
-+          option(value="dumbbell") Гантель · шаг 2 кг
-+          option(value="none") без снаряда · шаг 2.5 кг
-+        label.f
-+         span Диапазон повторов по умолчанию
-+         div.row
-+          input#xf-lat_pulldown-lo.num.sm(type="text" inputmode="numeric" aria-label="Нижняя граница")
-+          | –
-+          input#xf-lat_pulldown-hi.num.sm(type="text" inputmode="numeric" aria-label="Верхняя граница")
-+       label.row(style="font-size:13px")
-+        input#xf-lat_pulldown-uni(type="checkbox")
-+        | Правая и левая сторона записаны отдельными упражнениями (каждое считается за половину подхода)
-+       div
-+        div.eyebrow(style="margin-bottom:6px") Какие мышцы работают
-+        div.mgrid
-+         label
-+          | Грудь
-+          select#xf-lat_pulldown-m-chest
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Широчайшие
-+          select#xf-lat_pulldown-m-lats
-+           option(value="0") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1" selected="") основная · 1
-+         label
-+          | Верх спины
-+          select#xf-lat_pulldown-m-upper_back
-+           option(value="0") нет
-+           option(value="0.5" selected="") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Передние дельты
-+          select#xf-lat_pulldown-m-delt_front
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Средние дельты
-+          select#xf-lat_pulldown-m-delt_mid
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Задние дельты
-+          select#xf-lat_pulldown-m-delt_rear
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Бицепс
-+          select#xf-lat_pulldown-m-biceps
-+           option(value="0") нет
-+           option(value="0.5" selected="") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Трицепс
-+          select#xf-lat_pulldown-m-triceps
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Предплечья
-+          select#xf-lat_pulldown-m-forearms
-+           option(value="0") нет
-+           option(value="0.5" selected="") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Пресс
-+          select#xf-lat_pulldown-m-abs
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Разгибатели спины
-+          select#xf-lat_pulldown-m-erectors
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Квадрицепс
-+          select#xf-lat_pulldown-m-quads
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Бицепс бедра
-+          select#xf-lat_pulldown-m-hams
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Ягодицы
-+          select#xf-lat_pulldown-m-glutes
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+         label
-+          | Икры
-+          select#xf-lat_pulldown-m-calves
-+           option(value="0" selected="") нет
-+           option(value="0.5") помогает · 0.5
-+           option(value="1") основная · 1
-+       div.row
-+        button.btn.primary Сохранить упражнение
-+        button.btn Отмена
+пропущен: кнопки шага на этих записях нет
 
 === 13. справочник: отмена
-поля: как в шаге 8
-экран: как в шаге 11
+пропущен: кнопки шага на этих записях нет
 
 === 14. данные: скачать таблицу
 пропущен: кнопки шага на этих записях нет
@@ -1567,17 +886,17 @@
 пропущен: кнопки шага на этих записях нет
 
 === 16. данные: резервная копия
-файл: "{\"filename\":\"dnevnik-backup-2025-11-12.json\",\"text\":\"{\\n \\\"format\\\": \\\"training-diary-backup\\\",\\n \\\"version\\\": 1,\\n \\\"exportedAt\\\": \\\"2025-11-12T10:00:16.000Z\\\",\\n \\\"profiles\\\": [\\n  {\\n   \\\"id\\\": \\\"me\\\",\\n   \\\"name\\\": \\\"Мой дневник\\\",\\n   \\\"config\\\": {\\n    \\\"start\\\": \\\"2025-09-08\\\",\\n    \\\"zones\\\": {\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10,\\n     \\\"high\\\": 20\\n    },\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"sets\\\": 4,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     }\\n    },\\n    \\\"method\\\": \\\"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.\\\",\\n    \\\"ex\\\": {\\n     \\\"bench\\\": {\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"triceps\\\": 0.5,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1,\\n       \\\"glutes\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"round\\\": 1\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"hammer\\\": {\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра на тренажере лежа на животе\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"n\\\": \\\"Новое имя\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"hams\\\": 1\\n      },\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"lo\\\": 6,\\n      \\\"hi\\\": 10,\\n      \\\"uni\\\": true\\n     },\\n     \\\"abs\\\": {\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     }\\n    }\\n   },\\n   \\\"workouts\\\": [\\n    {\\n     \\\"id\\\": \\\"2025-09-08\\\",\\n     \\\"date\\\": \\\"2025-09-08\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"70x5 70x5 70x5 70x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x9 52.5x7 52.5x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x10 35x8 35x8 35x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x12 20x9 20x9 20x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x11 17.5x8 17.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x10 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-10\\\",\\n     \\\"date\\\": \\\"2025-09-10\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"155x5 155x5 155x5 155x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x9 22x8 22x7 22x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 45x7 45x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x10 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x10 27.5x9 27.5x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x13 12.5x12 12.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-12\\\",\\n     \\\"date\\\": \\\"2025-09-12\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"72.5x5 72.5x5 72.5x5 72.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x10 40x9 40x8 40x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x8 30x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x8 22.5x7 22.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x11 10x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"0x15 0x13 0x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x11 10x8\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-15\\\",\\n     \\\"date\\\": \\\"2025-09-15\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"75x4 75x4 75x4 75x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x10 50x8 50x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x10 35x9 35x7 32.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x12 20x12 20x9 17.5x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x10 17.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x11 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-19\\\",\\n     \\\"date\\\": \\\"2025-09-19\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"80x4 80x4 80x4 80x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x11 40x9 40x9 40x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x10 30x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x9 20x12 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x13 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"2.5x15 0x14 0x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-22\\\",\\n     \\\"date\\\": \\\"2025-09-22\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"80x3 80x3 80x3 80x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x11 52.5x9 50x9 50x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x9 35x9 32.5x11 32.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x13 20x10 20x10 20x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x10 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x13 14x11 14x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-24\\\",\\n     \\\"date\\\": \\\"2025-09-24\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x11 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"167.5x4 167.5x4 167.5x4 167.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"14x12w 22x10 22x10 20x10 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x10 45x9 42.5x10 42.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x11 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x11 27.5x9 25x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x13 12.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-26\\\",\\n     \\\"date\\\": \\\"2025-09-26\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"87.5x3 87.5x3 87.5x3 87.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x12 40x11 40x8 37.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x12 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 22.5x9 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x12 10x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"5x15 0x14 0x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-29\\\",\\n     \\\"date\\\": \\\"2025-09-29\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"72.5x5 72.5x5 72.5x5 72.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x10 50x11 50x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x? 35x? 32.5x? 32.5x?\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x8 20x12 20x9 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x11 17.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x13 14x12 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-01\\\",\\n     \\\"date\\\": \\\"2025-10-01\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x12 45x10 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"182.5x3 182.5x3 182.5x3 182.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x11 22x9 20x11 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 42.5x10 42.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x10 27.5x9 25x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x15 12.5x13 12.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-03\\\",\\n     \\\"date\\\": \\\"2025-10-03\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"80x5 80x5 80x5 80x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x10 40x10 40x10 37.5x11\\\",\\n       \\\"note\\\": \\\"сиденье на деление ниже\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x10 22.5x8 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x13 10x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"7.5x15 0x15 0x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x14 10x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x12 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-13\\\",\\n     \\\"date\\\": \\\"2025-10-13\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"80x4 80x4 80x4 80x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x11 52.5x10 50x11 50x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x11 35x10 32.5x12 32.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x8 20x12 20x11 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x11 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x12 14x10\\\"\\n      }\\n     ],\\n     \\\"note\\\": \\\"первая после недели без тренировок\\\"\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-15\\\",\\n     \\\"date\\\": \\\"2025-10-15\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x9 45x11 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"165x5 165x5 165x5 165x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x10 22x9 20x10 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x8 45x8 42.5x9 42.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x9 10x9 10x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x9 27.5x9 27.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x15 12.5x13 12.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-17\\\",\\n     \\\"date\\\": \\\"2025-10-17\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"87.5x4 87.5x4 87.5x4 87.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x10 40x11 40x10 37.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x8 22.5x7 22.5x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x12 45x10 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x15 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x10 10x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-20\\\",\\n     \\\"date\\\": \\\"2025-10-20\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"87.5x3 87.5x3 87.5x3 87.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x15w 52.5x12 52.5x10 50x12 50x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x12 35x11 35x10 32.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x9 20x13 20x12 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x12 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x14 14x14 14x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-22\\\",\\n     \\\"date\\\": \\\"2025-10-22\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x12 45x12 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"180x4 180x4 180x4 180x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x12 22x10 20x12 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x10 30x8 30x7 30x7\\\",\\n       \\\"note\\\": \\\"узкая рукоять\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x12 27.5x10 27.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x16 12.5x14 12.5x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x12 12.5x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-24\\\",\\n     \\\"date\\\": \\\"2025-10-24\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"95x3 95x3 95x3 95x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x11 40x12 40x11 37.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x9 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x- 22.5x- 20x- 20x-\\\",\\n       \\\"skip\\\": true\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x13 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x11 45x11 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x14 10x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x12 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-27\\\",\\n     \\\"date\\\": \\\"2025-10-27\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"80x5 80x5 80x5 80x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x10 52.5x11 52.5x10 50x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x10 35x11 35x10 35x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x8 20x12 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x13 17.5x12 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x8 16x8 14x12\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-29\\\",\\n     \\\"date\\\": \\\"2025-10-29\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x9 47.5x11 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"180x4 180x4 180x4 180x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"24x9 22x11 22x10 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x10 30x10 27.5x11 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x8 27.5x11 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"15x- 12.5x- 12.5x-\\\",\\n       \\\"skip\\\": true\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x- 12.5x- 12.5x-\\\",\\n       \\\"skip\\\": true\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-31\\\",\\n     \\\"date\\\": \\\"2025-10-31\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"85x5 85x5 85x5 85x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x12 42.5x10 40x11 37.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x9 20x12 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x7 10x? 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x12 45x12 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12x10 10x15 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x13 10x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-03\\\",\\n     \\\"date\\\": \\\"2025-11-03\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"87.5x4 87.5x4 87.5x4 87.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x11 52.5x11 52.5x11 50x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x11 35x12 35x11 35x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x10 20x12 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x9 17.5x13 17.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x9 16x7 14x13\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-05\\\",\\n     \\\"date\\\": \\\"2025-11-05\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x10 47.5x12 45x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"195x3 195x3 195x3 195x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"24x9 22x12 22x? 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x8 27.5x12 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x? 27.5x? 27.5x?\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"15x9 12.5x15 12.5x15\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x13 12.5x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-07\\\",\\n     \\\"date\\\": \\\"2025-11-07\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"92.5x4 92.5x4 92.5x4 92.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x14 42.5x10 40x12 40x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 22.5x8 22.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x15 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x12 47.5x12 45x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12x10 10x16 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x12 10x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-10\\\",\\n     \\\"date\\\": \\\"2025-11-10\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"95x3 95x3 95x3 95x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x12 52.5x12 52.5x11 50x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x11 37.5x9 35x11 35x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 20x13 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x9 20x9 17.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x10 16x6 14x12\\\"\\n      }\\n     ]\\n    }\\n   ],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  },\\n  {\\n   \\\"id\\\": \\\"p2\\\",\\n   \\\"name\\\": \\\"Гость\\\",\\n   \\\"config\\\": {\\n    \\\"bw\\\": \\\"track\\\",\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     },\\n     \\\"sets\\\": 4\\n    },\\n    \\\"ex\\\": {\\n     \\\"abduction\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1\\n      },\\n      \\\"n\\\": \\\"Отведение ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 40,\\n      \\\"workR\\\": 14\\n     },\\n     \\\"abs\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"back_ext\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 0.5,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Гиперэкстензия\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"bench\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\"\\n     },\\n     \\\"chest_press\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"max\\\": 30,\\n      \\\"n\\\": \\\"Жим в тренажере на грудь\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 15,\\n      \\\"workR\\\": 12\\n     },\\n     \\\"db_bench\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"db_ohp\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"delt_front\\\": 1,\\n       \\\"delt_mid\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей сидя\\\",\\n      \\\"pat\\\": \\\"v_push\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 6\\n     },\\n     \\\"hammer\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"hip_thrust\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Ягодичный мост со штангой\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 60,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\"\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 30,\\n      \\\"workR\\\": 11\\n     },\\n     \\\"lat_raise\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"hi\\\": 20,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи гантелями в стороны\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 4\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Сгибания ног лежа\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 20,\\n      \\\"workR\\\": 13\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 10,\\n      \\\"work\\\": 70,\\n      \\\"workR\\\": 15\\n     },\\n     \\\"lunge\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Выпады с гантелями\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 10,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"rdl\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Румынская тяга\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 35,\\n      \\\"workR\\\": 9\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 25,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"squat\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"max\\\": 55,\\n      \\\"n\\\": \\\"Приседания со штангой\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\"\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     }\\n    },\\n    \\\"gear\\\": {\\n     \\\"barbell\\\": {\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"cable\\\": {\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"dumbbell\\\": {\\n      \\\"step\\\": 2\\n     },\\n     \\\"machine\\\": {\\n      \\\"step\\\": 2.5\\n     }\\n    },\\n    \\\"ignore\\\": {\\n     \\\"calves\\\": 1,\\n     \\\"chest\\\": 1,\\n     \\\"forearms\\\": 1\\n    },\\n    \\\"method\\\": \\\"\\\",\\n    \\\"program\\\": {\\n     \\\"focus\\\": \\\"\\\",\\n     \\\"lean\\\": true,\\n     \\\"made\\\": \\\"2025-11-11\\\",\\n     \\\"name\\\": \\\"Пример: всё тело три раза в неделю\\\",\\n     \\\"others\\\": \\\"\\\",\\n     \\\"since\\\": \\\"2025-11-11\\\",\\n     \\\"slots\\\": {\\n      \\\"fri\\\": [\\n       {\\n        \\\"ex\\\": \\\"rdl\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lunge\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"db_bench\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_pulldown\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_raise\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"abduction\\\",\\n        \\\"n\\\": 2\\n       }\\n      ],\\n      \\\"mon\\\": [\\n       {\\n        \\\"ex\\\": \\\"hip_thrust\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"leg_press\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"db_ohp\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"back_ext\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"leg_curl_lying\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"abs\\\",\\n        \\\"n\\\": 3\\n       }\\n      ],\\n      \\\"wed\\\": [\\n       {\\n        \\\"ex\\\": \\\"squat\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_pulldown\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"chest_press\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"row_machine\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"abduction\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_raise\\\",\\n        \\\"n\\\": 2\\n       }\\n      ]\\n     }\\n    },\\n    \\\"rest\\\": 90,\\n    \\\"rir\\\": 2,\\n    \\\"start\\\": \\\"2025-11-10\\\",\\n    \\\"zones\\\": {\\n     \\\"high\\\": 20,\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10\\n    }\\n   },\\n   \\\"workouts\\\": [],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  },\\n  {\\n   \\\"id\\\": \\\"pmhvtwwaw\\\",\\n   \\\"name\\\": \\\"Гость\\\",\\n   \\\"config\\\": {\\n    \\\"start\\\": \\\"2025-11-10\\\",\\n    \\\"zones\\\": {\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10,\\n     \\\"high\\\": 20\\n    },\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"sets\\\": 4,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     }\\n    },\\n    \\\"method\\\": \\\"\\\",\\n    \\\"ex\\\": {\\n     \\\"bench\\\": {\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"triceps\\\": 0.5,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1,\\n       \\\"glutes\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"round\\\": 1\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"hammer\\\": {\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра на тренажере лежа на животе\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"abs\\\": {\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     }\\n    }\\n   },\\n   \\\"workouts\\\": [],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  }\\n ],\\n \\\"app\\\": true\\n}\"}"
+файл: "{\"filename\":\"dnevnik-backup-2025-11-12.json\",\"text\":\"{\\n \\\"format\\\": \\\"training-diary-backup\\\",\\n \\\"version\\\": 1,\\n \\\"exportedAt\\\": \\\"2025-11-12T10:00:16.000Z\\\",\\n \\\"profiles\\\": [\\n  {\\n   \\\"id\\\": \\\"me\\\",\\n   \\\"name\\\": \\\"Мой дневник\\\",\\n   \\\"config\\\": {\\n    \\\"start\\\": \\\"2025-09-08\\\",\\n    \\\"zones\\\": {\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10,\\n     \\\"high\\\": 20\\n    },\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"sets\\\": 4,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     }\\n    },\\n    \\\"method\\\": \\\"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.\\\",\\n    \\\"ex\\\": {\\n     \\\"bench\\\": {\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"triceps\\\": 0.5,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1,\\n       \\\"glutes\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"round\\\": 1\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"hammer\\\": {\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра на тренажере лежа на животе\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"abs\\\": {\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     }\\n    }\\n   },\\n   \\\"workouts\\\": [\\n    {\\n     \\\"id\\\": \\\"2025-09-08\\\",\\n     \\\"date\\\": \\\"2025-09-08\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"70x5 70x5 70x5 70x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x9 52.5x7 52.5x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x10 35x8 35x8 35x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x12 20x9 20x9 20x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x11 17.5x8 17.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x10 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-10\\\",\\n     \\\"date\\\": \\\"2025-09-10\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"155x5 155x5 155x5 155x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x9 22x8 22x7 22x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 45x7 45x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x10 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x10 27.5x9 27.5x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x13 12.5x12 12.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-12\\\",\\n     \\\"date\\\": \\\"2025-09-12\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"72.5x5 72.5x5 72.5x5 72.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x10 40x9 40x8 40x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x8 30x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x8 22.5x7 22.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x11 10x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"0x15 0x13 0x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x11 10x8\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-15\\\",\\n     \\\"date\\\": \\\"2025-09-15\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"75x4 75x4 75x4 75x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x10 50x8 50x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x10 35x9 35x7 32.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x12 20x12 20x9 17.5x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x10 17.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x11 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-19\\\",\\n     \\\"date\\\": \\\"2025-09-19\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"80x4 80x4 80x4 80x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x11 40x9 40x9 40x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x10 30x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x9 20x12 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x13 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"2.5x15 0x14 0x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-22\\\",\\n     \\\"date\\\": \\\"2025-09-22\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"80x3 80x3 80x3 80x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x11 52.5x9 50x9 50x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x9 35x9 32.5x11 32.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x13 20x10 20x10 20x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x10 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x13 14x11 14x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-24\\\",\\n     \\\"date\\\": \\\"2025-09-24\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x11 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"167.5x4 167.5x4 167.5x4 167.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"14x12w 22x10 22x10 20x10 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x10 45x9 42.5x10 42.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x11 10x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x11 27.5x9 25x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x13 12.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-26\\\",\\n     \\\"date\\\": \\\"2025-09-26\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"87.5x3 87.5x3 87.5x3 87.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"40x12 40x11 40x8 37.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x12 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 22.5x9 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x12 10x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"5x15 0x14 0x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-09-29\\\",\\n     \\\"date\\\": \\\"2025-09-29\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"72.5x5 72.5x5 72.5x5 72.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x10 52.5x10 50x11 50x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x? 35x? 32.5x? 32.5x?\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x8 20x12 20x9 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x11 17.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x13 14x12 14x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-01\\\",\\n     \\\"date\\\": \\\"2025-10-01\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x12 45x10 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"182.5x3 182.5x3 182.5x3 182.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x11 22x9 20x11 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x11 45x9 42.5x10 42.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x12 10x10 10x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x10 27.5x9 25x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x15 12.5x13 12.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-03\\\",\\n     \\\"date\\\": \\\"2025-10-03\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"80x5 80x5 80x5 80x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x10 40x10 40x10 37.5x11\\\",\\n       \\\"note\\\": \\\"сиденье на деление ниже\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x10 22.5x8 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x13 10x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"abs\\\",\\n       \\\"rng\\\": \\\"10-15\\\",\\n       \\\"sets\\\": \\\"7.5x15 0x15 0x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x14 10x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x12 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-13\\\",\\n     \\\"date\\\": \\\"2025-10-13\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"80x4 80x4 80x4 80x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"52.5x11 52.5x10 50x11 50x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x11 35x10 32.5x12 32.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x8 20x12 20x11 20x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x11 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x12 14x12 14x10\\\"\\n      }\\n     ],\\n     \\\"note\\\": \\\"первая после недели без тренировок\\\"\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-15\\\",\\n     \\\"date\\\": \\\"2025-10-15\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x9 45x11 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"165x5 165x5 165x5 165x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x10 22x9 20x10 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"row_machine\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x8 45x8 42.5x9 42.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_db\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x9 10x9 10x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x9 27.5x9 27.5x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x15 12.5x13 12.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x12 12.5x10 12.5x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-17\\\",\\n     \\\"date\\\": \\\"2025-10-17\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"87.5x4 87.5x4 87.5x4 87.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x10 40x11 40x10 37.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x8 22.5x7 22.5x6\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x13 10x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x12 45x10 45x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x15 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x10 10x9\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-20\\\",\\n     \\\"date\\\": \\\"2025-10-20\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"87.5x3 87.5x3 87.5x3 87.5x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x15w 52.5x12 52.5x10 50x12 50x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"35x12 35x11 35x10 32.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x9 20x13 20x12 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x12 17.5x12 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"14x14 14x14 14x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-22\\\",\\n     \\\"date\\\": \\\"2025-10-22\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x12 45x12 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"180x4 180x4 180x4 180x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22x12 22x10 20x12 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x10 30x8 30x7 30x7\\\",\\n       \\\"note\\\": \\\"узкая рукоять\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"27.5x12 27.5x10 27.5x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x16 12.5x14 12.5x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x12 12.5x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-24\\\",\\n     \\\"date\\\": \\\"2025-10-24\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"95x3 95x3 95x3 95x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x11 40x12 40x11 37.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x9 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x- 22.5x- 20x- 20x-\\\",\\n       \\\"skip\\\": true\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x13 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x11 45x11 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x14 10x13\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x14 10x12 10x10\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-27\\\",\\n     \\\"date\\\": \\\"2025-10-27\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"80x5 80x5 80x5 80x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x10 52.5x11 52.5x10 50x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x10 35x11 35x10 35x8\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x8 20x12 20x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"17.5x13 17.5x12 17.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x8 16x8 14x12\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-29\\\",\\n     \\\"date\\\": \\\"2025-10-29\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x9 47.5x11 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"180x4 180x4 180x4 180x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"24x9 22x11 22x10 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x10 30x10 27.5x11 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x8 27.5x11 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"15x- 12.5x- 12.5x-\\\",\\n       \\\"skip\\\": true\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x- 12.5x- 12.5x-\\\",\\n       \\\"skip\\\": true\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-10-31\\\",\\n     \\\"date\\\": \\\"2025-10-31\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"77/5\\\",\\n       \\\"sets\\\": \\\"85x5 85x5 85x5 85x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"42.5x12 42.5x10 40x11 37.5x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x11 22.5x9 20x12 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x7 10x? 10x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"47.5x12 45x12 45x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12x10 10x15 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x13 10x13 10x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-03\\\",\\n     \\\"date\\\": \\\"2025-11-03\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"87.5x4 87.5x4 87.5x4 87.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x11 52.5x11 52.5x11 50x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x11 35x12 35x11 35x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x10 20x12 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x9 17.5x13 17.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x9 16x7 14x13\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-05\\\",\\n     \\\"date\\\": \\\"2025-11-05\\\",\\n     \\\"slot\\\": \\\"wed\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x10 47.5x12 45x7\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_press\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"195x3 195x3 195x3 195x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"incline_db\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"24x9 22x12 22x? 20x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tbar_row\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x11 30x8 27.5x12 27.5x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"barbell_curl\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"30x? 27.5x? 27.5x?\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"15x9 12.5x15 12.5x15\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_cable_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12.5x14 12.5x13 12.5x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-07\\\",\\n     \\\"date\\\": \\\"2025-11-07\\\",\\n     \\\"slot\\\": \\\"fri\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"pullup\\\",\\n       \\\"cyc\\\": \\\"82/4\\\",\\n       \\\"sets\\\": \\\"92.5x4 92.5x4 92.5x4 92.5x4\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"pec_fly\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"45x14 42.5x10 40x12 40x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_lying\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"32.5x8 30x10 30x10\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_pushdown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 22.5x8 22.5x5\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"bayesian_curl\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x16 10x15 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_ext\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"50x12 47.5x12 45x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_r\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"12x10 10x16 10x14\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"wrist_db_l\\\",\\n       \\\"rng\\\": \\\"8-16\\\",\\n       \\\"sets\\\": \\\"10x15 10x12 10x11\\\"\\n      }\\n     ]\\n    },\\n    {\\n     \\\"id\\\": \\\"2025-11-10\\\",\\n     \\\"date\\\": \\\"2025-11-10\\\",\\n     \\\"slot\\\": \\\"mon\\\",\\n     \\\"items\\\": [\\n      {\\n       \\\"ex\\\": \\\"bench\\\",\\n       \\\"cyc\\\": \\\"87/3\\\",\\n       \\\"sets\\\": \\\"95x3 95x3 95x3 95x3\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_pulldown\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"55x12 52.5x12 52.5x11 50x12\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"leg_curl_seated\\\",\\n       \\\"rng\\\": \\\"8-12\\\",\\n       \\\"sets\\\": \\\"37.5x11 37.5x9 35x11 35x9\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"lat_raise_machine\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"22.5x10 22.5x9 20x13 20x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"tri_overhead\\\",\\n       \\\"rng\\\": \\\"8-13\\\",\\n       \\\"sets\\\": \\\"20x9 20x9 17.5x11\\\"\\n      },\\n      {\\n       \\\"ex\\\": \\\"hammer\\\",\\n       \\\"rng\\\": \\\"8-14\\\",\\n       \\\"sets\\\": \\\"16x10 16x6 14x12\\\"\\n      }\\n     ]\\n    }\\n   ],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  },\\n  {\\n   \\\"id\\\": \\\"p2\\\",\\n   \\\"name\\\": \\\"Гость\\\",\\n   \\\"config\\\": {\\n    \\\"bw\\\": \\\"track\\\",\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     },\\n     \\\"sets\\\": 4\\n    },\\n    \\\"ex\\\": {\\n     \\\"abduction\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1\\n      },\\n      \\\"n\\\": \\\"Отведение ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 40,\\n      \\\"workR\\\": 14\\n     },\\n     \\\"abs\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"back_ext\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 0.5,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Гиперэкстензия\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"bench\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\"\\n     },\\n     \\\"chest_press\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"max\\\": 30,\\n      \\\"n\\\": \\\"Жим в тренажере на грудь\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 15,\\n      \\\"workR\\\": 12\\n     },\\n     \\\"db_bench\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"db_ohp\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"delt_front\\\": 1,\\n       \\\"delt_mid\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей сидя\\\",\\n      \\\"pat\\\": \\\"v_push\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 6\\n     },\\n     \\\"hammer\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"hip_thrust\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Ягодичный мост со штангой\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 60,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\"\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"step\\\": 2.5,\\n      \\\"work\\\": 30,\\n      \\\"workR\\\": 11\\n     },\\n     \\\"lat_raise\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"hi\\\": 20,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи гантелями в стороны\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 4\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Сгибания ног лежа\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 20,\\n      \\\"workR\\\": 13\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 10,\\n      \\\"work\\\": 70,\\n      \\\"workR\\\": 15\\n     },\\n     \\\"lunge\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Выпады с гантелями\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 2,\\n      \\\"work\\\": 10,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"rdl\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Румынская тяга\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 35,\\n      \\\"workR\\\": 9\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"gear\\\": \\\"machine\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"step\\\": 5,\\n      \\\"work\\\": 25,\\n      \\\"workR\\\": 10\\n     },\\n     \\\"squat\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"max\\\": 55,\\n      \\\"n\\\": \\\"Приседания со штангой\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"gear\\\": \\\"barbell\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\"\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\"\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"gear\\\": \\\"cable\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"gear\\\": \\\"dumbbell\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"uni\\\": true\\n     }\\n    },\\n    \\\"gear\\\": {\\n     \\\"barbell\\\": {\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"cable\\\": {\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"dumbbell\\\": {\\n      \\\"step\\\": 2\\n     },\\n     \\\"machine\\\": {\\n      \\\"step\\\": 2.5\\n     }\\n    },\\n    \\\"ignore\\\": {\\n     \\\"calves\\\": 1,\\n     \\\"chest\\\": 1,\\n     \\\"forearms\\\": 1\\n    },\\n    \\\"method\\\": \\\"\\\",\\n    \\\"program\\\": {\\n     \\\"focus\\\": \\\"\\\",\\n     \\\"lean\\\": true,\\n     \\\"made\\\": \\\"2025-11-11\\\",\\n     \\\"name\\\": \\\"Пример: всё тело три раза в неделю\\\",\\n     \\\"others\\\": \\\"\\\",\\n     \\\"since\\\": \\\"2025-11-11\\\",\\n     \\\"slots\\\": {\\n      \\\"fri\\\": [\\n       {\\n        \\\"ex\\\": \\\"rdl\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lunge\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"db_bench\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_pulldown\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_raise\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"abduction\\\",\\n        \\\"n\\\": 2\\n       }\\n      ],\\n      \\\"mon\\\": [\\n       {\\n        \\\"ex\\\": \\\"hip_thrust\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"leg_press\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"db_ohp\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"back_ext\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"leg_curl_lying\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"abs\\\",\\n        \\\"n\\\": 3\\n       }\\n      ],\\n      \\\"wed\\\": [\\n       {\\n        \\\"ex\\\": \\\"squat\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_pulldown\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"chest_press\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"row_machine\\\",\\n        \\\"n\\\": 4\\n       },\\n       {\\n        \\\"ex\\\": \\\"abduction\\\",\\n        \\\"n\\\": 3\\n       },\\n       {\\n        \\\"ex\\\": \\\"lat_raise\\\",\\n        \\\"n\\\": 2\\n       }\\n      ]\\n     }\\n    },\\n    \\\"rest\\\": 90,\\n    \\\"rir\\\": 2,\\n    \\\"start\\\": \\\"2025-11-10\\\",\\n    \\\"zones\\\": {\\n     \\\"high\\\": 20,\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10\\n    }\\n   },\\n   \\\"workouts\\\": [],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  },\\n  {\\n   \\\"id\\\": \\\"pmhvtwwaw\\\",\\n   \\\"name\\\": \\\"Гость\\\",\\n   \\\"config\\\": {\\n    \\\"start\\\": \\\"2025-11-10\\\",\\n    \\\"zones\\\": {\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10,\\n     \\\"high\\\": 20\\n    },\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"sets\\\": 4,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     }\\n    },\\n    \\\"method\\\": \\\"\\\",\\n    \\\"ex\\\": {\\n     \\\"bench\\\": {\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"triceps\\\": 0.5,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1,\\n       \\\"glutes\\\": 0.5\\n      },\\n      \\\"round\\\": 5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"round\\\": 1\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"m\\\": {\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"m\\\": {\\n       \\\"upper_back\\\": 1,\\n       \\\"lats\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"biceps\\\": 0.5\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"hammer\\\": {\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"step\\\": 1\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"uni\\\": true,\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра на тренажере лежа на животе\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"step\\\": 5\\n     },\\n     \\\"abs\\\": {\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"step\\\": 1\\n     }\\n    }\\n   },\\n   \\\"workouts\\\": [],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  }\\n ],\\n \\\"app\\\": true\\n}\"}"
 черновик:
   + td-backup 2025-11-12
-экран: правки к шагу 15
-@@ 534 -1 +1
+экран: правки к шагу 8
+@@ 394 -1 +1
 -    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 +    p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
 
 === 17. после перезагрузки то же
 файл: ""
 экран: правки к шагу 16
-@@ 353 -1 +1
+@@ 355 -1 +1
 -  details#setup-more.morebox(open="")
 +  details#setup-more.morebox
