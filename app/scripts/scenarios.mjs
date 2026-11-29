@@ -1100,7 +1100,7 @@ export const SCENARIOS = [
         /* на тестировании часы на вкладке не заметили (просьба владельца, 29 ноября 2026): первая карточка памятки — «Время пошло», наверху тренировки — часы крупно */
         + expect('document.querySelector("#memo-sheet .memo-i b").textContent === "Время пошло" && document.querySelector("#memo-sheet .memo-i p").textContent.includes("«Завершить тренировку»")', 'первая карточка памятки — «Время пошло»: где часы и что нажать в конце')
         + expect('document.getElementById("wk-clock").textContent === "0:00" && document.querySelector("#view .wk-clock").textContent === "Тренировка идёт0:00" && document.querySelector("#view .wk-clock").nextElementSibling === document.querySelector("#view .wk-dots")', 'наверху тренировки, над полосами упражнений, — часы «Тренировка идёт»')
-        + click('#memo-ok') + settle + expect(toastIs('Время пошло: часы — наверху экрана тренировки'), 'памятку закрыли — сообщение: время пошло') + (i ? '' : ''
+        + click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && !document.getElementById("toast").textContent.includes("Время пошло")', 'памятку закрыли — всплывающего «Время пошло» нет: о часах говорит первая карточка памятки (просьба владельца, 29 ноября 2026)') + (i ? '' : ''
         /* раскладка разминки (просьба владельца, 25 ноября 2026; docs/03, раздел 17): первое упражнение на мышцу в тренажёре — один подход на 70%,
            базовое — два, 50% и 80%; бицепс уже работал в тяге — без разминки */
         + expect('/^Разминка, кг: [\\d.]+ × 5$/.test(' + exCard('Разгибания ног') + '.querySelector(".warm").textContent)', 'перед разгибаниями ног — один разминочный подход')
