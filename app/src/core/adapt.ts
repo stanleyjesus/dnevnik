@@ -10,10 +10,11 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, byPct, MAINT, maintOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, shown, stopOf } from './rules.ts';
+import { appRules, byPct, dayRuns, MAINT, maintOf, ofDay, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
+import type { ExStat } from './stats.ts';
 import type { Add, AddCtx, Addition, Cfg, Cyc, ExDef, MuscleMap, Prop, PropSet, Range, Session, Slot, Workout } from './types.ts';
 
 /* ---------- adaptive layer: what the diary would change on top of the athlete's rules ---------- */
@@ -71,8 +72,10 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     c.sort((a, b) => (seen(a) - seen(b)) || (+prog.has(a) - +prog.has(b)) || exName(cfg, a).localeCompare(exName(cfg, b), 'ru'));
     return c[0] || null;
   };
-  const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && s.n >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
-  const worse = dps.filter(s => s.last.metric < s.ss[s.n - 2].metric * 0.98);
+  /* (в эталоне нет) с днями «День N» последняя тренировка упражнения сравнивается с прошлой тренировкой того же дня (rules.ts, ofDay; просьба владельца 29 ноября 2026) */
+  const runOf = (s: ExStat) => appRules() ? ofDay(s.ss, s.last.slot) : s.ss;
+  const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
+  const worse = dps.filter(s => { const r = runOf(s); return s.last.metric < r[r.length - 2].metric * 0.98; });
   const deload = dps.length >= 6 && worse.length >= dps.length / 2;
   const short: Record<string, number> = {}, over: Record<string, number> = {}, used: Record<string, boolean> = {};
   /* his limits: nothing is added past the weekly total or past the daily amount for one muscle */
@@ -141,11 +144,12 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     }
     /* (в эталоне нет) с днями «День N» плато — по тренду четырёх недель и без каскада после сброса (plateauOf, решение владельца 26 ноября 2026) */
     let stuck: { kind: 'check' | 'add'; why: string; m?: string } | null = null;   // (в эталоне нет) что делать при плато — вместе с обычными поправками подходов
-    const plat = appRules() ? (s && s.status !== 'light' ? plateauOf(s.ss, date, rirOf(cfg, it.ex)) : null) : s && s.n >= 4 && (s.status === 'flat' || s.status === 'down') ? { tag: s.status === 'down' ? 'Откат' : 'Плато', best: s.pr } : null;
+    const day = s && appRules() ? ofDay(s.ss, slot) : [];             // (в эталоне нет) тренировки этого дня: каждый день упражнения оценивается отдельно (rules.ts, ofDay)
+    const plat = appRules() ? (s && s.status !== 'light' ? plateauOf(day, date, rirOf(cfg, it.ex)) : null) : s && s.n >= 4 && (s.status === 'flat' || s.status === 'down') ? { tag: s.status === 'down' ? 'Откат' : 'Плато', best: s.pr } : null;
     if (s && plat) {
-      const b = plat.best.best, at = fmt(b.w) + ' × ' + b.r + ', ' + fmtDate(plat.best.date, true);
+      const b = plat.best.best, at = fmt(b.w) + ' × ' + b.r + ', ' + fmtDate(plat.best.date, true), here = appRules() && dayRuns(s.ss).length > 1 ? 'в этом дне ' : '';
       const why = !appRules() ? s.sincePR + ' ' + plural(s.sincePR, ['тренировка', 'тренировки', 'тренировок']) + ' без рекорда (лучший — ' + at + ')'
-        : plat.tag === 'Откат' ? 'за 4 недели лучший подход слабее прежнего больше чем на 5% (было ' + at + ')' : '4 недели без прибавки ни в одном подходе (лучший — ' + at + ')';
+        : plat.tag === 'Откат' ? here + 'за 4 недели лучший подход слабее прежнего больше чем на 5% (было ' + at + ')' : here + '4 недели без прибавки ни в одном подходе (лучший — ' + at + ')';
       /* (в эталоне нет) с днями «День N» при плато вес не снижается — шаги по порядку (решение владельца 26 ноября 2026, docs/03, раздел 21):
          проверка запаса, +1 подход мышце ниже 12 в неделю, через 8 недель — замена упражнения; −10% — только при откате */
       if (appRules() && plat.tag === 'Плато') {
@@ -153,7 +157,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
         /* проверка запаса за последние 8 недель — та, что дневник просил, или свой подход до отказа */
         if (!s.ss.some(x => dnum(date) - dnum(x.date) <= PLATEAU.swap && (x.item.note === RIR_CHECK.note || x.sets.some(k => k.q === 0)))) stuck = { kind: 'check', why: why + ': сначала проверь запас — последний подход до отказа и запас 0. Выйдет больше повторов, чем обычно, — это не плато, и вес пойдёт вверх' };
         else {
-          const long = plateauOf(s.ss, date, rirOf(cfg, it.ex), PLATEAU.swap), sw = long ? swapPick(it.ex, base.items.map(x => x.ex)) : null;
+          const long = plateauOf(day, date, rirOf(cfg, it.ex), PLATEAU.swap), sw = long ? swapPick(it.ex, base.items.map(x => x.ex)) : null;
           if (long && sw) {
             const mk = makeItem(workouts, cfg, sw, slot, date, it.sets.length), h2 = hints(workouts, cfg, sw, slot, date), known = mk.sets.some(x => x.w != null);
             props.push({ key: it.ex, ex: it.ex, idx, tag: 'Плато: замена', swap: sw, cyc: null, range: mk.range!.slice(), sets: mk.sets.map((x, i) => ({ w: x.w, tg: h2.sets[i] ? h2.sets[i].target.slice() : mk.range!.slice() })),
@@ -195,7 +199,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     if (stuck) { notes.push(stuck.why); tag('Плато'); }
     /* a set that has not moved for four sessions of this day while the sets before it did not grow either: one step down, rebuild the reps */
     const hist = s ? s.ss.filter(x => x.slot === slot).slice(-4) : [];
-    if (hist.length === 4 && s!.status === 'up' && hist[3].date === h.prevDate) {
+    if (hist.length === 4 && (appRules() ? runStatus(ofDay(s!.ss, slot)) : s!.status) === 'up' && hist[3].date === h.prevDate) {   // (в эталоне нет) с днями «День N» — статус этого дня
       for (const k of stalledSets(hist, hi)) {
         if (!sets[k.i] || !(k.w > 0)) continue;
         const nw = Math.max(0, +(k.w - step).toFixed(3)), t0 = Math.min(hi, k.r + Math.max(1, Math.round(step / k.w * 100 / 2.5)));
