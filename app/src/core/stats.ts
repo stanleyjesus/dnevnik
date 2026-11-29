@@ -6,7 +6,7 @@ import { pct } from './format.ts';
 import { isLight } from './config.ts';
 import { bestSet, e1, effReps, topSet, work } from './sets.ts';
 import { progPending } from './goals.ts';
-import { DAYS, dayStale } from './days.ts';
+import { DAYS, dayStale, planView } from './days.ts';
 import { appRules, logMax, maxSet, rirOf, setMax } from './rules.ts';
 import type { Cfg, Session, Stalled, WeekInfo, Workout } from './types.ts';
 
@@ -52,7 +52,7 @@ export function program(workouts: Workout[], cfg: Cfg) {
   for (const w of workouts) if (!w.open && w.slot && w.items.some(it => work(it).length)) last[w.slot] = w;
   const ids: Set<string> = new Set();
   /* дни «День N»: в программе — только дни выбранной недели; день, которого в ней нет, и запись дня вне принятой программы не считаются */
-  for (const [slot, w] of Object.entries(last)) if ((DAYS.week || SLOTS.some(sl => sl.id === slot)) && !dayStale(cfg, slot, w) && !progPending(cfg, slot, w)) for (const it of w.items) ids.add(it.ex);
+  for (const [slot, w] of Object.entries(last)) if ((DAYS.week || SLOTS.some(sl => sl.id === slot)) && !dayStale(cfg, slot, w) && !progPending(cfg, slot, w)) for (const it of planView(w).items) ids.add(it.ex);   // (в эталоне нет) замена на тренировке в программу сама не входит (days.ts, planView)
   if (cfg && cfg.program) for (const sl of SLOTS) if (progPending(cfg, sl.id, last[sl.id])) for (const e of cfg.program.slots[sl.id]) ids.add(e.ex);
   return ids;
 }
