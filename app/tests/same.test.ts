@@ -58,7 +58,8 @@ function twice(days: number, focus: string, time: number) {
 test('сразу после «Принять» — та же программа: сочетания, где до доводки поиска повторная сборка давала другую', () => {
   /* [дней, цель, время]: все цели и каждое число дней */
   const CASES: [number, string, number][] = [
-    [2, 'm:delts', 0], [2, 'm:delts', 105], [2, 'm:glutes', 75],
+    [2, 'm:glutes', 75], [2, 'm:delts', 105], [3, 'even', 75], [3, 'm:delts', 120], [3, 's:barbell_curl', 90], [3, 'l:pullup', 135],
+    [4, 'm:legs', 105], [4, 'm:chest', 120], [4, 'm:arms', 90], [4, 'l:squat', 75], [4, 'l:deadlift', 150], [4, 'l:ohp', 90],
   ];
   for (const [days, focus, time] of CASES) {
     const r = twice(days, focus, time), at = days + ' дн, ' + focus + ', ' + (time || 'без времени');
