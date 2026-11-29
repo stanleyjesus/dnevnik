@@ -5,8 +5,9 @@
    (app/src/ui/howto/README.md). Это справочные данные: в записи и в настройку профиля они не попадают. */
 import { starterOf } from './starter.ts';
 
-/** Техника упражнения: t — три строки, pic — имя рисунка в howto/ (без -1.svg / -2.svg), near — рисунок показывает похожее упражнение */
-export interface HowTo { t: string[]; pic?: string; near?: string }
+/** Техника упражнения: t — три строки, pic — имя рисунка в howto/ (без -1.svg / -2.svg), near — рисунок показывает похожее упражнение,
+    cc3 — рисунок с Викисклада под CC BY-SA 3.0 (остальные — из репозитория Everkinetic под CC BY-SA 4.0) */
+export interface HowTo { t: string[]; pic?: string; near?: string; cc3?: boolean }
 
 const T: Record<string, string[]> = {
   /* основной набор */
@@ -92,7 +93,7 @@ const T: Record<string, string[]> = {
 };
 
 /** Рисунки: упражнение справочника → файл; near — подпись, когда на рисунке похожее упражнение */
-const P: Record<string, { pic: string; near?: string }> = {
+const P: Record<string, { pic: string; near?: string; cc3?: boolean }> = {
   bench: { pic: 'bench' }, leg_press: { pic: 'leg_press' }, squat: { pic: 'squat' }, lat_raise: { pic: 'lat_raise' }, pulldown_neutral: { pic: 'pulldown_neutral' },
   incline_db: { pic: 'incline_db' }, tbar_row: { pic: 'tbar_row' }, barbell_curl: { pic: 'barbell_curl' }, leg_ext: { pic: 'leg_ext' },
   row_machine: { pic: 'row_machine', near: 'На рисунке — тяга нижнего блока: движение то же.' }

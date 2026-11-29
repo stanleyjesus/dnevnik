@@ -6,7 +6,8 @@
 import { h } from './dom.ts';
 import { howTo } from '../core/howto.ts';
 
-const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/deed.ru';
+/* лицензия рисунков: из репозитория Everkinetic — 4.0, с Викисклада — 3.0 (howto/README.md) */
+const LICENSE = (cc3?: boolean) => 'https://creativecommons.org/licenses/by-sa/' + (cc3 ? '3.0' : '4.0') + '/deed.ru';
 
 /** Кнопка «Как делать» для упражнения id с названием name; null — дневник не знает, как его делать */
 export function howBtn(id: string, name: string, idx: number) {
@@ -33,7 +34,7 @@ export function showHow(id: string, name: string) {
       how.pic ? h('div', { class: 'howto-pics' }, pic('howto/' + how.pic + '-1.svg', 'Растяжение'), pic('howto/' + how.pic + '-2.svg', 'Сокращение')) : null,
       how.pic && how.near ? h('p', { class: 'sub howto-near' }, how.near) : null,
       h('ol', { class: 'howto-steps' }, how.t.map(s => h('li', null, s))),
-      how.pic ? h('p', { class: 'src howto-src' }, 'Рисунки: Everkinetic, ', h('a', { href: LICENSE, target: '_blank', rel: 'noopener' }, 'CC BY-SA'), '.') : null,
+      how.pic ? h('p', { class: 'src howto-src' }, 'Рисунки: Everkinetic, ', h('a', { href: LICENSE(how.cc3), target: '_blank', rel: 'noopener' }, 'CC BY-SA ' + (how.cc3 ? '3.0' : '4.0')), '.') : null,
       ok));
   document.body.appendChild(sheet);
   document.addEventListener('keydown', esc);
