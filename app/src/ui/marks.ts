@@ -4,7 +4,10 @@
    - Журнал: у упражнения рядом с названием — отметка тренировки (рекорд, застой, откат, не делал), а подходы раскрываются нажатием. */
 import { C, h, icon, pill, sv } from './dom.ts';
 import { D } from './render.ts';
-import type { Item, Workout, Zones } from '../core/index.ts';
+import { dayMarks, statusDays } from '../core/rules.ts';
+import { dayNo } from '../core/days.ts';
+import { STATUS } from './overview.ts';
+import type { ExStat, Item, Workout, Zones } from '../core/index.ts';
 
 /* мышца вне расчёта: кружок с чертой — дневник подходов ей не выделяет */
 const OFF = 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 2a8 8 0 110 16 8 8 0 010-16zM7 11h10v2H7z';
@@ -22,18 +25,15 @@ export const keyMark = (k: string) => k === 'off' ? h('span', { class: 'pill mar
 export const zoneKey = (z: Zones, withOff: boolean) => h('div', { class: 'zkey' }, ZK(z).map(([k, t]) => h('span', null, keyMark(k), t)), withOff ? h('span', null, keyMark('off'), 'вне расчёта') : null);
 
 /* отметка упражнения в каждой тренировке — по тем же правилам, что статус на «Прогрессе», и у базового по проценту (максимум по подходам), кроме лёгкого дня: новый максимум — рекорд;
-   три тренировки подряд без рекорда (от четвёртой записи) — застой, а если максимум ниже рекордного больше чем на 5% — откат */
+   три тренировки подряд без рекорда (от четвёртой записи) — застой, а если максимум ниже рекордного больше чем на 5% — откат.
+   Каждый день программы — отдельно (просьба владельца, 29 ноября 2026; core/rules.ts, dayMarks): тренировка сравнивается только с тренировками того же дня */
 let seen: unknown = null, marks: Map<string, string> = new Map();
 function markOf(wid: string, ex: string) {
   if (seen !== D) {
     seen = D; marks = new Map();
     for (const s of D.stats) {
       if (C.isLight(D.cfg, s.id)) continue;
-      let pr = 0;
-      s.ss.forEach((x, i) => {
-        if (i && x.metric > s.ss[pr].metric * 1.0005) { pr = i; marks.set(x.wid + '|' + s.id, 'pr'); }
-        else if (i >= 3 && i - pr >= 3) marks.set(x.wid + '|' + s.id, x.metric < s.ss[pr].metric * 0.95 ? 'down' : 'flat');
-      });
+      for (const [wid, m] of Object.entries(dayMarks(s.ss))) marks.set(wid + '|' + s.id, m);
     }
   }
   return marks.get(wid + '|' + ex) || null;
@@ -48,4 +48,10 @@ export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
   if (it.skip) return h('div', { class: 'wo-row wo-fold' }, h('div', { class: 'wo-sum' }, name, tag));
   return h('details', { class: 'wo-row wo-fold' }, h('summary', { class: 'wo-sum' }, name, tag, h('span', { class: 'wo-more', 'aria-hidden': 'true' })),
     h('div', { class: 'chips' }, chips));
+}
+/* статус упражнения на «Прогрессе»: у каждого дня программы свой, показывается худший, а если он не во всех днях — с днями: «застой: день 2»
+   (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays) */
+export function statusPill(s: ExStat): string[] {
+  const sd = statusDays(D.cfg, s), st = STATUS[sd.st], nos = sd.days.map(dayNo).filter(Boolean);
+  return nos.length ? [st[0], st[1] + ': ' + (nos.length > 1 ? 'дни ' : 'день ') + nos.join(', ')] : st;
 }
