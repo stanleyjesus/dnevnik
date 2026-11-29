@@ -82,7 +82,7 @@ const NEW_W = 'for (const e of document.querySelectorAll("input[id^=\\"cw-\\"]")
 const ROLE_CARD = expect('!document.querySelector("#view select[id^=\\"cs-\\"], #view input[id^=\\"cn-\\"]") && !document.getElementById("view").textContent.includes("расчётный максимум")'
   + ' && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".cyc")).every(c => /^Цель: \\d+ × \\d+ одним весом · (запас 2 в последнем подходе|(лёгкий|средний) день, запас около 2|поддержание, запас около 2)$/.test(c.querySelector(".ex-meta > span:not(.tag)").textContent))',
   'у дня силовой роли — одна строка цели: схема и запас, без схемы, числа подходов и расчётного максимума')
-  + expect('document.querySelectorAll("#memo-sheet .memo-i").length === ([...document.querySelectorAll("#view .ex")].some(c => c.querySelector(".cyc") ? !c.querySelector("input[id^=\\"cw-\\"]").value : ![...c.querySelectorAll("input[id^=\\"w-\\"]")].some(e => e.value)) ? 4 : 3)',
+  + expect('document.querySelectorAll("#memo-sheet .memo-i").length === ([...document.querySelectorAll("#view .ex")].some(c => c.querySelector(".cyc") ? !c.querySelector("input[id^=\\"cw-\\"]").value : ![...c.querySelectorAll("input[id^=\\"w-\\"]")].some(e => e.value)) ? 5 : 4)',
     'карточка «Подбери вес» в памятке — только когда у упражнения нет веса');
 
 /* для сценариев, которые идут только в приложении */
@@ -91,6 +91,8 @@ const loadCopy = text => 'window.__dnevnik.loadBackupText(' + text + ', "copy.js
 const stored = '(await __t.look()).store';
 /* копия прежнего дневника на примерных данных: у второго профиля — три первые тренировки первого (сценарий «копия прежнего дневника поверх программы») */
 const OLD_COPY = 'JSON.stringify((b => { b.profiles[1].workouts = b.profiles[0].workouts.slice(0, 3); return b; })(JSON.parse(__t.pack)))';
+/* копия поверх записей сначала предлагает «Добавить в историю» (просьба владельца, 29 ноября 2026): замена — через «Заменить всё» */
+const ALL = click('#import-all') + settle;
 /* встроенный справочник упражнений: сколько упражнений лежит на снарядах, сколько «без снаряда», сообщение внизу экрана */
 const chips = 'document.querySelectorAll("#view .gear-grid .chip").length', looseN = 'document.getElementById("gear-loose-n").textContent.trim()';
 const toastIs = text => 'document.getElementById("toast").textContent === ' + J(text);
@@ -1084,7 +1086,10 @@ export const SCENARIOS = [
       ['день 2, неделя ' + (i + 1) + ': старт', press('Начать тренировку') + settle
         /* часы идущей тренировки (просьба владельца, 26 ноября 2026): видно, что отсчёт пошёл */
         + expect('document.getElementById("wk-timer").textContent === "0:00" && !document.querySelector("#tabs .dot")', 'на вкладке «Тренировка» — часы от старта')
-        + click('#memo-ok') + settle + expect(toastIs('Время пошло: часы — внизу, на вкладке «Тренировка»'), 'памятку закрыли — сообщение: время пошло') + (i ? '' : ''
+        /* на тестировании часы на вкладке не заметили (просьба владельца, 29 ноября 2026): первая карточка памятки — «Время пошло», наверху тренировки — часы крупно */
+        + expect('document.querySelector("#memo-sheet .memo-i b").textContent === "Время пошло" && document.querySelector("#memo-sheet .memo-i p").textContent.includes("«Завершить тренировку»")', 'первая карточка памятки — «Время пошло»: где часы и что нажать в конце')
+        + expect('document.getElementById("wk-clock").textContent === "0:00" && document.querySelector("#view .wk-clock").textContent === "Тренировка идёт0:00" && document.querySelector("#view .wk-clock").nextElementSibling === document.querySelector("#view .wk-dots")', 'наверху тренировки, над полосами упражнений, — часы «Тренировка идёт»')
+        + click('#memo-ok') + settle + expect(toastIs('Время пошло: часы — наверху экрана тренировки'), 'памятку закрыли — сообщение: время пошло') + (i ? '' : ''
         /* раскладка разминки (просьба владельца, 25 ноября 2026; docs/03, раздел 17): первое упражнение на мышцу в тренажёре — один подход на 70%,
            базовое — два, 50% и 80%; бицепс уже работал в тяге — без разминки */
         + expect('/^Разминка, кг: [\\d.]+ × 5$/.test(' + exCard('Разгибания ног') + '.querySelector(".warm").textContent)', 'перед разгибаниями ног — один разминочный подход')
@@ -1098,7 +1103,7 @@ export const SCENARIOS = [
       ['день 2, неделя ' + (i + 1) + ': через ' + min + ' мин после старта — завершить', ahead(min) + press('Завершить') + settle
         + expect(savedW + '.find(w => w.date === __t.day(' + d + ')).min === ' + min, 'в записи — время от «Начать тренировку» до «Завершить»')
         + expect(savedW + '.every(w => w.began == null)', 'у законченной записи отметки старта нет')
-        + expect('!document.getElementById("wk-timer")', 'часов больше нет')
+        + expect('!document.getElementById("wk-timer") && !document.getElementById("wk-clock")', 'часов больше нет')
         + expect(toastIs('Тренировка сохранена, шла ' + (min >= 60 ? Math.floor(min / 60) + ' ч ' + (min % 60) + ' мин' : min + ' мин')), 'сообщение называет время')]
     ]),
     ['день 2, неделя 3: в плане поправка', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 14) + settle
@@ -1130,7 +1135,7 @@ export const SCENARIOS = [
     ['план дня 2', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)],
     /* обратную бабочку дневник предлагает новым упражнением (задние дельты ниже рабочей зоны): веса у неё ещё нет */
     ['старт: у обратной бабочки веса нет — в памятке «Подбери вес»', press('Начать тренировку') + settle
-      + expect('document.querySelectorAll("#memo-sheet .memo-i").length === 4 && [...document.querySelectorAll("#memo-sheet .memo-i b")].pop().textContent === "Подбери вес"', 'четвёртая карточка памятки — «Подбери вес»')
+      + expect('document.querySelectorAll("#memo-sheet .memo-i").length === 5 && [...document.querySelectorAll("#memo-sheet .memo-i b")].pop().textContent === "Подбери вес"', 'последняя карточка памятки — «Подбери вес»')
       + expect('[...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".pick")).map(c => c.querySelector("h3").textContent).join() === "Обратная бабочка"', 'подсказка подбора веса — только у упражнения без веса')
       + click('#memo-ok') + settle + 'sessionStorage.setItem("w01", document.getElementById("w-0-1").value);'
       + expect('document.getElementById("view").querySelector(".ex h3").textContent === "Разгибания ног в тренажере" && document.getElementById("live-0").hidden', 'первое — разгибания ног, строки причины пока нет')],
@@ -1292,10 +1297,10 @@ export const SCENARIOS = [
     ['шапка без названия и «записи на устройстве»', expect('getComputedStyle(document.querySelector(".top .brand")).display === "none" && getComputedStyle(document.getElementById("sync")).display === "none"', 'названия приложения и статуса «записи на устройстве» не видно')],
     ['идущая тренировка: без ориентиров', go('workout') + settle + press('Начать тренировку') + settle + expect('document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0 && document.querySelectorAll("#view button[aria-label=\\"Отметить «не делал»\\"]").length > 0 && !document.querySelector("#view input[id^=\\"rng-\\"], #view .set .track, #view .set .prev, #view .adj-box, #view button[aria-label=\\"Переместить выше\\"], #view button[aria-label=\\"Переместить ниже\\"], #view button[aria-label=\\"Убрать упражнение\\"]") && !document.getElementById("view").innerText.includes("прошлый раз") && [...document.querySelectorAll("#view input[id^=\\"r-\\"]")].every(e => !e.placeholder)', 'у подходов только вес, повторы и запас, у упражнения — «не делал»: без диапазона, прошлого раза, ориентиров, стрелок, «убрать» и поправок')
       + expect('[...document.querySelectorAll("#view .ex")].filter(c => !c.querySelector(".cyc") && c.querySelector(".set.bare")).every(c => { const g = c.querySelector(".ex-meta .goal"), n = c.querySelectorAll(".set.bare:not(.head)").length; return g && new RegExp("^Цель: " + n + " × \\\\d+–\\\\d+ повторов, запас [12](: со свободным весом отказ опасен)?$").test(g.textContent) && ![...c.querySelectorAll("input[id^=\\"r-\\"], input[id^=\\"q-\\"]")].some(e => e.value || e.placeholder && e.placeholder !== "–"); }) && document.querySelectorAll("#view .ex-meta .goal").length === document.querySelectorAll("#view .ex:not(.wk-end)").length',
-        'у каждого упражнения строка «Цель: N × диапазон повторов, запас N», поля повторов и запаса пустые — в них пишется факт') + expect('document.querySelectorAll("#memo-sheet .memo-i").length === (document.querySelector("#view .pick") ? 4 : 3) && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка (с карточкой «Подбери вес», когда у упражнения нет веса), кнопка «Понятно, начинаем» в фокусе')],
+        'у каждого упражнения строка «Цель: N × диапазон повторов, запас N», поля повторов и запаса пустые — в них пишется факт') + expect('document.querySelectorAll("#memo-sheet .memo-i").length === (document.querySelector("#view .pick") ? 5 : 4) && document.querySelector("#memo-sheet .memo-i b").textContent === "Время пошло" && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка (первой — «Время пошло», последней — «Подбери вес», когда у упражнения нет веса), кнопка «Понятно, начинаем» в фокусе')],
     ['памятка: понятно, начинаем', click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0', 'памятка закрыта, под ней — идущая тренировка')],
     /* просьба владельца 28 ноября 2026: идущая тренировка — карусель упражнений, без шапки с датой; дальше — кнопкой, «не делал» листает сам; в конце — карточка «Конец тренировки» */
-    ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && !document.getElementById("view").innerText.includes("Тренировка идёт") && document.querySelectorAll("#wk-ex .pslot").length === document.querySelectorAll("#view .ex").length && document.querySelectorAll(".wk-dots button").length === document.querySelectorAll("#wk-ex .pslot").length', 'шапки с датой и днём нет, каждое упражнение и «Конец тренировки» — карточки карусели')
+    ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && ![...document.querySelectorAll("#view .eyebrow")].some(e => e.textContent === "Тренировка идёт") && document.querySelectorAll("#wk-ex .pslot").length === document.querySelectorAll("#view .ex").length && document.querySelectorAll(".wk-dots button").length === document.querySelectorAll("#wk-ex .pslot").length', 'шапки с датой и днём нет, каждое упражнение и «Конец тренировки» — карточки карусели')
       + expect(open + ' === 0 && document.querySelectorAll("#wk-ex .pslot")[0].querySelector("#wk-next-0")', 'открыто первое упражнение, под ним — «Следующее упражнение»')],
     ['следующее упражнение', click('#wk-next-0') + settle + expect(open + ' === 1', 'открыто второе упражнение')],
     ['не делал: сразу следующее', click('#wk-ex .pslot[data-off=\"0\"] button[aria-label=\"Отметить «не делал»\"]') + settle + expect(open + ' === 2 && document.getElementById("wk-dot-1").hasAttribute("data-done") && !document.getElementById("wk-dot-0").hasAttribute("data-done")', 'открыто третье, второе отмечено на полосе как сделанное')],
@@ -1342,10 +1347,18 @@ export const SCENARIOS = [
     ['сохранить копию', 'sessionStorage.setItem("keep", ' + stored + ');' + click('#backup-all') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
       + expect('s && /^dnevnik-backup-\\d{4}-\\d\\d-\\d\\d\\.json$/.test(s.filename)', 'имя файла копии с датой') + 'sessionStorage.setItem("file", s.text);'],
     ['испортить записи: удалить тренировку', go('journal') + settle + press('Удалить') + settle + click('.wo .btn.sm.danger:not(.ghost)') + settle + expect(stored + ' !== sessionStorage.getItem("keep")', 'записи изменились')],
-    ['загрузить сохранённую копию', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
+    /* с днями «День N» в приложении с записями копию можно добавить, ничего не заменяя (просьба владельца, 29 ноября 2026): у первого профиля программы нет —
+       удалённая тренировка возвращается обычной записью, остальное не меняется */
+    ['добавить в историю: вернулась удалённая тренировка', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle
+      + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся")', 'тренировки на те же даты не добавятся')
+      + click('#import-add') + settle + expect(toastIs('В историю добавлено: 1 тренировка'), 'сообщение: добавлена одна тренировка')
+      + 'const a = JSON.parse(' + stored + '), b = JSON.parse(sessionStorage.getItem("keep"));'
+      + expect('a.length === b.length && a.every((x, i) => x[0] === b[i][0] && [x[1], Object.assign({}, x[1], { old: undefined })].some(d => JSON.stringify(d) === JSON.stringify(b[i][1])))',
+        'записи снова те же, что в копии: удалённая тренировка вернулась (в профиле с программой — с пометкой «прежний дневник»), остальное не изменилось')],
+    ['загрузить сохранённую копию', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle + ALL + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
       + expect('!document.getElementById("import-fill")', 'справочники полные: дополнять нечего') + click('#import-go')],
     ['записи те же, что до правки', expect(stored + ' === sessionStorage.getItem("keep")', 'после загрузки копии записи совпадают с сохранёнными')],
-    ['сначала сохранить нынешние', loadCopy('sessionStorage.getItem("file")') + settle + press('Сначала сохранить нынешние') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
+    ['сначала сохранить нынешние', loadCopy('sessionStorage.getItem("file")') + settle + ALL + press('Сначала сохранить нынешние') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
       + expect('s && JSON.stringify(JSON.parse(s.text).profiles) === JSON.stringify(JSON.parse(sessionStorage.getItem("file")).profiles)', 'копия нынешних записей совпадает с загружаемой') + press('Отмена')],
     ['после перезагрузки записи те же', RELOAD],
     ['сверка после перезагрузки', expect(stored + ' === sessionStorage.getItem("keep")', 'после перезагрузки записи совпадают с сохранёнными')]
@@ -1353,12 +1366,12 @@ export const SCENARIOS = [
 
   /* копия прежнего дневника поверх своей программы (просьба владельца, 28 ноября 2026; data/backup.ts, mergeBackup): у второго профиля примерных данных
      программа есть, а тренировок нет; в копии у него три тренировки, у первого — те же 24, что уже лежат. Тренировки ложатся в историю
-     с пометкой «прежний дневник», план и программа остаются; копия, которую сделало приложение, по-прежнему заменяет записи */
+     с пометкой «прежний дневник», план и программа остаются; с 29 ноября 2026 так же можно добавить и копию, которую сделало приложение */
   { name: 'копия прежнего дневника поверх программы', data: 'seed', app: true, steps: [
     ['второй профиль: обзор до загрузки', pick('#prof', 'p2') + settle + go('overview') + settle + 'sessionStorage.setItem("ov", document.getElementById("view").innerText);'],
     ['настройка: данные', go('setup') + settle + click('#setup-more > summary')],
-    ['копия приложения заменяет записи', loadCopy('JSON.stringify(Object.assign(JSON.parse(__t.pack), { app: true }))') + settle
-      + expect(box + ' && document.getElementById("import-go") && !document.getElementById("import-add")', 'копию, которую сделало приложение, загрузка заменяет, как раньше') + press('Отмена')],
+    ['копию приложения тоже можно добавить', loadCopy('JSON.stringify(Object.assign(JSON.parse(__t.pack), { app: true }))') + settle
+      + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'и у копии, которую сделало приложение, — «Добавить в историю» и «Заменить всё» (просьба владельца, 29 ноября 2026)') + press('Отмена')],
     ['копия прежнего дневника: дополнить историю', loadCopy(OLD_COPY) + settle + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'кнопки «Добавить в историю» и «Заменить всё»')
       + expect('document.getElementById("import-add-note").textContent.includes("с пометкой «прежний дневник»") && document.getElementById("import-add-note").textContent.includes("Не добавятся 24 тренировки")', 'видно, что тренировки лягут с пометкой, а 24 на те же даты не добавятся')],
     ['заменить всё — прежнее подтверждение', click('#import-all') + settle + expect(box + '.textContent.includes("Все записи в приложении будут заменены") && document.getElementById("import-go")', '«Заменить всё» показывает прежнее подтверждение замены') + press('Отмена')],

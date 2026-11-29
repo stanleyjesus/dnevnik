@@ -541,6 +541,11 @@ table.heat.card-heat td { padding: 3px 2px; }
 .m-r1 { animation-name: m-r1; } .m-r2 { animation-name: m-r2; } .m-r3 { animation-name: m-r3; } .m-r4 { animation-name: m-r4; }
 .m-rep.m-left { stroke: var(--muted); stroke-dasharray: 4 3; animation: m-left 4s ease-in-out infinite; }
 .m-brace { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.m-dial { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }   /* карточка «Время пошло»: секундомер и полоса от «Начать» до «Завершить» (memo.ts, просьба владельца, 29 ноября 2026) */
+.m-hand { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; transform-box: view-box; transform-origin: 36px 44px; animation: m-tick 4s steps(8) infinite; }
+.m-track { stroke: var(--line-2); stroke-width: 6; stroke-linecap: round; }
+.m-fill { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transform-box: view-box; transform-origin: 76px 40px; animation: m-fill 4s linear infinite; }
+.m-end { text-anchor: end; }
 @keyframes m-curl { 0%, 12% { transform: rotate(0deg); } 32%, 42% { transform: rotate(-140deg); } 86%, 100% { transform: rotate(0deg); } }
 @keyframes m-bulge { 0%, 12% { transform: scale(.8, 1.2); } 32%, 42% { transform: scale(1.5, .75); } 86%, 100% { transform: scale(.8, 1.2); } }
 @keyframes m-blink { 0%, 10% { opacity: 1; } 18%, 80% { opacity: 0; } 88%, 100% { opacity: 1; } }
@@ -554,7 +559,9 @@ table.heat.card-heat td { padding: 3px 2px; }
 @keyframes m-r3 { 40% { fill: var(--accent); } 90% { fill: transparent; } }
 @keyframes m-r4 { 55% { fill: var(--accent); } 90% { fill: transparent; } }
 @keyframes m-left { 0%, 55% { opacity: .45; } 65%, 85% { opacity: 1; } 95%, 100% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { .memo-sheet, .m-muscle, .m-fore, .m-blink, .m-bar, .m-num, .m-rep { animation: none; } .m-r1, .m-r2, .m-r3, .m-r4 { fill: var(--accent); } .m-num.m-n3 { opacity: 1; } }
+@keyframes m-tick { to { transform: rotate(360deg); } }
+@keyframes m-fill { 0% { transform: scaleX(0); } 85%, 100% { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .memo-sheet, .m-muscle, .m-fore, .m-blink, .m-bar, .m-num, .m-rep, .m-hand, .m-fill { animation: none; } .m-r1, .m-r2, .m-r3, .m-r4 { fill: var(--accent); } .m-num.m-n3 { opacity: 1; } }
 .tabs a .timer { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--crit); color: #ffffff; font-size: 12px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 .wo.old { background: var(--sunken); }   /* тренировка прежнего дневника, загруженная поверх своей программы (journal.ts, workoutCard) */
 .wo.old .tag { background: var(--surface); }
@@ -570,5 +577,10 @@ tr.old td { background: var(--sunken); }   /* то же в истории упр
 .wk-dots button[data-done]::after { background: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .wk-dots button[aria-current="true"]::after { width: 44px; }
 .wk-end .sub { margin: 4px 0 12px; }
+.wk-clock { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 12px 18px; border-radius: var(--r); background: var(--surface); }   /* часы наверху идущей тренировки (clock.ts, просьба владельца, 29 ноября 2026): на вкладке их не заметили */
+.wk-clock-l { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--accent-ink, var(--accent)); }
+.wk-clock-l::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: wk-pulse 1.6s ease-in-out infinite; }
+.wk-clock-t { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+@keyframes wk-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 .wk-new { border-top: 1px solid var(--line); padding-top: 12px; }
-@media (prefers-reduced-motion: reduce) { .wk-car .ex { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .wk-car .ex { transition: none !important; } .wk-clock-l::before { animation: none; } }
