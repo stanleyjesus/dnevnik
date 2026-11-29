@@ -91,6 +91,8 @@ const loadCopy = text => 'window.__dnevnik.loadBackupText(' + text + ', "copy.js
 const stored = '(await __t.look()).store';
 /* копия прежнего дневника на примерных данных: у второго профиля — три первые тренировки первого (сценарий «копия прежнего дневника поверх программы») */
 const OLD_COPY = 'JSON.stringify((b => { b.profiles[1].workouts = b.profiles[0].workouts.slice(0, 3); return b; })(JSON.parse(__t.pack)))';
+/* копия поверх записей сначала предлагает «Добавить в историю» (просьба владельца, 29 ноября 2026): замена — через «Заменить всё» */
+const ALL = click('#import-all') + settle;
 /* встроенный справочник упражнений: сколько упражнений лежит на снарядах, сколько «без снаряда», сообщение внизу экрана */
 const chips = 'document.querySelectorAll("#view .gear-grid .chip").length', looseN = 'document.getElementById("gear-loose-n").textContent.trim()';
 const toastIs = text => 'document.getElementById("toast").textContent === ' + J(text);
@@ -1342,10 +1344,18 @@ export const SCENARIOS = [
     ['сохранить копию', 'sessionStorage.setItem("keep", ' + stored + ');' + click('#backup-all') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
       + expect('s && /^dnevnik-backup-\\d{4}-\\d\\d-\\d\\d\\.json$/.test(s.filename)', 'имя файла копии с датой') + 'sessionStorage.setItem("file", s.text);'],
     ['испортить записи: удалить тренировку', go('journal') + settle + press('Удалить') + settle + click('.wo .btn.sm.danger:not(.ghost)') + settle + expect(stored + ' !== sessionStorage.getItem("keep")', 'записи изменились')],
-    ['загрузить сохранённую копию', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
+    /* с днями «День N» в приложении с записями копию можно добавить, ничего не заменяя (просьба владельца, 29 ноября 2026): у первого профиля программы нет —
+       удалённая тренировка возвращается обычной записью, остальное не меняется */
+    ['добавить в историю: вернулась удалённая тренировка', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle
+      + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся")', 'тренировки на те же даты не добавятся')
+      + click('#import-add') + settle + expect(toastIs('В историю добавлено: 1 тренировка'), 'сообщение: добавлена одна тренировка')
+      + 'const a = JSON.parse(' + stored + '), b = JSON.parse(sessionStorage.getItem("keep"));'
+      + expect('a.length === b.length && a.every((x, i) => x[0] === b[i][0] && [x[1], Object.assign({}, x[1], { old: undefined })].some(d => JSON.stringify(d) === JSON.stringify(b[i][1])))',
+        'записи снова те же, что в копии: удалённая тренировка вернулась (в профиле с программой — с пометкой «прежний дневник»), остальное не изменилось')],
+    ['загрузить сохранённую копию', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle + ALL + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
       + expect('!document.getElementById("import-fill")', 'справочники полные: дополнять нечего') + click('#import-go')],
     ['записи те же, что до правки', expect(stored + ' === sessionStorage.getItem("keep")', 'после загрузки копии записи совпадают с сохранёнными')],
-    ['сначала сохранить нынешние', loadCopy('sessionStorage.getItem("file")') + settle + press('Сначала сохранить нынешние') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
+    ['сначала сохранить нынешние', loadCopy('sessionStorage.getItem("file")') + settle + ALL + press('Сначала сохранить нынешние') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
       + expect('s && JSON.stringify(JSON.parse(s.text).profiles) === JSON.stringify(JSON.parse(sessionStorage.getItem("file")).profiles)', 'копия нынешних записей совпадает с загружаемой') + press('Отмена')],
     ['после перезагрузки записи те же', RELOAD],
     ['сверка после перезагрузки', expect(stored + ' === sessionStorage.getItem("keep")', 'после перезагрузки записи совпадают с сохранёнными')]
@@ -1353,12 +1363,12 @@ export const SCENARIOS = [
 
   /* копия прежнего дневника поверх своей программы (просьба владельца, 28 ноября 2026; data/backup.ts, mergeBackup): у второго профиля примерных данных
      программа есть, а тренировок нет; в копии у него три тренировки, у первого — те же 24, что уже лежат. Тренировки ложатся в историю
-     с пометкой «прежний дневник», план и программа остаются; копия, которую сделало приложение, по-прежнему заменяет записи */
+     с пометкой «прежний дневник», план и программа остаются; с 29 ноября 2026 так же можно добавить и копию, которую сделало приложение */
   { name: 'копия прежнего дневника поверх программы', data: 'seed', app: true, steps: [
     ['второй профиль: обзор до загрузки', pick('#prof', 'p2') + settle + go('overview') + settle + 'sessionStorage.setItem("ov", document.getElementById("view").innerText);'],
     ['настройка: данные', go('setup') + settle + click('#setup-more > summary')],
-    ['копия приложения заменяет записи', loadCopy('JSON.stringify(Object.assign(JSON.parse(__t.pack), { app: true }))') + settle
-      + expect(box + ' && document.getElementById("import-go") && !document.getElementById("import-add")', 'копию, которую сделало приложение, загрузка заменяет, как раньше') + press('Отмена')],
+    ['копию приложения тоже можно добавить', loadCopy('JSON.stringify(Object.assign(JSON.parse(__t.pack), { app: true }))') + settle
+      + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'и у копии, которую сделало приложение, — «Добавить в историю» и «Заменить всё» (просьба владельца, 29 ноября 2026)') + press('Отмена')],
     ['копия прежнего дневника: дополнить историю', loadCopy(OLD_COPY) + settle + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'кнопки «Добавить в историю» и «Заменить всё»')
       + expect('document.getElementById("import-add-note").textContent.includes("с пометкой «прежний дневник»") && document.getElementById("import-add-note").textContent.includes("Не добавятся 24 тренировки")', 'видно, что тренировки лягут с пометкой, а 24 на те же даты не добавятся')],
     ['заменить всё — прежнее подтверждение', click('#import-all') + settle + expect(box + '.textContent.includes("Все записи в приложении будут заменены") && document.getElementById("import-go")', '«Заменить всё» показывает прежнее подтверждение замены') + press('Отмена')],
