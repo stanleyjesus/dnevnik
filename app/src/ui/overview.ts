@@ -96,8 +96,8 @@ export function startWorkout(p: { slot: string, date: string, items: Item[] }) {
   backupDraft(); saveDraft();
   if (S.view === 'workout') render(); else go('workout');
   /* (в эталоне нет) с днями «День N» — памятка поверх начатой тренировки (просьба владельца, 26 ноября 2026), а когда её закрыли — сообщение,
-     что часы пошли (таймер идущей тренировки, clock.ts): в новом дизайне вкладки внизу экрана, и памятка их закрывает */
-  const went = () => { if (S.draft && S.draft.open && S.draft.began) toast('Время пошло: часы — внизу, на вкладке «Тренировка»'); };
+     что часы пошли (таймер идущей тренировки, clock.ts): памятка их закрывает; с 29 ноября 2026 часы крупно наверху экрана тренировки */
+  const went = () => { if (S.draft && S.draft.open && S.draft.began) toast('Время пошло: часы — наверху экрана тренировки'); };
   if (appRules()) showMemo(went); else went();
 }
 export function vOverview() {
