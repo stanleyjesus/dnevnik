@@ -28,12 +28,18 @@ test('пометка old переживает запись и чтение, у �
   assert.equal('old' in Core.fromDoc(d.id, { ...d, old: 'да' } as never), false);            // только true
 });
 
-test('дополнить историю можно копией не из приложения, когда у её профиля в приложении есть программа', () => {
-  const seed = seedBackup();
-  assert.equal(canMerge(withProgram(), seed), true);
-  assert.equal(canMerge(withProgram(), { ...seed, app: true }), false);                     // копию сделало приложение — она заменяет записи
-  assert.equal(canMerge({ ...seed, profiles: [seed.profiles[0]] }, seed), false);           // в приложении нет программы
-  assert.equal(canMerge(seed, readJson('data/later.json')), true);                         // у второго профиля программа есть
+test('дополнить историю можно любой копией, когда в приложении уже есть записи; в пустое приложение копия ложится заменой', () => {
+  const seed = seedBackup(), none = (p: Backup['profiles'][number]) => ({ ...p, config: null, workouts: [], body: [], coach: null });
+  assert.equal(canMerge(withProgram()), true);                                              // программа без тренировок
+  assert.equal(canMerge({ ...seed, profiles: [seed.profiles[0]] }), true);                  // тренировки без программы (просьба владельца, 29 ноября 2026)
+  assert.equal(canMerge({ ...seed, profiles: [{ ...none(seed.profiles[0]), body: [{ id: '2025-01-06', kg: 80 }] }] }), true);   // только вес тела
+  assert.equal(canMerge({ ...seed, profiles: seed.profiles.map(none) }), false);            // записей нет: загрузка заменяет
+  assert.equal(canMerge({ ...seed, profiles: [] }), false);
+  /* копию этого приложения тоже можно добавить: тренировки на новые даты ложатся с пометкой, программа не меняется */
+  const m = mergeBackup(withProgram(), { ...readJson('data/later.json') as Backup, app: true });
+  assert.ok(m.added > 0);
+  assert.ok(m.ops.filter(o => o.path.startsWith('workouts/')).every(o => (o.data as Doc).old === true));
+  for (const o of m.ops.filter(o => o.path === 'config/main')) assert.deepEqual((o.data as Doc).program, P2().program);   // программа та же
   assert.equal(checkBackup({ ...seed, app: true }).app, true);
   assert.equal('app' in checkBackup(seed), false);
   assert.equal('app' in checkBackup({ ...seed, app: 'да' }), false);
