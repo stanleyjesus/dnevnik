@@ -2,7 +2,9 @@
    это позволяет, опускать вес под контролем и считать запас. Только с днями «День N»: последний шаг онбординга и экран поверх
    тренировки, когда она начинается («Понятно, начинаем» его закрывает, Esc — тоже). Картинки — свои анимации на SVG и CSS, без файлов
    и сети; при «уменьшить движение» они стоят (style.css). В тексте честно сказано, где исследование, а где тренерское правило.
-   Четвёртая карточка — «Подбери вес» (просьба владельца, 28 ноября 2026): в начале тренировки, где есть упражнение без веса (live.ts) */
+   Четвёртая карточка — «Подбери вес» (просьба владельца, 28 ноября 2026): в начале тренировки, где есть упражнение без веса (live.ts).
+   Первая карточка в начале тренировки — «Время пошло» (просьба владельца, 29 ноября 2026: на тестировании часы не заметили): где часы,
+   что в конце нажать «Завершить тренировку» и что дневник делает с этим временем (docs/03, раздел 20). В онбординге её нет: часы ещё не идут */
 import { h, sv } from './dom.ts';
 import { S } from './state.ts';
 import { needPick } from './live.ts';
@@ -39,6 +41,18 @@ const pick = () => sv('svg', A,
   sv('text', { x: 135, y: 74, class: 'm-cap m-mid m-acc' }, 'рабочий'),
   sv('text', { x: 152, y: 28, class: 'm-cap m-sub m-blink' }, 'пошёл'),
   sv('text', { x: 152, y: 42, class: 'm-cap m-sub m-blink' }, 'медленнее'));
+/* время пошло (просьба владельца, 29 ноября 2026; clock.ts): секундомер, стрелка идёт по кругу; полоса от «Начать» до «Завершить» заполняется */
+const watch = () => sv('svg', A,
+  sv('rect', { x: 31, y: 12, width: 10, height: 6, rx: 2, class: 'm-iron' }),
+  sv('circle', { cx: 36, cy: 44, r: 23, class: 'm-dial' }),
+  sv('line', { x1: 36, y1: 44, x2: 36, y2: 29, class: 'm-hand' }),
+  sv('circle', { cx: 36, cy: 44, r: 3.5, class: 'm-iron' }),
+  sv('line', { x1: 76, y1: 40, x2: 192, y2: 40, class: 'm-track' }),
+  sv('line', { x1: 76, y1: 40, x2: 192, y2: 40, class: 'm-fill' }),
+  sv('text', { x: 76, y: 62, class: 'm-cap' }, 'Начать'),
+  sv('text', { x: 192, y: 62, class: 'm-cap m-end m-acc' }, 'Завершить'));
+/** Карточка «Время пошло»: только в начале тренировки, когда пошли часы */
+const CLOCK_ITEM: [() => SvgEl, string, string, string] = [watch, 'Время пошло', 'Часы — наверху экрана тренировки. Закончил — сразу нажми «Завершить тренировку».', 'По этому времени дневник узнаёт твой темп: точнее считает длину тренировки, а если не влезаешь в выбранное время — сокращает программу'];
 /** Карточка «Подбери вес»: только когда в тренировке есть упражнение без веса */
 const PICK_ITEM: [() => SvgEl, string, string, string] = [pick, 'Подбери вес', 'У упражнения без веса прибавляй по шагу, на каждом 3–5 повторов. Когда вес пошёл заметно медленнее, с него первый подход. Запиши повторы и запас — дальше вес поставит дневник.', 'Исследования: вес по запасу работает не хуже процентов. Ступени разминки — тренерское правило'];
 
@@ -47,7 +61,8 @@ const ITEMS: [() => SvgEl, string, string, string][] = [
   [tempo, 'Опускай под контролем', 'Вниз — 2–3 секунды, без броска, вверх — уверенно.', 'Тренерское правило: так виден предел и меньше риск травмы'],
   [rir, 'Считай запас', 'В конце подхода спроси себя, сколько ещё повторов сделал бы чисто, и запиши это в «Запас». Целься в 1, в базовых со штангой и гантелями — в 2.', 'По запасу дневник ставит вес следующей тренировки']
 ];
-export const memoCards = (withPick?: boolean) => h('div', { class: 'memo' }, (withPick ? ITEMS.concat([PICK_ITEM]) : ITEMS).map(([art, t, p, src]) => h('div', { class: 'memo-i' }, art(), h('div', null, h('b', null, t), h('p', null, p), h('p', { class: 'src' }, src)))));
+/** Карточки памятки: в начале тренировки — с «Время пошло» первой (clock), с «Подбери вес» последней (pick) */
+export const memoCards = (o: { clock?: boolean, pick?: boolean } = {}) => h('div', { class: 'memo' }, (o.clock ? [CLOCK_ITEM] : []).concat(ITEMS, o.pick ? [PICK_ITEM] : []).map(([art, t, p, src]) => h('div', { class: 'memo-i' }, art(), h('div', null, h('b', null, t), h('p', null, p), h('p', { class: 'src' }, src)))));
 
 /* экран поверх тренировки: он вне #view, поэтому перерисовка страницы его не трогает */
 export function showMemo(after?: () => void) {
@@ -57,7 +72,7 @@ export function showMemo(after?: () => void) {
   const close = () => { sheet.remove(); document.removeEventListener('keydown', esc); if (was && was.isConnected) was.focus(); if (after) after(); };
   const ok = h('button', { type: 'button', class: 'btn primary', id: 'memo-ok', onclick: close }, 'Понятно, начинаем');
   const sheet = h('div', { class: 'memo-sheet', id: 'memo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'memo-h' },
-    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), h('h2', { id: 'memo-h' }, 'Памятка'), memoCards(!!S.draft && needPick(S.draft.items)), ok));
+    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), h('h2', { id: 'memo-h' }, 'Памятка'), memoCards({ clock: !!S.draft && !!S.draft.began, pick: !!S.draft && needPick(S.draft.items) }), ok));
   document.body.appendChild(sheet);
   document.addEventListener('keydown', esc);
   ok.focus({ preventScroll: true });   // экран открывается сверху, Enter сразу закрывает
