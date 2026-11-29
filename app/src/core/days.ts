@@ -7,10 +7,11 @@
    такой её видят эталонные тесты и сверка экранов с артефактом. useDays(n) переписывает таблицу на месте: в SLOTS — первые n дней,
    в SLOT — все четыре, чтобы прежняя запись «дня 3» читалась и при двух днях. Поле dow в этом режиме — не день недели, а место дня
    в неделе: по нему сборка ставит лёгкий день «подальше от тяжёлого». Кроме таблицы дней здесь два правила, которых в эталоне нет:
-   dayStale — какая запись дня шаблоном не служит, и awayDays — что стоит в днях вне недели; оба держит tests/days.test.ts. */
+   dayStale — какая запись дня шаблоном не служит, и awayDays — что стоит в днях вне недели; оба держит tests/days.test.ts.
+   И ещё planView — тренировка, как её видит шаблон дня, когда упражнение в ней заменили на тренировке (tests/wkswap.test.ts). */
 import { SLOT, SLOTS } from './catalog.ts';
 import { isCycle, isLight } from './config.ts';
-import type { Cfg, ProgEntry, Slot, Workout } from './types.ts';
+import type { Cfg, Item, ProgEntry, Slot, Workout } from './types.ts';
 
 /** Идентификаторы дней по порядку: день 1, 2, 3 и 4. Первые три — как в записях артефакта */
 export const DAY_IDS = ['mon', 'wed', 'fri', 'd4'];
@@ -46,6 +47,22 @@ export const dayStale = (cfg: Cfg, slot: string | null | undefined, w?: { date: 
   const P = cfg && cfg.program;
   return !DAYS.week && !!(slot && P && P.slots && !(Array.isArray(P.slots[slot]) && P.slots[slot].length) && w && w.date < P.since);
 };
+/** Тренировка, как её видит шаблон дня (просьба владельца, 29 ноября 2026; ui/wkswap.ts). Упражнение, которое заменили на тренировке, в шаблоне —
+    снова то, что стояло в плане, на своём месте и с числом подходов замены; если в прежнем успели записать подходы и оно осталось в тренировке,
+    в шаблоне стоит оно. Сама запись программу не меняет: замена «в программе» пишется в принятую программу явно, и та начинается со следующего дня,
+    поэтому «Вернуть прежнюю» отменяет и её. Тренировку без замен возвращает как есть: в записях первой версии полей of и once нет */
+export function planView<T extends { items: Item[] }>(w: T): T {
+  if (!w.items.some(it => it.of)) return w;
+  const items: Item[] = [];
+  for (const it of w.items) {
+    if (!it.of) { items.push(it); continue; }
+    if (w.items.some(x => x.ex === it.of) || items.some(x => x.ex === it.of)) continue;
+    const o = Object.assign({}, it, { ex: it.of });
+    delete o.of; delete o.once;
+    items.push(o);
+  }
+  return Object.assign({}, w, { items });
+}
 /** Дни, которых в выбранной неделе нет, но в которых сейчас что-то стоит: принятая программа, пока по ней в этом дне не тренировались,
     иначе последняя тренировка дня. В план такие дни не попадают; по ним сборка узнаёт, что переезжает, а «Сейчас» считает нынешнюю неделю целиком */
 export function awayDays(workouts: Workout[], cfg: Cfg) {
@@ -58,7 +75,7 @@ export function awayDays(workouts: Workout[], cfg: Cfg) {
     for (const w of workouts) if (!w.open && w.slot === id && w.items.length) last = w;
     const day = P && P.slots && Array.isArray(P.slots[id]) ? P.slots[id] : null;
     const items: ProgEntry[] = day && day.length && (!last || last.date < P!.since) ? day.filter(e => cfg.ex[e.ex]).map(e => e.n ? { ex: e.ex, n: e.n } : { ex: e.ex })
-      : last && !dayStale(cfg, id, last) ? last.items.filter(it => cfg.ex[it.ex]).map(it => { const e: ProgEntry = { ex: it.ex }; if (!isCycle(cfg, it.ex) && !isLight(cfg, it.ex)) e.n = it.sets.filter(x => !x.warm).length; return e; })
+      : last && !dayStale(cfg, id, last) ? planView(last).items.filter(it => cfg.ex[it.ex]).map(it => { const e: ProgEntry = { ex: it.ex }; if (!isCycle(cfg, it.ex) && !isLight(cfg, it.ex)) e.n = it.sets.filter(x => !x.warm).length; return e; })
       : [];
     if (items.length) out.push({ id, items });
   }

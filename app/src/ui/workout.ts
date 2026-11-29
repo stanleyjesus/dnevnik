@@ -17,6 +17,7 @@ import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
 import { trimLine, trimProgram } from './trim.ts';
 import { askAfterWorkout } from './remind.ts';
 import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
+import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в эталоне нет) замена упражнения на тренировке (просьба владельца, 29 ноября 2026)
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
@@ -131,7 +132,7 @@ export function workoutEditor() {
 
   /* bottom bar */
   let empty = 0, skipEx = 0;
-  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) skipEx += it.skip || it.sets.length ? 1 : 0; else empty += it.sets.length - f; }
+  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) skipEx += it.skip || it.sets.length ? 1 : 0; else empty += it.sets.filter(s => s.r == null && !s.skip).length; }   // (в эталоне нет) подходы «не делал» после замены (wkswap.ts) не в счёт
   const bar = h('div', { class: 'wk-bar' });
   const loose = (empty ? 'Без повторов осталось ' + empty + ' ' + C.plural(empty, ['подход', 'подхода', 'подходов']) + ' — в журнал они не попадут. ' : '') + (skipEx ? 'Упражнений без единого подхода: ' + skipEx + ' — будут отмечены «не делал».' : '');
   if (S.ui.confirm === 'finish') bar.appendChild(h('div', { class: 'confirm' }, h('p', null, loose),
@@ -186,9 +187,12 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
     h('div', { class: 'ex-tools' },
       bare ? null : h('button', { class: 'icon-btn', title: 'Выше', 'aria-label': 'Переместить выше', onclick: () => move(-1) }, icon('arrowU')),
       bare ? null : h('button', { class: 'icon-btn', title: 'Ниже', 'aria-label': 'Переместить ниже', onclick: () => move(1) }, icon('arrowD')),
+      bare ? swapBtn(d, it, idx) : null,   // (в эталоне нет) «Заменить» в идущей тренировке (wkswap.ts)
       h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); if (it.skip && bare) wkNext(d, idx); render(true); } }, icon('skip')),   // (в эталоне нет) в карусели идущей тренировки «не делал» открывает следующее упражнение (workcar.ts)
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
+  const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)
+  if (swap) card.appendChild(swap);
   const prop = A ? A.props.find(p => (p.ex === it.ex || (p.swap === it.ex && !d.items.some(x => x.ex === p.ex))) && !p.drop) : null;   // (в эталоне нет) возвращённое упражнение, которое убрала поправка «Не делал два раза», идёт по правилу; замена при долгом плато — по своей поправке
   if (prop && !bare) card.appendChild(adjBox(it, prop, A!));
   const warm = appRules() && d.open ? warmLine(d, it, idx) : null;   // (в эталоне нет) раскладка разминки (просьба владельца, 25 ноября 2026; warmup.ts)
@@ -219,6 +223,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
   const sets = h('div', { class: 'sets' });
   sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + rirOf(D.cfg, it.ex) }, 'Запас'), h('span')));
   it.sets.forEach((st, i) => {
+    if (bare && st.skip) return;                                       // (в эталоне нет) подходы, которые после записанных ушли в замену (wkswap.ts)
     const prev = hh.prevSets[i], g = appl && (!baseIt!.sets[i] || baseIt!.sets[i].w !== prop.sets[i].w) ? { rule: 'adj', target: prop.sets[i].tg } : hh.sets[i];
     const track = rangeTrack(it.range!, prev && prev.r != null ? prev.r : null);
     const fbEl = h('span', { class: 'fb' });
@@ -301,7 +306,7 @@ export function addExercise(id: string) {
 export async function finishWorkout(confirmed: boolean) {
   const d = S.draft as Workout;
   let loose = 0;
-  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) loose += it.sets.length ? 1 : 0; else loose += it.sets.length - f; }
+  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) loose += it.sets.length ? 1 : 0; else loose += it.sets.filter(s => s.r == null && !s.skip).length; }
   if (loose && !confirmed) { S.ui.confirm = 'finish'; render(true); return; }
   const fx = appRules() ? movesOf(d) : [];                           // (в эталоне нет) поправки «Не делал два раза», которые остались в тренировке
   const fact = appRules() && d.began ? byButtons(d, Date.now()) : null;   // (в эталоне нет) время по факту — от «Начать тренировку» до этого нажатия (pace.ts)
@@ -309,7 +314,7 @@ export async function finishWorkout(confirmed: boolean) {
   for (const it of d.items) {
     const f = it.sets.filter(s => s.r != null).length;
     if (!f || it.skip) { it.skip = true; it.sets.forEach(s => { s.r = null; s.skip = true; }); }
-    else { it.sets = it.sets.filter(s => s.r != null); it.sets.forEach(s => { if (s.w == null) s.w = 0; }); }
+    else { it.sets = it.sets.filter(s => s.r != null || (appRules() && !!s.skip)); it.sets.forEach(s => { if (s.w == null) s.w = 0; }); }   // (в эталоне нет) у прежнего упражнения остаются и подходы, которые ушли в замену: число подходов в плане дня — прежнее (wkswap.ts)
   }
   d.items = d.items.filter(it => it.sets.length);
   d.items.forEach(it => it.sets.forEach(s => { if (s.w == null) s.w = 0; }));
@@ -318,11 +323,12 @@ export async function finishWorkout(confirmed: boolean) {
   if (!ok) { d.open = true; render(true); return; }
   S.draft = null; S.dirty = false; S.ui.confirm = null; backupDraft(); delete d.began;
   const moved = fx.length ? await skipProgram(d, fx) : false;
+  const swapped = appRules() ? await swapProgram(d, !!moved) : '';   // (в эталоне нет) замены «в программе» — в принятую программу (wkswap.ts)
   /* (в эталоне нет) запись уже в хранилище, а список журнала догонит её сам; программа, которая с темпом атлета не влезает во время, сокращается (trim.ts) */
   let cut: string | null = null;
   if (appRules()) { S.workouts = C.sortW(S.workouts.filter(w => w.id !== d.id).concat([C.clone(d)])); cut = await trimProgram(); }
   askAfterWorkout(D.today);                                          // (в эталоне нет) копии не было неделю — над «Обзором» кнопка «Сохранить копию» (remind.ts)
-  toast('Тренировка сохранена' + (fact ? ', шла ' + factDur(fact) : '') + (moved ? '. Программа поправлена: ' + fx.map(f => C.exName(D.cfg, f.ex) + (f.kind === 'move' ? ' — в ' + C.SLOT[f.to!].n : ' — подходы другим упражнениям')).join(', ') : '') + (cut ? '. ' + cut : ''));
+  toast('Тренировка сохранена' + (fact ? ', шла ' + factDur(fact) : '') + (moved ? '. Программа поправлена: ' + fx.map(f => C.exName(D.cfg, f.ex) + (f.kind === 'move' ? ' — в ' + C.SLOT[f.to!].n : ' — подходы другим упражнениям')).join(', ') : '') + (swapped ? '. ' + swapped : '') + (cut ? '. ' + cut : ''));
   go('overview');
 }
 export async function saveEdit() {
