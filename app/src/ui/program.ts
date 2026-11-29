@@ -17,7 +17,7 @@ import { builtDay, carePills } from './builtday.ts';
 import { pairsRow } from './care.ts';
 import { weekDays } from './platform.ts';
 import { DAY_COUNTS, awayDays, daysOf, useDays } from '../core/days.ts';
-import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isoLift, stopOf, swappable } from '../core/rules.ts';
+import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isoLift, prioGroups, stopOf, swappable } from '../core/rules.ts';
 import { DAY_H } from '../core/strength.ts';
 import type { Cfg, Muscle, ProgEntry, ProgSlots, Slot, Swap, Workout } from '../core/index.ts';
 import type { Built, Marked, ProgEdit, ProgTally, VolRow } from './types.ts';
@@ -162,7 +162,7 @@ export function vProgram() {
       !pending.length ? (holes.length ? 'Её дни уже идут по ней.' : 'Все дни уже идут по ней: дальше каждый день строится от своей прошлой тренировки.') : started ? 'Ещё не было по ней: ' + C.list(pending.map(sl => sl.n.toLowerCase())) + '.' : 'По ней ещё не было ни одной тренировки.',
       holes.length ? ' ' + C.list(holes.map((sl, i) => i ? sl.n.toLowerCase() : sl.n)) + ' в ней ' + (holes.length > 1 ? 'пусты: заполнятся' : 'пуст: заполнится') + (wiz ? ', когда примешь новую программу.' : ', когда примешь программу ниже.') : '',
       P.focus && cfg.ex[P.focus] && !(appRules() && P.strength) ? ' Приоритет — «' + C.exName(cfg, P.focus) + '», остальные базовые ' + (P.others === 'grow' ? 'растут как раньше.' : P.others === 'plain' && appRules() ? 'идут как подсобка.' : 'на поддержании.') : '',
-      P.prio && C.PRIOS.some(g => g.id === P.prio) ? ' Приоритет — ' + C.PRIOS.find(g => g.id === P.prio)!.n.toLowerCase() + '.' : '',
+      P.prio && prioGroups(C.PRIOS, P.prio) ? ' Приоритет — ' + prioGroups(C.PRIOS, P.prio)!.n.toLowerCase() + '.' : '',   // (в эталоне нет) с днями «День N» — до двух групп (core/rules.ts, prioGroups)
       /* (в эталоне нет) с днями «День N» под «Силой» по проценту идёт только цель: тройка или одно упражнение (пункт 8) */
       P.strength && appRules() && P.triad && P.triad.length ? ' Сила в тройке: ' + C.list(P.triad.filter(id => cfg.ex[id]).map(id => C.exName(cfg, id).toLowerCase())) + ' — каждое два раза в неделю, остальные базовые — обычные упражнения, подсобка — ниже рабочей зоны.'
         : P.strength && appRules() && P.focus && cfg.ex[P.focus] ? ' Сила: «' + C.exName(cfg, P.focus) + '»' + (on > 1 ? '. ' + soloNow(on, C.SLOTS.length).replace(/^о/, 'О') : '') + '; остальные базовые — обычные упражнения, подсобка — ниже рабочей зоны.'
@@ -210,7 +210,7 @@ export function vProgram() {
   const avgMin = C.SLOTS.filter(sl => pr.slots[sl.id].length).map(sl => C.estMinutes(pr.cfg, pr.slots[sl.id], D.cfg.rest));
   const total = (t: ProgTally) => C.SLOTS.reduce((a, sl) => a + t.load[sl.id], 0);
   const used = total(pr.after), free = +(cap - used).toFixed(1), hand = pr.hand && pr.hand.length ? pr.hand : null;
-  const z = cfg.zones, fm = pr.focus ? (pr.cfg.ex[pr.focus].m || {}) : pr.prio ? Object.fromEntries(C.PRIOS.find(g => g.id === pr.prio)!.m.map(m => [m, 1])) : {};
+  const z = cfg.zones, fm = pr.focus ? (pr.cfg.ex[pr.focus].m || {}) : pr.prio ? Object.fromEntries(prioGroups(C.PRIOS, pr.prio)!.m.map(m => [m, 1])) : {};
   /* a row is marked when its mode or goal differs from what runs now */
   const marked = (e: ProgEntry) => pr.goals[e.ex] !== undefined && (C.goalOf(cfg, e.ex) || null) !== pr.goals[e.ex];
   /* every muscle is listed, so the table reads as the whole week; muscles outside the goal are left out only while they get nothing */
