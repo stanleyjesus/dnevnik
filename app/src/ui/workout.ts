@@ -207,11 +207,11 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
   if (!it.range) it.range = hh.range.slice();
   const topW = it.sets.reduce((m, s) => Math.max(m, s.w || 0), 0), fr = C.formulaRange(topW, hh.step, it.range[0]);
   const rIn = (k: number, lab: string) => h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'rng-' + idx + '-' + k, 'aria-label': lab, value: it.range![k], onchange: e => { const v = toInt(e.target.value); if (v != null && v > 0) { it.range![k] = v; if (it.range![1] <= it.range![0]) it.range![1] = it.range![0] + 1; touch(); } render(true); } });
-  const bare = appRules() && !!d.open, rq = rirOf(D.cfg, it.ex);   // (в эталоне нет) идущая тренировка с днями «День N»: без диапазона, прошлых результатов и ориентиров — каждая тренировка сама по себе (просьба владельца, 26 ноября 2026)
+  const bare = appRules() && !!d.open, rq = rirOf(D.cfg, it.ex), n = it.sets.filter(s => !s.skip).length;   // (в эталоне нет) идущая тренировка с днями «День N»: без полей диапазона, прошлых результатов и ориентиров — каждая тренировка сама по себе (просьба владельца, 26 ноября 2026); цель — диапазон и запас — одной строкой (29 ноября 2026)
   if (bare) card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)),
-    h('span', null, 'запас ' + rq + (rq > D.cfg.rir ? ': со свободным весом отказ опасен' : '')),
-    it.sets.length && it.sets.every(s => s.w == null) ? h('span', { class: 'pick' }, PICK) : hh.prevDate ? null : h('span', null, 'первая запись: подбери вес, с которым в запасе ' + (rq === 1 ? 'останется один повтор' : 'останется ' + rq))));   // (в эталоне нет) веса нет — как его подобрать (просьба владельца, 28 ноября 2026; live.ts)
+    h('span', { class: 'goal' }, 'Цель: ' + (n ? n + ' × ' : '') + it.range![0] + '–' + it.range![1] + ' повторов, запас ' + rq, rq > D.cfg.rir ? h('span', { class: 'why' }, ': со свободным весом отказ опасен') : null),   // (в эталоне нет) цель подписью — поля повторов и запаса пустые, в них факт (просьба владельца, 29 ноября 2026; docs/03, раздел 25.1)
+    it.sets.length && it.sets.every(s => s.w == null) ? h('span', { class: 'pick' }, PICK) : hh.prevDate ? null : h('span', null, 'первая запись: подбери вес под эту цель')));   // (в эталоне нет) веса нет — как его подобрать (просьба владельца, 28 ноября 2026; live.ts)
   else card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
     h('span', null, 'Диапазон'), rIn(0, 'Нижняя граница повторов'), '–', rIn(1, 'Верхняя граница повторов'),
@@ -264,10 +264,10 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     : pill('warn', (pc.closed ? 'в прошлый раз подход шёл в отказ' : 'в прошлый раз подходы не закрыты') + ': вес −' + C.AUTO.down + '%');
   /* (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 28 ноября 2026, пункт 10): одна строка схемы и запаса — без списка схемы,
      числа подходов, расчётного максимума и абзаца о запасе; план выставляет дневник, руками в идущей тренировке его не правят */
-  const bare = appRules() && !!d.open, plan = it.sets.length + ' × ' + it.cyc!.reps + ' одним весом · ';
+  const bare = appRules() && !!d.open, plan = 'Цель: ' + it.sets.length + ' × ' + it.cyc!.reps + ' одним весом · ';   // «Цель:» — как у двойной прогрессии (просьба владельца, 29 ноября 2026)
   card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
-    bare ? h('span', null, plan + (auto ? 'запас ' + C.AUTO.aim + ' в последнем подходе' : (light ? ((D.cfg.ex[it.ex] || {}).mid ? 'средний день, ' : 'лёгкий день, ') : wv.hold ? 'поддержание, ' : '') + 'запас около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))))
+    bare ? h('span', { class: 'goal' }, plan + (auto ? 'запас ' + C.AUTO.aim + ' в последнем подходе' : (light ? ((D.cfg.ex[it.ex] || {}).mid ? 'средний день, ' : 'лёгкий день, ') : wv.hold ? 'поддержание, ' : '') + 'запас около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))))
     : auto ? h('span', null, A.sets + ' × ' + it.cyc!.reps + ' одним весом · цель — запас ' + C.AUTO.aim + ' в последнем подходе' + (appRules() ? ', отметь его' : '') + ' · расчётный максимум ', tmEl)
       : h('span', null, it.cyc!.pct + '% от расчётного максимума ' + (light && par ? 'в упражнении «' + C.exName(D.cfg, par) + '» ' : ''), tmEl),
     bare && w0 == null ? h('span', { class: 'pick' }, PICK) : null,   // (в эталоне нет) веса нет — как его подобрать (live.ts)
