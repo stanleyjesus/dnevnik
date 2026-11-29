@@ -3,9 +3,10 @@
    Справочник упражнений профиля из копии дополняется встроенным (решение владельца, 25 ноября 2026; core/starter.ts, fillStarter):
    копия первой версии приносит свой список без снарядов, и без этого встроенный справочник после загрузки пропадал.
    Сама запись копии в хранилище (data/backup.ts) кладёт то, что ей дали: дополняет экран загрузки.
-   Копия прежнего дневника поверх своей программы (просьба владельца, 28 ноября 2026; с днями «День N»): если копию сделало не это приложение,
-   а у её профиля в приложении уже есть программа, загрузка по умолчанию не заменяет записи, а дополняет историю (data/backup.ts, mergeBackup):
-   тренировки ложатся в журнал и прогресс с пометкой «прежний дневник», программа и нынешние записи остаются. «Заменить всё» — прежняя замена. */
+   Копия прежнего дневника поверх своей программы (просьба владельца, 28 ноября 2026; с днями «День N»): когда в приложении уже есть записи,
+   загрузка по умолчанию не заменяет их, а дополняет историю (data/backup.ts, canMerge и mergeBackup; с 29 ноября 2026 — любой копией, и копией
+   этого приложения тоже, просьба владельца): тренировки ложатся в журнал и прогресс, в профиле с программой — с пометкой «прежний дневник»,
+   программа и нынешние записи остаются. «Заменить всё» — прежняя замена. */
 import { Core as C } from '../core/index.ts';
 import type { Backup, BackupSummary, Merge } from '../data/backup.ts';
 import { addToHistory, BackupError, backupSummary, canMerge, exportBackup, mergeBackup, parseBackup } from '../data/backup.ts';
@@ -56,7 +57,7 @@ export function loadBackupText(text: string, file: string, asIs?: boolean): void
     openStore().then(s => exportBackup(s)).then(b => {
       if (imp !== cur) return;
       cur.now = backupSummary(b); cur.wait = false;
-      if (appRules() && !asIs && canMerge(b, read)) cur.merge = mergeBackup(b, read);
+      if (appRules() && !asIs && canMerge(b)) cur.merge = mergeBackup(b, read);
       render(true);
     }, () => { if (imp === cur) { cur.wait = false; render(true); } /* без этой строки подтверждение всё равно показано */ });
   } catch (e) { imp = { file, error: e instanceof BackupError ? e.message : 'Файл не удалось прочитать.' }; }
@@ -113,10 +114,12 @@ async function addAll(): Promise<void> {
 /* подтверждение «Добавить в историю»: что ляжет в журнал, что не добавится и почему */
 function mergeBox(cur: ImportState, m: Merge, rows: HTMLElement[], title: string, close: () => void): HTMLElement {
   const plain = m.profiles.filter(p => !p.whole && !p.old && p.added), whole = m.profiles.filter(p => p.whole), ex = m.profiles.reduce((a, p) => a + p.ex, 0);
-  const text = 'У тебя уже есть программа: тренировки из копии лягут в журнал и прогресс с пометкой «прежний дневник». Программа и нынешние записи не изменятся.'
+  const old = m.profiles.some(p => p.old && p.added + p.same > 0);
+  const text = (old ? 'У тебя уже есть программа: тренировки из копии лягут в журнал и прогресс с пометкой «прежний дневник». Программа и нынешние записи не изменятся.'
+    : 'Тренировки из копии добавятся к нынешним записям, ничего не заменится.')
     + (m.same ? ' Не добавятся ' + words(m.same) + ' на даты, где в журнале уже есть запись.' : '')
     + (ex ? ' В справочник добавится ' + ex + ' ' + C.plural(ex, ['упражнение', 'упражнения', 'упражнений']) + ' из копии.' : '')
-    + plain.map(p => ' В профиле «' + p.name + '» программы нет: его тренировки лягут обычными записями.').join('')
+    + (old ? plain.map(p => ' В профиле «' + p.name + '» программы нет: его тренировки лягут обычными записями.').join('') : '')
     + whole.map(p => ' Профиль «' + p.name + '» добавится целиком.').join('');
   return h('div', { class: 'confirm', id: 'import-box', style: 'margin-top:12px;text-align:left' },
     h('p', null, h('b', null, title)),
