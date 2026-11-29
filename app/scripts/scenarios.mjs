@@ -229,8 +229,9 @@ export const SCENARIOS = [
     ['диапазон по формуле шага', maybe(click('button[title^="Шаг "]'))],
     ['цель подсобки: 6–10', maybe(pick('select[aria-label="Диапазон по цели"]', 'both'))],
     ['цель подсобки: 8–12', maybe(pick('select[aria-label="Диапазон по цели"]', 'mass'))],
-    ['добавить подход', press('Подход')],
-    ['убрать второй подход', click('button[aria-label="Убрать подход 2"]')],
+    /* с днями «День N» в идущей тренировке нет «+ Подход», крестика у подхода и заметки к упражнению (просьба владельца, 29 ноября 2026): эти шаги там пропускаются */
+    ['добавить подход', maybe(press('Подход'))],
+    ['убрать второй подход', maybe(click('button[aria-label="Убрать подход 2"]'))],
     ['упражнение ниже', maybe(click('button[aria-label="Переместить ниже"]'))],
     ['упражнение выше', maybe(click('button[aria-label="Переместить выше"]', 2))],
     ['не делал', click('button[aria-label="Отметить «не делал»"]', 3)],
@@ -247,7 +248,8 @@ export const SCENARIOS = [
     ['дата тренировки: вчера', maybe(typeDay('#wk-date', -1))],
     ['день программы: пятница', maybe(press('Пт'))],
     ['отдых 2 минуты', maybe(pick('#wk-rest', 120))],
-    ['заметки', type('input[id^="ex-note-"]', 'хват уже') + type('#wk-note', 'мало спал')],
+    ['заметка к упражнению', maybe(type('input[id^="ex-note-"]', 'хват уже'))],
+    ['заметка к тренировке', type('#wk-note', 'мало спал')],
     ['автосохранение', wait(AUTOSAVE)],
     ['после перезагрузки всё на месте', RELOAD],
     ['завершить: вопрос с подсчётом', press('Завершить тренировку')],
@@ -1152,9 +1154,10 @@ export const SCENARIOS = [
       + expect('+document.getElementById("w-0-1").value > +sessionStorage.getItem("w01") && document.getElementById("live-0").textContent.startsWith("Дальше тяжелее, ")', 'второй подход тяжелее, строка причины')],
     ['вес третьего вписан руками — его дневник не трогает', type('#w-0-2', 45) + type('#r-0-0', 8) + settle
       + expect('document.getElementById("w-0-2").value === "45" && +document.getElementById("w-0-1").value < +sessionStorage.getItem("w01")', 'третий — 45, как вписал атлет; второй снова легче')],
-    ['подходы записаны, третий на нижней границе — добавленный подход легче', type('#r-0-1', 10) + type('#r-0-2', 7) + press('Подход') + settle
-      + 'const n = document.querySelectorAll("input[id^=\\"w-0-\\"]").length;'
-      + expect('document.getElementById("w-0-" + (n - 1)).value === "42.5" && document.getElementById("live-0").textContent === "Дальше легче, 42.5 кг: в подходе 3 — 7 повторов"', '45 × 7 без отметки запаса — как с запасом 1: по Эпли 57, на 9 повторов — 42.5')],
+    /* «+ Подход» в идущей тренировке нет (просьба владельца, 29 ноября 2026): добавить подход, который дневник сделал бы легче, нельзя */
+    ['подходы записаны: веса записанных не меняются', type('#r-0-1', 10) + type('#r-0-2', 7) + settle
+      + expect('document.getElementById("w-0-2").value === "45" && document.querySelectorAll("input[id^=\\"w-0-\\"]").length === 3', 'третий — 45, как вписал атлет, подходов три')
+      + expect('!document.querySelector("#view button[aria-label^=\\"Убрать подход\\"]") && ![...document.querySelectorAll("#view .ex .btn")].some(b => b.textContent === "Подход") && !document.querySelector("#view input[id^=\\"ex-note-\\"]")', 'в идущей тренировке нет «+ Подход», крестика у подхода и заметки к упражнению')],
     ['автосохранение', wait(AUTOSAVE)],
     ['после перезагрузки веса на месте', RELOAD]
   ] },
@@ -1366,7 +1369,10 @@ export const SCENARIOS = [
     ['подходы первого: полоса отмечена', typeAll('input[id^="r-0-"]', 10) + settle + expect('document.getElementById("wk-dot-0").hasAttribute("data-done") && document.getElementById("wk-next-0").classList.contains("primary")', 'все подходы первого записаны: полоса отмечена, «Следующее упражнение» — главная кнопка')],
     ['конец тренировки', click('.wk-dots button', -1) + settle + expect('!!document.querySelector("#wk-ex .pslot[data-off=\\"0\\"] .wk-end #wk-note") && !!document.querySelector("#wk-ex .pslot[data-off=\\"0\\"] #add-ex") && /по плану ≈/.test(document.getElementById("eta").textContent)', 'в карточке «Конец тренировки» — добавить упражнение, заметка и время по плану')],
     ['перезагрузка посреди тренировки', RELOAD],
-    ['после перезагрузки — первое несделанное', settle + expect(open + ' === 2', 'открыто третье упражнение: первое сделано, второе отмечено «не делал»')]
+    ['после перезагрузки — первое несделанное', settle + expect(open + ' === 2', 'открыто третье упражнение: первое сделано, второе отмечено «не делал»')],
+    /* замечание владельца 29 ноября 2026: новая тренировка того же дня открывалась на карточке, до которой долистали в отменённой */
+    ['отменил и начал снова — первое упражнение', press('Отменить') + settle + press('Удалить тренировку') + settle + go('workout') + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(open + ' === 0', 'новая тренировка открыта на первом упражнении, а не на третьем, как отменённая')]
   ] },
 
   /* только в приложении: загрузка резервной копии с экрана */

@@ -19,7 +19,10 @@ let open: ((i: number) => void) | null = null;
 export const exDone = (it: Item) => !!it.skip || (it.sets.length > 0 && it.sets.every(s => s.r != null || !!s.skip));
 /** Открытая карточка тренировки d: в новой тренировке и после перезагрузки — первое несделанное упражнение, иначе — карточка «Конец тренировки» */
 function carOf(d: Workout): Car {
-  if (!at || at.id !== d.id) { const i = d.items.findIndex(it => !exDone(it)); at = { id: d.id, day: i < 0 ? d.items.length : i }; }
+  /* тренировка узнаётся по номеру и времени старта: номер — это дата, и отменённая тренировка и новая того же дня его делят —
+     новая открывалась на карточке, до которой долистали в отменённой (замечание владельца, 29 ноября 2026) */
+  const key = d.id + '@' + (d.began || 0);
+  if (!at || at.id !== key) { const i = d.items.findIndex(it => !exDone(it)); at = { id: key, day: i < 0 ? d.items.length : i }; }
   return at;
 }
 /** «не делал» у упражнения idx: после перерисовки открыто следующее */
