@@ -8,6 +8,7 @@ import { toast } from './toast.ts';
 import { saveCfg } from './storage.ts';
 import { D, render } from './render.ts';
 import { STARTER, STARTER_GEAR, needGear, starterGear, starterMissing } from '../core/starter.ts';
+import { appRules } from '../core/rules.ts';
 
 /* план и черновик программы посчитаны со старым справочником */
 const fresh = () => { S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null; };
@@ -37,9 +38,10 @@ export function starterTools() {
     if (!(await saveCfg(raw => { for (const id of missing) { const def = C.clone(STARTER[id]); needGear(raw, def.gear!); raw.ex[id] = def; } }))) return;
     fresh(); toast('Добавлено упражнений: ' + missing.length); render(true);
   };
+  /* с днями «День N» справочника на «Настройке» нет (просьба владельца, 29 ноября 2026): подсказка у «Типовых упражнений» не зовёт туда */
   return h('div', { class: 'row', id: 'starter-tools', style: 'margin-bottom:14px' },
     loose.length ? h('button', { class: 'btn sm', id: 'starter-sort', title: 'Положить упражнения «без снаряда» на тренажёр, блок, штангу или гантель — так, как они обычно выполняются', onclick: sort }, 'Разложить по снарядам: ' + loose.length) : null,
-    missing.length ? h('button', { class: 'btn sm', id: 'starter-add', title: 'Добавить в справочник распространённые упражнения, которых в нём нет. Лишнее потом можно убрать в «Справочнике упражнений»', onclick: add }, icon('plus'), 'Типовые упражнения: ' + missing.length) : null);
+    missing.length ? h('button', { class: 'btn sm', id: 'starter-add', title: 'Добавить в справочник распространённые упражнения, которых в нём нет' + (appRules() ? '' : '. Лишнее потом можно убрать в «Справочнике упражнений»'), onclick: add }, icon('plus'), 'Типовые упражнения: ' + missing.length) : null);
 }
 /** Можно ли убрать упражнение из справочника: его нет ни в журнале, ни в идущей тренировке, ни в программе (принятой и той, к которой можно вернуться), и у него нет лёгкого дня */
 export function canDropEx(id: string) {
