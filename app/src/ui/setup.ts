@@ -12,9 +12,10 @@ import { importBox, pickBackup } from './importer.ts';
 import { deviceNote } from './device.ts';
 import { dropExButton, starterTools } from './starter.ts';
 import { startLine } from './onboard.ts';
-import { careBox } from './care.ts';
 import { appRules } from '../core/rules.ts';
 import { backupLine, markBackup } from './remind.ts';
+import { delAsk, delButton } from './profdel.ts';
+import { foldBox } from './gearbox.ts';
 import type { ExDef, ExGuess, MuscleMap } from '../core/index.ts';
 import type { Db, El, Kid, Profile, RawCfg } from './types.ts';
 import type { Backup } from '../data/backup.ts';
@@ -24,7 +25,7 @@ export const PAT_OPTS = () => C.PATTERNS.map(p => [p.id, p.n]);
 /* kinds of equipment: each has a weight step, and every exercise lies in exactly one of them or in «без снаряда».
    An exercise has no step of its own: it works with the step of the place it lies in. */
 export function gearBlock() {
-  const cfg = D.cfg, ro = !S.canWrite, NONE = C.NO_GEAR, kinds = C.gearList(cfg);
+  const cfg = D.cfg, ro = !S.canWrite, NONE = C.NO_GEAR, kinds = C.gearList(cfg), fold = appRules();
   const ids = Object.keys(cfg.ex).filter(id => cfg.ex[id].mode !== 'light').sort((a, b) => C.exName(cfg, a).localeCompare(C.exName(cfg, b), 'ru'));
   const at = (id: string) => C.gearOf(cfg, id), nm = (g: string) => cfg.gear[g].n;
   const fresh = () => { S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null; };      // the plan and the programme draft were counted with the old steps
@@ -43,26 +44,30 @@ export function gearBlock() {
   const box = (g: string) => {
     const k = cfg.gear[g], mine = ids.filter(id => at(id) === g);
     const rest = ids.filter(id => at(id) !== g).sort((a, b) => (at(a) === NONE ? 0 : 1) - (at(b) === NONE ? 0 : 1));       // not sorted yet go first
+    const name = k.own ? h('input', { type: 'text', class: 'gear-n', id: 'gear-n-' + g, 'aria-label': 'Название снаряда', value: k.n, disabled: ro, onchange: e => rename(g, e.target.value) }) : h('b', null, k.n);
+    const drop = k.own && !ro ? h('button', { class: 'icon-btn', id: 'gear-del-' + g, title: 'Убрать снаряд', 'aria-label': 'Убрать снаряд: ' + k.n, onclick: () => delKind(g) }, icon('x')) : null;
+    const chips = h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
+      ro ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.'));
+    const add = ro || !rest.length ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
+      h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + nm(at(id)).toLowerCase() + ')') }))),
+      h('button', { class: 'btn sm', id: 'gear-btn-' + g, onclick: () => move($('gear-add-' + g)!.value, g) }, icon('plus'), 'Добавить'));
+    /* (в эталоне нет) с днями «День N» снаряд — раскрывающаяся группа: в строке название и число упражнений, внутри шаг, упражнения и «Добавить» */
+    if (fold) return foldBox(g, k.n, mine.length, h('div', { class: 'row gear-tools' }, k.own ? name : null, stepInput(g), drop), chips, add);
     return h('div', { class: 'pday', id: 'gear-' + g },
-      h('div', { class: 'pday-h', style: 'align-items:center' },
-        k.own ? h('input', { type: 'text', class: 'gear-n', id: 'gear-n-' + g, 'aria-label': 'Название снаряда', value: k.n, disabled: ro, onchange: e => rename(g, e.target.value) }) : h('b', null, k.n),
-        h('div', { class: 'row', style: 'gap:4px;flex-wrap:nowrap' }, stepInput(g),
-          k.own && !ro ? h('button', { class: 'icon-btn', id: 'gear-del-' + g, title: 'Убрать снаряд', 'aria-label': 'Убрать снаряд: ' + k.n, onclick: () => delKind(g) }, icon('x')) : null)),
-      h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
-        ro ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.')),
-      ro || !rest.length ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
-        h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + nm(at(id)).toLowerCase() + ')') }))),
-        h('button', { class: 'btn sm', id: 'gear-btn-' + g, onclick: () => move($('gear-add-' + g)!.value, g) }, icon('plus'), 'Добавить')));
+      h('div', { class: 'pday-h', style: 'align-items:center' }, name, h('div', { class: 'row', style: 'gap:4px;flex-wrap:nowrap' }, stepInput(g), drop)),
+      chips, add);
   };
   /* what is not sorted yet, by name, each with its own way to a kind of equipment */
   const loose = ids.filter(id => at(id) === NONE);
-  const looseBox = h('div', { class: 'pday gear-loose', id: 'gear-' + NONE },
-    h('div', { class: 'pday-h', style: 'align-items:center' }, h('b', null, 'Без снаряда', h('span', { class: 'cnt', id: 'gear-loose-n' }, ' ' + loose.length)), stepInput(NONE)),
-    loose.length
-      ? h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0 2px' }, loose.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
-          ro ? null : h('select', { class: 'chip-sel', id: 'gear-to-' + id, 'aria-label': 'Снаряд для: ' + C.exName(cfg, id), onchange: e => move(id, e.target.value) },
-            h('option', { value: '', text: 'снаряд…' }), kinds.map(x => h('option', { value: x.id, text: x.n }))))))
-      : h('p', { class: 'sub', style: 'margin:8px 0 2px' }, 'Все упражнения разложены по снарядам.'));
+  const looseList = loose.length
+    ? h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0 2px' }, loose.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
+        ro ? null : h('select', { class: 'chip-sel', id: 'gear-to-' + id, 'aria-label': 'Снаряд для: ' + C.exName(cfg, id), onchange: e => move(id, e.target.value) },
+          h('option', { value: '', text: 'снаряд…' }), kinds.map(x => h('option', { value: x.id, text: x.n }))))))
+    : h('p', { class: 'sub', style: 'margin:8px 0 2px' }, 'Все упражнения разложены по снарядам.');
+  const looseBox = fold ? foldBox(NONE, 'Без снаряда', loose.length, h('div', { class: 'row gear-tools' }, stepInput(NONE)), looseList)
+    : h('div', { class: 'pday gear-loose', id: 'gear-' + NONE },
+      h('div', { class: 'pday-h', style: 'align-items:center' }, h('b', null, 'Без снаряда', h('span', { class: 'cnt', id: 'gear-loose-n' }, ' ' + loose.length)), stepInput(NONE)),
+      looseList);
   const out = h('div', { style: 'margin-bottom:14px' },
     h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:4px' }, h('div', { class: 'eyebrow' }, 'Снаряды')),   // кнопки «+ Снаряд» нет: шаг меняется у снарядов, которые есть (решение владельца, 23 ноября 2026)
     h('p', { class: 'note', style: 'margin-bottom:10px' }, 'Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.'),
@@ -215,11 +220,14 @@ export function profilesCard() {
     if (!(await saveProfiles(S.profiles.concat([{ id, n: name }])))) return;
     switchProfile(id);
   };
+  const del = appRules() && !ro;                                    // (в эталоне нет) удалить можно любой профиль, кроме открытого (profdel.ts)
   return h('section', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
-    h('div', { class: 'plan-list' }, S.profiles.map(p => h('div', { class: 'plan-row', style: 'align-items:center' },
+    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, appRules() ? 'У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.' : 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
+    h('div', { class: 'plan-list' }, S.profiles.map(p => [h('div', { class: 'plan-row', style: 'align-items:center' },
       h('input', { type: 'text', id: 'pr-n-' + p.id, 'aria-label': 'Имя профиля', value: p.n, disabled: ro, style: 'flex:1 1 200px', onchange: e => rename(p, e.target.value) }),
-      p.id === S.profile ? h('span', { class: 'tag accent' }, 'открыт') : h('button', { class: 'btn sm', onclick: () => switchProfile(p.id) }, 'Открыть')))),
+      p.id === S.profile ? h('span', { class: 'tag accent' }, 'открыт') : h('button', { class: 'btn sm', onclick: () => switchProfile(p.id) }, 'Открыть'),
+      del && p.id !== S.profile ? delButton(p) : null),
+      del && p.id !== S.profile ? delAsk(p) : null])),
     ro ? null : h('div', { class: 'row', style: 'margin-top:12px;align-items:flex-end' },
       h('label', { class: 'f grow' }, h('span', null, 'Новый профиль'), h('input', { type: 'text', id: 'pr-new', placeholder: 'Имя' })),
       h('label', { class: 'row', style: 'font-size:13px;min-height:40px' }, h('input', { type: 'checkbox', id: 'pr-copy', checked: true }), 'скопировать упражнения из открытого'),
@@ -231,8 +239,9 @@ export function vSetup() {
   /* блока «Лимиты и методика» здесь нет (решение владельца, 18 ноября 2026): методика зашита в расчёт и видна в программе и в поправках плана.
      Сохранённые в профиле лимиты, зоны, запас и волна действуют как раньше; отдых выбирается в «Тренировке» и «Программе» */
   const rest = [profilesCard()];
-  /* (в эталоне нет) что беречь — то же, что шаг онбординга (решение владельца, 25 ноября 2026; care.ts): в свёрнутой части, первым */
-  if (appRules()) rest.unshift(h('section', { class: 'card', id: 'care-card' }, h('div', { class: 'sec-h' }, h('h2', null, 'Что беречь')), careBox(ro)));
+  /* (в эталоне нет) с днями «День N» в свёрнутой части только «Профили» и «Данные» (просьба владельца, 29 ноября 2026): «Что беречь» задаётся в мастере,
+     когда собираешь программу (onboard.ts, care.ts), а справочник упражнений зашит в приложение (core/starter.ts) — карточек «Что беречь» и «Справочник упражнений» нет */
+  const lean = appRules();
 
   /* exercises: the kinds of equipment are the list; a new one needs a name only */
   out.push(h('section', { class: 'card' },
@@ -244,19 +253,21 @@ export function vSetup() {
     knownBlock()));
 
   /* the catalogue with names, ranges, progression and muscles: rarely needed, so it lives in the folded part */
-  const ids = Object.keys(cfg.ex).sort((a, b) => (D.prog.has(b) - D.prog.has(a)) || C.exName(cfg, a).localeCompare(C.exName(cfg, b), 'ru'));
-  const list = [];
-  for (const id of ids) {
-    const e = cfg.ex[id];
-    if (ui.exForm === id) { list.push(h('div', { class: 'card', style: 'margin:8px 0' }, exForm(id, () => { ui.exForm = null; render(true); }))); continue; }
-    list.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, e.n, D.prog.has(id) ? null : h('span', { class: 'muted' }, ' · не в программе')),
-      h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : cfg.gear[C.gearOf(cfg, id)].n.toLowerCase() + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
-      ro || e.mode === 'light' ? null : h('button', { class: 'btn ghost sm', onclick: () => { ui.exForm = id; render(true); } }, 'Изменить'),
-      dropExButton(id)));
+  if (!lean) {
+    const ids = Object.keys(cfg.ex).sort((a, b) => (D.prog.has(b) - D.prog.has(a)) || C.exName(cfg, a).localeCompare(C.exName(cfg, b), 'ru'));
+    const list = [];
+    for (const id of ids) {
+      const e = cfg.ex[id];
+      if (ui.exForm === id) { list.push(h('div', { class: 'card', style: 'margin:8px 0' }, exForm(id, () => { ui.exForm = null; render(true); }))); continue; }
+      list.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, e.n, D.prog.has(id) ? null : h('span', { class: 'muted' }, ' · не в программе')),
+        h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : cfg.gear[C.gearOf(cfg, id)].n.toLowerCase() + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
+        ro || e.mode === 'light' ? null : h('button', { class: 'btn ghost sm', onclick: () => { ui.exForm = id; render(true); } }, 'Изменить'),
+        dropExButton(id)));
+    }
+    rest.push(h('section', { class: 'card', id: 'catalogue' },
+      h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Справочник упражнений'), h('p', { class: 'note' }, 'Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.'))),
+      h('div', { class: 'plan-list' }, list.length ? list : h('p', { class: 'sub' }, 'Справочник пуст.'))));
   }
-  rest.push(h('section', { class: 'card', id: 'catalogue' },
-    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Справочник упражнений'), h('p', { class: 'note' }, 'Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.'))),
-    h('div', { class: 'plan-list' }, list.length ? list : h('p', { class: 'sub' }, 'Справочник пуст.'))));
 
   /* data */
   const csv = () => C.toCsv(D.WA, cfg);   // (в эталоне нет) в таблице вся история, и тренировки прежнего дневника (state.ts, derive)
@@ -278,6 +289,6 @@ export function vSetup() {
     importBox()));
   /* the rest is needed rarely: one folded line keeps it within reach without crowding the page */
   out.push(h('details', { class: 'morebox', id: 'setup-more', open: !!ui.setupMore, ontoggle: e => { ui.setupMore = e.target.open; } },
-    h('summary', null, 'Остальные настройки: ' + (appRules() ? 'что беречь, ' : '') + 'профили, справочник, данные'), rest));
+    h('summary', null, 'Остальные настройки: ' + (lean ? 'профили, данные' : 'профили, справочник, данные')), rest));
   return out;
 }

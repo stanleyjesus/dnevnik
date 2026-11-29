@@ -4,7 +4,7 @@
 import type { Doc, Store, WriteOp } from '../store/types.ts';
 import type { ExDef } from '../core/types.ts';
 import { paths, PROFILES_DOC, validProfileId } from './paths.ts';
-import { readProfiles } from './profiles.ts';
+import { profilesDoc, readProfiles } from './profiles.ts';
 import { exKey, fillStarter, needGear, withStarter } from '../core/starter.ts';
 import { GEAR, NO_GEAR } from '../core/gear.ts';
 
@@ -117,7 +117,7 @@ export function backupSummary(b: Backup): BackupSummary {
     Прежние записи после этого не вернуть: перед вызовом их стоит выгрузить (exportBackup). */
 export async function importBackup(store: Store, backup: Backup): Promise<void> {
   const b = checkBackup(backup);
-  const ops: WriteOp[] = [{ path: PROFILES_DOC, data: { list: b.profiles.map(p => ({ id: p.id, n: p.name })) } }];
+  const ops: WriteOp[] = [{ path: PROFILES_DOC, data: profilesDoc(b.profiles.map(p => ({ id: p.id, n: p.name }))) }];   // копия без профиля me — без него (data/profiles.ts)
   for (const p of b.profiles) {
     const pt = paths(p.id);
     if (p.config) ops.push({ path: pt.cfg, data: p.config });
@@ -212,7 +212,7 @@ export function mergeBackup(cur: Backup, copy: Backup): Merge {
     if (ex) ops.unshift({ path: pt.cfg, data: raw as Doc });
     out.push({ id: p.id, name: p.name, added, same, ex, body, old, whole: false });
   }
-  if (list.length > cur.profiles.length) ops.unshift({ path: PROFILES_DOC, data: { list } });
+  if (list.length > cur.profiles.length) ops.unshift({ path: PROFILES_DOC, data: profilesDoc(list) });
   return { ops, profiles: out, added: out.reduce((a, p) => a + p.added, 0), same: out.reduce((a, p) => a + p.same, 0) };
 }
 
