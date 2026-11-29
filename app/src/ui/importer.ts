@@ -84,7 +84,7 @@ async function replaceAll(): Promise<void> {
     try { for (const p of S.profiles) localStorage.removeItem(paths(p.id).draft); } catch { /* хранилище браузера недоступно */ }
     await platform.importBackup(cur.backup);
     imp = null;
-    openProfile(cur.backup.profiles.some(p => p.id === S.profile) ? S.profile : 'me');
+    openProfile(cur.backup.profiles.some(p => p.id === S.profile) ? S.profile : cur.backup.profiles.some(p => p.id === 'me') ? 'me' : cur.backup.profiles[0].id);   // копия без «Моего дневника» — её первый профиль
     toast('Копия загружена: ' + words(total(cur.sum)));
   } catch {
     cur.busy = false;

@@ -9,6 +9,7 @@ import { paintEta } from './overview.ts';
 import { platform, weekDays } from './platform.ts';
 import { daysOf, useDays } from '../core/days.ts';
 import { withStarter } from '../core/starter.ts';
+import { profilesDoc, profilesFromDoc } from '../data/profiles.ts';
 import type { Workout } from '../core/index.ts';
 import type { Db, Profile, RawCfg, Timer } from './types.ts';
 
@@ -24,10 +25,8 @@ export async function boot() {
   S.db = db;
   try { const p = localStorage.getItem('td-profile'); if (p && /^[a-z0-9]{1,24}$/.test(p)) S.profile = p; } catch (e) { /* storage may be unavailable */ }
   db.doc('config/profiles').onSnapshot(snap => {
-    const raw: { id?: unknown, n?: unknown }[] = snap.exists && Array.isArray((snap.data() || {}).list) ? snap.data().list : [];
-    const list = raw.filter(p => p && /^[a-z0-9]{1,24}$/.test(String(p.id)) && p.id !== 'main' && p.id !== 'profiles').map(p => ({ id: String(p.id), n: String(p.n || p.id).slice(0, 40) }));
-    S.profiles = list.some(p => p.id === 'me') ? list : [{ id: 'me', n: 'Мой дневник' }].concat(list);
-    if (!S.profiles.some(p => p.id === S.profile)) openProfile('me'); else softRender();
+    S.profiles = profilesFromDoc(snap.exists ? snap.data() || null : null);   // (в эталоне нет) профиль «Мой дневник» можно удалить (data/profiles.ts)
+    if (!S.profiles.some(p => p.id === S.profile)) openProfile(S.profiles[0].id); else softRender();
   }, () => {});
   openProfile(S.profile);
   cl.use('user').then(u => u && u.can ? u.can('data.write') : null).then(v => { if (v === false) { S.canWrite = false; softRender(); } }).catch(() => {});
@@ -80,7 +79,7 @@ export async function switchProfile(pid: string) {
 }
 export async function saveProfiles(list: Profile[]) {
   if (!S.db) return false;
-  try { await S.db.doc('config/profiles').set({ list }); S.profiles = list; return true; } catch (e) { dbErr(e); return false; }
+  try { await S.db.doc('config/profiles').set(profilesDoc(list)); S.profiles = list; return true; } catch (e) { dbErr(e); return false; }   // (в эталоне нет) без профиля me — с пометкой me: false
 }
 export const filled = (w: Workout) => w.items.reduce((n, it) => n + it.sets.filter(s => s.r != null).length, 0);
 export function restoreDraft() {

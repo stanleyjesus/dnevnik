@@ -588,6 +588,14 @@ tr.old td { background: var(--sunken); }   /* то же в истории упр
 .wk-swap > .btn.sm { align-self: flex-start; }
 .wk-swapped { margin: 0 0 8px; flex-wrap: nowrap; }
 @media (prefers-reduced-motion: reduce) { .wk-car .ex { transition: none !important; } .wk-clock-l::before { animation: none; } }
+.gear-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 32px; }   /* «Настройка» с днями «День N»: снаряд — раскрывающаяся группа (setup.ts, foldBox) */
+.gear-box > summary::-webkit-details-marker { display: none; }
+.gear-box > summary b { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 16px; }
+.gear-box > summary .cnt { color: var(--ink-2); font-weight: 500; }
+.gear-box > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.gear-box[open] > summary { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line-2); }
+.gear-box[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.gear-tools { gap: 6px; flex-wrap: nowrap; justify-content: space-between; }
 .howto-row { margin: -2px 0 8px; }   /* «Как делать» под названием упражнения в идущей тренировке (howto.ts, просьба владельца, 29 ноября 2026) */
 .howto-row .btn.sm { padding: 0 2px; min-height: 28px; }
 .howto-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
