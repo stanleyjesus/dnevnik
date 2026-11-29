@@ -225,7 +225,9 @@ test('четыре дня: у пауэрбилдинга день на масс�
   withDays(4, () => {
     const pb = Core.buildProgram(W, cfg, { focus: 'bench' });
     sound(cfg, pb, 100);
-    assert.deepEqual(loads(pb), [19, 18, 21, 22]); assert.equal(span(cfg, pb), '10–12');
+    /* дни 19 / 20 / 19 / 22: прежние 19 / 18 / 21 / 22 были неустойчивы — сразу после «Принять» сборка переносила румынскую тягу из дня 3 в день 2
+       (доводка поиска, 29 ноября 2026, задача «Починить повторную сборку той же программы») */
+    assert.deepEqual(loads(pb), [19, 20, 19, 22]); assert.equal(span(cfg, pb), '10–12');
     assert.deepEqual([daysWith(pb, 'bench'), daysWith(pb, 'bench_light')], [['mon'], ['d4']], 'лёгкий день — самый дальний от тяжёлого');
     assert.deepEqual(pinned(pb).map(v => v.split(':')[0]), ['fri'], 'день на массу один: не тяжёлый и не лёгкий');
     assert.ok(titles(pb).some(t => t.startsWith('День на массу — в день 3: ')) && titles(pb).includes('Второй раз в неделю — в день 4: Жим лежа — лёгкий день'), titles(pb).join(' | '));
