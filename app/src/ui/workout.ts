@@ -16,7 +16,8 @@ import { warmLine } from './warmup.ts';
 import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
 import { trimLine, trimProgram } from './trim.ts';
 import { askAfterWorkout } from './remind.ts';
-import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
+import { workCar, wkNext } from './workcar.ts';
+import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
 
@@ -186,6 +187,7 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
       bare ? null : h('button', { class: 'icon-btn', title: 'Ниже', 'aria-label': 'Переместить ниже', onclick: () => move(1) }, icon('arrowD')),
       h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); if (it.skip && bare) wkNext(d, idx); render(true); } }, icon('skip')),   // (в эталоне нет) в карусели идущей тренировки «не делал» открывает следующее упражнение (workcar.ts)
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
+  if (bare && !it.skip) { const hb = howBtn(it.ex, ex.n, idx); if (hb) card.appendChild(h('div', { class: 'howto-row' }, hb)); }   // (в эталоне нет) «Как делать» под названием (просьба владельца, 29 ноября 2026; howto.ts)
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
   const prop = A ? A.props.find(p => (p.ex === it.ex || (p.swap === it.ex && !d.items.some(x => x.ex === p.ex))) && !p.drop) : null;   // (в эталоне нет) возвращённое упражнение, которое убрала поправка «Не делал два раза», идёт по правилу; замена при долгом плато — по своей поправке
   if (prop && !bare) card.appendChild(adjBox(it, prop, A!));

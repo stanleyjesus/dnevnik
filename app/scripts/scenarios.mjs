@@ -1151,6 +1151,23 @@ export const SCENARIOS = [
     ['после перезагрузки веса на месте', RELOAD]
   ] },
 
+  /* «Как делать» (просьба владельца, 29 ноября 2026; howto.ts): в идущей тренировке под названием упражнения, которое знает дневник, — кнопка «Как делать».
+     Она открывает экран поверх тренировки: рисунок начала и конца, если он есть, и три строки о технике; «Понятно» и Esc закрывают его.
+     У обратной бабочки рисунка нет — только текст. До старта тренировки кнопки нет */
+  { name: 'тренировка: как делать', data: 'seed', app: true, steps: [
+    ['план дня 2: кнопки ещё нет', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)
+      + expect('!document.querySelector("#view .howto-btn")', 'до старта «Как делать» нет')],
+    ['старт: «Как делать» под названием', press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect('!!document.getElementById("howto-0") && [...document.querySelectorAll("#view .ex:not(.wk-end)")].every(c => c.querySelector(".ex-h + .howto-row .howto-btn"))', 'у каждого упражнения дня — все из встроенного справочника')],
+    ['разгибания ног: рисунок и три строки', click('#howto-0') + settle
+      + expect('document.getElementById("howto-h").textContent === "Разгибания ног в тренажере" && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'название и три строки о технике')
+      + expect('document.querySelectorAll("#howto-sheet .howto-fig img").length === 2 && document.querySelector("#howto-sheet .howto-src").textContent.startsWith("Рисунки: Everkinetic")', 'два рисунка и автор')],
+    ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet")', 'экрана нет, тренировка на месте')],
+    ['обратная бабочка: только текст', '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Обратная бабочка").querySelector(".howto-btn").click();' + settle
+      + expect('document.querySelectorAll("#howto-sheet .howto-steps li").length === 3 && !document.querySelector("#howto-sheet .howto-fig") && !document.querySelector("#howto-sheet .howto-src")', 'три строки, рисунка и строки об авторе нет')],
+    ['Esc закрывает', 'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));' + settle + expect('!document.getElementById("howto-sheet")', 'экрана нет')]
+  ] },
+
   /* программа короче, когда не успеваешь (просьба владельца, 25 ноября 2026; docs/03, раздел 20): программа принята под 1 ч 30 мин, а тренировки идут
      около двух часов. После двух таких тренировок дневник только считает время по темпу; после третьей сам собирает программу той же цели под то же время,
      уже с темпом, и принимает её. «Вернуть прежнюю» отменяет сокращение, и ту программу дневник больше сам не сокращает */
