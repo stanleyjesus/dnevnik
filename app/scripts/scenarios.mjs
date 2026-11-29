@@ -1174,6 +1174,7 @@ export const SCENARIOS = [
     ['обратная бабочка: только текст', '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Обратная бабочка").querySelector(".howto-btn").click();' + settle
       + expect('document.querySelectorAll("#howto-sheet .howto-steps li").length === 3 && !document.querySelector("#howto-sheet .howto-fig") && !document.querySelector("#howto-sheet .howto-src")', 'три строки, рисунка и строки об авторе нет')],
     ['Esc закрывает', 'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));' + settle + expect('!document.getElementById("howto-sheet")', 'экрана нет')]
+  ]},
   /* замена упражнения во время тренировки (просьба владельца, 29 ноября 2026; ui/wkswap.ts): у упражнения в идущей тренировке — «Заменить» с теми же
      вариантами, что при сборке программы, и вопрос «Только сегодня» или «Заменить в программе». Только сегодня — в записи замена, а в следующий раз в этом
      дне снова прежнее упражнение, программа та же. В программе — после «Завершить» новое упражнение встаёт в этот день принятой программы, а записанные
