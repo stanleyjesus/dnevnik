@@ -753,6 +753,52 @@ export function maintOf(cfg: Cfg, prio?: Record<string, number>): Record<string,
 /** Недельная цель мышцы на поддержании при общем уровне lvl */
 export const maintAim = (lvl: number) => Math.max(MAINT.min, Math.round(lvl * MAINT.k));
 
+/* Две группы в приоритете (просьба владельца, 29 ноября 2026; docs/03, раздел 28). В эталоне приоритет — одна группа мышц (program.ts, PRIOS).
+   С днями «День N» — до PRIO_MAX групп через запятую («glutes,arms»), в порядке выбора: мышцы обеих групп получают те же PRIO_K от общего уровня,
+   что одна группа, а уровень ищется так же — самый высокий, какой дают лимиты, дни и время. Больше подходов на мышцу — больше роста, но с убывающей
+   отдачей (Schoenfeld и соавт., 2017; Pelland и соавт., 2024) [И]; прибавка на 30–60% сверх привычного объёма у тренированных роста не добавила
+   (Barsuhn и соавт., 2024) [И] — данные неоднозначны, поэтому перевес тот же, что у одной группы, а не больше. Сколько групп растить одновременно,
+   исследования не говорят: одна-две за раз — практика тренеров [Т]. Группа, все мышцы которой уже есть в другой выбранной («Ягодицы» при «Ногах
+   и ягодицах»), ничего не добавляет и отбрасывается. С таблицей дней эталона — одна группа, как в эталоне */
+export const PRIO_MAX = 2;
+type PrioDef = { id: string; n: string; m: string[] };
+export type PrioGroup = PrioDef & { ids: string[] };
+/** Группы в приоритете из строки программы (prio) по списку групп G: одна группа или PRIO_MAX, слитые в одну — id через запятую, названия через запятую, мышцы обеих.
+    ign — мышцы вне расчёта: группа, все мышцы которой вне расчёта (например, отмечены «Не тренировать»), в приоритет не идёт */
+export function prioGroups(G: PrioDef[], prio: string | null | undefined, ign?: Record<string, number>): PrioGroup | null {
+  if (!prio) return null;
+  if (!appRules()) { const g = G.find(x => x.id === prio); return g ? Object.assign({ ids: [g.id] }, g) : null; }
+  const picked: PrioDef[] = [];
+  for (const id of String(prio).split(',')) { const g = G.find(x => x.id === id.trim()); if (g && !picked.includes(g) && (!ign || g.m.some(m => !ign[m]))) picked.push(g); }
+  const gs = picked.filter((g, i) => !picked.some((o, j) => j !== i && g.m.every(m => o.m.includes(m)) && (o.m.length > g.m.length || j < i))).slice(0, PRIO_MAX);
+  if (!gs.length) return null;
+  return { id: gs.map(g => g.id).join(','), n: gs.map(g => g.n).join(', '), m: [...new Set(gs.flatMap(g => g.m))], ids: gs.map(g => g.id) };
+}
+/** Какие группы списка G можно выбрать второй к группе first: не та же, не внутри неё и не вокруг неё (её мышцы и так в приоритете)
+    и не та, с которой в приоритете оказались бы все мышцы в расчёте, — это было бы «Всем поровну». С таблицей дней эталона — никакие */
+export function prioSecond(G: PrioDef[], cfg: Cfg, first: string): PrioDef[] {
+  const a = G.find(g => g.id === first);
+  if (!a || !appRules()) return [];
+  const own = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id);
+  return G.filter(b => b !== a && b.m.some(m => !cfg.ignore[m]) && !b.m.every(m => a.m.includes(m)) && !a.m.every(m => b.m.includes(m)) && !own.every(m => a.m.includes(m) || b.m.includes(m)));
+}
+/* «Не тренировать» (просьба владельца, 29 ноября 2026; docs/03, раздел 28). Те же шесть групп, что у «Поддерживать» (MAINT_GROUPS). С днями «День N» мышцы
+   отмеченных групп — вне расчёта (cfg.ignore, config.ts): сборка не ставит упражнений, где они основные, уже стоящие в днях убирает (базовое тоже)
+   и не предлагает таких в заменах и кнопкой «+» (program.ts: buildProgram, swapsFor, nudgeMuscle),
+   цели у них нет, поправки «Мало объёма» нет, на фигуре они серые. Подходы, где такая мышца только помогает (трицепс в жиме, бицепс в тяге), остаются:
+   без многосуставных их не убрать. Это выбор атлета, а не правило методики: что не тренируется, не растёт [В]. Тренировка мышцы почти не сжигает жир прямо
+   над ней (Kostek и соавт., 2007; Vispute и соавт., 2011) [И] — дневник об этом не спорит, а только не ставит упражнений. Группа отмечена или на поддержании,
+   или «не тренировать»; не тренировать всё нельзя. Цель «Силы» и «Гибрида» атлет выбрал сам — она остаётся, как у стоп-упражнений */
+/** Группы «Не тренировать» из настройки, как она сохранена: только известные, по порядку MAINT_GROUPS, без групп на поддержании (maint); все шесть — никого */
+export const avoidList = (raw: unknown, maint?: string[]) => { const L = maintList(raw).filter(id => !(maint || []).includes(id)); return L.length < MAINT_GROUPS.length ? L : []; };
+/** Мышцы, которые атлет не тренирует: с днями «День N», по группам cfg.avoid */
+export function avoidOf(cfg: { avoid?: string[] }): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!appRules() || !cfg.avoid) return out;
+  for (const g of MAINT_GROUPS) if (cfg.avoid.includes(g.id)) for (const m of g.m) out[m] = 1;
+  return out;
+}
+
 /* Дни подряд (решение владельца, 25 ноября 2026, пункт 6 разбора «Чего не хватает сборке программы», вариант «Мышца в одном из двух»). В эталоне этого нет.
    Дни программы — «День 1…N» без дней недели, поэтому какие из них идут подряд, атлет отмечает сам: пары соседних дней по кругу (1–2, 2–3, 3–1).
    В двух днях подряд мышца основная только в одном: второй её день в неделе — другой, не соседний. Где иначе нельзя — второй день мышце важнее,
