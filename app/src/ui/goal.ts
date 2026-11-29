@@ -8,7 +8,7 @@
    под «Гибридом» — одно из тех же восьми ('l:<id>'). «Все базовые» ('s') с днями «День N» не предлагаются. */
 import { C, h } from './dom.ts';
 import { DAY_H, ISO, STRONG, TRIAD_DAYS } from '../core/strength.ts';
-import { appRules, targetName } from '../core/rules.ts';
+import { appRules, prioGroups, prioSecond, targetName } from '../core/rules.ts';
 import type { Cfg } from '../core/index.ts';
 import type { ProgUi } from './types.ts';
 
@@ -78,13 +78,20 @@ export function goalPicker(st: ProgUi, cfg: Cfg, lifts: string[], pick: (focus: 
   const name = (id: string) => appRules() ? targetName(cfg, id) : C.exName(cfg, id);
   /* сила и гибрид строятся вокруг базовых: без базовых в справочнике этих целей нет */
   const goals = GOALS.filter(g => (lifts.length || (g[0] !== 'force' && g[0] !== 'mix')) && !(noHand && g[0] === 'hand'));   // noHand — онбординг: «своя программа» там выбирается на первом шаге
-  const list = (id: string, label: string, items: string[][]) => h('label', { class: 'f' }, h('span', null, label),
-    h('select', { id, onchange: e => pick(e.target.value) }, items.map(o => h('option', { value: o[0], selected: o[0] === st.focus, text: o[1] }))));
+  /* (в эталоне нет) с днями «День N» — вторая группа в приоритете (просьба владельца, 29 ноября 2026; core/rules.ts, prioGroups и prioSecond):
+     список «Ещё в приоритете» появляется, когда выбрана первая группа. Сменилась первая — вторая остаётся, если с новой сочетается */
+  const pg = now === 'mass' && st.focus.startsWith('m:') ? prioGroups(C.PRIOS, st.focus.slice(2), cfg.ignore) : null, first = pg ? pg.ids[0] : '', second = pg && pg.ids[1] || '';
+  const withSecond = (v: string) => second && v.startsWith('m:') && prioSecond(C.PRIOS, cfg, v.slice(2)).some(g => g.id === second) ? v + ',' + second : v;
+  const list = (id: string, label: string, items: string[][], sel = st.focus, to = (v: string) => v) => h('label', { class: 'f' }, h('span', null, label),
+    h('select', { id, onchange: e => pick(to(e.target.value)) }, items.map(o => h('option', { value: o[0], selected: o[0] === sel, text: o[1] }))));
+  const more = appRules() && first ? prioSecond(C.PRIOS, cfg, first) : [];
   return [
     h('div', { class: 'pf', id: 'pg' }, h('span', null, 'Цель'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Цель программы' },
       goals.map(g => h('button', { type: 'button', id: 'pg-' + g[0], 'aria-pressed': String(g[0] === now), onclick: () => { if (g[0] !== now) pick(to[g[0]]); } }, g[1])))),
-    now === 'mass' ? list('pm', 'Мышцы в приоритете', [['even', 'Всем поровну']].concat(C.PRIOS.map(g => ['m:' + g.id, g.n])))
+    now === 'mass' ? list('pm', 'Мышцы в приоритете', [['even', 'Всем поровну']].concat(C.PRIOS.filter(g => g.m.some(m => !cfg.ignore[m])).map(g => ['m:' + g.id, g.n])),   // (в эталоне нет) группы, все мышцы которой «Не тренировать», нет
+      first ? 'm:' + first : st.focus, withSecond)
       : now === 'mix' ? list('pl', 'Базовое в приоритете', lifts.map(id => ['l:' + id, name(id)]))
-      : now === 'force' ? list('ps', 'Базовые на силу', (!appRules() ? [['s', 'Все базовые']] : triadOk() ? [['p', 'Пауэрлифтерская тройка']] : []).concat(lifts.map(id => ['s:' + id, name(id)]))) : null
+      : now === 'force' ? list('ps', 'Базовые на силу', (!appRules() ? [['s', 'Все базовые']] : triadOk() ? [['p', 'Пауэрлифтерская тройка']] : []).concat(lifts.map(id => ['s:' + id, name(id)]))) : null,
+    more.length ? list('pm2', 'Ещё в приоритете', [['m:' + first, 'Нет']].concat(more.map(g => ['m:' + first + ',' + g.id, g.n]))) : null
   ];
 }
