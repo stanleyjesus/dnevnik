@@ -7,6 +7,8 @@ import { idbBackend, keepOnDevice } from '../store/idb.ts';
 import type { Backup } from '../data/backup.ts';
 import type { Db, Downloads } from './types.ts';
 import { importBackup } from '../data/backup.ts';
+import { deleteProfile } from '../data/profiles.ts';
+import type { Profile } from '../data/profiles.ts';
 
 /** Снимок документа, как его ждут экраны. Содержимое — any: это данные из хранилища, экраны разбирают их сами (C.fromDoc, C.mergeCfg) */
 export interface DocSnap { id: string; exists: boolean; data(): any; metadata: SnapMeta }
@@ -94,6 +96,7 @@ interface Platform {
   use(name: 'downloads'): Promise<Downloads>;
   use(name: string): Promise<unknown>;
   importBackup(backup: Backup): Promise<void>;
+  deleteProfile(id: string): Promise<Profile[]>;
 }
 export const platform: Platform = {
   async use(name: string): Promise<any> {
@@ -103,7 +106,9 @@ export const platform: Platform = {
     return null;                                                        // sample: запросов к модели нет
   },
   /** Заменяет все записи содержимым резервной копии; экраны узнают об этом через свои подписки */
-  async importBackup(backup: Backup): Promise<void> { await importBackup(await openStore(), backup); }
+  async importBackup(backup: Backup): Promise<void> { await importBackup(await openStore(), backup); },
+  /** Стирает профиль со всеми его записями (data/profiles.ts); возвращает оставшиеся профили */
+  async deleteProfile(id: string): Promise<Profile[]> { return deleteProfile(await openStore(), id); }
 };
 
 /** Дни как в артефакте — три дня с именами дней недели. Так приложение запускает только сверка экранов с эталоном (npm run screens):
