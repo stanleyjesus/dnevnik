@@ -19,6 +19,7 @@ import { askAfterWorkout } from './remind.ts';
 import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
 import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в эталоне нет) замена упражнения на тренировке (просьба владельца, 29 ноября 2026)
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
+import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
 
@@ -190,6 +191,7 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
       bare ? swapBtn(d, it, idx) : null,   // (в эталоне нет) «Заменить» в идущей тренировке (wkswap.ts)
       h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); if (it.skip && bare) wkNext(d, idx); render(true); } }, icon('skip')),   // (в эталоне нет) в карусели идущей тренировки «не делал» открывает следующее упражнение (workcar.ts)
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
+  if (bare && !it.skip) { const hb = howBtn(it.ex, ex.n, idx); if (hb) card.appendChild(h('div', { class: 'howto-row' }, hb)); }   // (в эталоне нет) «Как делать» под названием (просьба владельца, 29 ноября 2026; howto.ts)
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
   const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)
   if (swap) card.appendChild(swap);
@@ -198,7 +200,7 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   const warm = appRules() && d.open ? warmLine(d, it, idx) : null;   // (в эталоне нет) раскладка разминки (просьба владельца, 25 ноября 2026; warmup.ts)
   if (warm) card.appendChild(warm);
   if (it.cyc) cycleBlock(card, d, it, prim); else dpBlock(card, d, it, prim, idx, prop, A);
-  card.appendChild(h('input', { type: 'text', id: 'ex-note-' + idx, style: 'width:100%;margin-top:8px', placeholder: 'Заметка к упражнению', 'aria-label': 'Заметка к упражнению', value: it.note || '', oninput: e => { it.note = e.target.value; touch(); } }));
+  if (!bare) card.appendChild(h('input', { type: 'text', id: 'ex-note-' + idx, style: 'width:100%;margin-top:8px', placeholder: 'Заметка к упражнению', 'aria-label': 'Заметка к упражнению', value: it.note || '', oninput: e => { it.note = e.target.value; touch(); } }));   // (в эталоне нет) в идущей тренировке с днями «День N» — без заметки к упражнению (просьба владельца, 29 ноября 2026)
   return card;
 }
 export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[], idx: number, prop: Prop | null | undefined, A: Adapted | null) {
@@ -221,7 +223,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
     hh.prevDate ? h('span', null, 'прошлый раз ' + C.fmtDate(hh.prevDate) + (hh.prevSkipped ? ' (не делал)' : '')) : h('span', null, 'первая запись: подбери вес, чтобы в первом подходе вышло ' + it.range[0] + '–' + it.range[1] + ' повторов и в запасе ' + (rirOf(D.cfg, it.ex) === 1 ? 'остался один' : 'осталось ' + rirOf(D.cfg, it.ex))),   // (в эталоне нет) запас по упражнению (вывод 10 аудита)
     appRules() && d.open && cutAsk(it.sets, hh.prevSets) ? pill('info', 'вес ниже прошлого раза: отметь запас — по нему дневник решит, как быстро вернуть вес') : null));   // (в эталоне нет) пункт 5 разбора «Сила, масса и плато» (26 ноября 2026)
   const sets = h('div', { class: 'sets' });
-  sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + rirOf(D.cfg, it.ex) }, 'Запас'), h('span')));
+  sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + rirOf(D.cfg, it.ex) }, 'Запас'), bare ? null : h('span')));
   it.sets.forEach((st, i) => {
     if (bare && st.skip) return;                                       // (в эталоне нет) подходы, которые после записанных ушли в замену (wkswap.ts)
     const prev = hh.prevSets[i], g = appl && (!baseIt!.sets[i] || baseIt!.sets[i].w !== prop.sets[i].w) ? { rule: 'adj', target: prop.sets[i].tg } : hh.sets[i];
@@ -236,12 +238,12 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'q-' + idx + '-' + i, 'aria-label': 'Запас повторов до отказа (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); paint(); if (bare) liveApply(it, idx, hh.step); touch(); } }),
       bare ? null : track,
       bare ? null : h('span', { class: 'prev' }, prev ? ['было ', h('b', null, C.fmt(prev.w) + ' × ' + (prev.r == null ? '?' : prev.r)), prev.q != null ? ', запас ' + prev.q + ' ' : ' '] : null, fbEl),
-      h('button', { class: 'icon-btn', title: 'Убрать подход', 'aria-label': 'Убрать подход ' + (i + 1), onclick: () => { it.sets.splice(i, 1); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('x'))));
+      bare ? null : h('button', { class: 'icon-btn', title: 'Убрать подход', 'aria-label': 'Убрать подход ' + (i + 1), onclick: () => { it.sets.splice(i, 1); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('x'))));   // (в эталоне нет) в идущей тренировке с днями «День N» — без крестика «Убрать подход» (просьба владельца, 29 ноября 2026)
     paint();
   });
   card.appendChild(sets);
   if (bare) card.appendChild(liveLine(it, idx, hh.step));   // (в эталоне нет) почему дневник поменял вес следующих подходов (live.ts)
-  card.appendChild(h('button', { class: 'btn ghost sm', style: 'margin-top:6px', onclick: () => { const l = it.sets[it.sets.length - 1]; it.sets.push({ w: l ? l.w : null, r: null }); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('plus'), 'Подход'));
+  if (!bare) card.appendChild(h('button', { class: 'btn ghost sm', style: 'margin-top:6px', onclick: () => { const l = it.sets[it.sets.length - 1]; it.sets.push({ w: l ? l.w : null, r: null }); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('plus'), 'Подход'));   // (в эталоне нет) в идущей тренировке с днями «День N» — без «+ Подход» (просьба владельца, 29 ноября 2026)
 }
 export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string[]) {
   const light = C.isLight(D.cfg, it.ex), par = light ? (D.cfg.ex[it.ex] || {}).of : null;

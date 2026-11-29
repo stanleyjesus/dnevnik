@@ -38,6 +38,10 @@ try {
   check(have.length === 1 && have[0][0] === 'dnevnik-' + files.version, 'браузер сложил файлы приложения к себе', have.map(k => k[0] + ': ' + k[1] + ' файлов').join(', ') || 'запаса нет');
   check(have.length === 1 && have[0][1] === files.length, 'в запасе все файлы сборки', 'в сборке ' + (files.length - 1) + ' и адрес главной страницы, в запасе ' + (have[0] ? have[0][1] : 0));
   check(await page.run('return !!navigator.serviceWorker.controller;'), 'страница уже работает через запас');
+  /* рисунки «Как делать» — в своём запасе (build.mjs, howto.ts) */
+  const pics = async () => page.run('const keys = (await caches.keys()).filter(k => k.startsWith("pics-")); const out = []; for (const k of keys) out.push([k, (await (await caches.open(k)).keys()).length]); return out;');
+  let pic = await pics();
+  check(pic.length === 1 && pic[0][0] === 'pics-' + files.picsVersion && pic[0][1] === files.pics.length, 'рисунки «Как делать» сложены в свой запас', pic.map(k => k[0] + ': ' + k[1] + ' из ' + files.pics.length).join(', ') || 'запаса нет');
 
   /* 2. записи — прямо в базу браузера, как их кладёт приложение: ключ — путь документа */
   const ws = json('data/workouts.json');
@@ -61,6 +65,8 @@ try {
     check(look.fonts.some(f => f.startsWith('Inter')), 'шрифты загружены из запаса', look.fonts.length ? [...new Set(look.fonts)].join(', ') : 'ни одного');
     const side = await page.run('const out = {}; for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "app.js"]) { try { out[f] = (await fetch(f)).status; } catch (e) { out[f] = "нет"; } } return out;');
     check(Object.values(side).every(s => s === 200), 'значок, описание приложения и код отдаются из запаса', Object.entries(side).map(([f, s]) => f + ': ' + s).join(', '));
+    const art = files.pics[0] ? await page.run('try { const r = await fetch(' + JSON.stringify(files.pics[0].file) + '); return r.status + " " + (await r.text()).slice(0, 4); } catch (e) { return "нет"; }') : '200 <svg';
+    check(art === '200 <svg', 'рисунок «Как делать» отдаётся из запаса', art);
     /* запись без сети: вес тела сохраняется и переживает ещё одну перезагрузку */
     await page.run('location.hash = "progress"; await new Promise(r => setTimeout(r, 500)); const kg = document.getElementById("bw-kg"); kg.value = "82.4"; [...document.querySelectorAll("#view button")].find(b => b.textContent.trim() === "Записать").click(); await new Promise(r => setTimeout(r, 800));');
     await page.tryReload(15000);
@@ -77,6 +83,8 @@ try {
   await page.run('const reg = await navigator.serviceWorker.getRegistration(); await reg.update(); for (let i = 0; i < 100; i++) { const keys = (await caches.keys()).filter(k => k.startsWith("dnevnik-")); if (keys.length === 1 && keys[0] === "dnevnik-' + next.version + '") break; await new Promise(r => setTimeout(r, 100)); }');
   have = await cached();
   check(have.length === 1 && have[0][0] === 'dnevnik-' + next.version, 'браузер забрал новую версию и выбросил старый запас', have.map(k => k[0]).join(', '));
+  pic = await pics();
+  check(next.picsVersion === files.picsVersion && pic.length === 1 && pic[0][0] === 'pics-' + files.picsVersion && pic[0][1] === files.pics.length, 'рисунки остались в своём запасе, заново не скачивались', pic.map(k => k[0] + ': ' + k[1]).join(', ') || 'запаса нет');
   await page.reload();
   const fresh = await page.run('return (await (await fetch("style.css")).text()).includes("проверка обновления");');
   check(fresh, 'после обновления страница получает новые файлы');
