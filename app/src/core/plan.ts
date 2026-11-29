@@ -1,7 +1,7 @@
 /* План следующей тренировки по правилам атлета.
    Перенесено из reference/src/core.js: тела функций без изменений, кроме методики под цель с днями «День N» (rules.ts, решение владельца 24 ноября 2026). */
 import { SLOT, SLOTS } from './catalog.ts';
-import { DAYS, dayStale } from './days.ts';
+import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, work } from './sets.ts';
@@ -174,7 +174,7 @@ export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) 
   let tpl: Workout | null = null;
   for (const w of workouts) if (!w.open && w.slot === slot && w.date < date && !dayStale(cfg, slot, w)) tpl = w;   // дни «День N»: см. dayStale
   const prog = progPending(cfg, slot, tpl);
-  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? tpl.items.map(it => ({ ex: it.ex })) : [];
+  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => ({ ex: it.ex })) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
   const items = src.map(e => makeItem(workouts, cfg, e.ex, slot, date, prog ? e.n : 0));
   return { slot, date, template: prog ? null : tpl ? tpl.id : null, prog, items };
 }

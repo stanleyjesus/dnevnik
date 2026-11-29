@@ -4,7 +4,7 @@ import { MUSCLES, SLOTS } from './catalog.ts';
 import { nSets } from './format.ts';
 import { isCycle, isLight } from './config.ts';
 import { cycleVol, lightOf, progPending, waveSetsAvg } from './goals.ts';
-import { dayStale } from './days.ts';
+import { dayStale, planView } from './days.ts';
 import { appRules, byPct } from './rules.ts';
 import type { Cfg, Week, Workout } from './types.ts';
 
@@ -38,7 +38,7 @@ export function tally(cfg: Cfg, t: Week) {
 /* the programme as it stands: the latest finished workout of each day, or the accepted programme where it has not been trained yet */
 export function planned(workouts: Workout[], cfg: Cfg) {
   const t: Week = {};
-  for (const w of workouts) if (!w.open && w.slot && w.items.length && !dayStale(cfg, w.slot, w)) t[w.slot] = w;   // дни «День N»: запись дня, которого нет в принятой программе, сделанная до неё, шаблоном не служит
+  for (const w of workouts) if (!w.open && w.slot && w.items.length && !dayStale(cfg, w.slot, w)) t[w.slot] = planView(w);   // дни «День N»: запись дня, которого нет в принятой программе, сделанная до неё, шаблоном не служит; упражнение, заменённое на тренировке, — прежним (days.ts, planView)
   for (const sl of SLOTS) if (progPending(cfg, sl.id, t[sl.id] as Workout)) t[sl.id] = { prog: true, items: cfg.program!.slots[sl.id].filter(e => cfg.ex[e.ex]).map(e => ({ ex: e.ex, n: e.n || 0 })) };
   return tally(cfg, t);
 }

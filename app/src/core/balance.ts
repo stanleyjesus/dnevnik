@@ -13,7 +13,8 @@
    [И] Рост мышцы идёт от числа подходов на неё за неделю, косвенный подход — за половину (Schoenfeld и соавт., 2017; Pelland и соавт., 2024);
    замена действительно переносит нагрузку: присед и ягодичный мост растили ягодицы одинаково, а квадрицепс заметно больше рос от приседа
    (Plotkin и соавт., 2023); менять упражнения можно и полезно, если подходов на мышцу столько же (Fonseca и соавт., 2014; Kassiano и соавт., 2022).
-   [Т] Порог в один подход и сами доли 1 и 0.5. Только с днями «День N» и только у программы, которую собрал дневник: в «Вручную» решает атлет */
+   [Т] Порог в один подход и сами доли 1 и 0.5. Только с днями «День N» и только у программы, которую собрал дневник: в «Вручную» решает атлет
+   swapWeek — то же для замены на тренировке «в программе» (просьба владельца, 29 ноября 2026; ui/wkswap.ts, tests/wkswap.test.ts) */
 import { MUSCLE, MUSCLES, SLOTS } from './catalog.ts';
 import { signed } from './format.ts';
 import { clone } from './records.ts';
@@ -116,4 +117,22 @@ const lackWhy = (t?: string) => !t ? 'в днях нет места' : t.replace
 export function balanceText(b: Balance) {
   const list = (L: [string, number][]) => L.map(([m, d]) => MUSCLE[m].n.toLowerCase() + ' ' + signed(d, 1)).join(', ');
   return (b.back.length ? '. Объём мышц выровнен: ' + list(b.back) : '') + (b.lack.length ? '. Не хватает: ' + list(b.lack.map(l => [l.m, l.d] as [string, number])) + ' — ' + b.lack[0].why : '');
+}
+
+/** Замена на тренировке «в программе» (просьба владельца, 29 ноября 2026; ui/wkswap.ts): в дне slot на месте прежнего упражнения (of) встаёт новое (ex)
+    с теми же подходами. o — программу собрал дневник: после каждой замены он возвращает мышцам объём до неё (rebalance, лимиты o); null — «Вручную»
+    и своя программа: раскладку решает атлет. Замена, которой некуда встать (прежнего в дне нет или новое там уже есть), пропускается.
+    Меняет slots на месте; возвращает, что заменено, и выравнивание словами (balanceText) */
+export function swapWeek(cfg: Cfg, slots: ProgSlots, slot: string, swaps: { of: string; ex: string }[],
+  o: (OptOpts & { time?: number; rest?: number | null }) | null, define: (id: string, def: ExDef) => void) {
+  const done: { of: string; ex: string }[] = [];
+  let tail = '';
+  for (const x of swaps) {
+    const L = slots[slot] || [], e = L.find(y => y.ex === x.of);
+    if (!e || x.of === x.ex || L.some(y => y.ex === x.ex)) continue;
+    const before = progTally(cfg, slots).pv;
+    e.ex = x.ex; done.push(x);
+    if (o && cfg.ex[x.of] && cfg.ex[x.ex]) tail += balanceText(rebalance(cfg, slots, before, { slot, ex: x.ex }, o, define));
+  }
+  return { done, tail };
 }

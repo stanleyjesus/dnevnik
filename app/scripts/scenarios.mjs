@@ -139,6 +139,9 @@ const cfgMain = '(JSON.parse(' + stored + ').find(x => x[0] === "config/main") |
 const journal = n => expect('document.querySelectorAll(".wo").length === ' + n, 'записей в журнале: ' + n);
 /* карточка упражнения в идущей тренировке по началу названия; тренировки из хранилища; строка плана «Разгибания ног» (поправка «Не делал два раза») */
 const exCard = name => '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent.startsWith(' + J(name) + '))';
+/* название упражнения i в идущей тренировке (карусель) */
+const planNames = '[...document.querySelectorAll("#view .plan-row .n")].map(e => e.firstChild.textContent)';   // названия упражнений в плане тренировки
+const exCardName = i => 'document.querySelectorAll("#view .ex h3")[' + i + '].textContent';   // i — число или выражение на странице
 const savedW = 'JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/")).map(x => x[1])';
 /* «сила по запасу»: вес тяжёлого дня движения (83%) по записям тренировок, по датам. Правило проверяется по пояснению в карточке идущей тренировки,
    а с днями «День N» пояснения о прошлом разе там нет (просьба владельца, 26 ноября 2026) — тогда по весу: последняя неделя против предыдущей */
@@ -1162,6 +1165,46 @@ export const SCENARIOS = [
       + expect('document.getElementById("w-0-" + (n - 1)).value === "42.5" && document.getElementById("live-0").textContent === "Дальше легче, 42.5 кг: в подходе 3 — 7 повторов"', '45 × 7 без отметки запаса — как с запасом 1: по Эпли 57, на 9 повторов — 42.5')],
     ['автосохранение', wait(AUTOSAVE)],
     ['после перезагрузки веса на месте', RELOAD]
+  ] },
+
+  /* замена упражнения во время тренировки (просьба владельца, 29 ноября 2026; ui/wkswap.ts): у упражнения в идущей тренировке — «Заменить» с теми же
+     вариантами, что при сборке программы, и вопрос «Только сегодня» или «Заменить в программе». Только сегодня — в записи замена, а в следующий раз в этом
+     дне снова прежнее упражнение, программа та же. В программе — после «Завершить» новое упражнение встаёт в этот день принятой программы, а записанные
+     до замены подходы остаются прежнему; «Вернуть прежнюю» отменяет замену */
+  { name: 'тренировка: замена упражнения', data: 'seed', app: true, steps: [
+    ['программа: собрал дневник', go('program') + settle + click('#prog-accept') + settle + accepted],
+    ['день 1: старт', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 0) + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + 'sessionStorage.setItem("was", ' + exCardName(0) + ');'
+      + expect('!!document.getElementById("wsw-0") && document.getElementById("wsw-0").textContent === "Заменить"', 'у упражнения — кнопка «Заменить»')],
+    ['заменить: варианты', click('#wsw-0') + settle
+      + expect('document.querySelectorAll("#wsw-list .ex-card").length > 0 && document.getElementById("wsw-0").textContent === "Отмена"', 'под шапкой — упражнения на замену, кнопка стала «Отмена»')
+      + expect('document.activeElement && document.activeElement.id === "wsw-0-0"', 'фокус — на первом варианте')],
+    ['вариант выбран: только сегодня или в программе', 'sessionStorage.setItem("to", document.querySelector("#wsw-0-0 .nm").firstChild.textContent);' + click('#wsw-0-0') + settle
+      + expect('!!document.getElementById("wsw-once") && !!document.getElementById("wsw-prog") && document.activeElement.id === "wsw-once"', 'вопрос: «Только сегодня» или «Заменить в программе»')],
+    ['только сегодня', click('#wsw-once') + settle
+      + expect(exCardName(0) + ' === sessionStorage.getItem("to") && ' + open + ' === 0', 'на месте прежнего — новое упражнение, карточка открыта')
+      + expect('document.querySelector("#view .ex .wk-swapped").textContent.startsWith("Вместо «" + sessionStorage.getItem("was") + "» · только сегодня")', 'строка: вместо чего и только сегодня')],
+    ['подходы и завершить', typeAll('input[id^="r-"]', 10) + ifAny('.cyc-sets button', clickAll('.cyc-sets button')) + settle + FINISH + settle
+      + expect('(w => w.items[0].of && w.items[0].once === true)(' + savedW + '.find(w => w.slot === "mon" && w.date === __t.day(0)))', 'в записи — замена «только сегодня»')
+      + expect('!/Программа поправлена/.test(document.getElementById("toast").textContent)', 'программа не менялась')],
+    ['следующий раз в дне 1 — снова прежнее', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 7) + settle
+      + expect(planNames + '[0] === sessionStorage.getItem("was") && !' + planNames + '.includes(sessionStorage.getItem("to"))', 'в плане первым — прежнее упражнение, замены нет')],
+    /* первое упражнение дня 2, у которого есть замена: у жима ногами в примерном справочнике на те же мышцы — только разгибания ног, а они уже в этом дне */
+    ['день 2: старт, первый подход записан', press('День 2') + settle + typeDay('#np-date', 2) + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + 'const k = [...document.querySelectorAll("#view .ex")].findIndex(c => c.querySelector("button[id^=\\"wsw-\\"]")); sessionStorage.setItem("k", k); sessionStorage.setItem("was2", ' + exCardName('k') + ');'
+      + '__t.type("#r-" + k + "-0", 0, 10);' + expect('+sessionStorage.getItem("k") >= 0', 'в дне 2 есть упражнение с заменой')],
+    ['заменить после подхода: в программе', 'const k = +sessionStorage.getItem("k"); __t.click("#wsw-" + k, 0);' + settle + 'sessionStorage.setItem("to2", document.querySelector("#wsw-" + k + "-0 .nm").firstChild.textContent); __t.click("#wsw-" + k + "-0", 0);' + settle + click('#wsw-prog') + settle
+      + expect(exCardName('k') + ' === sessionStorage.getItem("was2") && ' + exCardName('k + 1') + ' === sessionStorage.getItem("to2") && ' + open + ' === k + 1', 'записанный подход остался прежнему, новое — следом и открыто')
+      + expect('document.querySelectorAll("#view .ex")[k].querySelectorAll("input[id^=\\"r-\\"]").length === 1 && document.querySelectorAll("#view .ex")[k].querySelector(".wk-swapped").textContent === "Остальные подходы — в «" + sessionStorage.getItem("to2") + "»"', 'у прежнего — только записанный подход и куда ушли остальные')],
+    ['подходы и завершить: программа поправлена', typeAll('input[id^="r-"]', 10) + ifAny('.cyc-sets button', clickAll('.cyc-sets button')) + settle + FINISH + settle
+      + 'const k = +sessionStorage.getItem("k");'
+      + expect('document.getElementById("toast").textContent.includes("Программа поправлена: День 2 — " + sessionStorage.getItem("to2") + " вместо «" + sessionStorage.getItem("was2") + "»")', 'сообщение: программа поправлена')
+      + expect('(w => w.items[k].sets.split(" ").length > 1 && / \\d+(\\.\\d+)?x-/.test(" " + w.items[k].sets) && w.items[k + 1].of && !w.items[k + 1].once)(' + savedW + '.find(w => w.slot === "wed" && w.date === __t.day(2)))', 'у прежнего в записи — записанный подход и остальные «не делал», у нового — замена в программе')
+      + expect('(P => P.since > __t.day(2) && !!P.prev && P.slots.wed.length > 0)(' + cfgMain + '.program)', 'программа начинается со следующего дня, прежняя — в «Вернуть прежнюю»')],
+    ['следующий раз в дне 2 — новое', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 9) + settle
+      + expect(planNames + '.includes(sessionStorage.getItem("to2")) && !' + planNames + '.includes(sessionStorage.getItem("was2"))', 'в плане дня 2 — новое упражнение вместо прежнего')],
+    ['вернуть прежнюю', go('program') + settle + click('#prog-undo') + settle + go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 9) + settle
+      + expect(planNames + '.includes(sessionStorage.getItem("was2")) && !' + planNames + '.includes(sessionStorage.getItem("to2"))', 'после «Вернуть прежнюю» в дне 2 снова прежнее упражнение')]
   ] },
 
   /* программа короче, когда не успеваешь (просьба владельца, 25 ноября 2026; docs/03, раздел 20): программа принята под 1 ч 30 мин, а тренировки идут
