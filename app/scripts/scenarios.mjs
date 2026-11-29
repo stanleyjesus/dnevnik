@@ -1172,7 +1172,7 @@ export const SCENARIOS = [
 
   /* «Как делать» (просьба владельца, 29 ноября 2026; howto.ts): в идущей тренировке под названием упражнения, которое знает дневник, — кнопка «Как делать».
      Она открывает экран поверх тренировки: рисунок начала и конца, если он есть, и три строки о технике; «Понятно» и Esc закрывают его.
-     У обратной бабочки рисунка нет — только текст. До старта тренировки кнопки нет */
+     У обратной бабочки — похожий рисунок с подписью, у кисти на блоке рисунка нет — только текст. До старта тренировки кнопки нет */
   { name: 'тренировка: как делать', data: 'seed', app: true, steps: [
     ['план дня 2: кнопки ещё нет', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)
       + expect('!document.querySelector("#view .howto-btn")', 'до старта «Как делать» нет')],
@@ -1182,8 +1182,10 @@ export const SCENARIOS = [
       + expect('document.getElementById("howto-h").textContent === "Разгибания ног в тренажере" && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'название и три строки о технике')
       + expect('document.querySelectorAll("#howto-sheet .howto-fig img").length === 2 && document.querySelector("#howto-sheet .howto-src").textContent.startsWith("Рисунки: Everkinetic")', 'два рисунка и автор')],
     ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet")', 'экрана нет, тренировка на месте')],
-    ['обратная бабочка: только текст', '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Обратная бабочка").querySelector(".howto-btn").click();' + settle
-      + expect('document.querySelectorAll("#howto-sheet .howto-steps li").length === 3 && !document.querySelector("#howto-sheet .howto-fig") && !document.querySelector("#howto-sheet .howto-src")', 'три строки, рисунка и строки об авторе нет')],
+    ['обратная бабочка: похожий рисунок с подписью', '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Обратная бабочка").querySelector(".howto-btn").click();' + settle
+      + expect('document.querySelectorAll("#howto-sheet .howto-fig img").length === 2 && document.querySelector("#howto-sheet .howto-near").textContent.startsWith("На рисунке — ") && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'два рисунка, под ними — что на рисунке, три строки')],
+    ['закрыть и открыть кисть: только текст', click('#howto-ok') + settle + '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Кисть на блоке правая").querySelector(".howto-btn").click();' + settle
+      + expect('document.querySelectorAll("#howto-sheet .howto-steps li").length === 3 && !document.querySelector("#howto-sheet .howto-fig") && !document.querySelector("#howto-sheet .howto-src")', 'у кисти на блоке рисунка нет: три строки, без строки об авторе')],
     ['Esc закрывает', 'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));' + settle + expect('!document.getElementById("howto-sheet")', 'экрана нет')]
   ]},
   /* замена упражнения во время тренировки (просьба владельца, 29 ноября 2026; ui/wkswap.ts): у упражнения в идущей тренировке — «Заменить» с теми же
