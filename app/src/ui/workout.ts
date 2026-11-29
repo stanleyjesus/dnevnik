@@ -16,8 +16,9 @@ import { warmLine } from './warmup.ts';
 import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
 import { trimLine, trimProgram } from './trim.ts';
 import { askAfterWorkout } from './remind.ts';
-import { workCar, wkNext } from './workcar.ts';
-import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
+import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
+import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
+import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
 
@@ -125,6 +126,7 @@ export function workoutEditor() {
   }
   dst.push(h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
+  if (car && d.began) out.push(bigClock(d.began));                        // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts)
   if (car) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex)), h('div', { class: 'ex wk-end' }, h('div', { class: 'ex-h' }, h('h3', null, 'Конец тренировки')),
     h('p', { class: 'sub' }, h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, '')), h('div', { class: 'stack' }, tail))));
 
