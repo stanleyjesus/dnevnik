@@ -3,8 +3,9 @@
    С таблицей дней эталона — эталонные тесты и общие сценарии сверки экранов — всё считается как в эталоне.
    Держат tests/rules.test.ts и, для методики под цель и порядка в дне, tests/method.test.ts. */
 import { MUSCLES } from './catalog.ts';
-import { DAYS } from './days.ts';
+import { DAYS, dayNo } from './days.ts';
 import { dnum } from './dates.ts';
+import { pct } from './format.ts';
 import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, exKey, starterOf } from './starter.ts';
@@ -224,9 +225,70 @@ export function trendStatus(ss: Session[], rir: number): 'up' | 'flat' | 'down' 
   const { now, before } = windowsOf(ss, date, PLATEAU.days);
   return now.length >= PLATEAU.min && before.length >= PLATEAU.min ? 'up' : null;
 }
-/** Статус, который показывает «Прогресс»: с днями «День N» — по тренду (trendStatus), а где тренда не видно — как раньше, три тренировки без
-    рекорда (exStats); у лёгкого дня — «лёгкий день»; с таблицей дней эталона — как раньше */
-export const statusOf = (cfg: Cfg, s: { id: string, ss: Session[], status: string }) => appRules() && s.status !== 'light' ? trendStatus(s.ss, rirOf(cfg, s.id)) || s.status : s.status;
+/* Каждый день отдельно (просьба владельца, 29 ноября 2026; docs/03, раздел 27). Упражнение, которое стоит в нескольких днях программы, идёт
+   по независимой двойной прогрессии в каждом дне: план дня и так берёт веса из прошлого раза в этом дне (plan.ts, lastSessionItem). С днями «День N»
+   и оценка — по дням: тренировка сравнивается только с тренировками того же дня. Так считаются статус на «Прогрессе», отметки в журнале (рекорд,
+   застой, откат), «Плато», «Откат» и «Подход стоит» в плане, «Разгрузка», «к прошлой» и прирост на «Прогрессе». Результат дня зависит от его места
+   в неделе и в тренировке: упражнение позже в тренировке выходит на меньше повторов, сила после тяжёлой тренировки восстанавливается не сразу,
+   порядок дней в неделе меняет результат (исследования: Simão и соавт., 2012; Belcher и соавт., 2019; Zourdos и соавт., 2016), поэтому 10 × 8
+   во втором дне после 10 × 10 в первом — не спад. Само правило «сравнивать внутри дня»
+   — тренерское: прямых исследований, как сравнивать дни одного упражнения, нет. Максимум упражнения — общий на все дни: это его сила, лучший подход
+   по Эпли (раздел 15.1, пункт 9); на нём индекс силы и графики «Прогресса» */
+/** Тренировки упражнения в одном дне программы, по порядку */
+export const ofDay = (ss: Session[], slot: string | null | undefined) => ss.filter(x => (x.slot || '') === (slot || ''));
+/** Тренировки упражнения по дням: ряд на каждый день, где оно было, по номеру дня */
+export function dayGroups(ss: Session[]) {
+  const by: Record<string, Session[]> = {};
+  for (const x of ss) (by[x.slot || ''] || (by[x.slot || ''] = [])).push(x);
+  return Object.keys(by).sort((a, b) => dayNo(a) - dayNo(b)).map(slot => ({ slot, ss: by[slot] }));
+}
+/** Дни, в которых упражнение идёт сейчас: последняя тренировка дня — не раньше чем за 4 недели до последней тренировки упражнения */
+export const dayRuns = (ss: Session[]) => { const D = ss.length ? dnum(ss[ss.length - 1].date) : 0; return dayGroups(ss).filter(g => D - dnum(g.ss[g.ss.length - 1].date) <= PLATEAU.days); };
+/** Статус ряда тренировок по рекордам — правило exStats (раздел 4) на одном дне: от четырёх тренировок три без рекорда — застой,
+    а если последняя ниже рекорда больше чем на 5% — откат, иначе растёт; при двух-трёх — растёт, если последняя выше первой */
+export function runStatus(ss: Session[]): 'up' | 'flat' | 'down' | 'new' {
+  const n = ss.length;
+  let pr = 0;
+  ss.forEach((x, i) => { if (x.metric > ss[pr].metric * 1.0005) pr = i; });
+  if (n >= 4) return n - 1 - pr >= 3 ? (ss[n - 1].metric < ss[pr].metric * 0.95 ? 'down' : 'flat') : 'up';
+  return n >= 2 && ss[n - 1].metric > ss[0].metric ? 'up' : 'new';
+}
+/** Отметки тренировок упражнения в журнале по каждому дню отдельно, ключ — id тренировки: новый максимум в этом дне — рекорд (pr); от четвёртой
+    тренировки дня три подряд без рекорда — застой (flat), а если максимум ниже рекордного больше чем на 5% — откат (down) */
+export function dayMarks(ss: Session[]) {
+  const out: Record<string, 'pr' | 'flat' | 'down'> = {};
+  for (const g of dayGroups(ss)) {
+    let pr = 0;
+    g.ss.forEach((x, i) => {
+      if (i && x.metric > g.ss[pr].metric * 1.0005) { pr = i; out[x.wid] = 'pr'; }
+      else if (i >= 3 && i - pr >= 3) out[x.wid] = x.metric < g.ss[pr].metric * 0.95 ? 'down' : 'flat';
+    });
+  }
+  return out;
+}
+/* худший статус дня — тот, что показывает «Прогресс» */
+const WORST = ['new', 'up', 'flat', 'down'];
+/** Статус, который показывает «Прогресс», и дни, к которым он относится. С днями «День N» у каждого дня, где упражнение идёт сейчас (dayRuns), свой статус —
+    по тренду (trendStatus), а где тренда не видно — по рекордам дня (runStatus); показывается худший: откат, застой, растёт, мало данных.
+    days — дни с застоем или откатом, когда он не во всех днях (иначе пусто). У лёгкого дня — «лёгкий день»; с таблицей дней эталона — как раньше */
+export function statusDays(cfg: Cfg, s: { id: string, ss: Session[], status: string }): { st: string; days: string[] } {
+  if (!appRules() || s.status === 'light') return { st: s.status, days: [] };
+  const rir = rirOf(cfg, s.id), runs = dayRuns(s.ss).map(g => ({ slot: g.slot, st: trendStatus(g.ss, rir) || runStatus(g.ss) }));
+  if (!runs.length) return { st: s.status, days: [] };
+  const st = runs.reduce((w, r) => WORST.indexOf(r.st) > WORST.indexOf(w) ? r.st : w, 'new'), days = runs.filter(r => r.st === st).map(r => r.slot);
+  return { st, days: (st === 'flat' || st === 'down') && days.length < runs.length ? days : [] };
+}
+/** Статус, который показывает «Прогресс» (statusDays) */
+export const statusOf = (cfg: Cfg, s: { id: string, ss: Session[], status: string }) => statusDays(cfg, s).st;
+/** Прирост максимума на «Прогрессе»: с днями «День N» — от первой тренировки дня последней тренировки до неё, n — тренировок в этом дне;
+    с таблицей дней эталона — от первой тренировки упражнения, как раньше */
+export function dayDelta<T extends Session>(s: { ss: T[], first: T, last: T, n: number, delta: number }) {
+  if (!appRules()) return { delta: s.delta, first: s.first, n: s.n };
+  const d = ofDay(s.ss, s.last.slot);
+  return { delta: pct(s.last.metric, d[0].metric), first: d[0], n: d.length };
+}
+/** Прошлая тренировка того же дня перед тренировкой i ряда ss (с таблицей дней эталона — просто прошлая); null — её нет */
+export const prevInDay = <T extends Session>(ss: T[], i: number): T | null => { for (let j = i - 1; j >= 0; j--) if (!appRules() || (ss[j].slot || '') === (ss[i].slot || '')) return ss[j]; return null; };
 /** Пункт 5: в каком-то подходе вес ниже, чем в том же подходе прошлый раз, а запас в нём не отмечен */
 export const cutAsk = (sets: SetRec[], prev: SetRec[]) => sets.some((k, i) => !k.skip && k.w != null && k.q == null && !!prev[i] && prev[i].w != null && k.w < prev[i].w! - 1e-6);
 /** Плато или откат упражнения двойной прогрессии перед тренировкой date: ss — его тренировки до неё по порядку, rir — запас по методике;
@@ -691,7 +753,7 @@ export function maintOf(cfg: Cfg, prio?: Record<string, number>): Record<string,
 /** Недельная цель мышцы на поддержании при общем уровне lvl */
 export const maintAim = (lvl: number) => Math.max(MAINT.min, Math.round(lvl * MAINT.k));
 
-/* Две группы в приоритете (просьба владельца, 29 ноября 2026; docs/03, раздел 27). В эталоне приоритет — одна группа мышц (program.ts, PRIOS).
+/* Две группы в приоритете (просьба владельца, 29 ноября 2026; docs/03, раздел 28). В эталоне приоритет — одна группа мышц (program.ts, PRIOS).
    С днями «День N» — до PRIO_MAX групп через запятую («glutes,arms»), в порядке выбора: мышцы обеих групп получают те же PRIO_K от общего уровня,
    что одна группа, а уровень ищется так же — самый высокий, какой дают лимиты, дни и время. Больше подходов на мышцу — больше роста, но с убывающей
    отдачей (Schoenfeld и соавт., 2017; Pelland и соавт., 2024) [И]; прибавка на 30–60% сверх привычного объёма у тренированных роста не добавила
@@ -720,7 +782,7 @@ export function prioSecond(G: PrioDef[], cfg: Cfg, first: string): PrioDef[] {
   const own = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id);
   return G.filter(b => b !== a && b.m.some(m => !cfg.ignore[m]) && !b.m.every(m => a.m.includes(m)) && !a.m.every(m => b.m.includes(m)) && !own.every(m => a.m.includes(m) || b.m.includes(m)));
 }
-/* «Не тренировать» (просьба владельца, 29 ноября 2026; docs/03, раздел 27). Те же шесть групп, что у «Поддерживать» (MAINT_GROUPS). С днями «День N» мышцы
+/* «Не тренировать» (просьба владельца, 29 ноября 2026; docs/03, раздел 28). Те же шесть групп, что у «Поддерживать» (MAINT_GROUPS). С днями «День N» мышцы
    отмеченных групп — вне расчёта (cfg.ignore, config.ts): сборка не ставит упражнений, где они основные, уже стоящие в днях убирает (базовое тоже)
    и не предлагает таких в заменах и кнопкой «+» (program.ts: buildProgram, swapsFor, nudgeMuscle),
    цели у них нет, поправки «Мало объёма» нет, на фигуре они серые. Подходы, где такая мышца только помогает (трицепс в жиме, бицепс в тяге), остаются:
