@@ -15,8 +15,8 @@ import type { Kid } from './types.ts';
 let at: (Car & { id: string }) | null = null;
 let open: ((i: number) => void) | null = null;
 
-/** Упражнение сделано: в каждом подходе записаны повторы, или оно отмечено «не делал» */
-export const exDone = (it: Item) => !!it.skip || (it.sets.length > 0 && it.sets.every(s => s.r != null));
+/** Упражнение сделано: в каждом подходе записаны повторы, или оно отмечено «не делал»; подходы, которые после записанных ушли в замену (wkswap.ts), не ждут повторов */
+export const exDone = (it: Item) => !!it.skip || (it.sets.length > 0 && it.sets.every(s => s.r != null || !!s.skip));
 /** Открытая карточка тренировки d: в новой тренировке и после перезагрузки — первое несделанное упражнение, иначе — карточка «Конец тренировки» */
 function carOf(d: Workout): Car {
   if (!at || at.id !== d.id) { const i = d.items.findIndex(it => !exDone(it)); at = { id: d.id, day: i < 0 ? d.items.length : i }; }

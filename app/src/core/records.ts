@@ -1,8 +1,9 @@
 /* Запись подходов текстом; тренировка <-> документ хранилища.
    Перенесено из reference/src/core.js: тела функций без изменений, кроме времени тренировки (min и began, pace.ts; просьбы владельца 25 и 26 ноября 2026)
-   и пометки old у тренировок прежнего дневника (просьба владельца, 28 ноября 2026; data/backup.ts, mergeBackup). */
+   и пометки old у тренировок прежнего дневника (просьба владельца, 28 ноября 2026; data/backup.ts, mergeBackup),
+   у упражнения — замены на тренировке (of и once; просьба владельца, 29 ноября 2026; ui/wkswap.ts). */
 import { fmt } from './format.ts';
-import type { ItemDoc, SetRec, Workout, WorkoutDoc } from './types.ts';
+import type { Item, ItemDoc, SetRec, Workout, WorkoutDoc } from './types.ts';
 
 /* ---------- sets <-> text ("40x10 38x? 26x- 24x12w") ---------- */
 export function parseSets(str: string | null | undefined): SetRec[] {
@@ -28,7 +29,8 @@ export function fromDoc(id: string, d?: Partial<WorkoutDoc> | null): Workout {
         range: it.rng ? String(it.rng).split('-').map(Number) : null,
         cyc: it.cyc ? { pct: +String(it.cyc).split('/')[0], reps: +String(it.cyc).split('/')[1] } : null,
         sets: parseSets(it.sets), note: it.note || '', skip: !!it.skip, rir: null, tm: it.tm == null ? null : +it.tm
-      };
+      } as Item;
+      if (it.of && typeof it.of === 'string') { o.of = it.of; if (it.once === true) o.once = true; }   // (в эталоне нет) замена на тренировке (ui/wkswap.ts)
       if (it.rir != null) {                                  // older records kept one value for the last set
         const done = o.sets.filter(s => s.r != null && !s.warm), l = done[done.length - 1];
         if (l && l.q == null) l.q = Math.max(0, Math.min(5, +it.rir));
@@ -48,6 +50,7 @@ export function toDoc(w: Workout): WorkoutDoc {
     o.sets = fmtSets(it.sets);
     if (it.note) o.note = it.note;
     if (it.skip) o.skip = true;
+    if (it.of) { o.of = it.of; if (it.once) o.once = true; }      // (в эталоне нет) замена на тренировке: что заменило и только ли сегодня
     return o;
   }) };
   if (w.note) d.note = w.note;
