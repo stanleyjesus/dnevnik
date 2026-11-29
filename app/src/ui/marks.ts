@@ -1,7 +1,8 @@
 /* Значки вместо подписей (просьбы владельца, 26 ноября 2026). Только с днями «День N»; с таблицей дней эталона экраны — как в эталоне.
    - Нагрузка по мышцам на «Обзоре» и «Мышцах»: у мышцы нет подписи «рабочая зона», «ниже рабочей зоны» …, только значок зоны,
      а что значит каждый значок, говорит одна легенда под списком.
-   - Журнал: у упражнения рядом с названием — отметка тренировки (рекорд, застой, откат, не делал), а подходы раскрываются нажатием. */
+   - Журнал: у упражнения рядом с названием — отметка тренировки (рекорд, застой, откат, не делал), а подходы раскрываются нажатием;
+     у упражнения, которое заменило другое на тренировке, — «вместо «…»» (просьба владельца, 29 ноября 2026; wkswap.ts). */
 import { C, h, icon, pill, sv } from './dom.ts';
 import { D } from './render.ts';
 import { dayMarks, statusDays } from '../core/rules.ts';
@@ -43,7 +44,7 @@ const MARK: Record<string, [string, string]> = { pr: ['good', 'рекорд'], f
 /* строка упражнения в журнале: название и отметка, подходы — под нажатием */
 export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
   const m = it.skip ? null : markOf(w.id, it.ex);
-  const name = h('span', { class: 'n' }, C.exName(D.cfg, it.ex), it.note ? h('span', { class: 'muted' }, ' · ' + it.note) : null);
+  const name = h('span', { class: 'n' }, C.exName(D.cfg, it.ex), it.of ? h('span', { class: 'muted' }, ' · вместо «' + C.exName(D.cfg, it.of) + '»') : null, it.note ? h('span', { class: 'muted' }, ' · ' + it.note) : null);   // замена на тренировке (wkswap.ts)
   const tag = it.skip ? h('span', { class: 'tag' }, 'не делал') : m ? pill(MARK[m][0], MARK[m][1]) : null;
   if (it.skip) return h('div', { class: 'wo-row wo-fold' }, h('div', { class: 'wo-sum' }, name, tag));
   return h('details', { class: 'wo-row wo-fold' }, h('summary', { class: 'wo-sum' }, name, tag, h('span', { class: 'wo-more', 'aria-hidden': 'true' })),
