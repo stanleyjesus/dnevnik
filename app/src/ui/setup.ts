@@ -194,7 +194,7 @@ export async function exportAll() {
     const [cfg, ws, bs, co] = await Promise.all([db.doc(pt.cfg).get(), db.collection(pt.w).limit(1000).get(), db.collection(pt.body).limit(1000).get(), db.doc(pt.coach).get()]);
     out.profiles.push({ id: p.id, name: p.n, config: cfg.exists ? cfg.data() : null, workouts: ws.docs.map(d => Object.assign({ id: d.id }, d.data())), body: bs.docs.map(d => Object.assign({ id: d.id }, d.data())), coach: co.exists ? co.data() : null });
   }
-  if (appRules()) out.app = true;                                     // (в эталоне нет) копию сделало приложение: при загрузке она заменяет записи, а не дополняет историю (data/backup.ts, canMerge)
+  if (appRules()) out.app = true;                                     // (в эталоне нет) копию сделало приложение: пометка остаётся в файле, загрузка с 29 ноября 2026 её не читает (data/backup.ts, canMerge)
   return JSON.stringify(out, null, 1);
 }
 export async function saveBackup() {
