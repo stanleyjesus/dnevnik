@@ -16,7 +16,7 @@ import { saveCfg, touch } from './storage.ts';
 import { D, render } from './render.ts';
 import { carePills } from './builtday.ts';
 import { wkNext } from './workcar.ts';
-import { appRules, swappable } from '../core/rules.ts';
+import { appRules, massProgram, splitLinks, swappable } from '../core/rules.ts';
 import { swapWeek } from '../core/balance.ts';
 import { needGear } from '../core/starter.ts';
 import type { Cfg, ExDef, Item, ProgSlots, Swap, Workout } from '../core/types.ts';
@@ -129,7 +129,7 @@ export async function swapProgram(d: Workout, keep: boolean) {
   if (!appRules() || !fx.length || !d.slot) return '';
   const slot = d.slot, P = D.cfg.program, cfg: Cfg = Object.assign({}, D.cfg, { ex: Object.assign({}, D.cfg.ex) });
   const W2 = C.sortW(S.workouts.filter(w => !w.old && w.id !== d.id).concat([d])), slots: ProgSlots = C.currentSlots(W2, cfg), create: Record<string, ExDef> = {};   // шаблон дня видит прежнее упражнение (days.ts, planView)
-  const o = autoOf(P) ? { z: cfg.zones, ignore: cfg.ignore, budget: +P!.budget! > 0 ? +P!.budget! : cfg.caps.week, dayCap: cfg.caps.day, time: P!.fit ? P!.fit.time : 0, rest: D.cfg.rest } : null;
+  const o = autoOf(P) ? { z: cfg.zones, ignore: cfg.ignore, budget: +P!.budget! > 0 ? +P!.budget! : cfg.caps.week, dayCap: cfg.caps.day, time: P!.fit ? P!.fit.time : 0, rest: D.cfg.rest, links: splitLinks(cfg, C.SLOTS, massProgram(P)) } : null;   // (в эталоне нет) сплит четырёх дней «Массы» (rules.ts, splitLinks)
   const r = swapWeek(cfg, slots, slot, fx.map(it => ({ of: it.of!, ex: it.ex })), o, (id, def) => { create[id] = def; cfg.ex[id] = C.placed(cfg, Object.assign({ n: id }, def)); });
   if (!r.done.length) return '';
   const clean: ProgSlots = {};

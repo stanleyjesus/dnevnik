@@ -290,9 +290,10 @@ function vProg(): View {
   const d = draft(), pr = d.pr, P = D.cfg.program, own = O!.path !== 'build', now = O!.kind === 'new';
   /* программа принимается на шаге «Программа готова» (просьба владельца, 1 декабря 2026); дальше — пока есть что принять: дни не пусты, или действует прежняя */
   const next = h('button', { type: 'button', class: 'btn primary', id: 'onb-next', disabled: !d.changed && !P, onclick: () => to('weights') }, 'Дальше');
+  const pairs = own ? null : pairsRow(!d.lift && !d.solo && !d.triad && !d.strong);   // (в эталоне нет) при сплите четырёх дней «Массы» строки нет (care.ts)
   return [frame(own ? 'Твоя программа' : 'Программа', null, [   // на шаге только дни программы (просьба владельца, 25 ноября 2026)
     own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow())
-      : C.SLOTS.length > 2 ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairsRow()) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
+      : C.SLOTS.length > 2 && pairs ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairs) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
     now && !own ? fitNote(d) : null,
     /* у упражнения — «Как делать» (просьба владельца, 1 декабря 2026): понять, что за упражнение, пока выбираешь замену */
     dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null, true) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit, true))),
