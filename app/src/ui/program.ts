@@ -130,6 +130,8 @@ export function vProgram() {
     state = [h('p', { class: 'sub' }, 'Принята ' + C.fmtDate(P.made || P.since, true) + '. ',
       !pending.length ? (holes.length ? 'Её дни уже идут по ней.' : 'Все дни уже идут по ней: дальше каждый день строится от своей прошлой тренировки.') : started ? 'Ещё не было по ней: ' + C.list(pending.map(sl => sl.n.toLowerCase())) + '.' : 'По ней ещё не было ни одной тренировки.',
       holes.length ? ' ' + C.list(holes.map((sl, i) => i ? sl.n.toLowerCase() : sl.n)) + ' в ней ' + (holes.length > 1 ? 'пусты: заполнятся' : 'пуст: заполнится') + (wiz ? ', когда примешь новую программу.' : ', когда примешь программу ниже.') : '',
+      /* (в эталоне нет) два движения цели (1 декабря 2026) */
+      appRules() && P.lifts && P.lifts.length && P.lifts.every(id => cfg.ex[id]) ? (P.strength ? ' Сила: ' : ' Приоритет — ') + C.list(P.lifts.map(id => '«' + C.exName(cfg, id) + '»')) + ' — каждое два раза в неделю' + (P.strength ? '; остальные базовые — обычные упражнения, подсобка — ниже рабочей зоны.' : ', остальные базовые ' + (P.others === 'grow' ? 'растут как раньше.' : 'идут как подсобка.')) : '',
       P.focus && cfg.ex[P.focus] && !(appRules() && P.strength) ? ' Приоритет — «' + C.exName(cfg, P.focus) + '», остальные базовые ' + (P.others === 'grow' ? 'растут как раньше.' : P.others === 'plain' && appRules() ? 'идут как подсобка.' : 'на поддержании.') : '',
       P.prio && prioGroups(C.PRIOS, P.prio) ? ' Приоритет — ' + prioGroups(C.PRIOS, P.prio)!.n.toLowerCase() + '.' : '',   // (в эталоне нет) с днями «День N» — до двух групп (core/rules.ts, prioGroups)
       /* (в эталоне нет) с днями «День N» под «Силой» по проценту идёт только цель: тройка или одно упражнение (пункт 8) */
@@ -162,7 +164,7 @@ export function vProgram() {
   }
 
   /* a new one */
-  const { st, pr, edit, fit, time, budgets, manual, lift, prio, strong, solo, triad, changed, recount, pick } = progDraft(cfg, cur, empty, lifts, awaySig);   // черновик — общий с онбордингом (draft.ts)
+  const { st, pr, edit, fit, time, budgets, manual, lift, prio, strong, solo, triad, pair, changed, recount, pick } = progDraft(cfg, cur, empty, lifts, awaySig);   // черновик — общий с онбордингом (draft.ts)
   /* one click on a muscle: the diary itself finds the set or the exercise to add or to take away */
   /* the pool of the week: the limit chosen for this build (the profile's own limit in the manual and strength modes) */
   const cap = manual ? cfg.caps.week : st.budget;
@@ -197,12 +199,13 @@ export function vProgram() {
       : triad && pr.strength ? 'Сила в тройке: ' + C.list((pr.triad || []).map(id => C.exName(pr.cfg, id).toLowerCase())) + '. Каждое движение идёт два дня в неделю: ' + DAY_H.sets + ' × ' + DAY_H.reps + ' с весом по запасу и лёгкий день. Остальные базовые — обычные упражнения, подсобка — чуть ниже рабочей зоны. ' + twice
       : strong && pr.strength ? 'Сила во всех базовых. Каждое идёт два дня в неделю: 4 × 4 с весом по запасу и лёгкий день. Подсобка — чуть ниже рабочей зоны: место в неделе отдано базовым. ' + twice
       : solo && pr.strength ? (appRules() ? 'Сила в одном движении. ' + soloText(C.SLOTS.length, isoLift(pr.cfg, solo)) + ' Его мышцам — в полтора раза больше подходов, чем остальным; остальные базовые — обычные упражнения, подсобка — чуть ниже рабочей зоны. ' : 'Сила в одном базовом. ' + soloText(C.SLOTS.length) + ' Остальные базовые — раз в неделю, подсобка — чуть ниже рабочей зоны. ') + twice
+      : pair ? (pr.strength ? 'Сила в двух движениях: ' : 'Масса и сила с акцентом на двух движениях: ') + C.list(pair.map(id => C.exName(pr.cfg, id).toLowerCase())) + '. Каждое идёт два дня в неделю: тяжёлый день с весом по запасу и лёгкий день' + (pr.strength ? '; подсобка — чуть ниже рабочей зоны. ' : ', у каждого ещё упражнение на массу. ') + twice   // (в эталоне нет) выбор владельца, 1 декабря 2026
       : lift ? 'Масса и сила с акцентом на одном базовом. ' + mixText(C.SLOTS.length, isoLift(pr.cfg, lift)) + ' Остальные мышцы делят объём поровну' + (thin ? '. ' + twice : ', каждая работает минимум в два дня недели.')
       : prio ? 'Приоритетные мышцы получают примерно в полтора раза больше остальных, остальные делят объём поровну. ' + twice + ' Лимиты недели и дня не нарушаются.'
       : 'Все мышцы в цели получают поровну, разброс — около двух подходов. ' + twice + ' Лимиты недели и дня не нарушаются.'),
     h('div', { class: 'row', style: 'margin-bottom:12px;align-items:flex-end' },
       goalPicker(st, cfg, lifts, pick),                               // вместо списка «Как собрать»: кнопки цели и один уточняющий список (решение владельца, 19 ноября 2026)
-      lift || (solo && !appRules()) ? h('div', { class: 'pf' }, h('span', null, 'Остальные базовые'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Остальные базовые упражнения' },
+      lift || (pair && st.focus.startsWith('l:')) || (solo && !appRules()) ? h('div', { class: 'pf' }, h('span', null, 'Остальные базовые'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Остальные базовые упражнения' },
         appRules() ? h('button', { type: 'button', id: 'po-plain', 'aria-pressed': String(st.others === 'plain'), onclick: () => pick(st.focus, 'plain') }, 'Как подсобка') : null,   // (в эталоне нет) решение владельца, 25 ноября 2026
         appRules() ? null : h('button', { type: 'button', id: 'po-hold', 'aria-pressed': String(st.others === 'hold'), onclick: () => pick(st.focus, 'hold') }, 'Поддержание'),   // (в эталоне есть) с днями «День N» его нет: два варианта (решение владельца, 25 ноября 2026)
         h('button', { type: 'button', id: 'po-grow', 'aria-pressed': String(st.others === 'grow'), onclick: () => pick(st.focus, 'grow') }, 'Растут как раньше'))) : null,
