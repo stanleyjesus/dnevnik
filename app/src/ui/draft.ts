@@ -7,11 +7,12 @@ import { toast } from './toast.ts';
 import { D, render } from './render.ts';
 import { progSig } from './program.ts';
 import { lostMode, modeAfter, modeBudget, modeKey, othersOf, setMode } from './goal.ts';
+import { needGear } from './starter.ts';
 import { fitBudget, timeOf } from './fit.ts';
 import { appRules, BASE_SETS, PACE, prioPick, targetIds } from '../core/rules.ts';
 import { balanceText, rebalance, shiftText } from '../core/balance.ts';
 import type { Cfg, ProgSlots } from '../core/index.ts';
-import type { ProgEdit } from './types.ts';
+import type { Built, ProgEdit, RawCfg } from './types.ts';
 
 /** Базовые, вокруг которых строятся «Сила» и «Гибрид»: с таблицей дней эталона — упражнения по волне из справочника,
     с днями «День N» — список целей (решение владельца, 24 ноября 2026, пункт 8) */
@@ -106,4 +107,39 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
   /* силовой режим предлагается со своим лимитом недели: он меньше обычного, потому что подсобке в нём отведено меньше (setMode) */
   const pick = (f: string, o?: 'hold' | 'grow' | 'plain') => { setMode(st, f, cfg.caps.week); if (o) st.others = o; st.draft = null; render(true); };
   return { st, pr, edit, fit, time, budgets, manual, lift, prio, strong, solo, triad, changed, recount, pick };
+}
+
+/** Что «Принять программу» пишет в настройку профиля (raw): упражнения из справочника, отметки целей, дни, режим и лимит программы.
+    Код стоял в acceptProgram (program.ts) и вынесен без изменений: мастер (onboard.ts) принимает программу только на шаге «Программа готова»
+    (просьба владельца, 1 декабря 2026), а шаги «Веса» и «Программа готова» до этого считают по копии настройки с этим черновиком */
+export function putProgram(raw: RawCfg, pr: Built, name: string | null) {
+  const lastDone = D.W.filter(w => !w.open).slice(-1)[0];
+  const since = lastDone && lastDone.date >= D.today ? C.addDays(lastDone.date, 1) : D.today;
+  const was = S.ui.prog ? S.ui.prog.daysWas : 0, mode = S.ui.prog ? modeKey(S.ui.prog) : '';
+  for (const [id, def] of Object.entries(pr.create)) if (!raw.ex[id]) { if (def.gear) needGear(raw, def.gear); raw.ex[id] = def; }   // (в эталоне нет) цель из встроенного справочника приходит со своим снарядом: подтягивания
+  const prev: Record<string, string> = {};
+  for (const [id, g] of Object.entries(pr.goals)) { if (!raw.ex[id]) continue; prev[id] = raw.ex[id].goal || ''; if (g) raw.ex[id].goal = g; else delete raw.ex[id].goal; }
+  const slots: ProgSlots = {};
+  for (const sl of C.SLOTS) slots[sl.id] = pr.slots[sl.id].map(e => e.n ? { ex: e.ex, n: e.n } : { ex: e.ex });
+  const old = raw.program ? Object.assign({}, raw.program) : null;
+  if (old) delete old.prev;
+  const keep = pr.manual && old;                                   // edited by hand: the priority and the defaults of the programme stay
+  raw.program = { name: (name || pr.name).slice(0, 60), focus: keep ? old.focus || '' : pr.focus || '', others: keep ? old.others || '' : pr.others || '', since, made: D.today, slots, prev: old ? { goals: prev, program: old } : { goals: prev } };
+  const prio = keep ? old.prio || '' : pr.prio || '', budget = keep ? +old.budget! || 0 : +pr.budget! || 0;
+  if (prio) raw.program.prio = prio;
+  if (budget) raw.program.budget = budget;
+  if (pr.manual || (keep && old.lean)) raw.program.lean = true;   // built by hand: extra sets and new exercises are offered, not switched on
+  if (keep ? old.strength : pr.strength) { raw.program.strength = true; raw.program.lean = true; }   // силовой режим: подсобка ниже рабочей зоны намеренно, поэтому добавки плана только предлагаются
+  /* (в эталоне нет) «Сила: пауэрлифтерская тройка» (решение владельца, 24 ноября 2026, пункт 8): по проценту идут три движения, правка вручную их не меняет */
+  const triad = keep ? old.triad : pr.triad;
+  if (triad && triad.length) raw.program.triad = triad.slice();
+  /* (в эталоне нет) число дней меняли перед принятием — «Вернуть прежнюю» вернёт и его; лимит недели, найденный по времени, программа держит,
+     пока не изменилось то, по чему он найден: иначе сразу после «Принять» дневник предлагал бы уже другую программу с лимитом побольше */
+  if (was && was !== C.SLOTS.length) raw.program.prev!.days = was;
+  const time = timeOf(raw), fit = keep ? old.fit : time && !pr.manual ? { time, rest: D.cfg.rest, mode, days: C.SLOTS.length } : null;
+  if (fit) raw.program.fit = fit;
+  /* (в эталоне нет) базовые, которыми программа пожертвовала из-за числа дней: когда дней станет больше, сборка их вернёт. Правка вручную
+     оставляет прежний список, кроме того, что атлет сам поставил в дни */
+  const drop = keep ? (old.drop || []).filter(id => !C.SLOTS.some(sl => slots[sl.id].some(e => e.ex === id))) : pr.dropped;
+  if (drop.length) raw.program.drop = drop.slice();
 }

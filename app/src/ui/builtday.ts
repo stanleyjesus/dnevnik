@@ -7,19 +7,21 @@
    На «Программе» день выглядит так же, как в онбординге (просьба владельца тем же днём): без полосы у нового, перенесённого и
    изменённого и без «было N» в заголовке дня.
    Что беречь (решение владельца, 25 ноября 2026): у упражнения, которое нагружает больное место атлета, — красная пилюля с названием места,
-   и в программе, и в списке замен, чтобы было видно, на что менять (rules.ts, careOf) */
+   и в программе, и в списке замен, чтобы было видно, на что менять (rules.ts, careOf).
+   «Как делать» (просьба владельца, 1 декабря 2026): в мастере на шаге «Программа» (how) под упражнением — та же кнопка, что в идущей тренировке (howto.ts) */
 import { C, h } from './dom.ts';
 import { D } from './render.ts';
 import { loadText, progScheme } from './program.ts';
 import { careOf, swappable, zoneName } from '../core/rules.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
+import { howRow } from './howto.ts';
 import type { Cfg, ProgEntry, Slot, Swap } from '../core/types.ts';
 import type { ProgEdit } from './types.ts';
 
 /** Красные пилюли больных мест, которые нагружает упражнение */
 /* больные места — из нынешней настройки (D.cfg), а не из черновика: отметка в «Что беречь» видна сразу, без пересборки */
 export const carePills = (cfg: Cfg, id: string, def?: { n?: string } | null) => careOf(D.cfg, id, cfg.ex[id] || def).map(z => h('span', { class: 'tag crit' }, zoneName(z)));
-export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, edit: ProgEdit) {
+export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, edit: ProgEdit, how = false) {
   const rows = list.map((e, i) => {
     const k = C.kindOf(cfg, e.ex), nm = C.exName(cfg, e.ex), sid = 'sw-' + sl.id + '-' + i, goal = k === 'base' ? C.goalName(cfg, e.ex) : null;
     const alts = swappable(cfg, e.ex) ? C.swapsFor(cfg, e.ex, list.map(x => x.ex)) : null, can = !!alts && alts.same.length + alts.near.length > 0;
@@ -39,6 +41,7 @@ export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, ed
       h('div', { class: 'grow' },
         h('div', { class: 'pn' }, nm, goal ? h('span', { class: 'tag' + (['strength', 'auto'].includes(C.goalOf(cfg, e.ex)!) ? ' accent' : '') }, goal) : null, carePills(cfg, e.ex)),
         h('div', { class: 'sub' }, progScheme(cfg, e), e.was ? ' · вместо «' + C.exName(cfg, e.was) + '»' : ''),
+        how ? howRow(e.ex, nm, sl.id + '-' + i) : null,
         e.lack ? h('div', { class: 'sub', style: 'color:var(--warn)' }, 'Не хватает: ' + e.lack) : null),   // (в эталоне нет) объём, который после замены вернуть не вышло (balance.ts)
       can ? h('button', { type: 'button', class: 'btn sm' + (open ? ' ghost' : ''), id: sid, 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? 'Не заменять: ' : 'Заменить упражнение: ') + nm,
         onclick: () => edit.swapOpen(open ? null : sl.id, i) }, open ? 'Отмена' : 'Заменить') : null,

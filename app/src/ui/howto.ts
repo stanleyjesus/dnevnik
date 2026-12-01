@@ -10,10 +10,16 @@ import { howTo } from '../core/howto.ts';
 const LICENSE = (cc3?: boolean) => 'https://creativecommons.org/licenses/by-sa/' + (cc3 ? '3.0' : '4.0') + '/deed.ru';
 
 /** Кнопка «Как делать» для упражнения id с названием name; null — дневник не знает, как его делать */
-export function howBtn(id: string, name: string, idx: number) {
+export function howBtn(id: string, name: string, idx: number | string) {
   const how = howTo(id, name);
   if (!how) return null;
   return h('button', { type: 'button', class: 'btn ghost sm howto-btn', id: 'howto-' + idx, 'aria-haspopup': 'dialog', onclick: (e: MouseEvent) => { e.stopPropagation(); showHow(id, name); } }, 'Как делать');
+}
+
+/** Та же кнопка своей строкой под названием: в мастере на шаге «Программа» (просьба владельца, 1 декабря 2026; builtday.ts, progDay в program.ts) */
+export function howRow(id: string, name: string, idx: string) {
+  const b = howBtn(id, name, idx);
+  return b ? h('div', { class: 'howto-row' }, b) : null;
 }
 
 /* рисунок положения: не загрузился — пропадает вместе с подписью */
