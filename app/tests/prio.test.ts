@@ -1,4 +1,5 @@
 /* Две группы мышц в приоритете и «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts — PRIO_MAX, prioGroups, prioSecond, avoidList, avoidOf;
+   с 1 декабря 2026 — только отдельные группы: PRIO_ONE, prioList, prioPick, prioRows, prioOf;
    docs/03, раздел 28). Встроенный справочник, профиль без записей, дни «День N»: обе группы получают те же полтора общего уровня, что одна;
    с выбранным временем дни укладываются в него и после перестановки упражнений; мышцы «Не тренировать» — вне расчёта, упражнений, где они основные,
    нет ни в программе, ни в заменах. С таблицей дней эталона — одна группа, как в эталоне, отметки «Не тренировать» нет. */
@@ -8,7 +9,7 @@ import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
-import { GLUTE_WORK, MAINT_GROUPS, PRIO_MAX, avoidList, avoidOf, inTime, maintOf, prioGroups, prioSecond } from '../src/core/rules.ts';
+import { GLUTE_WORK, MAINT_GROUPS, PRIO_MAX, PRIO_ONE, avoidList, avoidOf, inTime, maintOf, prioGroups, prioList, prioOf, prioPick, prioRows, prioSecond } from '../src/core/rules.ts';
 import type { Cfg, ExDef, ProgSlots, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; maint?: string[]; avoid?: string[]; program?: unknown };
@@ -47,17 +48,55 @@ test('группы в приоритете: до двух через запят�
   assert.equal(prioGroups(Core.PRIOS, 'arms')!.id, 'arms');
 });
 
-test('вторая группа: не та же, не внутри первой и не вокруг неё, не всё тело вместе с первой; с таблицей дней эталона — никакой', () => {
+test('вторая группа: любая другая отдельная группа, кроме той, все мышцы которой вне расчёта; с таблицей дней эталона — никакой', () => {
   withDays(3, () => {
     const cfg = Core.mergeCfg(starter());
-    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'glutes')), ['upper', 'back', 'chest', 'delts', 'arms']);
-    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'upper')), ['glutes'], 'с «Ногами и ягодицами» в приоритете было бы всё тело');
-    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'legs')), ['back', 'chest', 'delts', 'arms']);
-    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'chest')), ['legs', 'glutes', 'back', 'delts', 'arms'], 'плечи частично пересекаются с «Грудью и плечами» — можно');
-    assert.deepEqual(ids2(prioSecond(Core.PRIOS, Core.mergeCfg(starter({ avoid: ['glutes'] })), 'back')), ['legs', 'chest', 'delts', 'arms'], 'ягодиц «не тренировать» — их нет');
+    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'glutes')), ['pecs', 'back', 'delts', 'arms', 'thighs']);
+    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'back')), ['pecs', 'delts', 'arms', 'thighs', 'glutes'], 'задняя дельта есть и в спине, и в плечах — можно');
+    assert.deepEqual(ids2(prioSecond(Core.PRIOS, Core.mergeCfg(starter({ avoid: ['glutes'] })), 'back')), ['pecs', 'delts', 'arms', 'thighs'], 'ягодиц «не тренировать» — их нет');
+    assert.deepEqual(ids2(prioSecond(Core.PRIOS, cfg, 'legs')), [], 'сборной группы в выборе нет');
   });
   assert.deepEqual(prioSecond(Core.PRIOS, Core.mergeCfg(starter()), 'glutes'), []);
 });
+
+/* (просьба владельца, 1 декабря 2026) раз групп в приоритете две, сборных («Ноги и ягодицы», «Верх тела», «Грудь и плечи») в выборе нет: шесть отдельных групп,
+   те же, что в строках «Минимальный объём» и «Не тренировать»; программа со сборной группой читается, как принята, а в выборе раскладывается на отдельные */
+test('приоритет — отдельные группы, как в строках ниже; сборная группа принятой программы — как принята, в выборе — отдельными; с таблицей дней эталона — список эталона', () => {
+  withDays(3, () => {
+    assert.deepEqual(prioList(Core.PRIOS).map(g => g.n), ['Грудь', 'Спина', 'Плечи', 'Руки', 'Бёдра', 'Ягодицы']);
+    assert.deepEqual(PRIO_ONE.map(g => g.g), MAINT_GROUPS.map(g => g.id), 'у каждой группы — своя строка «Минимальный объём» и «Не тренировать»');
+    for (const id of ['back', 'delts', 'arms', 'glutes']) assert.deepEqual(PRIO_ONE.find(g => g.id === id)!.m, Core.PRIOS.find(g => g.id === id)!.m, id + ': мышцы прежние');
+    assert.deepEqual([prioGroups(Core.PRIOS, 'legs')!.n, prioGroups(Core.PRIOS, 'legs')!.m], ['Ноги и ягодицы', ['quads', 'hams', 'glutes']], 'принятая сборная группа читается, как принята');
+    assert.equal(prioGroups(Core.PRIOS, 'chest')!.n, 'Грудь и плечи', '«chest» — прежние «Грудь и плечи», а не «Грудь»');
+    assert.deepEqual(prioGroups(Core.PRIOS, 'pecs')!.m, ['chest']);
+    assert.equal(prioPick(Core.PRIOS, 'legs'), 'thighs,glutes', '«Ноги и ягодицы» — «Бёдра» и «Ягодицы»');
+    assert.equal(prioPick(Core.PRIOS, 'chest'), 'pecs,delts', '«Грудь и плечи» — «Грудь» и «Плечи»');
+    assert.equal(prioPick(Core.PRIOS, 'upper'), null, '«Верх тела» двумя группами не собрать — «Всем поровну»');
+    assert.equal(prioPick(Core.PRIOS, 'legs,arms'), 'thighs,glutes', 'не больше двух');
+    assert.equal(prioPick(Core.PRIOS, 'back,arms'), 'back,arms');
+    assert.equal(prioPick(Core.PRIOS, 'glutes', { glutes: 1 }), null);
+    assert.deepEqual(prioRows('glutes,back'), ['glutes', 'back'], 'в строках ниже их нет');
+    assert.deepEqual(prioRows('pecs,thighs'), ['chest', 'thighs']);
+    assert.deepEqual(prioRows('legs'), ['thighs', 'glutes']);
+    assert.deepEqual(prioRows(''), []);
+    const cfg = Core.mergeCfg(starter()), legs = Core.buildProgram([], cfg, { prio: 'legs' }), two = Core.buildProgram([], cfg, { prio: 'thighs,glutes' });
+    assert.equal(legs.prio, 'legs', 'сборная группа собирается, как раньше');
+    assert.equal(two.name, 'Приоритет: бёдра, ягодицы');
+    for (const m of ['quads', 'hams', 'glutes']) assert.ok((two.after.pv[m] || 0) >= 15 - 0.01, m + ': ' + two.after.pv[m]);
+  });
+  assert.deepEqual(prioList(Core.PRIOS).map(g => g.id), ['legs', 'glutes', 'upper', 'back', 'chest', 'delts', 'arms'], 'с таблицей дней эталона — список эталона');
+  assert.equal(prioPick(Core.PRIOS, 'legs'), 'legs');
+  assert.deepEqual(prioRows('glutes'), []);
+});
+
+test('группа в приоритете растёт, даже если отмечена «Минимальный объём»: и в сборке, и в плане принятой программы', () => withDays(3, () => {
+  const raw = starter({ maint: ['glutes', 'arms'] }), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes' });
+  assert.ok((pr.after.pv.glutes || 0) >= 15 - 0.01, 'ягодицы: ' + pr.after.pv.glutes);
+  assert.ok((pr.after.pv.biceps || 0) <= 6, 'бицепс — минимальный объём: ' + pr.after.pv.biceps);
+  const acc = acceptAs(raw, pr, '2025-03-05');
+  assert.deepEqual(Object.keys(prioOf(acc)), ['glutes']);
+  assert.deepEqual(Object.keys(maintOf(acc, prioOf(acc))).sort(), ['biceps', 'triceps'], 'в плане ягодицы не на минимальном объёме');
+}));
 
 test('«Масса», ягодицы и руки, три дня без времени: обе группы — от 15 подходов, остальные — рабочая зона, у всех два дня; мост и отведение; после «Принять» — та же', () => withDays(3, () => {
   const raw = starter(), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes,arms' }), one = Core.buildProgram([], cfg, { prio: 'glutes' });
