@@ -577,17 +577,28 @@ tr.old td { background: var(--sunken); }   /* то же в истории упр
 .wk-dots button[data-done]::after { background: color-mix(in srgb, var(--accent) 45%, var(--line-2)); }
 .wk-dots button[aria-current="true"]::after { width: 44px; }
 .wk-end .sub { margin: 4px 0 12px; }
-.wk-clock { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 12px 18px; border-radius: var(--r); background: var(--surface); }   /* часы наверху идущей тренировки (clock.ts, просьба владельца, 29 ноября 2026): на вкладке их не заметили */
+.wk-clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 12px 18px; border-radius: var(--r); background: var(--surface); }   /* часы наверху идущей тренировки (clock.ts, просьба владельца, 29 ноября 2026): на вкладке их не заметили */
 .wk-clock-l { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--accent-ink, var(--accent)); }
 .wk-clock-l::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: wk-pulse 1.6s ease-in-out infinite; }
 .wk-clock-t { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
 @keyframes wk-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+.wk-tm { position: relative; flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px -8px -2px; padding: 10px 12px 13px 14px; border-radius: 14px; background: var(--accent-soft); overflow: hidden; }   /* отсчёт разминки и отдыха в карточке часов (timer.ts, решение владельца, 1 декабря 2026): подсказывает, а не запирает */
+.wk-tm[hidden] { display: none; }
+.wk-tm-h { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wk-tm-l { font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--accent-ink, var(--accent)); }
+.wk-tm-t { font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.wk-tm-b { flex: none; flex-wrap: nowrap; gap: 6px; }
+.wk-tm-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.wk-tm-bar i { display: block; width: 100%; height: 100%; background: var(--accent); transition: width 1s linear; }
+.wk-tm.over { background: var(--accent); }
+.wk-tm.over .wk-tm-l, .wk-tm.over .wk-tm-t { color: var(--on-accent); }
+.wk-tm.over .btn { border-color: transparent; background: var(--surface); color: var(--ink); }
 .wk-new { border-top: 1px solid var(--line); padding-top: 12px; }
 .wk-swap { gap: 6px; margin: 2px 0 10px; }   /* замена упражнения на тренировке (wkswap.ts): варианты и вопрос «Только сегодня / в программе» */
 .wk-swap .ex-card { background: var(--sunken); }
 .wk-swap > .btn.sm { align-self: flex-start; }
 .wk-swapped { margin: 0 0 8px; flex-wrap: nowrap; }
-@media (prefers-reduced-motion: reduce) { .wk-car .ex { transition: none !important; } .wk-clock-l::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wk-car .ex { transition: none !important; } .wk-clock-l::before { animation: none; } .wk-tm-bar i { transition: none; } }
 .gear-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 32px; }   /* «Настройка» с днями «День N»: снаряд — раскрывающаяся группа (setup.ts, foldBox) */
 .gear-box > summary::-webkit-details-marker { display: none; }
 .gear-box > summary b { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 16px; }

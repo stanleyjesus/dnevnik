@@ -79,8 +79,9 @@ export type ProgSlots = Record<string, ProgEntry[]>;
     время, отдых, режим сборки и число дней, при которых он найден; пока они те же, дневник большего лимита не ищет.
     triad (только приложение) — «Сила: пауэрлифтерская тройка», три движения по id: по проценту идут только они (rules.ts, programRoles) */
 export interface ProgramCfg { name?: string; focus?: string | null; others?: string | null; prio?: string; budget?: number; lean?: boolean; strength?: boolean; since: string; made?: string; slots: ProgSlots; prev?: { goals?: Record<string, string>; program?: ProgramCfg; days?: number }; fit?: { time: number; rest: number; mode: string; days: number }; drop?: string[]; triad?: string[];
-  /* (в эталоне нет) программу сократил сам дневник: тренировки шли дольше расчёта и не влезали во время (ui/trim.ts); trimOff — атлет вернул прежнюю, сам дневник её больше не сокращает */
-  trim?: { from: number; to: number; k: number; time: number }; trimOff?: boolean }
+  /* (в эталоне нет) trim — программу сократил сам дневник: тренировки шли дольше расчёта и не влезали во время (так было до 1 декабря 2026; новые записи его не пишут);
+     slowOff — на подсказку «Тренировки идут дольше плана» атлет ответил «Оставить как есть»: про эту программу дневник больше не спрашивает (ui/slow.ts) */
+  trim?: { from: number; to: number; k: number; time: number }; slowOff?: boolean }
 /** Настройка профиля после mergeCfg: все значения по умолчанию подставлены */
 export interface Cfg {
   start: string | null;                       // понедельник первой недели программы

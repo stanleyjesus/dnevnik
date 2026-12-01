@@ -13,6 +13,7 @@ import { weekDays } from './platform.ts';
 import { appRules, byPct, isoLift } from '../core/rules.ts';
 import { zoneKey, zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
+import { warmStart } from './timer.ts';
 import { DAY_H, ISO } from '../core/strength.ts';
 import { SOON, soonLifts, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
 import type { Adapted, Cfg, Insight, Item } from '../core/index.ts';
@@ -96,7 +97,7 @@ export function startWorkout(p: { slot: string, date: string, items: Item[] }) {
   if (S.view === 'workout') render(); else go('workout');
   /* (в эталоне нет) с днями «День N» — памятка поверх начатой тренировки (просьба владельца, 26 ноября 2026). Что время пошло и где часы,
      говорит её первая карточка, а часы крупно стоят наверху экрана тренировки (clock.ts); всплывающего сообщения после памятки нет (просьба владельца, 29 ноября 2026) */
-  if (appRules()) showMemo();
+  if (appRules()) { showMemo(); warmStart(S.draft); }               // (в эталоне нет) под часами — отсчёт разминки (решение владельца, 1 декабря 2026; timer.ts)
 }
 export function vOverview() {
   const out: Kid[] = [];
