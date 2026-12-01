@@ -777,6 +777,12 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       note(lead + onDay(sl.id) + ': ' + nm(cand), '3 × ' + rangeOf(done, c2, cand).join('–') + ' почти до отказа: упражнение на те же мышцы в режиме массы.' + tail);
     }
   }
+  /* (в эталоне нет) «Базовые, потом многосуставные, потом изоляция» у программы с нуля и порядок дня (orderOf), как их ставит сборка в конце. Ими же доводка поиска (шаг 8) смотрит на раскладку так, как её увидит сборка сразу после «Принять» */
+  const ranked = (L: ProgEntry[]) => { const rank = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return k === 'base' || k === 'light' ? 0 : k === 'compound' ? 1 : 2; }; return L.map((e, i) => ({ e, i })).sort((a, b) => (rank(a.e) - rank(b.e)) || (a.i - b.i)).map(x => x.e); };
+  const asBuilt = (S: ProgSlots, rank: boolean): ProgSlots => Object.fromEntries(SLOTS.map(sl => {
+    const L = rank ? ranked(clone(S[sl.id])) : clone(S[sl.id]), to = orderOf(L);
+    return [sl.id, time && !inTime(estMinutes(c2, to), time) && inTime(estMinutes(c2, L), time) ? L : to];   // как в шаге в конце: время важнее порядка
+  }));
   if (!focus || inProg(focus)) {
     /* 8. the muscles: one common level, the priority group PRIO_K times higher —
           the highest level, up to the working zone, that the limits give to every muscle.
@@ -933,8 +939,9 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       }
     };
     let start = clone(slots);
-    let why = null as string | null, pick = null as { level: number; res: OptRes; slots: ProgSlots; ev: Ev } | null;
-    const tried: Record<number, { res: OptRes; slots: ProgSlots; ev: Ev }> = {};   // (в эталоне нет) последняя попытка каждого уровня: по ней видно, что остановило следующий
+    type Pick = { level: number; res: OptRes; slots: ProgSlots; ev: Ev };
+    let why = null as string | null, pick = null as Pick | null;
+    let tried: Record<number, { res: OptRes; slots: ProgSlots; ev: Ev }> = {};   // (в эталоне нет) последняя попытка каждого уровня: по ней видно, что остановило следующий
     const attempt = (lv: number) => {
       const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
       if (byTime) evenDays(trial, lv, r, ev);                            // (в эталоне нет) с днями «День N» уровень судится по выровненным дням
@@ -945,6 +952,14 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       return { ok: !r.left.length, trial };
     };
     const aim = strong || solo ? Math.max(z.min, z.opt - STRONG.under) : z.opt;   // в силовом режиме и в силе в одном базовом подсобка целится ниже рабочей зоны
+    const top = time && !strong && !solo ? fillTop(z, Object.keys(prio).length > 0, PRIO_K) : 0;
+    /* (в эталоне нет) с выбранным временем на тренировку каждая мышца — хотя бы два дня в неделю (решение владельца: «мышца должна все эти дни тренироваться»).
+       Время заполняется подходами раньше, чем второй день достаётся всем мышцам; если уровнем-тремя ниже второй день помещается всем, берётся он */
+    const thin = (r: OptRes, sl: ProgSlots) => { const D = progTally(c2, sl).day; return (r.once || []).filter(m => !(solo && ((cfg.ex[focus!].m || {})[m] || 0) >= 1) && SLOTS.filter(x => ((D[x.id] || {} as Record<string, number>)[m] || 0) >= 2 - 0.01).length < 2); };
+    let lv0 = 0, over0 = 0, thinUp: string[] = [];                     // thinUp — у них уровнем выше был бы один день в неделю: поэтому уровень ниже
+    /* поиск уровня от раскладки from (в эталоне — один проход от того, что стоит в днях; с днями «День N» его повторяет доводка ниже) */
+    const search = (from: ProgSlots) => {
+    start = clone(from); pick = null; why = null; tried = {}; thinUp = [];
     const first = attempt(aim);
     if (!first.ok && aim > z.min) {
       /* the next guess: what the weakest muscle reached, a priority one counted at its share */
@@ -970,13 +985,13 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     }
     /* (в эталоне нет) с выбранным временем в «Массе» и «Гибриде» время заполняется подходами (решение владельца, 25 ноября 2026; rules.ts, fillTop):
        уровень растёт выше начала рабочей зоны, пока все мышцы его достают, дни укладываются во время и неделя — в лимит */
-    const lv0 = pick!.level, top = time && !strong && !solo ? fillTop(z, Object.keys(prio).length > 0, PRIO_K) : 0, over0 = (pick!.res.over || []).length;
+    lv0 = pick!.level; over0 = (pick!.res.over || []).length;
     if (top && !pick!.res.left.length && lv0 >= aim) {
       /* каждый следующий уровень ищется сначала от раскладки предыдущего (так быстрее и обычно лучше), а не вышло — от исходной, как остальные уровни;
          уровень не берётся, если у него больше мышц заметно выше своего уровня, чем у начального: «Равномерно» остаётся равномерным */
       const start0 = start, good = () => !pick!.res.left.length && (pick!.res.over || []).length <= over0;
       for (let lv = lv0 + 1; lv <= top; lv++) {
-        const was = pick!;
+        const was: Pick = pick!;
         start = start0;
         attempt(lv);
         if (pick !== was && good()) continue;
@@ -987,10 +1002,6 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       }
       start = start0;
     }
-    /* (в эталоне нет) с выбранным временем на тренировку каждая мышца — хотя бы два дня в неделю (решение владельца: «мышца должна все эти дни тренироваться»).
-       Время заполняется подходами раньше, чем второй день достаётся всем мышцам; если уровнем-тремя ниже второй день помещается всем, берётся он */
-    const thin = (r: OptRes, sl: ProgSlots) => { const D = progTally(c2, sl).day; return (r.once || []).filter(m => !(solo && ((cfg.ex[focus!].m || {})[m] || 0) >= 1) && SLOTS.filter(x => ((D[x.id] || {} as Record<string, number>)[m] || 0) >= 2 - 0.01).length < 2); };
-    let thinUp: string[] = [];                                         // у них уровнем выше был бы один день в неделю: поэтому уровень ниже
     const up = time && !pick!.res.left.length ? thin(pick!.res, pick!.slots) : [];
     if (up.length) for (let lv = pick!.level - 1; lv >= Math.max(z.min, Math.min(lv0, pick!.level) - 3); lv--) {   // (в эталоне нет) после заполнения времени — до тех же трёх уровней ниже, что и без него
       attempt(lv);
@@ -1015,10 +1026,54 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       got.res.cut = was.res.cut.concat(got.res.cut); got.res.fold = was.res.fold.concat(got.res.fold);
       pick = got; thinUp = [];
     }
+    };
+    search(slots);
+    /* (в эталоне нет) Сборка доводит программу до итога сама (29 ноября 2026, задача «Починить повторную сборку той же программы»). Поиск пошаговый
+       и идёт от того, что стоит в днях: от пустых дней и от принятой программы он шёл разными путями, и сразу после «Принять» та же сборка
+       иногда предлагала другую раскладку (49 из 592 сочетаний цели, дней и времени на встроенном справочнике). С днями «День N» найденная
+       раскладка проверяется так, как её увидит сборка после «Принять»: в порядке дня, без пометок «новое», — и поиск идёт от неё ещё раз,
+       пока раскладка не перестанет меняться (не больше трёх раз). Не изменилась — остаётся первый проход со своими пометками и заметками;
+       изменилась — пометки «новое», «перенесено», «убрано» и число подходов считаются от того, что стояло в днях до сборки (cur) */
+    if (byTime) {
+      const shape = (S: ProgSlots) => SLOTS.map(sl => S[sl.id].map(e => e.ex + ':' + (e.n || '')).join(',')).join('|');
+      const bare = (S: ProgSlots): ProgSlots => Object.fromEntries(SLOTS.map(sl => [sl.id, S[sl.id].map(e => Object.assign({ ex: e.ex }, e.n ? { n: e.n } : {}, e.pin ? { pin: true } : {}))]));   // как её сохранит «Принять»; закреплённое «на массу» сборка закрепит снова
+      const keyOf = (d: string, ex: string) => d + ':' + ex, evKeys = (P: Pick) => new Set(SLOTS.flatMap(sl => P.slots[sl.id].filter(e => P.ev.evened.includes(e)).map(e => keyOf(sl.id, e.ex))));
+      const ctx = { pick, why, tried, thinUp, lv0, over0 }, cuts = pick!.res.cut.slice(), folds = pick!.res.fold.slice(), texts = pick!.ev.text.slice();
+      let fin = asBuilt(pick!.slots, empty || scratch), evened = evKeys(pick!), moved = false;
+      for (let k = 0; k < 3; k++) {
+        for (const id of Object.keys(create)) if (!SLOTS.some(sl => fin[sl.id].some(e => e.ex === id))) { delete create[id]; delete c2.ex[id]; }
+        search(bare(fin));
+        const P = pick!;
+        if (shape(asBuilt(P.slots, false)) === shape(fin)) break;
+        /* пометки второго прохода — от раскладки fin, а пометки fin — от того, что стояло в днях до сборки: одно складывается с другим.
+           Упражнение в дне одно, поэтому прежнее место упражнения находится по дню и названию */
+        const was = (d: string | undefined, ex: string) => d ? fin[d].find(x => x.ex === ex) || null : null, next = new Set<string>();
+        for (const sl of SLOTS) for (const e of P.slots[sl.id]) {
+          const src = e.isNew ? e.from : sl.id, q = was(src, e.ex), ev2 = P.ev.evened.includes(e);
+          if (!q) { e.isNew = true; delete e.from; delete e.chg; continue; }
+          const o = q.isNew ? q.from : src, chg = (q.chg || 0) + (e.chg || 0);
+          if (chg) e.chg = chg; else delete e.chg;
+          if (q.was) e.was = q.was;
+          if (!o) { e.isNew = true; delete e.from; } else if (o === sl.id) { delete e.isNew; delete e.from; } else { e.isNew = true; e.from = o; }
+          if (e.from && (ev2 || evened.has(keyOf(src!, e.ex)))) next.add(keyOf(sl.id, e.ex));
+        }
+        for (const c of P.res.cut) { const q = was(c.sl.id, c.ex); if (q && (!q.isNew || q.from)) cuts.push(q.isNew ? Object.assign({}, c, { sl: SLOT[q.from!] }) : c); }
+        for (const f of P.res.fold) { const q = was(f.sl.id, f.ex); folds.push(Object.assign({}, f, { was: !!q && (!q.isNew || !!q.from) })); }
+        texts.push(...P.ev.text);
+        fin = asBuilt(P.slots, false); evened = next; moved = true;
+      }
+      if (!moved) ({ pick, why, tried, thinUp, lv0, over0 } = ctx);
+      else {
+        const res = pick!.res;
+        res.cut = cuts.filter((c, i) => !fin[c.sl.id].some(e => e.ex === c.ex) && cuts.findIndex(x => x.ex === c.ex && x.sl === c.sl) === i);
+        res.fold = folds;
+        pick = { level: pick!.level, res, slots: fin, ev: { evened: SLOTS.flatMap(sl => fin[sl.id].filter(e => evened.has(keyOf(sl.id, e.ex)))), text: [...new Set(texts)], shifted: new Map(), shiftText: new Map() } };
+      }
+    }
     const level = pick!.level, res = pick!.res;
     for (const sl of SLOTS) slots[sl.id] = pick!.slots[sl.id];
     for (const id of Object.keys(create)) if (!SLOTS.some(sl => slots[sl.id].some(e => e.ex === id))) { delete create[id]; delete c2.ex[id]; }
-    if (empty || scratch) { const rank = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return k === 'base' || k === 'light' ? 0 : k === 'compound' ? 1 : 2; }; for (const sl of SLOTS) slots[sl.id] = slots[sl.id].map((e, i) => ({ e, i })).sort((a, b) => (rank(a.e) - rank(b.e)) || (a.i - b.i)).map(x => x.e); }
+    if (empty || scratch) for (const sl of SLOTS) slots[sl.id] = ranked(slots[sl.id]);
     /* 8а. Выравнивание дней после поиска — когда неделя перекладывается под другое число дней без правил приложения; с днями «День N» дни уже выровнены
        в попытке уровня (evenDays в attempt) */
     const ev = pick!.ev;
