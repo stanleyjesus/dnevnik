@@ -101,9 +101,10 @@ test('дни подряд: мышца основная только в одно�
     /* без выбранного времени объём тот же; со временем — сколько влезает: разминка в днях пары короче, а день вне пары берёт все мышцы (разминка во времени, 25 ноября 2026) */
     if (!time) assert.ok(Math.abs(total(pr) - total(base)) <= 3, label + ': ' + total(pr) + ' подходов против ' + total(base));
     else for (const sl of Core.SLOTS) assert.ok(Core.estMinutes(pr.cfg, pr.slots[sl.id]) <= time + 2.5, label + ': ' + sl.id + ' не влезает');
-    const say = noteOf(pr, /^Дни подряд: /);
-    assert.ok(say && !noteOf(pr, /в обоих/), label);
-    assert.equal(say!.x!.includes('Подходов со временем на тренировку может выйти больше или меньше'), !!time && Core.SLOTS.some(sl => !links.some(l => l.includes(sl.id))), label + ': ' + say!.x);
+    /* (1 декабря 2026) при четырёх днях «Масса» — сплит: соседние дни — разные половины, дни подряд соблюдены сами, и заметка — о сплите (split.test.ts) */
+    const say = noteOf(pr, n === 4 ? /^Сплит: / : /^Дни подряд: /);
+    assert.ok(say && !noteOf(pr, /в обоих|в обеих/), label);
+    if (n !== 4) assert.equal(say!.x!.includes('Подходов со временем на тренировку может выйти больше или меньше'), !!time && Core.SLOTS.some(sl => !links.some(l => l.includes(sl.id))), label + ': ' + say!.x);
     const again = Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), { time });
     assert.equal(again.same, true, label + ': после «Принять»');
   });

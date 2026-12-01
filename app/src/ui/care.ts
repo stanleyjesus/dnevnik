@@ -13,7 +13,7 @@ import { saveCfg } from './storage.ts';
 import { toast } from './toast.ts';
 import { D, render } from './render.ts';
 import { dayNo } from '../core/days.ts';
-import { MAINT_GROUPS, ZONES, dayLinks, pairsOf, prioRows } from '../core/rules.ts';
+import { MAINT_GROUPS, ZONES, dayLinks, pairsOf, prioRows, splitDays, splitOn } from '../core/rules.ts';
 
 /* стоп-упражнения и дни подряд меняют сборку: черновик и план считаются заново. Программу «Вручную» (и свою программу в онбординге)
    атлет раскладывает сам — её черновик с правками остаётся. Больное место сборку не меняет: пилюли считаются при показе (builtday.ts, carePills) */
@@ -63,10 +63,11 @@ export function muscleRows() {
   return h('div', { id: 'pv' }, row('maint', 'Минимальный объём'), row('avoid', 'Не тренировать'));   // «Минимальный объём» — до 1 декабря 2026 «Поддерживать» (просьба владельца: непонятно)
 }
 
-/** Какие дни программы идут подряд: соседние дни по кругу, при двух днях — ничего */
-export function pairsRow() {
+/** Какие дни программы идут подряд: соседние дни по кругу, при двух днях — ничего. mass — программа «Массы»: при четырёх днях это сплит,
+    в нём соседние дни — всегда разные половины, и отмечать нечего (core/rules.ts, splitDays; решение владельца, 1 декабря 2026) */
+export function pairsRow(mass = false) {
   const cfg = D.cfg, links = dayLinks(C.SLOTS);
-  if (!links.length) return null;
+  if (!links.length || (splitOn(C.SLOTS.length, mass) && splitDays(C.SLOTS.map(sl => sl.id), cfg.ignore))) return null;
   const on = (k: string) => (cfg.pairs || []).includes(k), live = pairsOf(cfg, C.SLOTS).length;
   const flip = async (k: string) => {
     if (!on(k) && live + 1 >= links.length) { toast('Все дни подряд не бывают: между последним и первым днём недели есть отдых'); return; }
