@@ -99,7 +99,7 @@ if (same) {
     if (opened) {
       const off = await look();
       check(off.fonts.includes('Inter'), 'без сети шрифты на месте', off.fonts.join(', ') || 'ни одного');
-      const side = await page.run('const out = {}; for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png"]) { try { out[f] = (await fetch(f)).status; } catch (e) { out[f] = "нет"; } } return out;');
+      const side = await page.run('const out = {}; for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "icon-32.png"]) { try { out[f] = (await fetch(f)).status; } catch (e) { out[f] = "нет"; } } return out;');
       check(Object.values(side).every(s => s === 200), 'без сети значок и описание приложения на месте', Object.entries(side).map(([f, s]) => f + ': ' + s).join(', '));
     }
     await page.call('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
