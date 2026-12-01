@@ -11,7 +11,7 @@ import { exForm } from './setup.ts';
 import { appRules, cutAsk, HEAVY, heavyOf, LIGHT_RIR, lightWhy, restTag, rirOf } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
-import { factDur, minField, paceText } from './pace.ts';
+import { factDur, minField, planEta } from './pace.ts';
 import { warmLine } from './warmup.ts';
 import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
 import { askSlow } from './slow.ts';
@@ -43,7 +43,7 @@ export function vWorkout() {
     startWorkout({ slot: pl.slot, date: pl.date, items });
   };
   return [h('div', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, 'Новая тренировка'), h('h2', null, dayTitle(pl.date)))),
+    h('div', { class: 'sec-h' }, h('div', appRules() ? { class: 'np-head' } : null, h('div', { class: 'eyebrow' }, 'Новая тренировка'), appRules() && sel.items.length ? planEta(durText(sel.items)) : null, h('h2', null, dayTitle(pl.date)))),   // (в эталоне нет) с днями «День N» — примерное время тренировки в шапке плана, справа над датой (просьба владельца, 1 декабря 2026; pace.ts)
     h('div', { class: 'row', style: 'margin-bottom:12px' },
       h('label', { class: 'f' }, h('span', null, 'Дата'), h('input', { type: 'date', id: 'np-date', value: pl.date, onchange: e => { if (e.target.value) { ui.plan = { slot: pl.slot, date: e.target.value }; render(true); } } })),
       h('label', { class: 'f' }, h('span', null, 'День программы'), h('div', { class: 'seg', role: 'group', 'aria-label': 'День программы' }, C.SLOTS.map(s => h('button', { type: 'button', 'aria-pressed': String(pl.slot === s.id), onclick: () => { ui.plan = { slot: s.id, date: C.nextDate(s.id, D.today, D.W) }; render(true); } }, s.n)))),
@@ -55,9 +55,10 @@ export function vWorkout() {
     /* (в эталоне нет) с днями «День N» карточки поправок с галочками нет: план выставляет дневник по алгоритму, руками его не правят (просьба владельца, 26 ноября 2026) */
     n && adj && !appRules() ? h('div', { class: 'adj-box', style: 'margin-bottom:12px' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Что дневник меняет в плане и почему'), h('p', { class: 'sub' }, 'Сними галочку, если поправка не нужна. По умолчанию включены все изменения веса, до двух добавочных подходов и одно новое упражнение за тренировку — остальное можно отметить самому.'),
       propList(A, pl.off, (k, isOff) => { if (isOff) pl.off![k] = true; else delete pl.off![k]; render(true); })) : null,
-    h('p', { class: 'sub', style: 'margin-bottom:6px' }, A.base.prog ? 'Основа — программа «' + D.cfg.program!.name + '»: в этот день она идёт первый раз, ' + (D.W.some(w => !w.open) ? 'веса взяты из последних тренировок каждого упражнения' : 'вес в каждом упражнении подбирается на месте') + '. В плане ' + setWord(selSets) + (adj && selSets !== baseSets ? ' (по программе ' + baseSets + ')' : '') + '. Всё можно поправить по ходу.' : A.base.template ? 'Основа — тренировка ' + C.fmtDate(A.base.template.slice(0, 10), true) + '. В плане ' + setWord(selSets) + (adj && selSets !== baseSets ? ' (по правилам было бы ' + baseSets + ')' : '') + '. Всё можно поправить по ходу.' : '',
+    /* (в эталоне нет) с днями «День N» над планом нет строк «Основа — …» и «Время: …»: время — рядом с заголовком (просьба владельца, 1 декабря 2026) */
+    appRules() ? null : h('p', { class: 'sub', style: 'margin-bottom:6px' }, A.base.prog ? 'Основа — программа «' + D.cfg.program!.name + '»: в этот день она идёт первый раз, ' + (D.W.some(w => !w.open) ? 'веса взяты из последних тренировок каждого упражнения' : 'вес в каждом упражнении подбирается на месте') + '. В плане ' + setWord(selSets) + (adj && selSets !== baseSets ? ' (по программе ' + baseSets + ')' : '') + '. Всё можно поправить по ходу.' : A.base.template ? 'Основа — тренировка ' + C.fmtDate(A.base.template.slice(0, 10), true) + '. В плане ' + setWord(selSets) + (adj && selSets !== baseSets ? ' (по правилам было бы ' + baseSets + ')' : '') + '. Всё можно поправить по ходу.' : '',
       !n && A.base.items.length ? ' Поправок нет: дневник не видит причин отходить от правил.' : ''),
-    sel.items.length ? h('p', { class: 'sub', style: 'margin-bottom:6px' }, h('b', null, 'Время: ' + durText(sel.items)), ' — разминка, ' + setWord(selSets) + (appRules() ? ' и отдых: у каждого упражнения свой, от 2 до 5 мин.' + paceText() : ' и отдых по ' + C.fmtRest(D.cfg.rest) + ' (в базовых по волне на минуту дольше).')) : null,   // (в эталоне нет) с днями «День N» — с темпом атлета (pace.ts)
+    sel.items.length && !appRules() ? h('p', { class: 'sub', style: 'margin-bottom:6px' }, h('b', null, 'Время: ' + durText(sel.items)), ' — разминка, ' + setWord(selSets) + ' и отдых по ' + C.fmtRest(D.cfg.rest) + ' (в базовых по волне на минуту дольше).') : null,
     planRows(sel.items, pl.slot, pl.date, A, sel.used), sel.items.length ? planLegend(adj && sel.used.length > 0) : null,
     h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn primary', onclick: () => start(sel.items) }, 'Начать тренировку'), sel.items.length && !appRules() ? h('button', { class: 'btn', onclick: () => startWorkout({ slot: pl.slot, date: pl.date, items: [] }) }, 'Начать с пустого листа') : null))];   // (в эталоне нет) с днями «День N» — без «Начать с пустого листа» (просьба владельца, 26 ноября 2026)
 }

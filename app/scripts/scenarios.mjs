@@ -699,13 +699,13 @@ export const SCENARIOS = [
       + expect('c.ex.bench.mode === "cycle" && c.ex.leg_press.mode === "cycle" && c.ex.pullup.mode === "cycle"', 'остальные базовые в справочнике — как были')
       + expect('(__t.at("tab"), document).querySelector("#view section.card").textContent.includes("Сила: «Становая тяга». Оно идёт два дня из трёх — тяжёлый день и лёгкий")', 'строка о программе в «Действует сейчас»')],
     ['день 2: план — становая первой, веса ещё нет', go('workout') + settle + press('Среда') + settle + typeDay('#np-date', 0) + settle
-      + expect('document.querySelector("#view").innerText.includes("Становая тяга") && document.querySelector("#view").innerText.includes("Основа — программа «Сила: становая тяга»")', 'план дня 2 — по принятой программе, со становой')],
+      + expect('document.querySelector("#view .plan-row .n").textContent.startsWith("Становая тяга") && !document.querySelector("#view").innerText.includes("Основа —")', 'план дня 2 — по принятой программе: первой — становая; строки «Основа — …» над планом нет (просьба владельца, 1 декабря 2026)')],
     ['день 2: старт', press('Начать тренировку') + settle + expect('!!document.getElementById("cw-deadlift") && document.getElementById("cw-deadlift").value === ""', 'вес становой не задан: её нет в журнале')],
     ['день 2: вес становой и подходы', type('#cw-deadlift', 120) + settle + clickAll('.cyc-sets button') + typeAll('input[id^="cq-"]', 2) + typeAll('input[id^="r-"]', 10)],
     ['день 2: завершить', FINISH],
     ['журнал: становая записана', go('journal') + settle + journal(25) + expect('[...document.querySelectorAll(".wo")].some(w => w.textContent.includes("Становая тяга") && w.textContent.includes("120"))', 'в журнале — тренировка со становой 120 кг')],
     ['день 3: становой нет — у неё два дня, тяжёлый и лёгкий', go('workout') + settle + press('Пятница') + settle + typeDay('#np-date', 2) + settle
-      + expect('!document.querySelector("#view").innerText.includes("Становая тяга") && document.querySelector("#view").innerText.includes("Основа — программа «Сила: становая тяга»")', 'в дне 3 становой нет: «Сила: <движение>» — два дня (выводы аудита, 25 ноября 2026)')],
+      + expect('!document.querySelector("#view").innerText.includes("Становая тяга") && document.querySelectorAll("#view .plan-row").length > 0', 'в дне 3 становой нет: «Сила: <движение>» — два дня (выводы аудита, 25 ноября 2026)')],
     ['день 1: лёгкий день становой — от её максимума', press('Понедельник') + settle + typeDay('#np-date', 5) + settle
       + expect('document.querySelector("#view").innerText.includes("Становая тяга — лёгкий день") && document.querySelector("#view").innerText.includes("3 × 6 по 115 кг")', 'лёгкий день становой — 3 × 6 на 79% от 144.6 кг: 115 кг, легче тяжёлого дня, хотя легче 120 кг становую ещё не записывали')],
     ['неделя 2, день 2: вес решает запас', press('Среда') + settle + typeDay('#np-date', 7) + settle + press('Начать тренировку') + settle
@@ -1210,7 +1210,7 @@ export const SCENARIOS = [
     ]),
     ['день 2, неделя 3: в плане поправка', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 14) + settle
       + expect('document.getElementById("view").textContent.includes("Не делал два раза") && ' + skipRow + '.textContent.includes("в День 1")', 'разгибания ног остались строкой плана: уходят в день 1')
-      + expect('document.getElementById("view").textContent.includes("Оценка — по твоему темпу")', 'время плана — по темпу атлета')],
+      + expect('document.getElementById("np-eta").title.includes("Оценка — по твоему темпу")', 'время плана — по темпу атлета: так сказано в подсказке у времени в шапке плана (строки «Время: …» над планом нет, просьба владельца, 1 декабря 2026)')],
     /* галочек у поправок нет (просьба владельца, 26 ноября 2026): план выставляет дневник */
     ['поправка без галочки', expect('!document.getElementById("pp-leg_ext") && !document.querySelector("#view .adj-box input[type=checkbox]")', 'у поправки нет галочки, карточки «Что дневник меняет» нет')],
     ['старт: убранное — отдельным блоком', press('Начать тренировку') + settle + expect('!!document.getElementById("back-leg_ext") && !' + exCard('Разгибания ног'), 'карточки нет, в блоке «Дневник убрал из плана» — «Вернуть»')],
@@ -1354,8 +1354,12 @@ export const SCENARIOS = [
      подхода, после записанного подхода — отсчёт отдыха упражнения; таймер подсказывает, а не запирает: «+30 с», «Пропустить», подход можно записать до нуля.
      Ноль на другой вкладке — сообщение; после последнего подхода тренировки отсчёта нет. Звука в проверке нет: его браузер включает только после нажатия человека */
   { name: 'тренировка: таймеры разминки и отдыха', data: 'seed', app: true, steps: [
-    ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)],
+    ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + settle
+      /* над планом нет строк «Основа — …» и «Время: …»: примерное время — в шапке плана, справа над датой (просьба владельца, 1 декабря 2026) */
+      + expect('(e => !!e && e.parentElement.classList.contains("np-head") && /^≈ \\d/.test(e.textContent))(document.getElementById("np-eta")) && !document.querySelector("#view").innerText.includes("Основа —") && !document.querySelector("#view").innerText.includes("Время:")', 'в шапке плана — примерное время тренировки, описания над планом нет')
+      + 'window.__eta = document.getElementById("np-eta").textContent;'],
     ['старт: отсчёт разминки', press('Начать тренировку') + settle
+      + expect('document.getElementById("eta").textContent.startsWith("по плану " + window.__eta + " · ")', 'в тренировке «по плану» — то же время, что в шапке плана до старта')
       + expect('document.querySelector("#memo-sheet .memo-i p").textContent.includes("отсчёт разминки, а после каждого подхода — отдыха")', 'в памятке — что под часами отсчёт разминки и отдыха')
       + click('#memo-ok') + settle
       + expect('(e => !!e && !e.hidden && e.parentElement.classList.contains("wk-clock") && e.querySelector(".wk-tm-l").textContent === "Разминка" && document.getElementById("wk-tm-t").textContent === "7:30")(document.getElementById("wk-tm"))', 'в карточке часов — разминка 7 мин 30 с: общая 5 мин, минута на снаряд и разминочный подход разгибаний ног')

@@ -27,8 +27,7 @@
   a(href="#progress") Прогресс
   a(href="#muscles") Мышцы
   a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#setup") Настройка
 поля: —
 сообщение: ""
 курсор: ""
@@ -313,10 +312,15 @@
   np-date=2025-11-12
 экран: правки к шагу 1
 @@ 2 -11 +0
-@@ 16 -1 +1
+@@ 15 -2 +5
+-    div
 -     div.eyebrow Следующая тренировка
++    div.np-head
 +     div.eyebrow Новая тренировка
-@@ 18 -2 +14
++     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
++      | ≈ 1 ч 20 мин
+@@ 18 -2 +10
 -    a.btn.primary(href="#workout") Открыть план
 -   p.sub(style="margin-bottom:6px") 21 подход, ≈ 1 ч 20 мин с отдыхом по упражнению. План по твоим правилам, в него уже внесены поправки дневника: 2.
 +   div.row(style="margin-bottom:12px")
@@ -329,10 +333,6 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px") Основа — тренировка 5 ноября. В плане 21 подход. Всё можно поправить по ходу.
-+   p.sub(style="margin-bottom:6px")
-+    b Время: ≈ 1 ч 20 мин
-+    | " — разминка, 21 подход и отдых: у каждого упражнения свой, от 2 до 5 мин."
 @@ 80 -156 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
@@ -2251,334 +2251,334 @@
 поля: целиком
   bw-date=2025-11-12
   bw-kg=
-экран: целиком
-  div.wrap.stack
-   div.grid2.even
-    div.card
-     div.sec-h
-      h2 Индекс силы
-      span.sub 117 · +17% к первой неделе
-     div.chart
-      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#08dae9a00c
-      div.tip(style="display: none;")
-     p.note(style="margin-top:8px") Первая неделя = 100. Каждую неделю индекс меняется на среднее изменение расчётного максимума в упражнениях, которые были и неделей раньше, поэтому замена упражнений его не ломает.
-    div.card
-     div.sec-h
-      h2 Рабочие подходы по неделям
-     div.chart
-      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#1f4464241d
-      div.tip(style="display: none;")
-     p.note(style="margin-top:8px") Здесь все подходы с записанными повторами, без разминочных и без поправки на запас. Правая и левая рука вместе дают один подход. Серый столбец — текущая неделя.
-   section.stack(style="gap:12px")
-    div.sec-h(style="margin-bottom:0")
-     h2 Упражнения
-     div.seg(role="group" aria-label="Какие упражнения показать")
-      button(aria-pressed="true") В программе
-      button(aria-pressed="false") Все
-    div#ex-detail.card
-     div.sec-h
-      div
-       h3(style="font-size:18px") Жим лежа
-       p.sub Грудь, Трицепс ½, Передние дельты ½
-      div.row
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-       div.seg(role="group" aria-label="Что показать на графике")
-        button(aria-pressed="true") Рабочий вес
-        button(aria-pressed="false") Максимум
-     div.kv
-      div
-       b 95 × 3
-       span лучший подход, 10 ноя
-      div
-       b 107.7 кг
-       span расчётный 1ПМ (по Эпли)
-      div
-       b +18%
-       span с 8 сен (70 × 5)
-      div
-       b 9
-       span тренировок
-     div.chart
-      div.legend
-       span
-        i.key(style="border-top-color: var(--s1);")
-        | 5 повт. · 77%
-       span
-        i.key(style="border-top-color: var(--s2);")
-        | 4 повт. · 82%
-       span
-        i.key(style="border-top-color: var(--s3);")
-        | 3 повт. · 87%
-      svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#2f4850fedb
-      div.tip(style="display: none;")
-     div.scroll-x(style="margin-top:10px")
-      table
-       thead
-        tr
-         th Дата
-         th(style="text-align:left") Лучший подход
-         th Расч. 1ПМ
-         th К прошлой
-       tbody
-        tr
-         td 10 ноя, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 95 × 3
-         td 107.7
-         td −0.2%
-        tr
-         td 3 ноя, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 87.5 × 4
-         td 107.9
-         td +3.8%
-        tr
-         td 27 окт, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 80 × 5
-         td 104
-         td +4.9%
-        tr
-         td 20 окт, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 87.5 × 3
-         td 99.2
-         td +0.5%
-        tr
-         td 13 окт, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 80 × 4
-         td 98.7
-         td +4.7%
-        tr
-         td 29 сен, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 72.5 × 5
-         td 94.3
-         td +4%
-     button.btn.ghost.sm(style="margin-top:6px") Вся история: 9
-    div.ex-grid
-     button.ex-card(aria-pressed="true")
-      span.nm Жим лежа
-      div.ln
-       span.big 95 × 3
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#3a95ad022e
-      div.ln
-       span.tag +18% за 9 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Вертикальная тяга в тренажере
-      div.ln
-       span.big 55 × 12
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#7029b2590f
-      div.ln
-       span.tag +10% за 9 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Бицепс бедра сидя в тренажере
-      div.ln
-       span.big 37.5 × 11
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#e635d18982
-      div.ln
-       span.tag +10% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Средние дельты в тренажере
-      div.ln
-       span.big 22.5 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#a300630719
-      div.ln
-       span.tag +7% за 9 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Трицепс из за головы на блоке с косичкой
-      div.ln
-       span.big 20 × 9
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#131193b336
-      div.ln
-       span.tag +9% за 9 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Молотки с гантелями
-      div.ln
-       span.big 16 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#5db978c8c3
-      div.ln
-       span.tag +9% за 9 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Разгибания ног в тренажере
-      div.ln
-       span.big 50 × 12
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#3ab8bb2c4b
-      div.ln
-       span.tag +11% за 4 тренировки
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Жим ногами
-      div.ln
-       span.big 195 × 3
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4d8283bf1c
-      div.ln
-       span.tag +10% за 7 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Жим гантелей под углом 45
-      div.ln
-       span.big 24 × 9
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8171e02f4c
-      div.ln
-       span.tag +9% за 7 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Бицепс со штангой стоя
-      div.ln
-       span.big 30 × 8
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#f12043229d
-      div.ln
-       span.tag +4% за 6 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Кисть на блоке правая
-      div.ln
-       span.big 15 × 9
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#765d7b0308
-      div.ln
-       span.tag +9% за 6 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Кисть на блоке левая
-      div.ln
-       span.big 12.5 × 14
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#59549dd286
-      div.ln
-       span.tag +5% за 6 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Подтягивания
-      div.ln
-       span.big 92.5 × 4
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#2f16101334
-      div.ln
-       span.tag +21% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Бабочка
-      div.ln
-       span.big 45 × 14
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8cdfe84ce9
-      div.ln
-       span.tag +23% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Бицепс бедра на тренажере лежа на животе
-      div.ln
-       span.big 32.5 × 8
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#a6268057e0
-      div.ln
-       span.tag +1% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Трицепс с косичкой на блоке
-      div.ln
-       span.big 22.5 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4dabdaa14e
-      div.ln
-       span.tag 0% за 7 тренировок
-       span.pill.warn
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-        | застой
-     button.ex-card(aria-pressed="false")
-      span.nm Бицепс Bayesian curl
-      div.ln
-       span.big 10 × 16
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#ccef0cd291
-      div.ln
-       span.tag +7% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Кисть с гантелью правая рука
-      div.ln
-       span.big 12 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#268b006c26
-      div.ln
-       span.tag +10% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Кисть с гантелью левая рука
-      div.ln
-       span.big 10 × 15
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#c9ea66590d
-      div.ln
-       span.tag +7% за 8 тренировок
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-     button.ex-card(aria-pressed="false")
-      span.nm Горизонтальная тяга Т-бар
-      div.ln
-       span.big 30 × 11
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#44da0a8942
-      div.ln
-       span.tag +2% за 3 тренировки
-       span.pill.good
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-        | растёт
-   section.card
-    div.sec-h
-     div
-      h2 Вес тела
-      p.sub Записывай вес 2–3 раза в неделю утром: по нему видно, куда идёт процесс.
-    div.row(style="margin-bottom:12px")
-     label.f
-      span Дата
-      input#bw-date(type="date")
-     label.f
-      span Вес, кг
-      input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
-     button.btn(style="align-self:flex-end") Записать
+экран: правки к шагу 2
+@@ 2 -1 +314
+-  div.card
++  div.grid2.even
++   div.card
++    div.sec-h
++     h2 Индекс силы
++     span.sub 117 · +17% к первой неделе
++    div.chart
++     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#08dae9a00c
++     div.tip(style="display: none;")
++    p.note(style="margin-top:8px") Первая неделя = 100. Каждую неделю индекс меняется на среднее изменение расчётного максимума в упражнениях, которые были и неделей раньше, поэтому замена упражнений его не ломает.
++   div.card
++    div.sec-h
++     h2 Рабочие подходы по неделям
++    div.chart
++     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#1f4464241d
++     div.tip(style="display: none;")
++    p.note(style="margin-top:8px") Здесь все подходы с записанными повторами, без разминочных и без поправки на запас. Правая и левая рука вместе дают один подход. Серый столбец — текущая неделя.
++  section.stack(style="gap:12px")
++   div.sec-h(style="margin-bottom:0")
++    h2 Упражнения
++    div.seg(role="group" aria-label="Какие упражнения показать")
++     button(aria-pressed="true") В программе
++     button(aria-pressed="false") Все
++   div#ex-detail.card
++    div.sec-h
++     div
++      h3(style="font-size:18px") Жим лежа
++      p.sub Грудь, Трицепс ½, Передние дельты ½
++     div.row
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++      div.seg(role="group" aria-label="Что показать на графике")
++       button(aria-pressed="true") Рабочий вес
++       button(aria-pressed="false") Максимум
++    div.kv
++     div
++      b 95 × 3
++      span лучший подход, 10 ноя
++     div
++      b 107.7 кг
++      span расчётный 1ПМ (по Эпли)
++     div
++      b +18%
++      span с 8 сен (70 × 5)
++     div
++      b 9
++      span тренировок
++    div.chart
++     div.legend
++      span
++       i.key(style="border-top-color: var(--s1);")
++       | 5 повт. · 77%
++      span
++       i.key(style="border-top-color: var(--s2);")
++       | 4 повт. · 82%
++      span
++       i.key(style="border-top-color: var(--s3);")
++       | 3 повт. · 87%
++     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#2f4850fedb
++     div.tip(style="display: none;")
++    div.scroll-x(style="margin-top:10px")
++     table
++      thead
++       tr
++        th Дата
++        th(style="text-align:left") Лучший подход
++        th Расч. 1ПМ
++        th К прошлой
++      tbody
++       tr
++        td 10 ноя, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 95 × 3
++        td 107.7
++        td −0.2%
++       tr
++        td 3 ноя, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 87.5 × 4
++        td 107.9
++        td +3.8%
++       tr
++        td 27 окт, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 80 × 5
++        td 104
++        td +4.9%
++       tr
++        td 20 окт, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 87.5 × 3
++        td 99.2
++        td +0.5%
++       tr
++        td 13 окт, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 80 × 4
++        td 98.7
++        td +4.7%
++       tr
++        td 29 сен, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 72.5 × 5
++        td 94.3
++        td +4%
++    button.btn.ghost.sm(style="margin-top:6px") Вся история: 9
++   div.ex-grid
++    button.ex-card(aria-pressed="true")
++     span.nm Жим лежа
++     div.ln
++      span.big 95 × 3
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#3a95ad022e
++     div.ln
++      span.tag +18% за 9 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Вертикальная тяга в тренажере
++     div.ln
++      span.big 55 × 12
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#7029b2590f
++     div.ln
++      span.tag +10% за 9 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Бицепс бедра сидя в тренажере
++     div.ln
++      span.big 37.5 × 11
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#e635d18982
++     div.ln
++      span.tag +10% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Средние дельты в тренажере
++     div.ln
++      span.big 22.5 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#a300630719
++     div.ln
++      span.tag +7% за 9 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Трицепс из за головы на блоке с косичкой
++     div.ln
++      span.big 20 × 9
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#131193b336
++     div.ln
++      span.tag +9% за 9 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Молотки с гантелями
++     div.ln
++      span.big 16 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#5db978c8c3
++     div.ln
++      span.tag +9% за 9 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Разгибания ног в тренажере
++     div.ln
++      span.big 50 × 12
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#3ab8bb2c4b
++     div.ln
++      span.tag +11% за 4 тренировки
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Жим ногами
++     div.ln
++      span.big 195 × 3
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4d8283bf1c
++     div.ln
++      span.tag +10% за 7 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Жим гантелей под углом 45
++     div.ln
++      span.big 24 × 9
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8171e02f4c
++     div.ln
++      span.tag +9% за 7 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Бицепс со штангой стоя
++     div.ln
++      span.big 30 × 8
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#f12043229d
++     div.ln
++      span.tag +4% за 6 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Кисть на блоке правая
++     div.ln
++      span.big 15 × 9
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#765d7b0308
++     div.ln
++      span.tag +9% за 6 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Кисть на блоке левая
++     div.ln
++      span.big 12.5 × 14
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#59549dd286
++     div.ln
++      span.tag +5% за 6 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Подтягивания
++     div.ln
++      span.big 92.5 × 4
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#2f16101334
++     div.ln
++      span.tag +21% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Бабочка
++     div.ln
++      span.big 45 × 14
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8cdfe84ce9
++     div.ln
++      span.tag +23% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Бицепс бедра на тренажере лежа на животе
++     div.ln
++      span.big 32.5 × 8
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#a6268057e0
++     div.ln
++      span.tag +1% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Трицепс с косичкой на блоке
++     div.ln
++      span.big 22.5 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4dabdaa14e
++     div.ln
++      span.tag 0% за 7 тренировок
++      span.pill.warn
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++       | застой
++    button.ex-card(aria-pressed="false")
++     span.nm Бицепс Bayesian curl
++     div.ln
++      span.big 10 × 16
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#ccef0cd291
++     div.ln
++      span.tag +7% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Кисть с гантелью правая рука
++     div.ln
++      span.big 12 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#268b006c26
++     div.ln
++      span.tag +10% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Кисть с гантелью левая рука
++     div.ln
++      span.big 10 × 15
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#c9ea66590d
++     div.ln
++      span.tag +7% за 8 тренировок
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++    button.ex-card(aria-pressed="false")
++     span.nm Горизонтальная тяга Т-бар
++     div.ln
++      span.big 30 × 11
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#44da0a8942
++     div.ln
++      span.tag +2% за 3 тренировки
++      span.pill.good
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++       | растёт
++  section.card
+@@ 4 -6 +3
++    div
++     h2 Вес тела
++     p.sub Записывай вес 2–3 раза в неделю утром: по нему видно, куда идёт процесс.
+@@ 13 -1 +1
+-     input#np-date(type="date")
++     input#bw-date(type="date")
+@@ 15 -67 +3
++     span Вес, кг
++     input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
++    button.btn(style="align-self:flex-end") Записать
 
 === 5. muscles со своими лимитами
 адрес: "#muscles"
@@ -3125,9 +3125,9 @@
 шапка: правки к шагу 7
 @@ 23 -2 +2
 - a(href="#program" aria-current="page") Программа
-- a(href="#setup") Упражнения
+- a(href="#setup") Настройка
 + a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Упражнения
++ a(href="#setup" aria-current="page") Настройка
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=pec_fly
@@ -3144,8 +3144,12 @@
   gear-to-leg_press=
   gear-to-pullup=
   gear-to-abs=
+  pr-n-me=Мой дневник
+  pr-n-p2=Второй профиль
+  pr-new=
+  pr-copy=true
 экран: правки к шагу 7
-@@ 4 -129 +351
+@@ 4 -129 +387
 +    h2 Упражнения
 +    button#ex-new.btn
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
@@ -3497,258 +3501,243 @@
 +      div.kw-row
 +       div.kw-n Пресс
 +       div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
++  details#setup-more.morebox
++   summary Остальные настройки: профили, данные
++   section.card
++    div.sec-h
++     div
++      h2 Профили
++      p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
++    div.plan-list
++     div.plan-row(style="align-items:center")
++      input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++      span.tag.accent открыт
++     div.plan-row(style="align-items:center")
++      input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++      button.btn.sm Открыть
++      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
++    div.row(style="margin-top:12px;align-items:flex-end")
++     label.f.grow
++      span Новый профиль
++      input#pr-new(type="text" placeholder="Имя")
++     label.row(style="font-size:13px;min-height:40px")
++      input#pr-copy(type="checkbox" checked="")
++      | скопировать упражнения из открытого
++     button#pr-add.btn
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++      | Добавить
++   section.card
++    div.sec-h
++     div
++      h2 Данные
++      p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
++    div.row
++     button#backup-all.btn.primary Сохранить
++     button#import-backup.btn Загрузить
++    p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
++    p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
++    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 9. profiles со своими лимитами
-адрес: "#profiles"
-шапка: правки к шагу 8
-@@ 24 -2 +2
-- a(href="#setup" aria-current="page") Упражнения
-- a(href="#profiles") Профили
-+ a(href="#setup") Упражнения
-+ a(href="#profiles" aria-current="page") Профили
-поля: целиком
-  pr-n-me=Мой дневник
-  pr-n-p2=Второй профиль
-  pr-new=
-  pr-copy=true
-экран: правки к шагу 8
-@@ 4 -2 +19
--    h2 Упражнения
--    button#ex-new.btn
-+    div
-+     h2 Профили
-+     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
-+   div.plan-list
-+    div.plan-row(style="align-items:center")
-+     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-+     span.tag.accent открыт
-+    div.plan-row(style="align-items:center")
-+     input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-+     button.btn.sm Открыть
-+     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-+   div.row(style="margin-top:12px;align-items:flex-end")
-+    label.f.grow
-+     span Новый профиль
-+     input#pr-new(type="text" placeholder="Имя")
-+    label.row(style="font-size:13px;min-height:40px")
-+     input#pr-copy(type="checkbox" checked="")
-+     | скопировать упражнения из открытого
-+    button#pr-add.btn
-@@ 7 -348 +12
-+     | Добавить
-+  section#data-card.card
-+   div.sec-h
-+    div
-+     h2 Данные
-+     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
-+   div.row
-+    button#backup-all.btn.primary Сохранить
-+    button#import-backup.btn Загрузить
-+   p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
-+   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
-+   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
-
-=== 10. программа: пауэрбилдинг при своих лимитах
+=== 9. программа: пауэрбилдинг при своих лимитах
 адрес: "#program"
 шапка: как в шаге 7
 поля: —
-экран: целиком
-  div.wrap.stack
-   section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on
-     i.on
-     i.on
-     i.on.now
-     i
-     i
-    div.onb-top
-     span
-      b Готово на 67%
-     button#onb-cancel.btn.ghost.sm(type="button") Отмена
-    div.sec-h
-     div
-      div#onb-n.eyebrow Шаг 4 из 6
-      h2 Программа
-    div.row(style="align-items:flex-end;margin-bottom:10px")
-     div#pp.pf
-      span Дни подряд
-      div.picks(role="group" aria-label="Какие дни программы идут подряд")
-       button#pp-mon-wed.btn.sm(type="button" aria-pressed="false") 1–2
-       button#pp-wed-fri.btn.sm(type="button" aria-pressed="false") 2–3
-       button#pp-fri-mon.btn.sm(type="button" aria-pressed="false") 3–1
-    div.pdots
-     button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
-     button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
-     button#onb-dot-fri(type="button" aria-label="День 3" aria-current="false")
-    div#onb-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-     div.pslot(data-off="0")
-      div.pclip
-       div.pday
-        div.pday-h
-         b День 1
-         span.sub 20 подходов · ≈ 1 ч 20 мин
-        div.prow
-         div.grow
-          div.pn Бицепс со штангой стоя — лёгкий день
-          div.sub 3 × 10 на 71% от максимума
-        div.prow
-         div.grow
-          div.pn Румынская тяга
-          div.sub 2 × 6–10
-          div.howto-row
-           button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-mon-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-        div.prow
-         div.grow
-          div.pn Жим над головой
-          div.sub 4 × 6–10
-        div.prow
-         div.grow
-          div.pn Средние дельты в тренажере
-          div.sub 3 × 8–12
-          div.howto-row
-           button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-mon-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-        div.prow
-         div.grow
-          div.pn Подъёмы на носки
-          div.sub 4 × 8–12
-        div.prow
-         div.grow
-          div.pn Обратная бабочка
-          div.sub 2 × 8–12
-          div.howto-row
-           button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-        div.prow
-         div.grow
-          div.pn Пуловер на верхнем блоке
-          div.sub 2 × 10–15
-          div.howto-row
-           button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-mon-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
-      span.plab(aria-hidden="true") День 1
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="1")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 2
-         span.sub 19 подходов · ≈ 1 ч 15 мин
-        div.prow
-         div.grow
-          div.pn
-           | Бицепс со штангой стоя
-           span.tag.accent сила по запасу
-          div.sub 3 × 6 одним весом, вес по запасу
-          div.howto-row
-           button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-        div.prow
-         div.grow
-          div.pn Жим ногами
-          div.sub 5 × 6–10
-          div.howto-row
-           button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-wed-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-        div.prow
-         div.grow
-          div.pn Жим гантелей под углом 45
-          div.sub 3 × 6–10
-          div.howto-row
-           button#howto-wed-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-wed-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-        div.prow
-         div.grow
-          div.pn Горизонтальная тяга Т-бар
-          div.sub 5 × 6–10
-          div.howto-row
-           button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-wed-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-        div.prow
-         div.grow
-          div.pn Подъёмы на носки
-          div.sub 3 × 8–12
-      span.plab(aria-hidden="true") День 2
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="2")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 3
-         span.sub 21 подход · ≈ 1 ч 20 мин
-        div.prow
-         div.grow
-          div.pn Бицепс Bayesian curl
-          div.sub 2 × 8–16
-          div.howto-row
-           button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-        div.prow
-         div.grow
-          div.pn Подтягивания
-          div.sub 2 × 6–10
-          div.howto-row
-           button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-        div.prow
-         div.grow
-          div.pn Румынская тяга
-          div.sub 3 × 6–10
-          div.howto-row
-           button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-        div.prow
-         div.grow
-          div.pn Жим лежа
-          div.sub 4 × 6–10
-          div.howto-row
-           button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-        div.prow
-         div.grow
-          div.pn Бицепс бедра на тренажере лежа на животе
-          div.sub 2 × 8–12
-          div.howto-row
-           button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-        div.prow
-         div.grow
-          div.pn Трицепс с косичкой на блоке
-          div.sub 2 × 8–12
-          div.howto-row
-           button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-        div.prow
-         div.grow
-          div.pn Разгибания ног в тренажере
-          div.sub 2 × 8–12
-          div.howto-row
-           button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-        div.prow
-         div.grow
-          div.pn Обратная бабочка
-          div.sub 2 × 8–12
-          div.howto-row
-           button#howto-fri-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-        div.prow
-         div.grow
-          div.pn Махи с гантелями на плечи
-          div.sub 2 × 8–16
-          div.howto-row
-           button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         button#sw-fri-8.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-      span.plab(aria-hidden="true") День 3
-      span.pnotch(aria-hidden="true")
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     button#onb-back.btn(type="button") Назад
-     button#onb-next.btn.primary(type="button") Дальше
+экран: правки к шагу 1
+@@ 2 -69 +9
++  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++   div.onb-steps(aria-hidden="true")
++    i.on
++    i.on
++    i.on
++    i.on.now
++    i
++    i
++   div.onb-top
+@@ 72 -9 +2
++     b Готово на 67%
++    button#onb-cancel.btn.ghost.sm(type="button") Отмена
+@@ 83 -153 +175
++     div#onb-n.eyebrow Шаг 4 из 6
++     h2 Программа
++   div.row(style="align-items:flex-end;margin-bottom:10px")
++    div#pp.pf
++     span Дни подряд
++     div.picks(role="group" aria-label="Какие дни программы идут подряд")
++      button#pp-mon-wed.btn.sm(type="button" aria-pressed="false") 1–2
++      button#pp-wed-fri.btn.sm(type="button" aria-pressed="false") 2–3
++      button#pp-fri-mon.btn.sm(type="button" aria-pressed="false") 3–1
++   div.pdots
++    button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
++    button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
++    button#onb-dot-fri(type="button" aria-label="День 3" aria-current="false")
++   div#onb-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
++    div.pslot(data-off="0")
++     div.pclip
++      div.pday
++       div.pday-h
++        b День 1
++        span.sub 20 подходов · ≈ 1 ч 20 мин
++       div.prow
++        div.grow
++         div.pn Бицепс со штангой стоя — лёгкий день
++         div.sub 3 × 10 на 71% от максимума
++       div.prow
++        div.grow
++         div.pn Румынская тяга
++         div.sub 2 × 6–10
++         div.howto-row
++          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-mon-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
++       div.prow
++        div.grow
++         div.pn Жим над головой
++         div.sub 4 × 6–10
++       div.prow
++        div.grow
++         div.pn Средние дельты в тренажере
++         div.sub 3 × 8–12
++         div.howto-row
++          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-mon-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
++       div.prow
++        div.grow
++         div.pn Подъёмы на носки
++         div.sub 4 × 8–12
++       div.prow
++        div.grow
++         div.pn Обратная бабочка
++         div.sub 2 × 8–12
++         div.howto-row
++          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++       div.prow
++        div.grow
++         div.pn Пуловер на верхнем блоке
++         div.sub 2 × 10–15
++         div.howto-row
++          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-mon-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
++     span.plab(aria-hidden="true") День 1
++     span.pnotch(aria-hidden="true")
++    div.pslot(data-off="1")
++     div.pclip(inert="")
++      div.pday
++       div.pday-h
++        b День 2
++        span.sub 19 подходов · ≈ 1 ч 15 мин
++       div.prow
++        div.grow
++         div.pn
++          | Бицепс со штангой стоя
++          span.tag.accent сила по запасу
++         div.sub 3 × 6 одним весом, вес по запасу
++         div.howto-row
++          button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++       div.prow
++        div.grow
++         div.pn Жим ногами
++         div.sub 5 × 6–10
++         div.howto-row
++          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-wed-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
++       div.prow
++        div.grow
++         div.pn Жим гантелей под углом 45
++         div.sub 3 × 6–10
++         div.howto-row
++          button#howto-wed-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-wed-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
++       div.prow
++        div.grow
++         div.pn Горизонтальная тяга Т-бар
++         div.sub 5 × 6–10
++         div.howto-row
++          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-wed-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
++       div.prow
++        div.grow
++         div.pn Подъёмы на носки
++         div.sub 3 × 8–12
++     span.plab(aria-hidden="true") День 2
++     span.pnotch(aria-hidden="true")
++    div.pslot(data-off="2")
++     div.pclip(inert="")
++      div.pday
++       div.pday-h
++        b День 3
++        span.sub 21 подход · ≈ 1 ч 20 мин
++       div.prow
++        div.grow
++         div.pn Бицепс Bayesian curl
++         div.sub 2 × 8–16
++         div.howto-row
++          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
++       div.prow
++        div.grow
++         div.pn Подтягивания
++         div.sub 2 × 6–10
++         div.howto-row
++          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
++       div.prow
++        div.grow
++         div.pn Румынская тяга
++         div.sub 3 × 6–10
++         div.howto-row
++          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
++       div.prow
++        div.grow
++         div.pn Жим лежа
++         div.sub 4 × 6–10
++         div.howto-row
++          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
++       div.prow
++        div.grow
++         div.pn Бицепс бедра на тренажере лежа на животе
++         div.sub 2 × 8–12
++         div.howto-row
++          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
++       div.prow
++        div.grow
++         div.pn Трицепс с косичкой на блоке
++         div.sub 2 × 8–12
++         div.howto-row
++          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
++       div.prow
++        div.grow
++         div.pn Разгибания ног в тренажере
++         div.sub 2 × 8–12
++         div.howto-row
++          button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
++       div.prow
++        div.grow
++         div.pn Обратная бабочка
++         div.sub 2 × 8–12
++         div.howto-row
++          button#howto-fri-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++       div.prow
++        div.grow
++         div.pn Махи с гантелями на плечи
++         div.sub 2 × 8–16
++         div.howto-row
++          button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++        button#sw-fri-8.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
++     span.plab(aria-hidden="true") День 3
++     span.pnotch(aria-hidden="true")
++   div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
++    button#onb-back.btn(type="button") Назад
++    button#onb-next.btn.primary(type="button") Дальше
 
-=== 11. лимит недели: самый малый
+=== 10. лимит недели: самый малый
 пропущен: кнопки шага на этих записях нет
 
-=== 12. равномерно
-экран: правки к шагу 11
+=== 11. равномерно
+экран: правки к шагу 9
 @@ 35 -1 +1
 -        span.sub 20 подходов · ≈ 1 ч 20 мин
 +        span.sub 19 подходов · ≈ 1 ч 10 мин
@@ -3900,89 +3889,93 @@
 @@ 178 -8 +1
 +          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 
-=== 13. план понедельника
+=== 12. план понедельника
 адрес: "#workout"
 шапка: как в шаге 2
 поля: как в шаге 2
-экран: правки к шагу 12
-@@ 2 -12 +1
-+  div.card
-@@ 16 -168 +75
-+     div.eyebrow Новая тренировка
-+     h2 Среда, 12 ноября
-+   div.row(style="margin-bottom:12px")
-+    label.f
-+     span Дата
-+     input#np-date(type="date")
-+    label.f
-+     span День программы
-+     div.seg(role="group" aria-label="День программы")
+экран: правки к шагу 2
+@@ 8 -1 +1
+-      | ≈ 1 ч 20 мин
++      | ≈ 1 ч 15 мин
+@@ 17 -2 +2
+-      button(type="button" aria-pressed="false") День 1
+-      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="true") День 1
 +      button(type="button" aria-pressed="false") День 2
-+      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px") Основа — тренировка 10 ноября. В плане 22 подхода. Всё можно поправить по ходу.
-+   p.sub(style="margin-bottom:6px")
-+    b Время: ≈ 1 ч 15 мин
-+    | " — разминка, 22 подхода и отдых: у каждого упражнения свой, от 2 до 5 мин."
-+   div.plan-list
-+    div.plan-row
-+     span.n
+@@ 22 -6 +0
+@@ 29 -1 +1
+-      | Жим ногами
 +      | Жим лежа
-+      span.tag.accent(style="margin-left:6px") Отказ
-+     div.chips
+@@ 32 -4 +4
+-      span.chip.adj 192.5
+-      span.chip.adj 192.5
+-      span.chip.adj 192.5
+-      span.chip.adj 192.5
 +      span.chip.adj 92.5
 +      span.chip.adj 92.5
 +      span.chip.adj 92.5
 +      span.chip.adj 92.5
-+    div.plan-row
+@@ 37 -1 +3
+-     span.n Жим гантелей под углом 45
 +     span.n
 +      | Вертикальная тяга в тренажере
 +      span.tag.accent(style="margin-left:6px") Недогруз
-+     div.chips
+@@ 39 -4 +4
+-      span.chip 24
+-      span.chip.up 24 ↑
+-      span.chip 22
+-      span.chip.up 22 ↑
 +      span.chip.adj 60
 +      span.chip.adj 57.5
 +      span.chip.up 55 ↑
 +      span.chip.adj 55
-+    div.plan-row
+@@ 44 -1 +1
+-     span.n Горизонтальная тяга Т-бар
 +     span.n Бицепс бедра сидя в тренажере
-+     div.chips
+@@ 46 -4 +4
+-      span.chip.up 32.5 ↑
+-      span.chip 30
+-      span.chip.up 30 ↑
+-      span.chip.up 30 ↑
 +      span.chip 37.5
 +      span.chip 37.5
 +      span.chip 35
 +      span.chip 35
-+    div.plan-row
+@@ 51 -3 +1
+-     span.n
+-      | Бицепс со штангой стоя
+-      span.tag.accent(style="margin-left:6px") Проверка запаса
 +     span.n Средние дельты в тренажере
-+     div.chips
+@@ 55 -3 +4
+-      span.chip 30
+-      span.chip 27.5
+-      span.chip 27.5
 +      span.chip 22.5
 +      span.chip 22.5
 +      span.chip.up 22.5 ↑
 +      span.chip 20
-+    div.plan-row
+@@ 59 -1 +1
+-     span.n Кисть на блоке правая
 +     span.n Трицепс из за головы на блоке с косичкой
-+     div.chips
+@@ 61 -3 +3
+-      span.chip 15
+-      span.chip.up 15 ↑
+-      span.chip.up 15 ↑
 +      span.chip 20
 +      span.chip 20
 +      span.chip 17.5
-+    div.plan-row
+@@ 65 -1 +3
+-     span.n Кисть на блоке левая
 +     span.n
 +      | Молотки с гантелями
 +      span.tag.accent(style="margin-left:6px") Проверка запаса
-+     div.chips
+@@ 67 -3 +3
+-      span.chip 12.5
+-      span.chip 12.5
+-      span.chip 12.5
 +      span.chip 16
 +      span.chip.down 14 ↓
 +      span.chip 14
-+   div.legend-line
-+    span
-+     span.chip.up 40 ↑
-+     | " прошлый раз взят верх диапазона, вес повышен"
-+    span
-+     span.chip.down 40 ↓
-+     | " было ниже диапазона"
-+    span
-+     span.chip.adj 40
-+     | " поправка дневника"
-+   div.row(style="margin-top:14px")
-+    button.btn.primary Начать тренировку
 
-=== 14. после перезагрузки то же
+=== 13. после перезагрузки то же
 экран: как в шаге 2
