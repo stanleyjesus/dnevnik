@@ -9,7 +9,7 @@ import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
 import { ADDS } from '../src/core/adapt.ts';
 import { LIB } from '../src/core/program.ts';
-import { EVEN, RDL_M, REST, TIMES, TIME_EX, appRules, fillTop, inTime, isRdl, moreTime, restOf, restTag, restWords } from '../src/core/rules.ts';
+import { EVEN, RDL_M, REST, SPLIT, TIMES, TIME_EX, appRules, fillTop, inTime, isRdl, moreTime, restOf, restTag, restWords } from '../src/core/rules.ts';
 import type { BuildOpts, Cfg, ExDef, MuscleMap, ProgSlots, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef> };
@@ -331,12 +331,13 @@ test('дни выравниваются по длине: «Сила: жим ле
 
 /* на примерах — каждая цель так, как её собирает экран («Гибрид» — с остальными базовыми «как подсобка»). Это не обещание для любых данных: выравнивание
    останавливается, когда переносить нечего — в коротком дне уже девять упражнений (с выбранным временем — десять) или переезд нарушил бы лимиты */
-test('дни выравниваются по длине при любом числе дней и в любой цели: самый длинный день не дольше самого короткого больше чем на 10 минут', () => {
+test('дни выравниваются по длине при любом числе дней и в любой цели, кроме сплита четырёх дней «Массы»: самый длинный день не дольше самого короткого больше чем на 10 минут', () => {
   assert.deepEqual(EVEN, { min: 10 });
   const sets: [string, Cfg, Workout[]][] = [['встроенный справочник', appCfg(withStarter(null)), []], ['примерные данные', appCfg(seedRaw()), seedW()]];
   for (const n of [2, 3, 4]) withDays(n, () => {
     for (const [name, cfg, W] of sets) for (const opts of [{}, { prio: 'legs' }, { focus: 'bench', others: 'plain' }, { focus: 'bench', strength: true }, { focus: 'squat', strength: true }, { strength: true, triad: true }] as BuildOpts[]) for (const time of [0, 120]) {
       if (opts.triad && n < 3) continue;
+      if (n === SPLIT.days && !opts.focus && !opts.strength) continue;   // сплит четырёх дней «Массы»: правило 10 минут для него ослаблено (решение владельца, 1 декабря 2026; split.test.ts)
       const pr = Core.buildProgram(W, cfg, Object.assign({ time }, opts)), m = minutes(pr);
       assert.ok(Math.max(...m) - Math.min(...m) <= EVEN.min, n + ' дня, ' + name + ', ' + JSON.stringify(opts) + ', ' + time + ': ' + m.map(v => v.toFixed(1)).join(' / '));
     }

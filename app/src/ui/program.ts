@@ -218,7 +218,7 @@ export function vProgram() {
           await saveCfg(raw => { if (n === 3) delete raw.days; else raw.days = n; });
           useDays(n, false); st.draft = null; S.ui.plan = null; render(true);
         } }, String(n))))),
-      weekDays() || manual ? null : pairsRow(),                       // (в эталоне нет) какие дни идут подряд (решение владельца, 25 ноября 2026; care.ts)
+      weekDays() || manual ? null : pairsRow(!lift && !solo && !triad && !strong),                       // (в эталоне нет) какие дни идут подряд (решение владельца, 25 ноября 2026; care.ts)
       /* (в эталоне нет) базовых больше, чем дней (решение владельца, 23 ноября 2026): в тренировке одно базовое, лишнее уходит из программы.
          Каким жертвовать, выбирает атлет; пока не выбрал — стоит то, что сборка убрала по правилу. Выбор живёт, пока страница открыта, и уходит с принятой программой */
       !manual ? pr.dropped.map((x, i) => h('label', { class: 'f' }, h('span', null, 'Без базового'), h('select', { id: 'pd-drop' + (i ? '-' + i : ''), onchange: e => {

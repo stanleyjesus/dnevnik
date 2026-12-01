@@ -65,15 +65,16 @@ export function rebalance(c2: Cfg, slots: ProgSlots, before: Record<string, numb
   const withLib = (id: string) => { if (c2.ex[id]) return c2; const L = LIB.find(x => x.id === id); return L ? Object.assign({}, c2, { ex: Object.assign({}, c2.ex, { [id]: placed(c2, Object.assign({ n: id }, L.def)) }) }) : c2; };
   const allow: Record<string, number> = {};
   if (o.time) for (const sl of SLOTS) allow[sl.id] = Math.max(o.time, slots[sl.id].length ? mins(slots[sl.id]) : 0);
-  /* дни подряд: мышца не становится основной в двух соседних днях чаще, чем сразу после замены */
-  const links = pairsOf(c2, SLOTS), clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, ign).length : 0, clash0 = clash(slots);
+  /* дни подряд: мышца не становится основной в двух соседних днях чаще, чем сразу после замены. (в эталоне нет) При сплите четырёх дней «Массы»
+     пары — все соседние дни (o.links, rules.ts, splitLinks): мышца не переходит в другую половину сплита. Дни подряд из настройки все соседними не бывают */
+  const links = o.links || pairsOf(c2, SLOTS), four = links.length >= 3 && links.length === SLOTS.length, clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, ign).length : 0, clash0 = clash(slots);
   const opts: OptOpts = Object.assign({}, o, {
     keep: (sl: Slot, e: ProgEntry) => (sl.id === keep.slot && e.ex === keep.ex) || ban.has(sl.id + ':' + e.ex + ':-'),
     fits: (sl: Slot, id: string, sets: number, isAdd: boolean) => {
       if (ban.has(sl.id + ':' + id + ':' + (isAdd ? 'a' : '+'))) return false;
       const L = slots[sl.id].map(e => e.ex === id && !isAdd ? Object.assign({}, e, { n: (e.n || 0) + sets }) : e).concat(isAdd ? [{ ex: id, n: sets }] : []), c = withLib(id);
       if (o.time && mins(L, c) > allow[sl.id] + 0.01) { opts.fitsWhy = 'тренировка не уложится в ' + fmtDur(o.time); return false; }
-      if (links.length && isAdd && clash(Object.assign({}, slots, { [sl.id]: L }), c) > clash0) { opts.fitsWhy = 'в днях подряд мышца стала бы основной в обоих днях'; return false; }
+      if (links.length && isAdd && clash(Object.assign({}, slots, { [sl.id]: L }), c) > clash0) { opts.fitsWhy = four ? 'мышца оказалась бы в обеих половинах сплита' : 'в днях подряд мышца стала бы основной в обоих днях'; return false; }
       return true;
     }
   });

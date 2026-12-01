@@ -181,21 +181,26 @@ test('два дня: у пауэрбилдинга отдельного дня �
   });
 });
 
-test('четыре дня, примерные данные: новый день заполнен, длинные дни разгружены — 19 / 19 / 21 / 19 подходов, 1 ч 5 мин — 1 ч 10 мин, мышцы 10–12', () => {
+test('четыре дня, примерные данные: «Масса» — сплит вокруг базовых, длинные дни разгружены — 20 / 19 / 19 / 22 подхода, 1 ч 10 мин — 1 ч 15 мин, мышцы 10–12', () => {
   const cfg = appCfg(seedRaw()), W = seedW();
   withDays(4, () => {
     const pr = Core.buildProgram(W, cfg, {});
     sound(cfg, pr, 100);
-    assert.deepEqual(loads(pr), [19, 19, 21, 19]); assert.equal(span(cfg, pr), '10–12');
+    assert.deepEqual(loads(pr), [20, 19, 19, 22]); assert.equal(span(cfg, pr), '10–12');
     assert.ok(!pr.slots.d4.some(e => LIFTS.includes(e.ex)), 'в четвёртом дне базового нет: их три');
+    /* (1 декабря 2026) при четырёх днях «Масса» — сплит (rules.ts, splitDays): базовые стоят, где стояли, и решают, какая половина где —
+       подтягивания в дне 3 и жим ногами в дне 2 перевешивают жим лежа в дне 1, поэтому грудь — в обеих половинах */
+    assert.ok(titles(pr).includes('Сплит: дни 1 и 3 — спина, руки и средние дельты, 2 и 4 — ноги, грудь и передние дельты · в обеих половинах: грудь'), titles(pr).join(' | '));
     const n = pr.notes.find(v => v.t === 'Дни выровнены по длине');
-    assert.ok(n && n.x!.includes('(день 2 → день 4)') && n.x!.includes('объём за неделю тот же'), JSON.stringify(n));
-    /* переездом названо только то, что стояло в другом дне */
-    const moved = n!.x!.split('. ')[0].split(', ').map(v => v.replace(/ \(день \d → день \d\)$/, '')), carried = pr.notes.find(v => v.t === 'Перенесено на другой день');
-    assert.deepEqual(moved, ['Горизонтальная тяга Т-бар', 'Бабочка', 'Вертикальная тяга в тренажере', 'Разгибания ног в тренажере']);
-    for (const name of moved) { assert.ok(Core.SLOTS.some(sl => pr.cur[sl.id].some(e => Core.exName(cfg, e.ex) === name)), name + ' в программе не стоял'); assert.ok(!carried || !carried.x!.includes(name + ' ('), name + ' назван перенесённым ради частоты'); }
-    /* названные в заметке упражнения помечены переносом, а не новым упражнением */
-    for (const name of moved) { const e = pr.slots.d4.find(x => Core.exName(cfg, x.ex) === name); assert.ok(e && e.isNew && e.from, name + ': не помечено переносом'); }
+    assert.ok(n && n.x!.includes('Жим гантелей под углом 45 (день 2 → день 4)') && n.x!.includes('объём за неделю тот же'), JSON.stringify(n));
+    /* переездом названо только то, что стояло в другом дне, и оно помечено переносом, а не новым упражнением */
+    let seen = 0;
+    for (const [, name, to] of n!.x!.split('. ')[0].matchAll(/(?:^|, )([^,→]+) \(день \d → день (\d)\)/g)) {
+      seen++;
+      assert.ok(Core.SLOTS.some(sl => pr.cur[sl.id].some(e => Core.exName(cfg, e.ex) === name)), name + ' в программе не стоял');
+      const e = pr.slots[Core.SLOTS[+to - 1].id].find(x => Core.exName(cfg, x.ex) === name); assert.ok(e && e.isNew && e.from, name + ': не помечено переносом');
+    }
+    assert.ok(seen > 0, n!.x!);
     /* дальше выравнивать незачем: дни отличаются по длине не больше чем на 10 минут (раздел 3.2, пункт 5; просьба владельца, 25 ноября 2026, rules.ts, EVEN) */
     const mins = Core.SLOTS.map(sl => Core.estMinutes(pr.cfg, pr.slots[sl.id]));
     assert.ok(Math.max(...mins) - Math.min(...mins) <= EVEN.min, mins.join(' / '));
@@ -205,7 +210,8 @@ test('четыре дня, примерные данные: новый день 
 test('четыре дня: новое упражнение, переставленное выравниванием, — «Новое в день 4», а не переезд; изменение подходов у переехавшего названо отдельно', () => {
   const cfg = appCfg(seedRaw()), W = seedW();
   withDays(4, () => {
-    /* на примерных данных с приоритетом «Ягодицы» это румынская тяга: сборка поставила её в день 1, выравнивание перенесло в день 4 */
+    /* на примерных данных с приоритетом «Ягодицы» это румынская тяга: сборка поставила её в день 1, выравнивание перенесло в день 4
+       (со сплитом четырёх дней «Массы», 1 декабря 2026, сборка сразу ставит её в дни 2 и 4 — половину ног) */
     const legs = Core.buildProgram(W, cfg, { prio: 'glutes' });
     sound(cfg, legs, 100);
     const n = legs.notes.find(v => v.t === 'Дни выровнены по длине');
@@ -213,7 +219,8 @@ test('четыре дня: новое упражнение, переставле
     const rdl = legs.slots.d4.find(e => e.ex === 'x_rdl');
     assert.ok(rdl && rdl.isNew && !rdl.from, 'новое упражнение помечено переносом');
     /* «объём за неделю тот же» — про переезд; если та же сборка изменила у переехавшего упражнения число подходов, это названо отдельно
-       (на примерных данных — «Гибрид» вокруг жима лежа: разгибания ног из дня 3; с разминочными подходами в оценке времени, решение владельца 25 ноября 2026) */
+       (на примерных данных — «Гибрид» вокруг жима лежа: разгибания ног из дня 3; с разминочными подходами в оценке времени, решение владельца 25 ноября 2026).
+       (в эталоне нет) с днями «День N» так же названы подходы упражнения, перенесённого ради второго дня мышцы: с приоритетом «Ягодицы» — разгибания ног из дня 3 */
     const chest = Core.buildProgram(W, cfg, { focus: 'bench' });
     for (const pr of [legs, chest]) for (const e of pr.slots.d4) if (e.from && e.chg) { const nt = pr.notes.find(v => v.t === (e.chg! > 0 ? 'Прибавлены подходы' : 'Убраны подходы')); assert.ok(nt && nt.x!.includes(Core.exName(cfg, e.ex) + ' (день 4)'), Core.exName(cfg, e.ex) + ': изменение подходов не названо'); }
     assert.ok(chest.slots.d4.some(e => e.ex === 'leg_ext' && e.from && e.chg), 'на примерных данных у переехавшего упражнения меняется число подходов');
@@ -498,5 +505,18 @@ test('дневник неделей позже: два и четыре дня с
     for (const [opts, b] of modes.concat([[{ strength: true, triad: true, budget: 80 }, 80]])) sound(cfg, Core.buildProgram(W, cfg, opts), b);
     assert.deepEqual(loads(Core.buildProgram(W, cfg, { focus: 'bench', strength: true, budget: 80 })), [16, 19, 19, 16]);
     assert.deepEqual(loads(Core.buildProgram(W, cfg, { strength: true, triad: true, budget: 80 })), [17, 16, 20, 14]);
+  });
+});
+
+test('четыре дня «Массы» после «Гибрида» на двух днях (сценарий «дни: два, три и четыре»): дни одной половины сплита выровнены, хотя самый короткий день — из другой', () => {
+  const raw = seedRaw(), W = seedW();
+  const hyb = withDays(2, () => acceptAs(raw, Core.buildProgram(W, appCfg(raw), { focus: 'bench', others: 'grow' }), '2025-11-12'));
+  withDays(4, () => {
+    const pr = Core.buildProgram(W, hyb, {}), mins = Object.fromEntries(Core.SLOTS.map(sl => [sl.id, Core.estMinutes(pr.cfg, pr.slots[sl.id])]));
+    assert.ok(titles(pr).some(t => t.startsWith('Сплит: ')), titles(pr).join(' | '));
+    /* половины — дни 1 и 3, 2 и 4: упражнения длинного дня в короткий день другой половины не идут, поэтому длинный отдаёт дню своей половины
+       (docs/03, раздел 30, пункт 5); до этого правила дни 1 и 3 расходились на 16 минут */
+    assert.ok(Math.abs(mins.mon - mins.fri) <= EVEN.min && Math.abs(mins.wed - mins.d4) <= EVEN.min, JSON.stringify(mins));
+    sound(hyb, pr, 100);
   });
 });
