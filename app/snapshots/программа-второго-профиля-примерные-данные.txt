@@ -2040,11 +2040,21 @@
   + workouts_p2/2025-11-12 {"date":"2025-11-12","slot":"mon","items":[{"ex":"hip_thrust","rng":"6-10","sets":"40x? 40x? 40x?"},{"ex":"leg_press","rng":"6-10","sets":"40x? 40x? 40x? 40x?"},{"ex":"db_ohp","rng":"6-10","sets":"6x? 6x? 6x? 6x? 6x?"},{"ex":"tbar_row","rng":"6-10","sets":"0x? 0x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x? 20x? 20x?"},{"ex":"x_rear","rng":"8-12","sets":"0x? 0x?"},{"ex":"barbell_curl","rng":"8-12","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941618000}
 черновик:
   + td-draft-p2 {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"hip_thrust","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,10],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null},{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941618000}
+  + td-timer {"key":"p2/2025-11-12@1762941618000","k":"warm","end":1762942068000,"len":450}
 экран: правки к шагу 3
-@@ 2 -34 +360
+@@ 2 -34 +369
 +  div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
 +   span.wk-clock-l Тренировка идёт
 +   span#wk-clock.wk-clock-t 0:00
++   div#wk-tm.wk-tm(role="status" data-s="warm11762942068000")
++    div.wk-tm-h
++     span.wk-tm-l Разминка
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 7:30
++    div.wk-tm-bar(aria-hidden="true")
++     i#wk-tm-p(style="width: 100%;")
++    div.row.wk-tm-b
++     button#wk-tm-add.btn.sm(type="button") +30 с
++     button#wk-tm-stop.btn.ghost.sm(type="button") Пропустить
 +  div.pdots.wk-dots
 +   button#wk-dot-0(type="button" aria-label="1. Ягодичный мост со штанг…" aria-current="true")
 +   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false")
@@ -2530,8 +2540,11 @@
 курсор: ""
 черновик:
   + td-draft-p2 {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"hip_thrust","cyc":null,"range":[6,10],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,10],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null}],"began":1762941618000}
+  - td-timer
 экран: правки к шагу 18
-@@ 6 -7 +7
+@@ 5 -9 +1
++   div#wk-tm.wk-tm(role="status" hidden="")
+@@ 15 -7 +7
 +   button#wk-dot-0(type="button" aria-label="1. Ягодичный мост со штанг…" aria-current="true" data-done="")
 +   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false" data-done="")
 +   button#wk-dot-2(type="button" aria-label="3. Жим гантелей сидя" aria-current="false" data-done="")
@@ -2539,31 +2552,31 @@
 +   button#wk-dot-4(type="button" aria-label="5. Сгибания ног лежа" aria-current="false" data-done="")
 +   button#wk-dot-5(type="button" aria-label="6. Обратная бабочка" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Бицепс со штангой стоя" aria-current="false" data-done="")
-@@ 59 -1 +1
+@@ 68 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 112 -1 +1
+@@ 121 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 170 -1 +1
+@@ 179 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 211 -1 +1
+@@ 220 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 263 -1 +1
+@@ 272 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 302 -1 +1
+@@ 311 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 348 -1 +1
+@@ 357 -1 +1
 -       button#wk-next-6.btn(type="button") К завершению
 +       button#wk-next-6.btn.primary(type="button") К завершению
-@@ 357 -1 +1
+@@ 366 -1 +1
 -       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
 +       span#eta по плану ≈ 1 ч 20 мин · все подходы записаны
-@@ 359 -1 +1
+@@ 368 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 

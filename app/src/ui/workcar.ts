@@ -5,9 +5,11 @@
    Сам дневник после ввода повторов не листает: за повторами последнего подхода идёт его запас, и атлет уходит с карточки сам.
    Последняя карточка — «Конец тренировки»: что дневник убрал из плана или предлагает добавить, «Добавить упражнение», заметка
    к тренировке, сколько осталось по плану. Шапки с датой, днём программы и неделей нет: день и дата выбраны до старта.
-   Открытая карточка помнится, пока идёт та же тренировка; после перезагрузки страницы — снова первое несделанное упражнение */
+   Открытая карточка помнится, пока идёт та же тренировка; после перезагрузки страницы — снова первое несделанное упражнение.
+   Записан подход (повторы) — под часами отсчёт отдыха (решение владельца, 1 декабря 2026; timer.ts) */
 import { h } from './dom.ts';
 import { carousel } from './carousel.ts';
+import { timerEdit, timerSeen } from './timer.ts';
 import type { Car } from './carousel.ts';
 import type { Item, Workout } from '../core/index.ts';
 import type { Kid } from './types.ts';
@@ -49,5 +51,10 @@ export function workCar(d: Workout, cards: HTMLElement[], names: string[], end: 
   car.addEventListener('input', mark);
   car.addEventListener('click', mark);                                    // «Все по N» у подходов по проценту ставит повторы без ввода
   mark();
+  /* у подхода появились повторы — отсчёт отдыха (timer.ts); подходы, записанные до этой перерисовки, его не запускают */
+  timerSeen(d);
+  const rest = () => { if (car.isConnected) timerEdit(d); };
+  car.addEventListener('input', rest);
+  car.addEventListener('click', rest);
   return [bar, car];
 }
