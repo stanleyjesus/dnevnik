@@ -12,7 +12,7 @@
    (data/later.json — с запасом в подходах, весом тела и принятой программой). Общий сценарий идёт на обоих наборах.
    Нужен Edge или Chrome; свой путь к браузеру — в переменной CHROME_PATH.
 
-   node scripts/screens.mjs                     все сценарии (около 15 минут)
+   node scripts/screens.mjs                     все сценарии (около 20 минут)
    node scripts/screens.mjs журнал мышцы        только те, в названии которых есть одно из слов
    node scripts/screens.mjs "журнал · примерные"   один сценарий на одном наборе записей
    --шаги      показать по каждому шагу, что он изменил в приложении
@@ -23,6 +23,12 @@
                после каждого шага в прошлый раз (app/snapshots/, устройство снимков — scripts/snapshots.mjs)
    --переписать   то же, что --дни, но снимки не сверяются, а пишутся заново — только когда приложение изменено намеренно.
                С названиями сценариев переписываются только их снимки; без названий — все, а снимки убранных сценариев удаляются
+   --только-сверка   только сценарии, которые сверяются с эталоном: сценарии «только в приложении» в этом запуске идут так же, как с --дни,
+               и на GitHub проверяются там (у них нет эталона, сверять не с чем)
+   --часть=K/N   только K-я из N частей сценариев: части примерно равны по числу шагов, вместе — все сценарии ровно по разу.
+               Так на GitHub сценарии идут на нескольких машинах сразу. Снимки убранных сценариев проверяет и убирает часть 1
+   --части=N   разбить сценарии на N частей и прогнать их рядом, каждую в своём браузере (на машине с N и больше ядрами — быстрее;
+               в облачной сессии с 4 ядрами — 2 части). Вывод части помечен её номером
 
    Дни программы. У артефакта их три, и это дни недели; у приложения — «День 1…N» без привязки к дням недели (решение владельца,
    19 ноября 2026). Сравнивать с эталоном можно только одинаковое, поэтому для общих сценариев приложение запускается с таблицей дней
@@ -30,6 +36,7 @@
    идут с собственными днями приложения: шаг «нажать Понедельник» там сам нажимает «День 1». */
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 import { serve } from './serve.mjs';
@@ -352,18 +359,53 @@ const verbose = process.argv.includes('--шаги'), showControls = process.argv
    а в Edge и Chrome оно выключено) — так проверка «страница не шире экрана» видит то, что увидит iPhone */
 const IOS_FONT = process.argv.includes('--шрифт-айфона') ? " document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'input:not(.gear-n), select, textarea { font-size: 16px !important; }'; document.head.appendChild(st); });" : '';
 const words = process.argv.slice(2).filter(w => !w.startsWith('--')).map(w => w.toLowerCase());
+const ONLY_CMP = process.argv.includes('--только-сверка') && !SMOKE;
+/* --часть=K/N — одна из частей; --части=N — все части рядом. Число после «=», чтобы оно не читалось словом из названия сценария */
+const opt = key => { const a = process.argv.find(x => x.startsWith(key + '=')); return a ? a.slice(key.length + 1) : null; };
+const PART = (() => { const v = opt('--часть'); if (v == null) return null; const m = /^(\d+)\/(\d+)$/.exec(v), k = m ? +m[1] : 0, n = m ? +m[2] : 0;
+  if (!(n >= 1 && k >= 1 && k <= n)) { console.error('--часть=K/N: K от 1 до N, например --часть=2/4'); process.exit(1); } return { k, n }; })();
+const PARTS = (() => { const v = opt('--части'); if (v == null) return 0; if (!/^\d+$/.test(v) || +v < 1) { console.error('--части=N: N от 1, например --части=2'); process.exit(1); } return +v; })();
+if (PART && PARTS) { console.error('--часть и --части вместе не задаются'); process.exit(1); }
 const runs = [];
 for (const sc of SCENARIOS) for (const id of sc.data ? [].concat(sc.data) : ['seed', 'copy']) if (DATA[id]) runs.push({ sc, data: DATA[id], name: sc.name + (id === 'empty' || id === 'tuned' ? '' : ' · ' + DATA[id].name) });
-const chosen = runs.filter(r => !words.length || words.some(w => r.name.toLowerCase().includes(w)));
-if (!chosen.length) { console.error('Нет сценария с таким названием. Есть: ' + SCENARIOS.map(s => s.name).join(', ')); process.exit(1); }
+const named = runs.filter(r => (!words.length || words.some(w => r.name.toLowerCase().includes(w))) && !(ONLY_CMP && r.sc.app));
+if (!named.length) { console.error('Нет сценария с таким названием. Есть: ' + SCENARIOS.map(s => s.name).join(', ')); process.exit(1); }
+/* части: прогон весит столько, сколько в нём шагов; самый тяжёлый идёт в самую лёгкую на этот момент часть (при равенстве — в часть
+   с меньшим номером). Раскладка зависит только от сценариев, поэтому на всех машинах одна и та же, и каждый прогон попадает ровно в одну часть */
+const partOf = new Map();
+if (PART) {
+  const load = Array(PART.n).fill(0);
+  named.map((r, i) => ({ r, i })).sort((a, b) => b.r.sc.steps.length - a.r.sc.steps.length || a.i - b.i)
+    .forEach(({ r }) => { const k = load.indexOf(Math.min(...load)); load[k] += r.sc.steps.length; partOf.set(r, k + 1); });
+}
+const chosen = PART ? named.filter(r => partOf.get(r) === PART.k) : named;
+
+/* --части=N: этот же скрипт N раз рядом, каждый со своей частью; итог — провал, если провалилась хоть одна часть */
+if (PARTS) {
+  const args = process.argv.slice(2).filter(a => !a.startsWith('--части='));
+  const t0 = Date.now();
+  const codes = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise(done => {
+    const tag = '[' + (i + 1) + '/' + PARTS + '] ', child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--часть=' + (i + 1) + '/' + PARTS], { stdio: ['ignore', 'pipe', 'pipe'] });
+    for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
+      let rest = '';
+      from.on('data', d => { const lines = (rest + d).split('\n'); rest = lines.pop(); for (const l of lines) to.write(tag + l + '\n'); });
+      from.on('end', () => { if (rest) to.write(tag + rest + '\n'); });
+    }
+    child.on('close', code => done(code));
+  })));
+  const bad = codes.map((c, i) => c ? i + 1 : 0).filter(Boolean);
+  console.log('\n' + (bad.length ? 'Не прошли части: ' + bad.join(', ') + ' из ' + PARTS : 'Все ' + PARTS + ' части прошли') + ', ' + Math.round((Date.now() - t0) / 1000) + ' с');
+  process.exit(bad.length ? 1 : 0);
+}
 /* снимки прогона с днями приложения: по файлу на сценарий и набор записей. Что получилось сейчас, когда снимок не совпал, —
    в app/.snapshots/ рядом: его можно сравнить со снимком (git diff --no-index app/snapshots/<файл> app/.snapshots/<файл>) */
 const SNAP = path.join(app, 'snapshots'), NOW = path.join(app, '.snapshots');
 { const names = new Map(); for (const r of runs) { const f = slug(r.name); if (names.has(f)) { console.error('У прогонов «' + names.get(f) + '» и «' + r.name + '» одно имя снимка: ' + f); process.exit(1); } names.set(f, r.name); r.file = f; } }
-if (SMOKE) { fs.rmSync(NOW, { recursive: true, force: true }); if (REWRITE) fs.mkdirSync(SNAP, { recursive: true }); }
+/* часть убирает только свои прежние «что получилось»: рядом может идти другая часть */
+if (SMOKE) { if (PART) for (const r of chosen) fs.rmSync(path.join(NOW, r.file), { force: true }); else fs.rmSync(NOW, { recursive: true, force: true }); if (REWRITE) fs.mkdirSync(SNAP, { recursive: true }); }
 
-/* своя сборка в своей папке: правка исходников или открытое рядом приложение не меняют то, что проверяется */
-const out = path.join(app, '.screens');
+/* своя сборка в своей папке: правка исходников или открытое рядом приложение не меняют то, что проверяется; у каждой части — своя */
+const out = path.join(app, '.screens' + (PART ? '-' + PART.k : ''));
 await build({ dev: true, dir: out });
 const { server, url } = await serve(out, 0);
 /* у страниц разные адреса, чтобы у каждой была своя память браузера: черновик одной не должен попадать в другую */
@@ -467,7 +509,7 @@ try {
     if (lines.length) console.log(lines.join('\n'));
   }
   /* снимки сценариев, которых больше нет: при полном прогоне — провал, при полной перезаписи они удаляются */
-  if (SMOKE && !words.length && fs.existsSync(SNAP)) {
+  if (SMOKE && !words.length && (!PART || PART.k === 1) && fs.existsSync(SNAP)) {
     const live = new Set(runs.map(r => r.file));
     for (const f of fs.readdirSync(SNAP).filter(f => f.endsWith('.txt') && !live.has(f)).sort()) {
       if (REWRITE) { fs.rmSync(path.join(SNAP, f)); written++; console.log('  убран снимок ' + f + ': такого сценария больше нет'); }
@@ -481,5 +523,6 @@ server.close();
 console.log('\nНамеренные отличия, которые в сравнение не входят:');
 for (const k of KNOWN) console.log('  · ' + k.what);
 if (idle) console.log('\nШагов, после которых в приложении ничего не изменилось: ' + idle + ' — они ничего не проверяют, сценарий нужно поправить');
+if (PART) console.log('\nЧасть ' + PART.k + ' из ' + PART.n + ': прогонов ' + chosen.length + ' из ' + named.length);
 console.log(failed ? '\nНе совпало сценариев: ' + failed : idle ? '' : (REWRITE ? '\nСнимки с днями «День 1…N» переписаны: изменилось ' + written + ' из ' + chosen.length + '; шагов ' : SMOKE ? '\nВсе сценарии прошли в приложении с днями «День 1…N» и совпали со снимками: шагов ' : '\nВсе сценарии совпали с эталоном: шагов ') + steps + (skipped ? ', пропущено ' + skipped : '') + ', ' + Math.round((Date.now() - started) / 1000) + ' с');
 process.exit(failed || idle ? 1 : 0);
