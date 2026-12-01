@@ -130,10 +130,10 @@ const draftSets = wizOr('parseFloat(' + draftLine + ')', 'sets');
 const dayEx = 'Math.max(...[...' + DRAFT + '.querySelectorAll(".pday")].map(d => d.querySelectorAll(".prow").length))';
 /* новая программа: «сейчас N» в её заголовке — недельная нагрузка того, что действует сейчас */
 const nowLoad = wizOr('((' + draftLine + '.match(/сейчас ([\\d.,]+)/) || [])[1] || "")', 'now');
-/* новая программа совпадает с принятой: «Принять программу» выключена, а в мастере вместо неё — «Дальше» */
+/* новая программа совпадает с принятой: «Принять программу» выключена, а на последнем шаге мастера вместо неё — «Открыть тренировку» (принимать нечего) */
 /* названия дней на вкладке (действующая программа, where = 'tab') или в мастере (новая, 'prog') */
 const dayNames = where => '[...(' + AT(where) + 'document).querySelectorAll("#view .pday-h b")].map(b => b.textContent).join()';
-const sameProg = '(' + AT('prog') + '(e => e ? e.disabled : !document.getElementById("onb-accept") && !!document.getElementById("onb-next"))(document.getElementById("prog-accept")))';
+const sameProg = '(' + AT('done') + '(e => e ? e.disabled : !document.getElementById("onb-accept") && !!document.getElementById("onb-go"))(document.getElementById("prog-accept")))';
 const accepted = expect('document.getElementById("toast").textContent.startsWith("Программа принята")', 'сообщение «Программа принята»');
 const cfgMain = '(JSON.parse(' + stored + ').find(x => x[0] === "config/main") || [0, {}])[1]';
 const journal = n => expect('document.querySelectorAll(".wo").length === ' + n, 'записей в журнале: ' + n);
@@ -791,6 +791,10 @@ export const SCENARIOS = [
     ['дальше: программа и дни подряд', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
       + expect('[...document.querySelectorAll("#pp button")].map(b => b.textContent).join() === "1–2,2–3,3–1" && !document.querySelector("#pp button[aria-pressed=true]")', 'дни подряд — пары соседних дней по кругу, ничего не отмечено')
       + expect('!document.querySelector("#onb > .note")', 'над днями текста нет: только «Дни подряд» и карточки дней')],
+    /* (просьба владельца, 1 декабря 2026) у упражнения программы — «Как делать», тот же экран, что в идущей тренировке */
+    ['как делать: первое упражнение дня 1', expect('[...document.querySelectorAll("#onb-days > .pslot:nth-child(1) .prow")].every(p => p.querySelector(".pn + .sub + .howto-row .howto-btn"))', 'у каждого упражнения дня 1 — «Как делать» под схемой подходов')
+      + click('#howto-mon-0') + settle + expect('document.getElementById("howto-h").textContent === document.querySelector("#onb-days > .pslot:nth-child(1) .prow .pn").firstChild.textContent && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'экран «Как делать» с названием упражнения и тремя строками о технике')],
+    ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet") && ' + onbAt(4, 7), 'экрана нет, мастер на шаге 4')],
     /* (просьба владельца, 28 ноября 2026, пункт 7) в «Массе» базовые на двойной прогрессии — в заменах: у приседаний есть жим ногами */
     ['замены приседаний: жим ногами', 'const b = [...document.querySelectorAll("#view .prow")].find(p => p.querySelector(".pn").textContent.startsWith("Приседания со штангой"));' + '__t.click("#" + b.querySelector("[id^=sw-]").id, 0);' + settle
       + expect('[...document.querySelectorAll("#view .swaprow .ex-card .nm")].some(n => n.textContent.startsWith("Жим ногами"))', 'в списке замен приседаний — жим ногами')],
@@ -829,26 +833,33 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#view .swaprow .ex-card .nm")].map(n => n.textContent).includes("Жим штанги под угломПлечо") && [...document.querySelectorAll("#view .swaprow .ex-card .nm")].some(n => !n.querySelector(".tag.crit"))', 'в списке замен — жим штанги под углом с пилюлей «Плечо», остальные без неё')],
     ['заменить упражнение', click('#view .swaprow .ex-card') + settle + expect('document.getElementById("toast").textContent.includes("→")', 'сообщение о замене')
       + expect('!document.querySelector("#view .swaprow") && [...document.querySelectorAll("#view .prow.changed .sub")].some(e => e.textContent.includes("вместо «"))', 'список закрыт, у замены — «вместо «…»»')],
-    ['принять программу', click('#onb-accept') + settle + accepted + expect(onbAt(5, 7), 'шаг 5 из 7: веса') + expect(cfgMain + '.program.focus === "bench"', 'программа вокруг жима лежа в хранилище')
+    /* (просьба и выбор владельца, 1 декабря 2026) программа принимается только на шаге «Программа готова», за ним — памятка */
+    ['дальше: веса, программа ещё не принята', click('#onb-next') + settle + expect(onbAt(5, 7), 'шаг 5 из 7: веса') + expect('!("program" in ' + cfgMain + ') && !document.getElementById("onb-accept")', 'программы в хранилище пока нет, «Принять» — на шаге «Программа готова»')
       + expect('!!document.getElementById("bw-reps-pullup") && !document.getElementById("kw-work-pullup")', 'у подтягиваний — «сколько раз подряд», а не рабочий вес')],
     ['дальше без шага веса', click('#onb-next') + settle + expect('document.getElementById("toast").textContent.startsWith("Укажи шаг веса: ")', 'сообщение «Укажи шаг веса»') + expect(onbAt(5, 7), 'остались на шаге 5')],
     ['шаг штанги — свой', type('#onb-step-barbell', '2,5') + settle + expect('document.getElementById("onb-step-barbell").value === "2.5" && !document.getElementById("onb-step-usual-barbell")', 'шаг штанги 2.5, подсказки «обычно» больше нет')],
     ['шаг остальных — обычный', clickAll('[id^="onb-step-usual-"]') + settle + expect('!document.querySelector("[id^=onb-step-usual-]") && [...document.querySelectorAll("#onb-gear input")].every(e => e.value)', 'у всех снарядов программы шаг введён')],
     ['вес тела 80', type('#onb-bw-kg', 80) + settle + expect('document.getElementById("onb-bw-kg").value === "80" && document.getElementById("bw-out-pullup").textContent === "сколько раз подряд получается сейчас"', 'вес тела записан, у подтягиваний — подсказка')],
-    ['подтягиваний 4: вместо них тяга', type('#bw-reps-pullup', 4) + settle + 'const c = ' + cfgMain + ', all = Object.values(c.program.slots).flat().map(e => e.ex);'
-      + expect('!all.includes("pullup") && all.includes("lat_pulldown")', 'в программе вместо подтягиваний вертикальная тяга')
-      + expect('document.getElementById("bw-out-pullup").textContent === "меньше 6 — пока вместо них «Вертикальная тяга в тренажере»"', 'строка «меньше 6 — пока вместо них …»')],
+    ['подтягиваний 4: вместо них тяга', type('#bw-reps-pullup', 4) + settle + expect('document.getElementById("bw-out-pullup").textContent === "меньше 6 — пока вместо них «Вертикальная тяга в тренажере»"', 'строка «меньше 6 — пока вместо них …»')
+      + expect('!("program" in ' + cfgMain + ')', 'программа не принята: замена ляжет в неё при «Принять»')],
+    ['готово: вместо подтягиваний тяга', click('#onb-next') + settle + expect(onbAt(6, 7), 'шаг 6 из 7') + 'const r = ' + draftRows + ';'
+      + expect('!r.flat().some(n => n.startsWith("Подтягивания")) && r[0].some(n => n.startsWith("Вертикальная тяга"))', 'в днях программы вместо подтягиваний вертикальная тяга')
+      + expect('[...document.querySelectorAll("#onb .why b")].map(b => b.textContent).join() === "Вместо «Подтягивания» пока «Вертикальная тяга в тренажере»"', 'пояснение о замене')],
+    ['назад: веса', click('#onb-back') + settle + expect(onbAt(5, 7), 'шаг 5 из 7')],
     /* с 28 ноября 2026 (разные упражнения по дням, rules.ts, VARY_PEN) вертикальная тяга стоит во втором дне сама, а подтягивания — в первом */
-    ['подтягиваний 8: они вернулись', type('#bw-reps-pullup', 8) + settle + 'const c = ' + cfgMain + ', all = Object.values(c.program.slots).flat().map(e => e.ex), mon = c.program.slots.mon.map(e => e.ex);'
-      + expect('all.includes("pullup") && mon.includes("pullup") && !mon.includes("lat_pulldown")', 'подтягивания снова в программе, в первом дне вместо вертикальной тяги')
+    ['подтягиваний 8: они вернулись', type('#bw-reps-pullup', 8) + settle + 'const c = ' + cfgMain + ';'
       + expect('c.ex.pullup.work === 80 && c.ex.pullup.workR === 8 && document.getElementById("bw-out-pullup").textContent.startsWith("старт: 80 кг")', 'старт подтягиваний — вес тела на 8 повторов')],
     ['жим лежа 100 на раз', type('#kw-max-bench', 100) + settle + expect('document.getElementById("kw-out-bench").textContent.includes("% от максимума 100")', 'старт жима — от максимума 100')
       + expect('[...document.querySelectorAll("#known .kw-out")].some(e => e.textContent.includes("— оценка по «Жим лежа»"))', 'у похожего упражнения с гантелями — оценка по жиму лежа')
       + expect('[...document.querySelectorAll("#known .kw-out")].filter(e => /в тренажере|на блоке|блока/.test(e.parentNode.querySelector(".kw-n").textContent)).every(e => e.textContent === "вес подберёшь на первой тренировке")', 'тренажёры и блоки не оцениваются')],
     ['дальше: программа готова', click('#onb-next') + settle + expect(onbAt(6, 7), 'шаг 6 из 7') + expect('document.getElementById("view").textContent.includes("старт ≈ ")', 'в программе есть старт по оценке')
+      + 'const r = ' + draftRows + ';' + expect('r[0].some(n => n.startsWith("Подтягивания")) && !r[0].some(n => n.startsWith("Вертикальная тяга")) && !document.querySelector("#onb .why")', 'подтягивания снова в дне 1, пояснения о замене нет')
       + expect('document.querySelectorAll("#onb-days > .pslot .pday").length === 2 && ' + DOT + '(0) && ' + OPEN + '(0)', 'дни — та же карусель, открыт день 1')
-      + expect('!!document.querySelector("#onb-body-map svg") && document.querySelector("#onb-body-map .eyebrow").textContent.startsWith("Нагрузка мышц за неделю: ")', 'фигура с нагрузкой мышц за неделю')],
-    ['дальше: памятка', click('#onb-next') + settle + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')],
+      + expect('!!document.querySelector("#onb-body-map svg") && document.querySelector("#onb-body-map .eyebrow").textContent.startsWith("Нагрузка мышц за неделю: ")', 'фигура с нагрузкой мышц за неделю')
+      + expect('document.getElementById("onb-accept").textContent === "Принять программу" && !document.getElementById("onb-next") && !("program" in ' + cfgMain + ')', 'на этом шаге — «Принять программу», программы в хранилище ещё нет')],
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+      + expect('!document.getElementById("onb-back") && document.getElementById("onb-end").textContent === "В дневник" && !document.getElementById("onb-skip")', 'программа принята: «Назад» и «Пропустить» нет, сверху — «В дневник»')
+      + 'const c = ' + cfgMain + ', mon = c.program.slots.mon.map(e => e.ex);' + expect('c.program.focus === "bench" && mon.includes("pullup") && !mon.includes("lat_pulldown")', 'программа вокруг жима лежа в хранилище, подтягивания в дне 1')],
     ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout" && !(' + tabsOff + ')', 'вкладка «Тренировка», вкладки на месте')
       + expect('document.getElementById("view").textContent.includes("Начать тренировку")', 'план первой тренировки')],
     ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка")', 'обычный обзор: карточка «Первая тренировка»')],
@@ -923,20 +934,23 @@ export const SCENARIOS = [
   { name: 'онбординг: своя программа', data: 'empty', app: true, steps: [
     ['своя программа: что беречь', go('overview') + settle + click('#onb-own') + settle + expect(onbAt(2, 6) + ' && !!document.getElementById("care")', 'шаг 2 из 6: что беречь')],
     ['болит плечо, стоп — приседания', click('#care-shoulder') + settle + pick('#stop-add', 'squat') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\' && ' + cfgMain + '.ex.squat.stop === true', 'плечо и стоп-упражнение сохранены')],
-    ['дальше: своя программа', click('#onb-next') + settle + expect(onbAt(3, 6), 'шаг 3 из 6: своя программа') + expect('!!document.getElementById("pa-mon") && document.getElementById("onb-accept").disabled', 'список упражнений в днях, «Принять» выключена')
+    ['дальше: своя программа', click('#onb-next') + settle + expect(onbAt(3, 6), 'шаг 3 из 6: своя программа') + expect('!!document.getElementById("pa-mon") && document.getElementById("onb-next").disabled && !document.getElementById("onb-accept")', 'список упражнений в днях, «Дальше» выключена: дни пусты')
       + expect('![...document.querySelectorAll("#pa-mon option")].some(o => o.value === "squat")', 'приседаний в списке дня нет: стоп-упражнение')],
-    ['в день 1', pick('#pa-mon', 'db_bench') + click('#pb-mon') + settle + expect('!document.getElementById("onb-accept").disabled', '«Принять» включена')],
+    ['в день 1', pick('#pa-mon', 'db_bench') + click('#pb-mon') + settle + expect('!document.getElementById("onb-next").disabled', '«Дальше» включена')],
     ['в день 2', pick('#pa-wed', 'bench') + click('#pb-wed') + settle + expect('[...document.querySelectorAll(".pday .prow .tag.crit")].map(t => t.closest(".pn").firstChild.textContent + ":" + t.textContent).join() === "Жим лежа:Плечо"', 'у жима лежа — пилюля «Плечо», у жима гантелей — нет')],
     ['назад: что беречь, дни на месте', click('#onb-back') + settle + expect(onbAt(2, 6), 'шаг 2 из 6') + click('#care-knee') + settle + click('#onb-next') + settle
       + expect(onbAt(3, 6) + ' && document.querySelectorAll(".pday .prow").length === 2', 'отметка колена не стёрла дни своей программы')],
-    ['принять', click('#onb-accept') + settle + accepted + expect(onbAt(4, 6), 'шаг 4 из 6: веса')],
-    ['назад: программа принята, «Дальше»', click('#onb-back') + settle + expect(onbAt(3, 6) + ' && !!document.getElementById("onb-next")', 'шаг 3 из 6, кнопка «Дальше»')],
+    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(4, 6), 'шаг 4 из 6: веса') + expect('!("program" in ' + cfgMain + ')', 'программы в хранилище пока нет: её примет шаг «Программа готова»')],
+    ['назад: дни на месте', click('#onb-back') + settle + expect(onbAt(3, 6) + ' && document.querySelectorAll(".pday .prow").length === 2 && !!document.getElementById("onb-next")', 'шаг 3 из 6, дни своей программы на месте, кнопка «Дальше»')],
     ['снова веса', click('#onb-next') + settle + expect(onbAt(4, 6), 'шаг 4 из 6')],
     ['шаг веса', clickAll('[id^="onb-step-usual-"]') + settle],
     ['жим лежа: рабочий вес', type('#kw-work-bench', 80) + type('#kw-workR-bench', 8) + settle + outIs('db_bench', 'старт: ≈ 32 кг на 6–10 повторов — оценка по «Жим лежа»')],
-    ['готово', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6')],
-    ['памятка', click('#onb-next') + settle + expect(onbAt(6, 6), 'шаг 6 из 6') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')],
-    ['в дневник', click('#onb-end') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка") && !(' + tabsOff + ')', 'обычный обзор с вкладками')
+    ['готово', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6')
+      + expect('!!document.getElementById("onb-accept") && document.getElementById("onb-skip").textContent === "Пропустить" && !("program" in ' + cfgMain + ')', 'на шаге «Программа готова» — «Принять программу»; до неё мастер можно пропустить')],
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(6, 6), 'шаг 6 из 6') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+      + expect(cfgMain + '.program.slots.mon[0].ex === "db_bench"', 'программа в хранилище')],
+    ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')],
+    ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка") && !(' + tabsOff + ')', 'обычный обзор с вкладками')
       + expect('[...document.querySelectorAll("#view .tag")].some(e => e.textContent === "оценка")', 'в плане первой тренировки пометка «оценка»')]
   ] },
 
@@ -955,12 +969,14 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll(".pday .prow .tag.crit")].map(t => t.textContent).join() === "Колено"', 'у приседаний — пилюля «Колено»')],
     ['назад: разбор на месте', click('#onb-back') + settle + expect(onbAt(3, 7), 'шаг 3 из 7: что беречь') + click('#onb-back') + settle + expect(onbAt(2, 7) + ' && document.getElementById("onb-pick-0-2").value === "+new"', 'шаг 2, выбор сохранился')
       + click('#onb-next') + settle + click('#onb-next') + settle + expect(onbAt(4, 7), 'снова шаг 4')],
-    ['принять', click('#onb-accept') + settle + accepted + expect(onbAt(5, 7), 'шаг 5 из 7: веса')
-      + 'const c = ' + cfgMain + ', nx = Object.values(c.ex).find(e => e.n === "Отжимания на брусьях");' + expect('c.days === 2 && c.ex.bench.work === 80 && c.ex.bench.workR === 6 && c.ex.squat.work === 100 && nx && nx.gear === "dumbbell"', 'в настройке: два дня, вес из текста у жима и приседаний, отжимания на брусьях — с гантелью')
+    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(5, 7), 'шаг 5 из 7: веса')
+      + 'const c = ' + cfgMain + ', nx = Object.values(c.ex).find(e => e.n === "Отжимания на брусьях");' + expect('!nx && !("program" in c) && document.getElementById("onb").textContent.includes("Отжимания на брусьях")', 'новое упражнение — в шаге «Веса», а в справочник оно придёт с программой при «Принять»')
+      + expect('c.days === 2 && c.ex.bench.work === 80 && c.ex.bench.workR === 6 && c.ex.squat.work === 100', 'в настройке: два дня, вес из текста у жима и приседаний, отжимания на брусьях — с гантелью')
       + expect('document.getElementById("kw-work-bench").value === "80"', 'вес жима из текста — в поле рабочего веса')],
     ['шаг веса и дальше', clickAll('[id^="onb-step-usual-"]') + settle + click('#onb-next') + settle + expect(onbAt(6, 7), 'шаг 6 из 7')],
-    ['памятка', click('#onb-next') + settle + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')],
-    ['первая тренировка', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')]
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+      + 'const c = ' + cfgMain + ', nx = Object.entries(c.ex).find(e => e[1].n === "Отжимания на брусьях");' + expect('nx && nx[1].gear === "dumbbell" && c.program.slots.mon.some(e => e.ex === nx[0])', 'новое упражнение со своим снарядом — в справочнике и в дне 1 программы')],
+    ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')]
   ] },
 
   { name: 'программа: цели нет в справочнике', data: 'empty', app: true, steps: [
@@ -1048,7 +1064,7 @@ export const SCENARIOS = [
       + expect('t.includes("Один день в неделю") && t.includes("в каждой тренировке уже по девять упражнений")', 'второй день достался не всем мышцам — и названа настоящая причина')],
     ['два дня и полтора часа на тренировку', pick('#pt', 90) + settle + expect(noPicks + ' && ' + capOf + ' === 100 && ' + dayMins + '.length === 2 && Math.max(...' + dayMins + ') <= 90', 'лимит по времени, обе тренировки не длиннее полутора часов')],
     ['время снова не ограничено', pick('#pt', 0) + settle + expect(capOf + ' === 100', 'лимит — лимит профиля')],
-    ['своя программа при дне вне недели: принять можно', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && !!document.getElementById("onb-accept") && !document.getElementById("onb-accept").disabled', '«Принять программу» доступна: неделя из двух дней — уже другая программа')
+    ['своя программа при дне вне недели: принять можно', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && (__t.at("done"), !!document.getElementById("onb-accept"))', '«Принять программу» на последнем шаге: неделя из двух дней — уже другая программа')
       + expect(draftRows + '.every(d => !d.some(t => t.startsWith("Подтягивания")))', 'в своей программе дневник неделю не пересобирает: подтягиваний в днях нет, пока их не добавишь')
       + expect('!!(__t.at("tab"), document).getElementById("pd-away")', 'на вкладке подсказка о третьем дне на месте')],
     /* в «Гибриде» остальные базовые по умолчанию — как подсобка (вывод 5 аудита): по проценту идёт только жим, и подтягивания переезжают, как в «Массе» */

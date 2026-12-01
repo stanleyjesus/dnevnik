@@ -4,31 +4,39 @@
         текст дневник делит на дни и упражнения (core/paste.ts), названия сверяет со справочником, незнакомые атлет выбирает сам;
      2. Цель — масса, сила или гибрид с тем же уточняющим списком, что на «Программе», дни в неделю, какие из них идут подряд, время на тренировку (отдых между подходами дневник ставит упражнению сам);
      2а. Что беречь — больные места и стоп-упражнения (care.ts; решение владельца, 25 ноября 2026), только когда программу собирает дневник;
-     3. Программа — дни собранного черновика (тот же черновик и те же правки, что на «Программе», draft.ts); «Принять» принимает её;
+     3. Программа — дни собранного черновика (тот же черновик и те же правки, что на «Программе», draft.ts); у упражнения, которое знает
+        встроенный справочник, — «Как делать», тот же экран, что в идущей тренировке (howto.ts; просьба владельца, 1 декабря 2026);
      4. Веса — шаг веса снарядов этой программы (атлет вводит его сам) и известные веса её упражнений; пустые дневник оценивает
         по похожим упражнениям со штангой и гантелями (core/rules.ts, kinMax), остальные подбираются на первой тренировке;
         вес тела и сколько раз подряд атлет подтягивается (решение владельца, 25 ноября 2026, пункт 3 разбора): старт подтягиваний — вес тела
         на столько повторов, а меньше нижней границы диапазона — вместо них встаёт первая замена на те же мышцы (вертикальная тяга) с пояснением;
-     5. Готово — программа с весами старта и переход к первой тренировке.
+     5. Готово — программа с весами старта;
+     6. Памятка — только в первом входе.
+   Программа принимается только на шаге «Готово» — кнопкой «Принять программу» (просьба и выбор владельца, 1 декабря 2026); в первом входе за ней —
+   памятка и первая тренировка. До неё черновик шага «Программа» живёт в S.ui.prog и после этого шага не пересобирается: шаги «Веса» и «Готово» считают
+   старт, диапазоны и роли упражнений по копии настройки с этим черновиком (look; putProgram в draft.ts — то, что запишет «Принять»), а замена
+   упражнения с весом тела ложится в программу при «Принять» (held). Шаг веса снарядов, известные веса и вес тела сохраняются сразу: это знание
+   о зале и об атлете, а не о программе; у упражнения, которое придёт в справочник вместе с программой, известный вес ждёт «Принять» в его описании.
    Расчёт тот же, что на вкладках: мастер только ведёт по шагам. Он идёт только с днями «День N» — с таблицей дней эталона
    (общие сценарии сверки с артефактом) пустой «Обзор» прежний. «Пропустить» возвращает прежний пустой «Обзор» до перезагрузки.
    Новая программа (просьба владельца, 28 ноября 2026): с днями «День N» блока сборки на «Программе» нет — кнопка «Собрать новую программу»
    открывает этот же мастер (kind 'new') прямо на вкладке «Программа», без вкладок. Шаги те же, без переноса записей из файла и без памятки
-   (она и так встречает каждую тренировку); «Отмена» до «Принять» оставляет действующую программу, после — «К программе». Ушёл на другую
-   вкладку до «Принять» — мастер ждёт на том же шаге, после — закончен. Сборка, замены и «Принять» — те же, что были в блоке: черновик общий (draft.ts).
+   (она и так встречает каждую тренировку); «Отмена» на любом шаге оставляет действующую программу, «Принять программу» на последнем шаге, «Готово»,
+   принимает новую и открывает «Программу». Ушёл на другую вкладку — мастер ждёт на том же шаге. Сборка, замены и «Принять» — те же,
+   что были в блоке: черновик общий (draft.ts).
    Таблицы мышц с «−» и «+» в мастере нет (выбор владельца, 28 ноября 2026): подходы мышцам ставит дневник */
 import { $, C, h, toInt, toNum } from './dom.ts';
 import { PT, S } from './state.ts';
 import { dbErr, toast } from './toast.ts';
 import { saveCfg } from './storage.ts';
 import { D, go, render } from './render.ts';
-import { acceptProgram, dayLoad, loadText, progDay } from './program.ts';
+import { acceptProgram, dayLoad, loadText, progDay, progSig } from './program.ts';
 import { builtDay } from './builtday.ts';
 import { bodyMap } from './bodymap.ts';   // фигура с нагрузкой мышц на последнем шаге (просьба владельца, 25 ноября 2026)   // у программы, которую собрал дневник, только «Заменить» (решение владельца, 25 ноября 2026)
 import { careBox, muscleRows, pairsRow } from './care.ts';
 import { memoCards } from './memo.ts';
 import { carousel } from './carousel.ts';   // дни программы каруселью   // что беречь и дни подряд (решение владельца, 25 ноября 2026)
-import { progDraft, progFocus, progLifts } from './draft.ts';
+import { progDraft, progFocus, progLifts, putProgram } from './draft.ts';
 import { goalOf, goalPicker, modeBudget, othersOf } from './goal.ts';
 import { rulesBox } from './program.ts';
 import { TIMES, timeOf } from './fit.ts';
@@ -38,8 +46,8 @@ import { DAY_COUNTS, useDays } from '../core/days.ts';
 import { appRules, BASE_SETS, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
 import type { PasteDay } from '../core/paste.ts';
-import type { ExDef, ProgSlots, Swap } from '../core/types.ts';
-import type { El, Kid, View } from './types.ts';
+import type { Cfg, ExDef } from '../core/types.ts';
+import type { Built, El, Kid, RawCfg, View } from './types.ts';
 
 declare const __DEV__: boolean;
 
@@ -48,10 +56,10 @@ type Step = 'start' | 'goal' | 'care' | 'paste' | 'prog' | 'weights' | 'done' | 
     gear — снаряд нового упражнения, fill — разбор ещё не разложен в черновик */
 interface Paste { text: string; days: PasteDay[] | null; pick: Record<string, string>; gear: Record<string, string>; fill: boolean }
 /** Мастер открытого профиля: gen — поколение профиля (storage.ts, openProfile), path — собрать, своя или текстом, focus — режим сборки,
-    steps — снаряды, шаг которых атлет ввёл в мастере, took — программа принята в мастере;
-    reps — сколько раз подряд атлет делает упражнение с весом тела, away — такие упражнения, которые пока заменены: id → чем и дни программы до замены,
+    steps — снаряды, шаг которых атлет ввёл в мастере, took — программа принята в мастере (на шаге «Программа готова»);
+    reps — сколько раз подряд атлет делает упражнение с весом тела, away — такие упражнения, которые пока заменены: id → чем (замена ложится в программу при «Принять»),
     day — какой день программы открыт в карусели шага «Программа» (с 0) */
-interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; steps: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string; slots: ProgSlots }>; day: number }
+interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; steps: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number }
 const NEW = '+new';
 let O: Onb | null = null;
 /* сколько дней было до того, как в мастере новой программы выбрали другое число: помнится до «Принять», и после «Отмены» тоже — число дней сохранено сразу */
@@ -87,7 +95,7 @@ export function onbNew() {
   O = blank('new', progFocus(cfg.program, progLifts(cfg), C.SLOTS.every(sl => !cur[sl.id].length)));
   render();
 }
-/* ушли с «Программы» после «Принять» — мастер новой программы закончен; до «Принять» он ждёт: вернувшись, атлет продолжает с того же шага */
+/* ушли с «Программы» после «Принять» — мастер новой программы закончен; до «Принять» (а оно — на шаге «Программа готова») он ждёт: вернувшись, атлет продолжает с того же шага */
 addEventListener('hashchange', () => { if (O && O.kind === 'new' && O.took && location.hash !== '#program') { O.done = true; S.ui.prog = null; } });
 /* (только при разработке) сценарии сверки экранов читают у черновика мастера то, чего на шаге «Программа» нет (выбор владельца, 28 ноября 2026):
    название, лимит недели, подходы в неделю у черновика и сейчас, правки и заметки сборки — у эталона и с таблицей дней эталона это видно в блоке «Новая программа» */
@@ -103,8 +111,8 @@ if (__DEV__) (window as unknown as { __dnevnikProg: unknown }).__dnevnikProg = (
 
 /** Что возьмёт дневник для первой тренировки упражнения без журнала: строка под полями известных весов (здесь и в «Настройке»).
     Читает свежую настройку, поэтому строка следует за вводом без перерисовки страницы */
-export function startLine(id: string) {
-  const c = S.cfg, s = C.startOf(D.W, c, id);
+export function startLine(id: string, c: Cfg = S.cfg) {   // мастер до «Принять» передаёт настройку с черновиком программы (look)
+  const s = C.startOf(D.W, c, id);
   if (!s) return 'вес подберёшь на первой тренировке';
   const by = s.src === 'est' && s.of ? 'оценка по «' + C.exName(c, s.of) + '»' : '', w = (by ? '≈ ' : '') + C.fmt(s.w) + ' кг';
   if (s.pct) return 'старт: ' + w + ' — ' + s.pct + '% от максимума ' + C.fmt(s.tm, 1) + ', ' + C.waveOf(c, id).sets(s.reps!) + ' × ' + s.reps + (by ? ' — ' + by : '');
@@ -123,10 +131,11 @@ let shown = '';   // шаг, который на экране: появлени�
 function frame(title: string, text: string | null, body: Kid[], back: (() => void) | null, next: Kid) {
   const o = O!, all = seq(o), n = all.indexOf(o.step) + 1, enter = shown !== o.step;
   shown = o.step;
-  const before = o.step === 'start' || o.step === 'goal' || o.step === 'care' || o.step === 'paste' || o.step === 'prog';
-  const end = o.kind === 'new' ? before && !o.took ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-cancel', onclick: cancel }, 'Отмена') : h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-end', onclick: () => finish('program') }, 'К программе')
-    : before ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-skip', onclick: skip }, 'Пропустить')
-    : o.step === 'done' || o.step === 'memo' ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-end', onclick: () => finish('overview') }, 'В дневник') : null;
+  /* программа принимается только на шаге «Программа готова» (просьба владельца, 1 декабря 2026): до него на любом шаге — «Отмена» или «Пропустить»,
+     в первом входе после него — памятка с «В дневник» */
+  const end = o.kind === 'new' ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-cancel', onclick: cancel }, 'Отмена')
+    : o.took ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-end', onclick: () => finish('overview') }, 'В дневник')
+    : h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-skip', onclick: skip }, 'Пропустить');
   /* полоса шагов и «Готово на N%» сверху, «Назад» и «Дальше» — внизу за чертой (новый дизайн, 26 ноября 2026) */
   return h('section', { class: 'card', id: 'onb', 'data-step': o.step, 'data-path': o.path, 'data-enter': enter ? '' : null, style: 'max-width:760px;margin:0 auto;width:100%' },
     h('div', { class: 'onb-steps', 'aria-hidden': 'true' }, all.map((_, i) => h('i', { class: i < n - 1 ? 'on' : i === n - 1 ? 'on now' : null }))),
@@ -278,60 +287,85 @@ function dayCarousel(days: HTMLElement[]): Kid[] {
 }
 
 function vProg(): View {
-  const cfg = D.cfg, d = draft(), pr = d.pr, P = cfg.program, own = O!.path !== 'build', now = O!.kind === 'new';
-  const accept = async () => {
-    O!.step = 'weights'; O!.took = true;                                // до перерисовки внутри acceptProgram: мастер не должен закончиться, увидев программу
-    await acceptProgram(pr, d.manual ? pr.name : null);
-    if (!S.cfg.program) { O!.step = 'prog'; O!.took = false; } else was = null;
-    render();
-  };
-  const next = d.changed ? h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', onclick: accept }, 'Принять программу')
-    : P ? h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('weights') }, 'Дальше')
-    : h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', disabled: true }, 'Принять программу');
+  const d = draft(), pr = d.pr, P = D.cfg.program, own = O!.path !== 'build', now = O!.kind === 'new';
+  /* программа принимается на шаге «Программа готова» (просьба владельца, 1 декабря 2026); дальше — пока есть что принять: дни не пусты, или действует прежняя */
+  const next = h('button', { type: 'button', class: 'btn primary', id: 'onb-next', disabled: !d.changed && !P, onclick: () => to('weights') }, 'Дальше');
   const pairs = own ? null : pairsRow(!d.lift && !d.solo && !d.triad && !d.strong);   // (в эталоне нет) при сплите четырёх дней «Массы» строки нет (care.ts)
   return [frame(own ? 'Твоя программа' : 'Программа', null, [   // на шаге только дни программы (просьба владельца, 25 ноября 2026)
     own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow())
       : C.SLOTS.length > 2 && pairs ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairs) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
     now && !own ? fitNote(d) : null,
-    dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit))),
+    /* у упражнения — «Как делать» (просьба владельца, 1 декабря 2026): понять, что за упражнение, пока выбираешь замену */
+    dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null, true) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit, true))),
     /* новая программа (просьба владельца, 28 ноября 2026): из блока под днями черновика — только нарушения лимитов; таблицы мышц с «−» и «+»,
        счётчика свободных подходов и заметок сборки нет (выбор владельца тем же днём). В первом входе шаг прежний: только дни (просьба владельца, 25 ноября 2026) */
     now ? rulesBox(C.ruleBreaks(pr.cfg, pr.after)) : null],
     () => to('care'), next)];
 }
 
-/* программа, как она принята: упражнения, которым нужен вес, по порядку дней — без лёгких и средних дней (их вес — доля максимума тяжёлого) */
-function progIds() {
-  const cfg = D.cfg, cur = C.currentSlots(D.W, cfg);
+/* Программа, которую примет «Принять программу» на шаге «Программа готова» (просьба владельца, 1 декабря 2026): черновик шага «Программа» —
+   после него черновик не пересобирается, правки и замены атлета на месте, — и замены упражнений с весом тела с шага «Веса»:
+   упражнение меняется в днях на первую замену с теми же подходами, а где замена уже стоит, подходы прибавляются к ней */
+function held(): Built {
+  const pr = (S.ui.prog && S.ui.prog.draft) || draft().pr, away = Object.entries(O!.away);
+  if (!away.length) return pr;
+  const slots = C.clone(pr.slots);
+  for (const [id, a] of away) for (const sl of Object.keys(slots)) {
+    const L = slots[sl], i = L.findIndex(e => e.ex === id), j = L.findIndex(e => e.ex === a.to);
+    if (i < 0) continue;
+    const n = +L[i].n! || BASE_SETS;                                    // подтягивания в «Массе» — базовое на двойной прогрессии, без числа подходов (rules.ts, BASE_SETS)
+    if (j >= 0) { L[j] = Object.assign({}, L[j], { n: (+L[j].n! || 0) + n }); L.splice(i, 1); } else L[i] = Object.assign({}, L[i], { ex: a.to, n });
+  }
+  return Object.assign({}, pr, { slots });
+}
+/* настройка, какой её сделает «Принять программу»: по ней шаги «Веса» и «Готово» считают старт, диапазоны и роли упражнений (базовое в силовой роли) */
+function look(fin: Built): Cfg {
+  const raw = C.clone(S.cfgRaw || {}) as RawCfg;
+  if (!raw.ex) raw.ex = {};
+  putProgram(raw, Object.assign({}, fin, { create: C.clone(fin.create) }), null);   // putProgram кладёт описания новых упражнений в настройку как есть и ставит им цель: черновик не трогаем
+  return Object.assign(C.mergeCfg(raw), { start: D.cfg.start });
+}
+/* программа, как её примут: упражнения, которым нужен вес, по порядку дней — без лёгких и средних дней (их вес — доля максимума тяжёлого) */
+function progIds(cfg: Cfg) {
+  const cur = C.currentSlots(D.W, cfg);
   return [...new Set(C.SLOTS.flatMap(sl => cur[sl.id].map(e => e.ex)))].filter(id => cfg.ex[id] && cfg.ex[id].mode !== 'light');
 }
+/* известный вес и повторы упражнения: в настройку профиля сразу; у упражнения, которое придёт в справочник вместе с программой, — в его описание,
+   его запишет «Принять» */
+async function putEx(id: string, mut: (e: ExDef) => void) {
+  if (S.cfgRaw && S.cfgRaw.ex && S.cfgRaw.ex[id]) return saveCfg(r => { const e = r.ex[id]; if (e) mut(e); });
+  const pr = S.ui.prog && S.ui.prog.draft;
+  if (!pr || !pr.create[id]) return false;
+  mut(pr.create[id]);
+  return true;
+}
 function vWeights(): View {
-  const cfg = D.cfg, o = O!, ids = progIds(), done = D.W.filter(w => !w.open);
+  const o = O!, cfg = look(held()), ids = progIds(cfg), done = D.W.filter(w => !w.open);
   const gears = [...new Set(ids.map(id => C.gearOf(cfg, id)))];
   if (o.kind === 'new') for (const g of gears) o.steps[g] = true;      // новая программа: шаг веса снарядов уже знаком — он стоит в поле, его можно поправить
   const usual = (g: string) => (C.GEAR.find(x => x.id === g) || cfg.gear[g]).step;
-  const refresh = () => { for (const id of ids) { const out = $('kw-out-' + id); if (out) out.textContent = startLine(id); } };
+  const refresh = () => { const c = look(held()); for (const id of ids) { const out = $('kw-out-' + id); if (out) out.textContent = startLine(id, c); } };
   const setStep = async (g: string, val: string) => {
     const v = toNum(val);
     if (!(v! > 0)) { toast('Шаг должен быть больше нуля'); render(true); return; }
     if (!(await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); }))) return;
-    o.steps[g] = true; S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null;
+    o.steps[g] = true; S.ui.plan = null;
     render(true);
   };
   const set = async (id: string, k: 'work' | 'workR' | 'max', el: El) => {
     const txt = el.value.trim(), v = toNum(txt);
     if (txt && !(v! > 0)) { toast('Нужно число больше нуля'); el.value = ''; return; }
     const val = txt ? (k === 'workR' ? Math.max(1, Math.round(v!)) : v) : null;
-    if ((+S.cfg.ex[id][k]! || null) === val) return;
-    if (!(await saveCfg(r => { const e = r.ex[id]; if (!e) return; if (val) e[k] = val; else delete e[k]; }))) return;
-    S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null;
+    if ((+look(held()).ex[id][k]! || null) === val) return;
+    if (!(await putEx(id, e => { if (val) e[k] = val; else delete e[k]; }))) return;
+    S.ui.plan = null;
     refresh();
   };
   const inp = (id: string, k: 'work' | 'workR' | 'max', ph: string, lab: string) => h('input', { class: 'num sm', type: 'text', inputmode: k === 'workR' ? 'numeric' : 'decimal', id: 'kw-' + k + '-' + id, placeholder: ph, 'aria-label': lab + ': ' + C.exName(cfg, id), value: +cfg.ex[id][k]! > 0 ? C.fmt(+cfg.ex[id][k]!, 3) : '', onchange: e => set(id, k, e.target) });
   const row = (id: string) => {
     const nm = h('div', { class: 'kw-n' }, C.exName(cfg, id), C.isCycle(cfg, id) ? h('span', { class: 'tag', style: 'margin-left:6px' }, 'базовое') : null);
     if (C.lastSessionItem(done, id, null, null)) return h('div', { class: 'kw-row' }, nm, h('div', { class: 'kw-log sub' }, 'Есть в журнале — веса берутся из него.'));
-    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'), h('div', { class: 'kw-out sub', id: 'kw-out-' + id, text: startLine(id) }));
+    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'), h('div', { class: 'kw-out sub', id: 'kw-out-' + id, text: startLine(id, cfg) }));
   };
   /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
   const bodyIds = ids.filter(id => withBody(cfg, id) && !C.lastSessionItem(done, id, null, null)).concat(Object.keys(o.away).filter(id => cfg.ex[id] && !ids.includes(id)));
@@ -339,7 +373,7 @@ function vWeights(): View {
   /* у подсобки повторов должно хватать на нижнюю границу диапазона; базовое в силовой роли (цель «Силы» и «Гибрида») не заменяется — по повторам дневник оценит его максимум */
   const plainEx = (id: string) => { const k = C.kindOf(cfg, id); return k === 'compound' || k === 'iso'; };
   const lo = (id: string) => plainEx(id) ? C.rangeOf(D.W, cfg, id)[0] : 1;
-  const fit = (id: string, kg: number | null) => saveCfg(r => { const e = r.ex[id]; if (!e || !kg || !(o.reps[id] >= lo(id))) return; e.work = kg; e.workR = o.reps[id]; delete e.max; });
+  const fit = (id: string, kg: number | null) => putEx(id, e => { if (!kg || !(o.reps[id] >= lo(id))) return; e.work = kg; e.workR = o.reps[id]; delete e.max; });
   const setBw = async (el: El) => {
     const kg = toNum(el.value);
     if (!(kg! > 20 && kg! < 400)) { toast('Введи вес в килограммах'); el.value = bw ? C.fmt(bw, 1) : ''; return; }
@@ -347,34 +381,26 @@ function vWeights(): View {
     for (const id of bodyIds) if (!o.away[id]) await fit(id, kg);
     S.ui.plan = null; render(true);
   };
-  /* программа принята: упражнение с весом тела меняется в её днях на первую замену с теми же подходами; где замена уже стоит, подходы прибавляются к ней.
-     Вернуть — дни программы, какими они были до замены */
-  const swapOut = (id: string, to: Swap) => saveCfg(r => {
-    if (to.def && !r.ex[to.id]) r.ex[to.id] = C.clone(to.def);
-    const P = r.program; if (!P || !P.slots) return;
-    for (const sl of Object.keys(P.slots)) {
-      const L = P.slots[sl] || [], i = L.findIndex(e => e.ex === id), j = L.findIndex(e => e.ex === to.id);
-      if (i < 0) continue;
-      const n = +L[i].n! || BASE_SETS;                                  // подтягивания в «Массе» — базовое на двойной прогрессии, без числа подходов (rules.ts, BASE_SETS)
-      if (j >= 0) { L[j] = Object.assign({}, L[j], { n: (+L[j].n! || 0) + n }); L.splice(i, 1); } else L[i] = Object.assign({}, L[i], { ex: to.id, n });
-    }
-  });
-  const swapBack = (id: string) => saveCfg(r => { if (r.program && o.away[id]) r.program.slots = C.clone(o.away[id].slots); });
+  /* меньше нижней границы — упражнение с весом тела пока меняется на первую замену на те же мышцы; программа ещё не принята,
+     поэтому замена ложится в неё при «Принять» (held), а новое для справочника упражнение — в черновик, как при замене на шаге «Программа» */
   const setReps = async (id: string, el: El) => {
     const n = toInt(el.value);
     if (el.value.trim() === '' || n == null || n < 0) { if (el.value.trim()) toast('Нужно число повторов'); delete o.reps[id]; render(true); return; }
     o.reps[id] = n;
     if (n < lo(id) && !o.away[id]) {
-      const sw = C.swapsFor(cfg, id, []), to = sw.same[0] || sw.near[0], was = S.cfgRaw && S.cfgRaw.program ? C.clone(S.cfgRaw.program.slots) : null;
-      if (to && was && (await swapOut(id, to))) o.away[id] = { to: to.id, slots: was };
-    } else if (n >= lo(id) && o.away[id]) { if (await swapBack(id)) delete o.away[id]; }
+      const sw = C.swapsFor(cfg, id, []), to = sw.same[0] || sw.near[0], pr = S.ui.prog && S.ui.prog.draft;
+      if (to && pr && (pr.cfg.ex[to.id] || to.def)) {
+        if (!pr.cfg.ex[to.id]) { pr.create[to.id] = C.clone(to.def!); pr.cfg.ex[to.id] = C.placed(pr.cfg, Object.assign({ n: to.id }, to.def)); }
+        o.away[id] = { to: to.id };
+      }
+    } else if (n >= lo(id) && o.away[id]) delete o.away[id];
     if (!o.away[id]) await fit(id, bw);
-    S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null; render(true);
+    S.ui.plan = null; render(true);
   };
   const bodyRow = (id: string) => {
     const n = o.reps[id], away = o.away[id] && o.away[id].to;
-    const line = away ? 'меньше ' + lo(id) + ' — пока вместо них «' + C.exName(S.cfg, away) + '»'
-      : n == null ? 'сколько раз подряд получается сейчас' : !bw ? 'укажи вес тела — старт посчитается от него' : startLine(id);
+    const line = away ? 'меньше ' + lo(id) + ' — пока вместо них «' + C.exName(cfg, away) + '»'
+      : n == null ? 'сколько раз подряд получается сейчас' : !bw ? 'укажи вес тела — старт посчитается от него' : startLine(id, cfg);
     return h('div', { class: 'kw-row' }, h('div', { class: 'kw-n' }, C.exName(cfg, id)),
       h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'bw-reps-' + id, placeholder: 'раз', 'aria-label': 'Сколько раз подряд: ' + C.exName(cfg, id), value: n != null ? String(n) : '', onchange: e => setReps(id, e.target) }),
       h('div', { class: 'kw-out sub', id: 'bw-out-' + id, text: line }));
@@ -403,25 +429,41 @@ function vWeights(): View {
     h('div', { class: 'onb-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Веса упражнений'),
     h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Что знаешь: рабочий вес с повторами или разовый максимум.'),
     h('div', { class: 'kw', id: 'known' }, head, ids.filter(id => !bodyIds.includes(id)).map(row)))],
-    () => { S.ui.prog = null; to('prog'); }, h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: next }, 'Дальше'))];
+    () => to('prog'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: next }, 'Дальше'))];
 }
 
 /* программа готова: дни с весами старта — той же каруселью, под ними фигура с недельной нагрузкой мышц (просьба владельца, 25 ноября 2026) */
 function vDone(): View {
-  const cfg = D.cfg, cur = C.currentSlots(D.W, cfg), t = C.progTally(cfg, cur);
+  const o = O!, fin = held(), cfg = look(fin), cur = C.currentSlots(D.W, cfg), t = C.progTally(cfg, cur);
   const tip = (x: string, y: string) => h('div', { class: 'why' }, h('b', null, x), h('div', { class: 'sub' }, y));
   return [frame('Программа готова', null, [
     dayCarousel(C.SLOTS.map(sl => progDay(cfg, sl, cur[sl.id], t.load[sl.id], null, null, null))),
-    Object.keys(O!.away).filter(id => cfg.ex[id] && cfg.ex[O!.away[id].to]).map(id => tip('Вместо «' + C.exName(cfg, id) + '» пока «' + C.exName(cfg, O!.away[id].to) + '»',
-      'У тебя пока ' + O!.reps[id] + ' повторов, нужно от ' + C.rangeOf(D.W, cfg, id)[0] + '. Вернёшь кнопкой «Заменить» на «Программе».')),
+    Object.keys(o.away).filter(id => cfg.ex[id] && cfg.ex[o.away[id].to]).map(id => tip('Вместо «' + C.exName(cfg, id) + '» пока «' + C.exName(cfg, o.away[id].to) + '»',
+      'У тебя пока ' + o.reps[id] + ' повторов, нужно от ' + C.rangeOf(D.W, cfg, id)[0] + '. Вернёшь кнопкой «Заменить» на «Программе».')),
     h('div', { id: 'onb-body-map', style: 'margin-top:14px' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Нагрузка мышц за неделю: ' + loadText(total(t.load))),
       bodyMap(t.pv, { z: cfg.zones, ignore: cfg.ignore, sel: null, pick: null }))],
-    () => to('weights'), O!.kind === 'new' ? h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть тренировку') : h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('memo') }, 'Дальше'))];
+    () => to('weights'), takeBtn(fin, o.kind === 'new' ? 'program' : 'memo'))];
 }
-/* последний шаг — памятка: на чём держать внимание в подходе (просьба владельца, 26 ноября 2026); та же встречает каждую тренировку */
+/* последний шаг первого входа — памятка: на чём держать внимание в подходе (просьба владельца, 26 ноября 2026); та же встречает каждую тренировку.
+   Программа уже принята, поэтому «Назад» нет */
 function vMemo(): View {
-  return [frame('Памятка', null, [memoCards()], () => to('done'),
-    h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть первую тренировку'))];
+  return [frame('Памятка', null, [memoCards()], null, h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть первую тренировку'))];
+}
+/* «Принять программу» — только на шаге «Программа готова» (просьба владельца, 1 декабря 2026): в первом входе за ней — памятка и первая тренировка,
+   у новой программы — «Программа» с ней и «Вернуть прежнюю». Новая программа совпала с действующей — принимать нечего, остаётся открыть тренировку */
+function takeBtn(fin: Built, view: string) {
+  const pr = S.ui.prog && S.ui.prog.draft, same = !!pr && pr.same && progSig(fin.slots) === progSig(pr.cur) && !!D.cfg.program;
+  return same ? h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть тренировку')
+    : h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', onclick: () => take(view) }, 'Принять программу');
+}
+async function take(view: string) {
+  const fin = held(), o = O!, memo = view === 'memo';
+  o.took = true;                                                       // перерисовка внутри acceptProgram показывает уже памятку (первый вход) или вкладку (новая программа)
+  if (memo) { o.step = 'memo'; o.day = 0; } else o.done = true;
+  await acceptProgram(fin, null);
+  if (!S.cfg.program) { o.took = false; o.done = false; o.step = 'done'; render(); return; }
+  was = null;
+  if (!memo) finish(view);
 }
 
 /** Мастер вместо пустого «Обзора» (kind 'first') или вместо «Программы» (kind 'new', onbNew) */

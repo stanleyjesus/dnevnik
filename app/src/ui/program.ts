@@ -9,10 +9,9 @@ import { D, render } from './render.ts';
 import { zonePill } from './charts.ts';
 import { restSelect } from './overview.ts';
 import { bodyMap } from './bodymap.ts';
-import { goalPicker, mixText, modeBudget, modeKey, soloNow, soloText } from './goal.ts';
-import { needGear } from './starter.ts';
-import { TIMES, timeOf } from './fit.ts';
-import { progDraft, progLifts } from './draft.ts';
+import { goalPicker, mixText, modeBudget, soloNow, soloText } from './goal.ts';
+import { TIMES } from './fit.ts';
+import { progDraft, progLifts, putProgram } from './draft.ts';
 import { builtDay, carePills } from './builtday.ts';
 import { pairsRow } from './care.ts';
 import { weekDays } from './platform.ts';
@@ -24,7 +23,8 @@ import type { Built, Marked, ProgEdit, ProgTally, VolRow } from './types.ts';
 import { paceText } from './pace.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
 import { carousel, kept } from './carousel.ts';   // (в эталоне нет) дни программы каруселью с днями «День N»
-import { newOn, onbNew, vOnboard } from './onboard.ts';   // (в эталоне нет) новая программа — в мастере (просьба владельца, 28 ноября 2026)
+import { newOn, onbNew, vOnboard } from './onboard.ts';
+import { howRow } from './howto.ts';   // (в эталоне нет) «Как делать» у упражнения в мастере на шаге «Программа» (просьба владельца, 1 декабря 2026)   // (в эталоне нет) новая программа — в мастере (просьба владельца, 28 ноября 2026)
 
 /* ---------- UI: the programme — what runs now, and a new one: by hand or built around a priority ---------- */
 export const progSig = (slots: ProgSlots) => C.SLOTS.map(sl => (slots[sl.id] || []).map(e => e.ex + ':' + (e.n || '')).join(',')).join('|');
@@ -38,7 +38,7 @@ export function progScheme(cfg: Cfg, e: ProgEntry) {
 export const dayLoad = (v: number) => C.fmt(Math.round(v * 2) / 2, 1);
 export const loadText = (v: number) => dayLoad(v) + ' ' + (Number.isInteger(Math.round(v * 2) / 2) ? C.plural(Math.round(v), ['подход', 'подхода', 'подходов']) : 'подхода');
 /* one day as a column; `edit` gives the handlers of the builder */
-export function progDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, was: number | null, edit: ProgEdit | null, marked: Marked | null) {
+export function progDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, was: number | null, edit: ProgEdit | null, marked: Marked | null, how?: boolean) {
   const rows = list.map((e, i) => {
     const k = C.kindOf(cfg, e.ex), tags = [], nm = C.exName(cfg, e.ex);
     if (e.isNew) tags.push(h('span', { class: 'tag accent', title: e.from ? 'Перенесено с другого дня: ' + C.SLOT[e.from].n.toLowerCase() : null }, e.from ? 'перенос' : 'новое'));
@@ -63,7 +63,7 @@ export function progDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, was
         alts.same.length ? h('optgroup', { label: 'Те же мышцы' }, alts.same.map(x => opt(x))) : null,
         alts.near.length ? h('optgroup', { label: 'Близкие: мышцы совпадают частично' }, alts.near.map(x => opt(x, ' — ' + x.main!.map(m => C.MUSCLE[m].n.toLowerCase()).join(', ')))) : null),
       h('button', { type: 'button', class: 'btn ghost sm', onclick: () => edit!.swapOpen(null) }, 'Отмена')) : null;
-    return h('div', { class: 'prow' + (e.isNew || e.chg || e.was || (marked && marked(e)) ? ' changed' : '') + (open ? ' swapping' : '') }, h('div', { class: 'grow' }, h('div', { class: 'pn' }, nm, tags, carePills(cfg, e.ex)), sub), ctl, picker);   // (в эталоне нет) пилюли больных мест, решение владельца 25 ноября 2026
+    return h('div', { class: 'prow' + (e.isNew || e.chg || e.was || (marked && marked(e)) ? ' changed' : '') + (open ? ' swapping' : '') }, h('div', { class: 'grow' }, h('div', { class: 'pn' }, nm, tags, carePills(cfg, e.ex)), sub, how ? howRow(e.ex, nm, sl.id + '-' + i) : null), ctl, picker);   // (в эталоне нет) пилюли больных мест, решение владельца 25 ноября 2026; «Как делать» в мастере (how; просьба владельца, 1 декабря 2026)
   });
   let adder = null;
   if (edit) {
@@ -79,37 +79,7 @@ export function progDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, was
     adder);
 }
 export async function acceptProgram(pr: Built, name: string | null) {
-  const lastDone = D.W.filter(w => !w.open).slice(-1)[0];
-  const since = lastDone && lastDone.date >= D.today ? C.addDays(lastDone.date, 1) : D.today;
-  const was = S.ui.prog ? S.ui.prog.daysWas : 0, mode = S.ui.prog ? modeKey(S.ui.prog) : '';
-  const ok = await saveCfg(raw => {
-    for (const [id, def] of Object.entries(pr.create)) if (!raw.ex[id]) { if (def.gear) needGear(raw, def.gear); raw.ex[id] = def; }   // (в эталоне нет) цель из встроенного справочника приходит со своим снарядом: подтягивания
-    const prev: Record<string, string> = {};
-    for (const [id, g] of Object.entries(pr.goals)) { if (!raw.ex[id]) continue; prev[id] = raw.ex[id].goal || ''; if (g) raw.ex[id].goal = g; else delete raw.ex[id].goal; }
-    const slots: ProgSlots = {};
-    for (const sl of C.SLOTS) slots[sl.id] = pr.slots[sl.id].map(e => e.n ? { ex: e.ex, n: e.n } : { ex: e.ex });
-    const old = raw.program ? Object.assign({}, raw.program) : null;
-    if (old) delete old.prev;
-    const keep = pr.manual && old;                                   // edited by hand: the priority and the defaults of the programme stay
-    raw.program = { name: (name || pr.name).slice(0, 60), focus: keep ? old.focus || '' : pr.focus || '', others: keep ? old.others || '' : pr.others || '', since, made: D.today, slots, prev: old ? { goals: prev, program: old } : { goals: prev } };
-    const prio = keep ? old.prio || '' : pr.prio || '', budget = keep ? +old.budget! || 0 : +pr.budget! || 0;
-    if (prio) raw.program.prio = prio;
-    if (budget) raw.program.budget = budget;
-    if (pr.manual || (keep && old.lean)) raw.program.lean = true;   // built by hand: extra sets and new exercises are offered, not switched on
-    if (keep ? old.strength : pr.strength) { raw.program.strength = true; raw.program.lean = true; }   // силовой режим: подсобка ниже рабочей зоны намеренно, поэтому добавки плана только предлагаются
-    /* (в эталоне нет) «Сила: пауэрлифтерская тройка» (решение владельца, 24 ноября 2026, пункт 8): по проценту идут три движения, правка вручную их не меняет */
-    const triad = keep ? old.triad : pr.triad;
-    if (triad && triad.length) raw.program.triad = triad.slice();
-    /* (в эталоне нет) число дней меняли перед принятием — «Вернуть прежнюю» вернёт и его; лимит недели, найденный по времени, программа держит,
-       пока не изменилось то, по чему он найден: иначе сразу после «Принять» дневник предлагал бы уже другую программу с лимитом побольше */
-    if (was && was !== C.SLOTS.length) raw.program.prev!.days = was;
-    const time = timeOf(raw), fit = keep ? old.fit : time && !pr.manual ? { time, rest: D.cfg.rest, mode, days: C.SLOTS.length } : null;
-    if (fit) raw.program.fit = fit;
-    /* (в эталоне нет) базовые, которыми программа пожертвовала из-за числа дней: когда дней станет больше, сборка их вернёт. Правка вручную
-       оставляет прежний список, кроме того, что атлет сам поставил в дни */
-    const drop = keep ? (old.drop || []).filter(id => !C.SLOTS.some(sl => slots[sl.id].some(e => e.ex === id))) : pr.dropped;
-    if (drop.length) raw.program.drop = drop.slice();
-  });
+  const ok = await saveCfg(raw => putProgram(raw, pr, name));   // (в эталоне нет) что записывает «Принять» — putProgram (draft.ts): то же считает мастер до «Принять» (onboard.ts)
   if (!ok) return;
   S.ui.prog = null; S.ui.plan = null;
   toast('Программа принята: следующие тренировки пойдут по ней');
