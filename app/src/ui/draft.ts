@@ -110,7 +110,7 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
 }
 
 /** Что «Принять программу» пишет в настройку профиля (raw): упражнения из справочника, отметки целей, дни, режим и лимит программы.
-    Код стоял в acceptProgram (program.ts) и вынесен без изменений: мастер (onboard.ts) принимает программу только на последнем шаге
+    Код стоял в acceptProgram (program.ts) и вынесен без изменений: мастер (onboard.ts) принимает программу только на шаге «Программа готова»
     (просьба владельца, 1 декабря 2026), а шаги «Веса» и «Программа готова» до этого считают по копии настройки с этим черновиком */
 export function putProgram(raw: RawCfg, pr: Built, name: string | null) {
   const lastDone = D.W.filter(w => !w.open).slice(-1)[0];
