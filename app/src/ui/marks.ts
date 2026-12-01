@@ -5,7 +5,7 @@
      у упражнения, которое заменило другое на тренировке, — «вместо «…»» (просьба владельца, 29 ноября 2026; wkswap.ts). */
 import { C, h, icon, pill, sv } from './dom.ts';
 import { D } from './render.ts';
-import { dayMarks, statusDays } from '../core/rules.ts';
+import { backEx, dayMarks, statusDays } from '../core/rules.ts';
 import { dayNo } from '../core/days.ts';
 import { STATUS } from './overview.ts';
 import type { ExStat, Item, Workout, Zones } from '../core/index.ts';
@@ -33,7 +33,7 @@ function markOf(wid: string, ex: string) {
   if (seen !== D) {
     seen = D; marks = new Map();
     for (const s of D.stats) {
-      if (C.isLight(D.cfg, s.id)) continue;
+      if (C.isLight(D.cfg, s.id) || backEx(D.cfg, s.id)) continue;   // (в эталоне нет) гиперэкстензия для поясницы — без веса, рекордов и застоя у неё нет (1 декабря 2026)
       for (const [wid, m] of Object.entries(dayMarks(s.ss))) marks.set(wid + '|' + s.id, m);
     }
   }
@@ -53,6 +53,7 @@ export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
 /* статус упражнения на «Прогрессе»: у каждого дня программы свой, показывается худший, а если он не во всех днях — с днями: «застой: день 2»
    (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays) */
 export function statusPill(s: ExStat): string[] {
+  if (backEx(D.cfg, s.id)) return ['info', 'для поясницы'];        // (в эталоне нет) выбор владельца, 1 декабря 2026 (core/rules.ts, backEx)
   const sd = statusDays(D.cfg, s), st = STATUS[sd.st], nos = sd.days.map(dayNo).filter(Boolean);
   return nos.length ? [st[0], st[1] + ': ' + (nos.length > 1 ? 'дни ' : 'день ') + nos.join(', ')] : st;
 }

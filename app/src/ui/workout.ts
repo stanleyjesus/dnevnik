@@ -8,7 +8,7 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, cutAsk, HEAVY, heavyOf, LIGHT_RIR, lightWhy, restTag, rirOf } from '../core/rules.ts';
+import { appRules, backEx, cutAsk, HEAVY, heavyOf, LIGHT_RIR, lightWhy, restTag, rirOf } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, planEta } from './pace.ts';
@@ -208,11 +208,11 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
   if (!it.range) it.range = hh.range.slice();
   const topW = it.sets.reduce((m, s) => Math.max(m, s.w || 0), 0), fr = C.formulaRange(topW, hh.step, it.range[0]);
   const rIn = (k: number, lab: string) => h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'rng-' + idx + '-' + k, 'aria-label': lab, value: it.range![k], onchange: e => { const v = toInt(e.target.value); if (v != null && v > 0) { it.range![k] = v; if (it.range![1] <= it.range![0]) it.range![1] = it.range![0] + 1; touch(); } render(true); } });
-  const bare = appRules() && !!d.open, rq = rirOf(D.cfg, it.ex), n = it.sets.filter(s => !s.skip).length;   // (в эталоне нет) идущая тренировка с днями «День N»: без полей диапазона, прошлых результатов и ориентиров — каждая тренировка сама по себе (просьба владельца, 26 ноября 2026); цель — диапазон и запас — одной строкой (29 ноября 2026)
+  const bare = appRules() && !!d.open, rq = rirOf(D.cfg, it.ex), n = it.sets.filter(s => !s.skip).length, back = backEx(D.cfg, it.ex);   // back — (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026)   // (в эталоне нет) идущая тренировка с днями «День N»: без полей диапазона, прошлых результатов и ориентиров — каждая тренировка сама по себе (просьба владельца, 26 ноября 2026); цель — диапазон и запас — одной строкой (29 ноября 2026)
   if (bare) card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)),
-    h('span', { class: 'goal' }, 'Цель: ' + (n ? n + ' × ' : '') + it.range![0] + '–' + it.range![1] + ' повторов, запас ' + rq, rq > D.cfg.rir ? h('span', { class: 'why' }, ': со свободным весом отказ опасен') : null),   // (в эталоне нет) цель подписью — поля повторов и запаса пустые, в них факт (просьба владельца, 29 ноября 2026; docs/03, раздел 25.1)
-    it.sets.length && it.sets.every(s => s.w == null) ? h('span', { class: 'pick' }, PICK) : hh.prevDate ? null : h('span', null, 'первая запись: подбери вес под эту цель')));   // (в эталоне нет) веса нет — как его подобрать (просьба владельца, 28 ноября 2026; live.ts)
+    h('span', { class: 'goal' }, 'Цель: ' + (n ? n + ' × ' : '') + it.range![0] + '–' + it.range![1] + ' повторов, запас ' + rq, back ? h('span', { class: 'why' }, ': для поясницы, без отказа') : rq > D.cfg.rir ? h('span', { class: 'why' }, ': со свободным весом отказ опасен') : null),   // (в эталоне нет) цель подписью — поля повторов и запаса пустые, в них факт (просьба владельца, 29 ноября 2026; docs/03, раздел 25.1)
+    it.sets.length && it.sets.every(s => s.w == null) ? h('span', { class: 'pick' }, PICK) : hh.prevDate || back ? null : h('span', null, 'первая запись: подбери вес под эту цель')));   // (в эталоне нет) веса нет — как его подобрать (просьба владельца, 28 ноября 2026; live.ts)
   else card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
     h('span', null, 'Диапазон'), rIn(0, 'Нижняя граница повторов'), '–', rIn(1, 'Верхняя граница повторов'),
