@@ -79,6 +79,7 @@ export type ProgSlots = Record<string, ProgEntry[]>;
     время, отдых, режим сборки и число дней, при которых он найден; пока они те же, дневник большего лимита не ищет.
     triad (только приложение) — «Сила: пауэрлифтерская тройка», три движения по id: по проценту идут только они (rules.ts, programRoles) */
 export interface ProgramCfg { name?: string; focus?: string | null; others?: string | null; prio?: string; budget?: number; lean?: boolean; strength?: boolean; since: string; made?: string; slots: ProgSlots; prev?: { goals?: Record<string, string>; program?: ProgramCfg; days?: number }; fit?: { time: number; rest: number; mode: string; days: number }; drop?: string[]; triad?: string[];
+  lifts?: string[];                          // (в эталоне нет) два движения цели «Силы» или «Гибрида» (просьба владельца, 1 декабря 2026; rules.ts, programRoles)
   /* (в эталоне нет) trim — программу сократил сам дневник: тренировки шли дольше расчёта и не влезали во время (так было до 1 декабря 2026; новые записи его не пишут);
      slowOff — на подсказку «Тренировки идут дольше плана» атлет ответил «Оставить как есть»: про эту программу дневник больше не спрашивает (ui/slow.ts) */
   trim?: { from: number; to: number; k: number; time: number }; slowOff?: boolean }
@@ -166,7 +167,7 @@ export type DayOf = (d: string, m: string) => number;
 /** Что собрать: вокруг базового (focus), под приоритет мышц (prio) или вручную (manual); time — минут на тренировку, от них потолок упражнений в дне (rules.ts);
     drop — базовые, которыми атлет жертвует, когда их больше, чем дней, по порядку (rules.ts); triad — с strength: «Пауэрлифтерская тройка» (rules.ts).
     С днями «День N» focus — цель «Силы» или «Гибрида»: любое упражнение справочника или встроенного списка, базовым его делает роль */
-export interface BuildOpts { focus?: string | null; others?: string; prio?: string; budget?: number | string; manual?: boolean; strength?: boolean; time?: number; drop?: string[]; triad?: boolean }
+export interface BuildOpts { focus?: string | null; others?: string; prio?: string; budget?: number | string; manual?: boolean; strength?: boolean; time?: number; drop?: string[]; triad?: boolean; lifts?: string[] }   // lifts — (в эталоне нет) два движения цели: со strength — «Сила», без — «Гибрид»
 /** Строка пояснения сборки: заголовок и текст */
 export interface ProgNote { t: string; x?: string }
 

@@ -30,6 +30,7 @@
   a(href="#setup") Настройка
 поля: целиком
   ps=s:bench
+  ps2=s:bench
   pt=0
 сообщение: ""
 курсор: ""
@@ -102,6 +103,17 @@
        option(value="s:hip_thrust") Ягодичный мост со штангой
        option(value="s:ohp") Жим штанги стоя
        option(value="s:barbell_curl") Бицепс со штангой стоя
+     label.f
+      span Второе движение
+      select#ps2
+       option(value="s:bench" selected="") Нет
+       option(value="s:bench,squat") Приседания со штангой
+       option(value="s:bench,leg_press") Жим ногами
+       option(value="s:bench,pullup") Подтягивания
+       option(value="s:bench,deadlift") Становая тяга
+       option(value="s:bench,hip_thrust") Ягодичный мост со штангой
+       option(value="s:bench,ohp") Жим штанги стоя
+       option(value="s:bench,barbell_curl") Бицепс со штангой стоя
      div#pd.pf
       span Дней в неделю
       div.seg(role="group" aria-label="Тренировочных дней в неделю")
@@ -162,7 +174,7 @@
 -     h2 Цель и время
 +     div#onb-n.eyebrow Шаг 4 из 6
 +     h2 Программа
-@@ 19 -54 +198
+@@ 19 -65 +198
 +    div#pp.pf
 +     span Дни подряд
 +     div.picks(role="group" aria-label="Какие дни программы идут подряд")
@@ -950,10 +962,10 @@
 +     div.eyebrow Новая тренировка
 +     h2 Понедельник, 17 ноября
 +   div.row(style="margin-bottom:12px")
-@@ 26 -17 +2
+@@ 26 -11 +2
 +     span Дата
 +     input#np-date(type="date")
-@@ 44 -32 +69
+@@ 38 -49 +69
 +     span День программы
 +     div.seg(role="group" aria-label="День программы")
 +      button(type="button" aria-pressed="true") День 1

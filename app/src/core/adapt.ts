@@ -285,7 +285,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   /* what is switched on by default: every change of weight, at most two extra sets and one new exercise per workout */
   const off0: Record<string, boolean> = {};
   /* a programme built around one lift stays lean: extra sets and new exercises are offered, not switched on */
-  const lean = !!(cfg.program && (cfg.program.focus || cfg.program.lean));
+  const lean = !!(cfg.program && (cfg.program.focus || cfg.program.lean || (cfg.program.lifts && cfg.program.lifts.length)));   // (в эталоне нет) и вокруг двух движений цели (1 декабря 2026)
   let extra = 0;
   for (const p of props) {
     const d = (p.sets.length - base.items[p.idx].sets.length) * ((cfg.ex[p.ex] || {} as ExDef).uni ? 0.5 : 1);
