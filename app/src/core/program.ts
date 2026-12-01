@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -135,8 +135,8 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
   /* (в эталоне нет) дни подряд (решение владельца, 25 ноября 2026; rules.ts, pairsOf): мышца, основная в обоих днях пары, стоит поиску PAIR_PEN.
      Шаг, после которого таких мышц меньше, поиск берёт, даже когда объёмы от него не меняются: упражнение переезжает в другой день */
   /* Деление мышц по дням (rules.ts, pairSplit): новое упражнение встаёт и переезжает только в день, где все его основные мышцы могут быть.
-     Деления нет (три дня подряд из трёх) — дни считаются как без отметки */
-  const split = o.split || null, links = split ? pairsOf(c2, SLOTS) : [], clashOf = (ids: (d: string) => string[]) => links.length ? pairClash(links, ids, mOf, ign).length : 0;
+     Деления нет (три дня подряд из трёх) — дни считаются как без отметки. (в эталоне нет) При сплите четырёх дней (rules.ts, splitDays) пары — все соседние дни (o.links) */
+  const split = o.split || null, links = split ? o.links || pairsOf(c2, SLOTS) : [], clashOf = (ids: (d: string) => string[]) => links.length ? pairClash(links, ids, mOf, ign).length : 0;
   const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || ign[m] || !split[m] || split[m].includes(d));
   const clashing = (e: ProgEntry, sl: Slot) => links.some(([a, b]) => (a === sl.id || b === sl.id) && Object.entries(mOf(e.ex)).some(([m, c]) => c >= 1 && !ign[m] && slots[a === sl.id ? b : a].some(x => (mOf(x.ex)[m] || 0) >= 1)));
 
@@ -807,9 +807,13 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     const full = (L: ProgEntry[]) => crowded(L) || (!!time && !inTime(estMinutes(c2, L) + (60 + 2 * (40 + (appRules() ? REST.other : c2.rest || 120))) / 60 * (appRules() ? PACE.k : 1), time));   // (в эталоне нет) прибавка — по темпу атлета
     /* (в эталоне нет) дни подряд (решение владельца, 25 ноября 2026; rules.ts, pairSplit): группы мышц делятся между днями пары, и каждая получает
        не меньше двух дней без двух подряд. Базовые и закреплённое стоят, где стоят: их дни своим группам остаются */
-    const pairLinks = pairsOf(cfg0, SLOTS);
+    /* (в эталоне нет) сплит при четырёх днях в «Массе» (решение владельца, 1 декабря 2026; rules.ts, splitDays): половины мышц — в днях 1 и 3 и в днях 2 и 4,
+       какая где — по базовым и лёгким дням, которые сборка не двигает; соседние дни — разные половины, поэтому пары — все соседние дни,
+       и дни подряд из настройки соблюдены сами */
     const fixedMain = (d: string) => slots[d].filter(e => { const k = kindOf(c2, e.ex); return (k !== 'compound' && k !== 'iso') || !!e.pin; }).flatMap(e => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]));
-    const split = pairLinks.length ? pairSplit(pairLinks, SLOTS.map(x => x.id), fixedMain, m => prio[m] ? PRIO_K : maint[m] ? MAINT.k : 1, cfg.ignore) : null;
+    const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
+    const pairLinks = four ? dayLinks(SLOTS) : pairsOf(cfg0, SLOTS);
+    const split = four || (pairLinks.length ? pairSplit(pairLinks, SLOTS.map(x => x.id), fixedMain, m => prio[m] ? PRIO_K : maint[m] ? MAINT.k : 1, cfg.ignore) : null);
     const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || cfg.ignore[m] || !split[m] || split[m].includes(d));
     /* 8а. Выравнивание дней. (в эталоне нет) Дни 1…N: когда дней не три или в неделе появился новый день, тренировки выравниваются по длине —
            упражнение двойной прогрессии целиком переезжает из самого нагруженного дня в самый свободный, пока разница больше трёх подходов.
@@ -835,7 +839,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
          поэтому после выравнивания поиск идёт ещё раз на том же уровне, и снова выравнивание — пока раскладка меняется (не больше трёх раз) */
       for (let pass = 0; pass < 3; pass++) {
       if (pass) {
-        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define);
+        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define);
         r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
         if (shape() === was) break;
       }
@@ -934,7 +938,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
         const late = SLOTS.filter(sl => S[sl.id].length && !inTime(estMinutes(c2, orderOf(S[sl.id])), time));
         if (!late.length) return;
         for (const sl of late) S[sl.id] = orderOf(S[sl.id]);
-        const r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define);
+        const r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define);
         r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
       }
     };
@@ -943,7 +947,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     let why = null as string | null, pick = null as Pick | null;
     let tried: Record<number, { res: OptRes; slots: ProgSlots; ev: Ev }> = {};   // (в эталоне нет) последняя попытка каждого уровня: по ней видно, что остановило следующий
     const attempt = (lv: number) => {
-      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
+      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
       if (byTime) evenDays(trial, lv, r, ev);                            // (в эталоне нет) с днями «День N» уровень судится по выровненным дням
       if (byTime && time) settle(trial, lv, r);                          // (в эталоне нет) и по времени дней в том порядке, в каком они встанут
       if (!pick) why = r.hit;
@@ -1152,7 +1156,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       note('Новое ' + onDay(sl.id) + ': ' + nm(e.ex), e.n + ' × ' + rangeOf(done, c2, e.ex).join('–') + '. ' + ms.map(m => MUSCLE[m].n + ': было ' + fmt(before.pv[m] || 0, 1) + ', станет ' + fmt(T.pv[m] || 0, 1) + ' в неделю').join('; ') + '.');
     }
     const ownChg = (e: ProgEntry) => (e.chg || 0) - (shifted.get(e) || 0);   // (в эталоне нет) без подходов, переехавших при выравнивании дней: о них своя заметка
-    const moved = (k: number) => SLOTS.flatMap(sl => slots[sl.id].filter(e => (!e.isNew || (!!e.from && evened.includes(e))) && (k > 0 ? ownChg(e) > 0 : ownChg(e) < 0)).map(e => nm(e.ex) + ' (' + sl.s.toLowerCase() + ') ' + signed(ownChg(e))));
+    /* (в эталоне нет) с днями «День N» названы и подходы упражнения, перенесённого ради второго дня мышцы: заметка о переносе говорит «объём за неделю тот же» — про сам перенос */
+    const moved = (k: number) => SLOTS.flatMap(sl => slots[sl.id].filter(e => (!e.isNew || (!!e.from && (evened.includes(e) || appRules()))) && (k > 0 ? ownChg(e) > 0 : ownChg(e) < 0)).map(e => nm(e.ex) + ' (' + sl.s.toLowerCase() + ') ' + signed(ownChg(e))));
     if (moved(1).length) note('Прибавлены подходы', moved(1).join(', ') + '.');
     if (moved(-1).length) note('Убраны подходы', moved(-1).join(', ') + '. Эти мышцы получали заметно больше, чем им отведено.');
     if (gone.length) {
@@ -1177,7 +1182,14 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     /* (в эталоне нет) вывод 8 аудита: что из программы атлета слилось с другим упражнением того же дня */
     const folded = (res.fold || []).filter(f => f.was && slots[f.sl.id].some(e => e.ex === f.into) && !slots[f.sl.id].some(e => e.ex === f.ex));
     /* (в эталоне нет) дни подряд: что сборка сделала и какие мышцы всё же основные в обоих днях пары */
-    if (pairLinks.length) {
+    if (four) {
+      /* (в эталоне нет) сплит при четырёх днях: как поделены дни и что из этого вышло. Мышца основная в обеих половинах — так её нагружает
+         упражнение, которое сборка не двигает, или упражнение, где основные мышцы из разных половин */
+      const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, cfg.ignore).map(x => x.m))];
+      const m = SLOTS.filter(sl => slots[sl.id].length).map(sl => estMinutes(c2, slots[sl.id])), uneven = m.length > 1 && Math.max(...m) - Math.min(...m) > EVEN.min;
+      note('Сплит: ' + splitWords(four) + (both.length ? ' · в обеих половинах: ' + names(both) : ''), 'При четырёх днях мышцы делятся на две половины: у каждой мышцы два дня в неделе, а в дне меньше упражнений и больше подходов в каждом. При равном объёме за неделю сплит растит мышцы и силу так же, как «всё тело» (исследования); какие мышцы вместе — тренерское правило. Соседние дни — разные половины, так что тренироваться можно и дни подряд.' + (both.length ? ' ' + names(both).replace(/^./, c => c.toUpperCase()) + ' — в обеих половинах: так стоят упражнения, которые сборка не двигает.' : '') + (uneven ? ' Половины по объёму разные, поэтому и дни разной длины.' : ''));
+    }
+    else if (pairLinks.length) {
       const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, cfg.ignore).map(x => x.m))];
       const days = 'Дни подряд: ' + pairLinks.map(([a, b]) => dayNo(a) + '–' + dayNo(b)).join(', '), why = ' Это тренерское правило, прямых исследований нет.';
       if (!split) note(days + ' — мышцы в обоих днях', 'Тренировки идут три дня подряд: у мышцы два дня в неделе, а не соседних дней только два — первый и последний, и средний день остался бы пустым. Поэтому дни собраны как без отметки.' + why);

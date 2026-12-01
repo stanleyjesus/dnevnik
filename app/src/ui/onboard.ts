@@ -288,9 +288,10 @@ function vProg(): View {
   const next = d.changed ? h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', onclick: accept }, 'Принять программу')
     : P ? h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('weights') }, 'Дальше')
     : h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', disabled: true }, 'Принять программу');
+  const pairs = own ? null : pairsRow(!d.lift && !d.solo && !d.triad && !d.strong);   // (в эталоне нет) при сплите четырёх дней «Массы» строки нет (care.ts)
   return [frame(own ? 'Твоя программа' : 'Программа', null, [   // на шаге только дни программы (просьба владельца, 25 ноября 2026)
     own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow())
-      : C.SLOTS.length > 2 ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairsRow()) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
+      : C.SLOTS.length > 2 && pairs ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairs) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
     now && !own ? fitNote(d) : null,
     dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit))),
     /* новая программа (просьба владельца, 28 ноября 2026): из блока под днями черновика — только нарушения лимитов; таблицы мышц с «−» и «+»,
