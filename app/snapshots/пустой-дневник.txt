@@ -113,27 +113,27 @@
 + a(href="#workout" aria-current="page") Тренировка
 поля: целиком
   np-date=2025-11-12
-экран: правки к шагу 3
-@@ 2 -13 +1
-+  div.card
-@@ 17 -19 +17
-+     div.eyebrow Новая тренировка
-+     h2 Среда, 12 ноября
-+   div.row(style="margin-bottom:12px")
-+    label.f
-+     span Дата
-+     input#np-date(type="date")
-+    label.f
-+     span День программы
-+     div.seg(role="group" aria-label="День программы")
-+      button(type="button" aria-pressed="true") День 1
-+      button(type="button" aria-pressed="false") День 2
-+      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px")
-+   div.plan-list
-+    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
-+   div.row(style="margin-top:14px")
-+    button.btn.primary Начать тренировку
+экран: целиком
+  div.wrap.stack
+   div.card
+    div.sec-h
+     div.np-head
+      div.eyebrow Новая тренировка
+      h2 Среда, 12 ноября
+    div.row(style="margin-bottom:12px")
+     label.f
+      span Дата
+      input#np-date(type="date")
+     label.f
+      span День программы
+      div.seg(role="group" aria-label="День программы")
+       button(type="button" aria-pressed="true") День 1
+       button(type="button" aria-pressed="false") День 2
+       button(type="button" aria-pressed="false") День 3
+    div.plan-list
+     div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
+    div.row(style="margin-top:14px")
+     button.btn.primary Начать тренировку
 
 === 6. journal: открывается
 адрес: "#journal"
@@ -3082,12 +3082,11 @@
 поля: как в шаге 5
 сообщение: ""
 экран: правки к шагу 5
-@@ 17 -0 +1
-+   p.sub(style="margin-bottom:6px") Основа — программа «Пауэрбилдинг: жим лежа»: в этот день она идёт первый раз, вес в каждом упражнении подбирается на месте. В плане 21 подход. Всё можно поправить по ходу. Поправок нет: дневник не видит причин отходить от правил.
-@@ 18 -0 +2
-+    b Время: ≈ 1 ч 35 мин
-+    | " — разминка, 21 подход и отдых: у каждого упражнения свой, от 2 до 5 мин."
-@@ 19 -1 +54
+@@ 6 -0 +3
++     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
++      | ≈ 1 ч 35 мин
+@@ 18 -1 +54
 -    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
 +    div.plan-row
 +     span.n
@@ -3870,43 +3869,44 @@
 +     span.v 100
 +     svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
 +    span.d 0% к первой неделе
-@@ 5 -16 +4
+@@ 4 -16 +5
++    div
 +     div.eyebrow Следующая тренировка
 +     h2 Четверг, 13 ноября
 +    a.btn.primary(href="#workout") Открыть план
 +   p.sub(style="margin-bottom:6px") 24 подхода, ≈ 1 ч 30 мин с отдыхом по упражнению. Первый раз по программе «Пауэрбилдинг: жим лежа»: веса взяты из последних тренировок каждого упражнения.  Поправок дневник не предлагает.
-@@ 23 -3 +1
+@@ 22 -3 +1
 -     span.n
 -      | Жим лежа
 -      span.tag(style="margin-left:6px") сила по запасу
 +     span.n Жим в тренажере на грудь под углом
-@@ 27 -6 +1
+@@ 26 -6 +1
 +      span.chip 4 подхода
-@@ 35 -1 +1
+@@ 34 -1 +1
 -     span.n Приседания со штангой
 +     span.n Горизонтальная тяга Т-бар
-@@ 40 -1 +1
+@@ 39 -1 +1
 -     span.n Жим гантелей сидя
 +     span.n Выпады с гантелями
-@@ 45 -1 +1
+@@ 44 -1 +1
 -     span.n Румынская тяга
 +     span.n Жим штанги стоя
-@@ 47 -1 +1
+@@ 46 -1 +1
 -      span.chip 2 подхода
 +      span.chip 3 подхода
-@@ 50 -1 +1
+@@ 49 -1 +1
 -     span.n Подтягивания
 +     span.n Вертикальная тяга в тренажере
-@@ 52 -1 +1
+@@ 51 -1 +1
 -      span.chip 2 подхода
 +      span.chip 3 подхода
-@@ 55 -1 +1
+@@ 54 -1 +1
 -     span.n Махи гантелями в стороны
 +     span.n Махи с гантелями на плечи
-@@ 60 -1 +1
+@@ 59 -1 +1
 -     span.n Обратная бабочка
 +     span.n Тяга к лицу на блоке
-@@ 67 -1 +8
+@@ 66 -1 +8
 -      span.chip 4 подхода
 +      span.chip 20
 +      span.chip 20
@@ -3916,7 +3916,7 @@
 +     span.n Трицепс из за головы на блоке с косичкой
 +     div.chips
 +      span.chip 2 подхода
-@@ 76 -2 +24
+@@ 75 -2 +24
 -   div.row(style="margin-top:14px")
 -    button.btn.primary Начать тренировку
 +  section
@@ -4041,10 +4041,15 @@
   np-date=2025-11-13
 экран: правки к шагу 27
 @@ 2 -16 +0
-@@ 21 -1 +1
+@@ 20 -2 +5
+-    div
 -     div.eyebrow Следующая тренировка
++    div.np-head
 +     div.eyebrow Новая тренировка
-@@ 23 -2 +14
++     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
++      | ≈ 1 ч 30 мин
+@@ 23 -2 +10
 -    a.btn.primary(href="#workout") Открыть план
 -   p.sub(style="margin-bottom:6px") 24 подхода, ≈ 1 ч 30 мин с отдыхом по упражнению. Первый раз по программе «Пауэрбилдинг: жим лежа»: веса взяты из последних тренировок каждого упражнения.  Поправок дневник не предлагает.
 +   div.row(style="margin-bottom:12px")
@@ -4057,10 +4062,6 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px") Основа — программа «Пауэрбилдинг: жим лежа»: в этот день она идёт первый раз, веса взяты из последних тренировок каждого упражнения. В плане 24 подхода. Всё можно поправить по ходу. Поправок нет: дневник не видит причин отходить от правил.
-+   p.sub(style="margin-bottom:6px")
-+    b Время: ≈ 1 ч 30 мин
-+    | " — разминка, 24 подхода и отдых: у каждого упражнения свой, от 2 до 5 мин."
 @@ 80 -24 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
@@ -4071,178 +4072,178 @@
 поля: целиком
   bw-date=2025-11-12
   bw-kg=
-экран: целиком
-  div.wrap.stack
-   div.grid2.even
-    div.card
-     div.sec-h
-      h2 Индекс силы
-      span.sub 100 · 0% к первой неделе
-     div.chart
-      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#f10a86f7c0
-      div.tip(style="display: none;")
-     p.note(style="margin-top:8px") Первая неделя = 100. Каждую неделю индекс меняется на среднее изменение расчётного максимума в упражнениях, которые были и неделей раньше, поэтому замена упражнений его не ломает.
-    div.card
-     div.sec-h
-      h2 Рабочие подходы по неделям
-     div.chart
-      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#cbc862fff6
-      div.tip(style="display: none;")
-     p.note(style="margin-top:8px") Здесь все подходы с записанными повторами, без разминочных и без поправки на запас. Правая и левая рука вместе дают один подход. Серый столбец — текущая неделя.
-   section.stack(style="gap:12px")
-    div.sec-h(style="margin-bottom:0")
-     h2 Упражнения
-     div.seg(role="group" aria-label="Какие упражнения показать")
-      button(aria-pressed="true") В программе
-      button(aria-pressed="false") Все
-    div#ex-detail.card
-     div.sec-h
-      div
-       h3(style="font-size:18px") Жим лежа
-       p.sub Грудь, Передние дельты ½, Трицепс ½ · сила по запасу
-      div.row
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-       div.seg(role="group" aria-label="Что показать на графике")
-        button(aria-pressed="true") Рабочий вес
-        button(aria-pressed="false") Максимум
-     div.kv
-      div
-       b 0 × 4
-       span лучший подход, 12 ноя
-      div
-       b 0 кг
-       span расчётный 1ПМ (по Эпли)
-      div
-       b 0%
-       span с 12 ноя (0 × 4)
-      div
-       b 1
-       span тренировка
-     div.chart
-      svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#49dc344ff2
-      div.tip(style="display: none;")
-     div.scroll-x(style="margin-top:10px")
-      table
-       thead
-        tr
-         th Дата
-         th(style="text-align:left") Лучший подход
-         th Расч. 1ПМ
-         th К прошлой
-       tbody
-        tr
-         td 12 ноя, День 1
-         td.wrapc
-          div.chips(style="justify-content:flex-start")
-           span.chip 0 × 4
-         td 0
-         td –
-    div.ex-grid
-     button.ex-card(aria-pressed="true")
-      span.nm Жим лежа
-      div.ln
-       span.big 0 × 4
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Горизонтальная тяга в тренажере
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Приседания со штангой
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Жим гантелей сидя
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Румынская тяга
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Подтягивания
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Махи гантелями в стороны
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Обратная бабочка
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-     button.ex-card(aria-pressed="false")
-      span.nm Бицепс бедра сидя в тренажере
-      div.ln
-       span.big 20 × 10
-       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-      div.ln
-       span.tag 0% за 1 тренировку
-       span.pill.info
-        svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
-        | мало данных
-   section.card
-    div.sec-h
-     div
-      h2 Вес тела
-      p.sub Для набора мышц ориентир — плюс 0.25–0.5% веса в неделю.
-    div.row(style="margin-bottom:12px")
-     label.f
-      span Дата
-      input#bw-date(type="date")
-     label.f
-      span Вес, кг
-      input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
-     button.btn(style="align-self:flex-end") Записать
+экран: правки к шагу 28
+@@ 2 -1 +158
+-  div.card
++  div.grid2.even
++   div.card
++    div.sec-h
++     h2 Индекс силы
++     span.sub 100 · 0% к первой неделе
++    div.chart
++     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#f10a86f7c0
++     div.tip(style="display: none;")
++    p.note(style="margin-top:8px") Первая неделя = 100. Каждую неделю индекс меняется на среднее изменение расчётного максимума в упражнениях, которые были и неделей раньше, поэтому замена упражнений его не ломает.
++   div.card
++    div.sec-h
++     h2 Рабочие подходы по неделям
++    div.chart
++     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#cbc862fff6
++     div.tip(style="display: none;")
++    p.note(style="margin-top:8px") Здесь все подходы с записанными повторами, без разминочных и без поправки на запас. Правая и левая рука вместе дают один подход. Серый столбец — текущая неделя.
++  section.stack(style="gap:12px")
++   div.sec-h(style="margin-bottom:0")
++    h2 Упражнения
++    div.seg(role="group" aria-label="Какие упражнения показать")
++     button(aria-pressed="true") В программе
++     button(aria-pressed="false") Все
++   div#ex-detail.card
++    div.sec-h
++     div
++      h3(style="font-size:18px") Жим лежа
++      p.sub Грудь, Передние дельты ½, Трицепс ½ · сила по запасу
++     div.row
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++      div.seg(role="group" aria-label="Что показать на графике")
++       button(aria-pressed="true") Рабочий вес
++       button(aria-pressed="false") Максимум
++    div.kv
++     div
++      b 0 × 4
++      span лучший подход, 12 ноя
++     div
++      b 0 кг
++      span расчётный 1ПМ (по Эпли)
++     div
++      b 0%
++      span с 12 ноя (0 × 4)
++     div
++      b 1
++      span тренировка
++    div.chart
++     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#49dc344ff2
++     div.tip(style="display: none;")
++    div.scroll-x(style="margin-top:10px")
++     table
++      thead
++       tr
++        th Дата
++        th(style="text-align:left") Лучший подход
++        th Расч. 1ПМ
++        th К прошлой
++      tbody
++       tr
++        td 12 ноя, День 1
++        td.wrapc
++         div.chips(style="justify-content:flex-start")
++          span.chip 0 × 4
++        td 0
++        td –
++   div.ex-grid
++    button.ex-card(aria-pressed="true")
++     span.nm Жим лежа
++     div.ln
++      span.big 0 × 4
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Горизонтальная тяга в тренажере
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Приседания со штангой
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Жим гантелей сидя
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Румынская тяга
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Подтягивания
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Махи гантелями в стороны
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Обратная бабочка
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++    button.ex-card(aria-pressed="false")
++     span.nm Бицепс бедра сидя в тренажере
++     div.ln
++      span.big 20 × 10
++      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
++     div.ln
++      span.tag 0% за 1 тренировку
++      span.pill.info
++       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
++       | мало данных
++  section.card
+@@ 4 -6 +3
++    div
++     h2 Вес тела
++     p.sub Для набора мышц ориентир — плюс 0.25–0.5% веса в неделю.
+@@ 13 -1 +1
+-     input#np-date(type="date")
++     input#bw-date(type="date")
+@@ 15 -62 +3
++     span Вес, кг
++     input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
++    button.btn(style="align-self:flex-end") Записать
 
 === 30. muscles после первой тренировки: открывается
 адрес: "#muscles"
