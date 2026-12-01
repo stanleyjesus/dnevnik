@@ -5,7 +5,7 @@
    Что было в подходе до поправки, помнится, пока открыта страница: исправил повторы — веса пересчитываются от прежних */
 import { $, C, h } from './dom.ts';
 import { D } from './render.ts';
-import { cycleLive, cycleSets, liveSets, rirOf } from '../core/rules.ts';
+import { backEx, cycleLive, cycleSets, liveSets, rirOf } from '../core/rules.ts';
 import type { Item, SetRec } from '../core/index.ts';
 
 /** Подходы, вес которых атлет вписал сам; вес подхода до поправки дневника */
@@ -20,12 +20,12 @@ const say = (it: Item, why: { i: number; w: number; dir: number } | null) => {
 };
 /** Строка причины под подходами: при отрисовке карточки — по тому, что уже записано */
 export function liveLine(it: Item, idx: number, step: number) {
-  const t = it.range ? say(it, calc(it, step).why) : '';
+  const t = it.range && !backEx(D.cfg, it.ex) ? say(it, calc(it, step).why) : '';   // гиперэкстензия для поясницы — вес не меняется (1 декабря 2026)
   return h('p', { class: 'sub live', id: 'live-' + idx, hidden: !t }, t);
 }
 /** Подход записан или исправлен: веса следующих подходов и строка причины — без перерисовки страницы, чтобы поле ввода не теряло фокус */
 export function liveApply(it: Item, idx: number, step: number) {
-  if (!it.range) return;
+  if (!it.range || backEx(D.cfg, it.ex)) return;
   const r = calc(it, step);
   it.sets.forEach((s, j) => {
     if (s.r != null || own.has(s) || s.w === r.w[j]) return;

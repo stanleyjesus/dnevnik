@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, work } from './sets.ts';
-import { appRange, appRules, BASE_SETS, byPct, fromMax, HEAVY, heavyNext, heavyOf, heavyStep, heavyVerdict, kinMax, lightShift, logMax, rirOf, withBody } from './rules.ts';
+import { appRange, appRules, BACK_EX, backEx, BASE_SETS, byPct, fromMax, HEAVY, heavyNext, heavyOf, heavyStep, heavyVerdict, kinMax, lightShift, logMax, rirOf, withBody } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
 import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } from './types.ts';
@@ -137,6 +137,8 @@ export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string
   const g = goalOf(cfg, exId);
   const range = appRules() ? appRange(ex, p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, step) : (p && p.it.range) || (g && GOALS[g].lo ? goalRange(g, 0, step) : [ex.lo || 8, ex.hi || 12]);
   const prevSets = p ? p.it.sets.filter(s => !s.warm) : [];
+  /* (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX): 12–15 повторов, вес прошлого раза — без веса, пока атлет сам его не вписал */
+  if (backEx(cfg, exId)) { const R: Range = [BACK_EX.lo, BACK_EX.hi]; return { step, range: R, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => ({ w: s.w == null ? 0 : s.w, rule: 'hold', target: R.slice() })), start: 0 as number | null }; }
   /* (в эталоне нет) прошлый раз упражнение шло по проценту, а теперь — по двойной прогрессии: каждый подход начинается с веса от расчётного максимума прошлого раза */
   const tm = appRules() && p && p.it.cyc && !byPct(cfg, exId) ? logMax(p.it, rirOf(cfg, exId)) : null, w0 = tm ? fromMax(tm, range, rirOf(cfg, exId), step) : null;
   return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => tm ? { w: w0, rule: 'new', target: range.slice() } : suggestSet(s, range, step)), start: p ? null : startWeight(workouts, cfg, exId, range) };
@@ -181,6 +183,7 @@ export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) 
 /* the range the next plan of a double-progression exercise ends up with (its goal may move it) */
 export function rangeOf(workouts: Workout[], cfg: Cfg, exId: string) {
   const p = lastSessionItem(workouts.filter(w => !w.open), exId, null, null), ex = cfg.ex[exId] || {} as ExDef, g = goalOf(cfg, exId);
+  if (backEx(cfg, exId)) return [BACK_EX.lo, BACK_EX.hi];          // (в эталоне нет) гиперэкстензия для поясницы (1 декабря 2026)
   if (appRules()) return appRange(ex, p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, stepOf(workouts, cfg, exId));   // (в эталоне нет) по типу упражнения
   const cur = (p && p.it.range) || [ex.lo || 8, ex.hi || 12];
   if (g && GOALS[g].lo) {

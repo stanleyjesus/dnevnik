@@ -39,6 +39,7 @@ export function mergeCfg(raw: any): Cfg {
   c.rest = +raw.rest >= 30 && +raw.rest <= 600 ? +raw.rest : 120;   // seconds of rest between sets, for the time estimate
   /* (в эталоне нет) что беречь и дни программы подряд (решение владельца, 25 ноября 2026; rules.ts, ZONES и pairsOf): поля есть, только когда что-то отмечено */
   { const care = careList(raw.care), pairs = pairList(raw.pairs); if (care.length) c.care = care; if (pairs.length) c.pairs = pairs; }
+  if (raw.backEx === true) c.backEx = true;                          // (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026; rules.ts, backOn)
   { const maint = maintList(raw.maint); if (maint.length) c.maint = maint; }   // (в эталоне нет) мышцы на поддержании (пункт 11 вопросов владельца, 28 ноября 2026; rules.ts, maintOf)
   { const avoid = avoidList(raw.avoid, c.maint); if (avoid.length) { c.avoid = avoid; Object.assign(c.ignore, avoidOf(c)); } }   // (в эталоне нет) «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts, avoidOf): с днями «День N» их мышцы вне расчёта
   appCfg(c);                                                         // (в эталоне нет) программа вокруг одного базового с «Растут как раньше»: остальные базовые — сила по запасу (решение владельца, 24 ноября 2026)

@@ -177,7 +177,7 @@ export const byPct = (cfg: Cfg, id: string) => { const e = cfg.ex[id]; return !!
 /** Что меняется в «Заменить» и что предлагается взамен (просьба владельца, 28 ноября 2026): многосуставное и изоляция, а с днями «День N» — и базовое,
     которое не идёт по проценту. В эталоне базовое всегда шло по волне, поэтому в замены не попадало; в приложении в «Массе» базовые — на двойной
     прогрессии (решение владельца, 24 ноября 2026, пункт 8), и жим ногами — замена приседу, как гакк-приседания. Лёгкий день не меняется */
-export const swappable = (cfg: Cfg, id: string) => { const e = cfg.ex[id] || {} as ExDef; return e.mode === 'light' ? false : e.mode === 'cycle' ? appRules() && !byPct(cfg, id) : true; };
+export const swappable = (cfg: Cfg, id: string) => { const e = cfg.ex[id] || {} as ExDef; return e.mode === 'light' || backEx(cfg, id) ? false : e.mode === 'cycle' ? appRules() && !byPct(cfg, id) : true; };   // гиперэкстензию для поясницы не меняют: её выключают кнопкой в «Что беречь» (1 декабря 2026)
 /** Диапазон повторов в приложении. Свой — прошлый, если его нижняя граница не 8 (8 всем давало прежнее правило), или lo–hi упражнения в справочнике.
     Иначе по типу: базовое и многосуставное — от 6, изоляция — от 8; ширина — шаг веса в % от рабочего веса / 2.5, не уже 4 повторов и не шире 8 */
 export function appRange(e: ExDef | null | undefined, last: Range | null | undefined, w: number, step: number): Range {
@@ -460,6 +460,7 @@ export const REST = { heavy: 300, light: 180, free: 150, other: 120, iso: 120 };
 export function restOf(cfg: Cfg, id: string, def?: ExDef) {
   const e = def || cfg.ex[id];
   if (!e) return REST.other;
+  if (backEx(cfg, id, e)) return REST.other;                         // (в эталоне нет) гиперэкстензия для поясницы: без веса, вдали от отказа (1 декабря 2026)
   if (e.mode === 'light') return REST.light;
   if (e.mode === 'cycle' && byPct(cfg, id)) return isoLift(cfg, id) ? REST.light : REST.heavy;
   if (!e.pat || e.pat === 'iso') return REST.iso;
@@ -478,6 +479,7 @@ export const WARM = { heavy: 4, light: 2, free: 2, first: 1, sec: 90 };
 export function warmSets(cfg: Cfg, id: string, fresh: boolean) {
   const e = cfg.ex[id];
   if (!e) return fresh ? WARM.first : 0;
+  if (backEx(cfg, id)) return 0;                                     // (в эталоне нет) гиперэкстензия для поясницы — без веса, разминать нечего (1 декабря 2026)
   if (e.mode === 'light') return WARM.light;
   if (e.mode === 'cycle') return byPct(cfg, id) && !isoLift(cfg, id) ? WARM.heavy : WARM.light;
   if (!fresh) return 0;
@@ -512,7 +514,7 @@ export function restTag(cfg: Cfg, id: string) {
   return (cfg.ex[id] || {} as ExDef).uni ? 'отдых ' + restWords(r / 2) + ' между сторонами' : 'отдых ' + restWords(r);
 }
 /** Запас по методике для упражнения: у многосуставных со свободным весом не меньше двух, у остальных — запас профиля */
-export const rirOf = (cfg: Cfg, id: string) => freeLift(cfg, id) ? Math.max(cfg.rir, FREE_RIR) : cfg.rir;
+export const rirOf = (cfg: Cfg, id: string) => backEx(cfg, id) ? BACK_EX.rir : freeLift(cfg, id) ? Math.max(cfg.rir, FREE_RIR) : cfg.rir;   // (в эталоне нет) гиперэкстензия для поясницы — запас 3 (1 декабря 2026)
 /** Запас словами для заметки сборки о нескольких упражнениях */
 export function rirText(cfg: Cfg, ids: string[]) {
   const r = [...new Set(ids.map(id => rirOf(cfg, id)))];
@@ -716,7 +718,26 @@ export const careList = (raw: unknown) => Array.isArray(raw) ? ZONES.map(z => z.
 export function careOf(cfg: Cfg, id: string, def?: { n?: string } | null): string[] {
   if (!appRules() || !cfg.care || !cfg.care.length) return [];
   const e = cfg.ex[id] || def;
-  return e ? zonesOf(e.n || id).filter(z => cfg.care!.includes(z)) : [];
+  return e ? zonesOf(e.n || id).filter(z => cfg.care!.includes(z) && !(z === 'lowback' && backEx(cfg, id, def))) : [];   // (выбор владельца, 1 декабря 2026) гиперэкстензия для поясницы — без красной пилюли
+}
+/* Гиперэкстензия для поясницы (выбор владельца «Выбор атлета», 1 декабря 2026; docs/03, раздел 18, пункт 5). В эталоне нет.
+   Атлет отметил больную поясницу и сам включил «Гиперэкстензию для поясницы» (поле backEx настройки): сборка ставит гиперэкстензию в BACK_EX.days дня недели,
+   последним упражнением, без веса, BACK_EX.sets × BACK_EX.lo–hi с запасом BACK_EX.rir. Вес дневник не прибавляет и не снижает (какой атлет вписал, такой и остаётся),
+   разминки и поправок плана у неё нет; красной пилюли «Поясница» у неё нет. По умолчанию выключено: приложение не знает причину боли — одним прямая работа
+   на разгибатели помогает, тем, кому больно прогибаться, вредит; при острой боли, боли в ногу и онемении — сначала к врачу.
+   [И] упражнения при хронической боли в пояснице умеренно снижают боль, лучшего вида нет (Hayden и соавт., 2021); силовые и на контроль корпуса — среди лучших
+   для функции (Owen и соавт., 2020); прямая тренировка разгибателей изучена в основном на тренажёре с закреплённым тазом (Steele и соавт., 2015);
+   [Т] дозировка, без веса, до прямой линии тела, два дня, вес не растёт сам */
+export const BACK_EX = { sets: 2, lo: 12, hi: 15, rir: 3, days: 2 };
+/** Название гиперэкстензии (как в exKey) */
+export const BACK_NAME = /гиперэкстенз/;
+/** Гиперэкстензия для поясницы включена: с днями «День N», отмечена поясница и включена галочка */
+export const backOn = (cfg: Cfg) => appRules() && !!cfg.backEx && !!cfg.care && cfg.care.includes('lowback');
+/** Упражнение id (или def — упражнение, которого в справочнике ещё нет) идёт как гиперэкстензия для поясницы */
+export function backEx(cfg: Cfg, id: string, def?: { n?: string; mode?: string } | null) {
+  if (!backOn(cfg)) return false;
+  const e = cfg.ex[id] || def;
+  return !!e && e.mode !== 'light' && e.mode !== 'cycle' && BACK_NAME.test(exKey(e.n || id));
 }
 export const zoneName = (id: string) => (ZONES.find(z => z.id === id) || { n: id }).n;
 /** Стоп-упражнения: признак «не ставить и не предлагать» для упражнения справочника или для типового упражнения сборки, которого в справочнике нет.
