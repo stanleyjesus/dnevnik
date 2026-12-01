@@ -41,7 +41,7 @@ try {
   /* рисунки «Как делать» — в своём запасе (build.mjs, howto.ts) */
   const pics = async () => page.run('const keys = (await caches.keys()).filter(k => k.startsWith("pics-")); const out = []; for (const k of keys) out.push([k, (await (await caches.open(k)).keys()).length]); return out;');
   let pic = await pics();
-  check(pic.length === 1 && pic[0][0] === 'pics-' + files.picsVersion && pic[0][1] === files.pics.length, 'рисунки «Как делать» сложены в свой запас', pic.map(k => k[0] + ': ' + k[1] + ' из ' + files.pics.length).join(', ') || 'запаса нет');
+  check(pic.length === 1 && pic[0][0] === 'pics-' + files.picsVersion && pic[0][1] === files.pics.length, 'рисунки «Как делать» и значки сложены в свой запас', pic.map(k => k[0] + ': ' + k[1] + ' из ' + files.pics.length).join(', ') || 'запаса нет');
 
   /* 2. записи — прямо в базу браузера, как их кладёт приложение: ключ — путь документа */
   const ws = json('data/workouts.json');
@@ -63,9 +63,10 @@ try {
     const look = await page.run('await document.fonts.ready; const css = getComputedStyle(document.querySelector("header.top")); return { fonts: [...document.fonts].filter(f => f.status === "loaded").map(f => f.family.replace(/"/g, "") + " " + f.weight), styled: css.backgroundColor !== "rgba(0, 0, 0, 0)" || css.display === "flex" || document.styleSheets.length >= 2, sheets: document.styleSheets.length };');
     check(look.sheets >= 2, 'стили загружены из запаса', 'таблиц стилей: ' + look.sheets);
     check(look.fonts.some(f => f.startsWith('Inter')), 'шрифты загружены из запаса', look.fonts.length ? [...new Set(look.fonts)].join(', ') : 'ни одного');
-    const side = await page.run('const out = {}; for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "app.js"]) { try { out[f] = (await fetch(f)).status; } catch (e) { out[f] = "нет"; } } return out;');
+    const side = await page.run('const out = {}; for (const f of ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "icon-32.png", "app.js"]) { try { out[f] = (await fetch(f)).status; } catch (e) { out[f] = "нет"; } } return out;');
     check(Object.values(side).every(s => s === 200), 'значок, описание приложения и код отдаются из запаса', Object.entries(side).map(([f, s]) => f + ': ' + s).join(', '));
-    const art = files.pics[0] ? await page.run('try { const r = await fetch(' + JSON.stringify(files.pics[0].file) + '); return r.status + " " + (await r.text()).slice(0, 4); } catch (e) { return "нет"; }') : '200 <svg';
+    const svg = files.pics.find(f => f.file.startsWith('howto/'));
+    const art = svg ? await page.run('try { const r = await fetch(' + JSON.stringify(svg.file) + '); return r.status + " " + (await r.text()).slice(0, 4); } catch (e) { return "нет"; }') : '200 <svg';
     check(art === '200 <svg', 'рисунок «Как делать» отдаётся из запаса', art);
     /* запись без сети: вес тела сохраняется и переживает ещё одну перезагрузку */
     await page.run('location.hash = "progress"; await new Promise(r => setTimeout(r, 500)); const kg = document.getElementById("bw-kg"); kg.value = "82.4"; [...document.querySelectorAll("#view button")].find(b => b.textContent.trim() === "Записать").click(); await new Promise(r => setTimeout(r, 800));');

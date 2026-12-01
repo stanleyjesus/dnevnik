@@ -53,11 +53,13 @@ export async function build({ dev = false, dir = outDir(dev) } = {}) {
 /** Работа без сети: список файлов сборки и отпечаток их содержимого уходят в sw.js.
     Изменился хоть один файл — отпечаток другой, и у браузера будет новый запас. Возвращает файлы сборки с размерами.
     Рисунки «Как делать» (папка howto/) лежат в отдельном запасе со своим отпечатком (просьба владельца, 29 ноября 2026; howto.ts):
-    новая версия приложения их заново не скачивает, пока сами рисунки не изменились. Они — в files.pics, отпечаток — files.picsVersion */
+    новая версия приложения их заново не скачивает, пока сами рисунки не изменились. Они — в files.pics, отпечаток — files.picsVersion.
+    Значки приложения (icons/README.md) — в том же запасе: они меняются редко, а весят почти полмегабайта */
+export const PIC = file => file.startsWith('howto/') || /^(apple-touch-icon|icon-[\w-]+)\.png$/.test(file);
 export function stampSw(dist) {
   const files = [], pics = [];
   /* служебные файлы с точкой в начале имени (.nojekyll) в запас не идут: хостинг их наружу не отдаёт */
-  const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (path.relative(dist, p) !== 'sw.js' && !f.startsWith('.')) { const file = path.relative(dist, p).replace(/\\/g, '/'); (file.startsWith('howto/') ? pics : files).push({ file, size: fs.statSync(p).size }); } } };
+  const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (path.relative(dist, p) !== 'sw.js' && !f.startsWith('.')) { const file = path.relative(dist, p).replace(/\\/g, '/'); (PIC(file) ? pics : files).push({ file, size: fs.statSync(p).size }); } } };
   walk(dist);
   const stamp = (list, extra) => {
     const hash = crypto.createHash('sha256');
@@ -80,5 +82,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const kb = n => (n / 1024).toFixed(1) + ' КБ';
   console.log('Собрано в app/' + path.basename(outDir(dev)) + ': ' + files.length + ' файлов, ' + kb(files.reduce((a, f) => a + f.size, 0)) + ', версия ' + files.version);
   for (const f of files.filter(x => !x.file.endsWith('.woff2'))) console.log('  ' + f.file.padEnd(22) + kb(f.size));
-  console.log('  ' + ('howto/ (' + files.pics.length + ')').padEnd(22) + kb(files.pics.reduce((a, f) => a + f.size, 0)));
+  const art = files.pics.filter(f => f.file.startsWith('howto/'));
+  for (const f of files.pics) if (!f.file.startsWith('howto/')) console.log('  ' + f.file.padEnd(22) + kb(f.size));
+  console.log('  ' + ('howto/ (' + art.length + ')').padEnd(22) + kb(art.reduce((a, f) => a + f.size, 0)));
 }
