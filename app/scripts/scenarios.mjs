@@ -746,13 +746,25 @@ export const SCENARIOS = [
       + expect('(__t.at("goal"), document).getElementById("po-grow").getAttribute("aria-pressed") === "true"', 'выбрано «Растут как раньше»')],
     ['гибрид: остальные базовые снова как подсобка', click('#po-plain') + settle + expect('(__t.at("goal"), document).getElementById("po-plain").getAttribute("aria-pressed") === "true"', 'снова «Как подсобка»')],
     ['гибрид: другая цель', pick('#pl', 'l:leg_press') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press'), 'в списке — жим ногами') + expect(progTitle + ' === "Пауэрбилдинг: жим ногами"', 'название программы')],
+    /* (выбор владельца, 1 декабря 2026) второе движение «Гибрида»: у каждого тяжёлый и лёгкий день и упражнение на массу */
+    ['гибрид: второе движение — подтягивания', expect(listIs('pl2', 'l:leg_press') + ' && (' + AT('goal') + '[...document.getElementById("pl2").options].map(o => o.textContent).join("|") === "Нет|Жим лежа|Приседания со штангой|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных движений')
+      + pick('#pl2', 'l:leg_press,pullup') + settle + expect(listIs('pl', 'l:leg_press') + ' && ' + listIs('pl2', 'l:leg_press,pullup') + ' && ' + progTitle + ' === "Пауэрбилдинг: жим ногами и подтягивания"', 'два движения: жим ногами и подтягивания')
+      + expect(draftRows + '.flat().filter(t => /^(Жим ногами|Подтягивания)/.test(t)).length >= 4', 'у каждого — тяжёлый и лёгкий день')],
+    ['гибрид: первое сменить — второе остаётся', pick('#pl', 'l:ohp') + settle + expect(listIs('pl2', 'l:ohp,pullup') + ' && ' + progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания"', 'жим штанги стоя и подтягивания')],
+    ['гибрид: первым — второе движение', pick('#pl', 'l:pullup') + settle + expect(listIs('pl2', 'l:pullup') + ' && ' + progTitle + ' === "Пауэрбилдинг: подтягивания"', 'одно движение: второе совпало с первым и ушло')],
+    ['гибрид: снова жим ногами и подтягивания', pick('#pl', 'l:leg_press') + settle + pick('#pl2', 'l:leg_press,pullup') + settle + expect(progTitle + ' === "Пауэрбилдинг: жим ногами и подтягивания"', 'два движения')],
     ['обратно к массе: спина на месте', click('#pg-mass') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:back'), 'выбор под целью «Масса» запомнен') + expect(progTitle + ' === "Приоритет: спина"', 'название программы')],
-    ['обратно к гибриду: то же базовое', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press'), 'выбор под целью «Гибрид» запомнен')],
+    ['обратно к гибриду: то же базовое', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press') + ' && ' + listIs('pl2', 'l:leg_press,pullup'), 'выбор под целью «Гибрид» запомнен — оба движения')],
     ['сила: тройка или одно движение, свой лимит недели', click('#pg-force') + settle + expect(goalIs('force') + ' && ' + listOf('ps') + ' === "p,s:bench,s:squat,s:leg_press,s:pullup,s:deadlift,s:hip_thrust,s:ohp,s:barbell_curl" && ' + listIs('ps', 'p') + ' && !document.querySelector("#pm, #pl") && !(__t.at("goal"), document).getElementById("po-grow")', 'цель «Сила»: в списке тройка и восемь движений, выбрана тройка; переключателя остальных базовых нет')
       + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'названия пунктов')
       + expect(capOf + ' === 80', 'лимит недели — 80, число силового режима') + expect(progTitle + ' === "Сила: пауэрлифтерская тройка"', 'название программы')],
     ['сила в одном движении: жим лежа', pick('#ps', 's:bench') + settle + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && !(__t.at("goal"), document).getElementById("po-grow") && ' + capOf + ' === 80', 'цель та же, в списке — жим лежа; переключателя остальных базовых нет и здесь: под «Силой» они обычные упражнения; лимит тот же')
       + expect(progTitle + ' === "Сила: жим лежа"', 'название программы')],
+    /* (выбор владельца, 1 декабря 2026) второе движение «Силы» */
+    ['сила: второе движение — приседания', expect('(' + AT('goal') + '[...document.getElementById("ps2").options].map(o => o.textContent).join("|") === "Нет|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных')
+      + pick('#ps2', 's:bench,squat') + settle + expect(listIs('ps', 's:bench') + ' && ' + listIs('ps2', 's:bench,squat') + ' && ' + capOf + ' === 80 && ' + progTitle + ' === "Сила: жим лежа и приседания со штангой"', 'два движения, лимит тот же — 80')],
+    ['сила: тройка — второго списка нет', pick('#ps', 'p') + settle + expect(listIs('ps', 'p') + ' && (' + AT('goal') + '!document.getElementById("ps2"))', 'у тройки второго движения нет') + pick('#ps', 's:bench') + settle
+      + expect(listIs('ps2', 's:bench') + ' && ' + progTitle + ' === "Сила: жим лежа"', 'снова одно движение')],
     ['к гибриду и обратно к силе: базовое на месте', click('#pg-mix') + settle + expect(capOf + ' === 100', 'у гибрида лимит прежний — 100') + click('#pg-force') + settle
       + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && ' + capOf + ' === 80', 'выбор под целью «Сила» запомнен, лимит снова 80')],
     ['из силы к массе: лимит недели вернулся', click('#pg-mass') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:back') + ' && ' + capOf + ' === 100', 'лимит снова 100 — лимит профиля')],
@@ -995,6 +1007,23 @@ export const SCENARIOS = [
       + expect('c.ex.pullup && c.ex.pullup.gear === "g_pullup" && c.gear.g_pullup && c.gear.g_pullup.step === 1 && c.program.focus === "pullup" && c.program.strength === true', 'подтягивания — в справочнике, на снаряде «Подтягивания» с шагом 1 кг; программа — сила в подтягиваниях')],
     ['вернуть типовые упражнения', go('setup') + settle + click('#starter-add') + settle + expect(toastIs('Добавлено упражнений: 2'), 'жим лежа и жим ногами вернулись в справочник')],
     ['программа: та же сила в подтягиваниях', go('program') + settle + expect(goals + ' === "Масса,Сила,Гибрид" && ' + goalIs('force') + ' && ' + listIs('ps', 's:pullup'), 'выбор тот же: «Сила», подтягивания')]
+  ] },
+
+  /* только в приложении, с днями «День N»: два движения цели «Силы» и «Гибрида» (просьба и выбор владельца, 1 декабря 2026 «Второе движение»): программа
+     помнит оба движения, мастер новой программы начинает с того же выбора, строка о действующей программе называет оба */
+  { name: 'программа: два движения в «Силе» и «Гибриде»', data: 'empty', app: true, steps: [
+    ['сила: жим лежа и приседания', go('program') + settle + click('#pg-force') + settle + pick('#ps', 's:bench') + settle + pick('#ps2', 's:bench,squat') + settle
+      + expect(listIs('ps2', 's:bench,squat') + ' && ' + progTitle + ' === "Сила: жим лежа и приседания со штангой"', 'цель «Сила», два движения')
+      + expect(draftRows + '.flat().filter(t => /^(Жим лежа|Приседания со штангой)/.test(t)).length === 4', 'у каждого — тяжёлый и лёгкий день')],
+    ['принять: в программе оба движения', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
+      + expect('JSON.stringify(c.program.lifts) === \'["bench","squat"]\' && c.program.strength === true && !c.program.focus && c.program.name === "Сила: жим лежа и приседания со штангой"', 'программа — сила в жиме лежа и приседаниях')],
+    ['программа: строка о ней и тот же выбор', ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Сила: «Жим лежа» и «Приседания со штангой» — каждое два раза в неделю")', 'строка о действующей программе называет оба движения')
+      + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && ' + listIs('ps2', 's:bench,squat'), 'новая программа начинается с того же выбора')],
+    ['гибрид: жим штанги стоя и подтягивания', click('#pg-mix') + settle + pick('#pl', 'l:ohp') + settle + pick('#pl2', 'l:ohp,pullup') + settle
+      + expect(progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания" && (' + AT('goal') + 'document.getElementById("po-plain").getAttribute("aria-pressed") === "true")', 'два движения, остальные базовые — как подсобка')],
+    ['принять гибрид', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
+      + expect('JSON.stringify(c.program.lifts) === \'["ohp","pullup"]\' && !c.program.strength && c.program.others === "plain"', 'программа — гибрид вокруг двух движений')
+      + ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Приоритет — «Жим штанги стоя» и «Подтягивания» — каждое два раза в неделю, остальные базовые идут как подсобка.")', 'строка о действующей программе')]
   ] },
 
   /* только в приложении: время на тренировку. Атлет называет время — сборка ставит в каждый день столько упражнений и подходов, сколько в него помещается

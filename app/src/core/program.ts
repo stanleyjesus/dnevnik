@@ -416,7 +416,12 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
      прогрессии. Сборка считает от справочника, как он сохранён (роли принятой программы сняты, asStored), и даёт ему роли новой цели; цели нет
      в справочнике — она берётся из встроенного и уходит в create. «Сейчас» (cur, before) — по ролям принятой программы, cfg0 */
   const byRole = appRules() && !opts.manual, tri = byRole && !!opts.strength && !!opts.triad && !opts.focus;
-  const aims = byRole ? (tri ? triadIds(cfg) : canTarget(cfg, opts.focus) ? [opts.focus!] : []) : [], added: Record<string, ExDef> = {};
+  /* (в эталоне нет) Два движения цели (просьба и выбор владельца, 1 декабря 2026; docs/03, раздел 29): под «Силой» и в «Гибриде» вторым выбирается ещё одно
+     движение из того же списка (opts.lifts). У каждого — свой тяжёлый и лёгкий день, как у тройки; в «Гибриде» у каждого ещё и упражнение на массу.
+     Под «Силой» мышцам обоих движений — в полтора раза больше, как одному */
+  const pairIds = byRole && !tri && !opts.focus ? [...new Set((opts.lifts || []).filter(id => canTarget(cfg, id)))].slice(0, 2) : [], two = pairIds.length === 2, multi = tri || two;
+  const aims = byRole ? (tri ? triadIds(cfg) : two ? pairIds : canTarget(cfg, opts.focus) ? [opts.focus!] : []) : [], added: Record<string, ExDef> = {};
+  const aimAt = (id: string) => { const i = aims.indexOf(id); return i < 0 ? aims.length : i; };   // (в эталоне нет) движения цели — в своём порядке, остальное после них
   /* (в эталоне нет) «Гибрид» с остальными базовыми «как подсобка» (opts.others 'plain'; решение владельца, 25 ноября 2026, вывод 5 аудита): они идут обычными
      многосуставными по двойной прогрессии, как под «Силой», — экран выбирает это по умолчанию */
   const roles: Roles | null = aims.length ? { on: aims, plain: tri || !!opts.strength || opts.others === 'plain' } : null;
@@ -429,10 +434,11 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     }
     applyRoles(cfg, roles);
   }
-  const focus = opts.focus && isCycle(cfg, opts.focus) ? opts.focus : null, hold = !!focus && opts.others !== 'grow';
+  const mix2 = two && !opts.strength;                                 // (в эталоне нет) «Гибрид» с двумя движениями: два дня на силу и упражнение на массу у каждого
+  const focus = opts.focus && isCycle(cfg, opts.focus) ? opts.focus : null, hold = (!!focus || mix2) && opts.others !== 'grow';
   let strong = !focus && !!opts.strength;                             // силовой режим (в эталоне его нет: решение владельца, 19 ноября 2026); без базовых в программе он ничего не значит
   const solo = !!focus && !!opts.strength;                            // сила в одном базовом (в эталоне нет: решение владельца, 19 ноября 2026): оно идёт до трёх дней в неделю, дня «на массу» нет, подсобка — как в силовом режиме
-  const group = !focus && !strong && prioGroups(PRIOS, opts.prio, cfg.ignore) || null, caps = cfg.caps;   // (в эталоне нет) с днями «День N» — до двух групп (prioGroups)
+  const group = !focus && !strong && !mix2 && prioGroups(PRIOS, opts.prio, cfg.ignore) || null, caps = cfg.caps;   // (в эталоне нет) с днями «День N» — до двух групп (prioGroups)
   const budget = Math.max(10, Math.min(caps.week, +opts.budget! > 0 ? +opts.budget! : caps.week));
   /* (в эталоне нет) упражнений в дне — от времени на тренировку (решение владельца, 23 ноября 2026): с днями «День N» и выбранным временем день заполняется,
      пока укладывается в него; без времени и с таблицей дней эталона — девять упражнений (rules.ts). moreT — следующее время из списка: его называют заметки,
@@ -442,7 +448,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   const cur = currentSlots(done, cfg0), before = progTally(cfg0, cur);
   /* (в эталоне нет) «Сила: <упражнение>» с днями «День N»: мышцы цели — в приоритете, в полтора раза выше остальных; у изоляции два дня движения, а не три
      (решение владельца, 24 ноября 2026, пункт 8; strength.ts, ISO) */
-  const aimM = solo && byRole ? Object.keys(cfg.ex[focus!].m || {}).filter(m => cfg.ex[focus!].m[m] >= 1 && !cfg.ignore[m]) : [], soloDays = solo && appRules() ? SOLO.days : STRONG.days;   // (в эталоне нет) с днями «День N» — два дня: тяжёлый и лёгкий (решение владельца, 25 ноября 2026; strength.ts, SOLO)
+  const mainsOf = (id: string) => Object.keys(cfg.ex[id].m || {}).filter(m => cfg.ex[id].m[m] >= 1 && !cfg.ignore[m]);
+  const aimM = solo && byRole ? mainsOf(focus!) : two && strong ? [...new Set(pairIds.flatMap(mainsOf))] : [], soloDays = solo && appRules() ? SOLO.days : STRONG.days;   // (в эталоне нет) с днями «День N» — два дня: тяжёлый и лёгкий (решение владельца, 25 ноября 2026; strength.ts, SOLO)
   /* числа тяжёлого и лёгкого дня цели; (в эталоне нет) с днями «День N» — «Новая схема» (решение владельца, 24 ноября 2026; strength.ts): тяжёлый 3 × 4 на 83%,
      лёгкий 3 × 8 на 75%, у изоляции 3 × 6 на 79% и 3 × 10 на 71% */
   const AH = focus && appRules() ? heavyOf(cfg, focus) : AUTO, AL = !appRules() ? LIGHT_A : focus ? lightFor(cfg, focus) : DAY_L;   // (в эталоне нет) у становой лёгкий день 3 × 6 на 79% (rules.ts, lightFor)
@@ -457,7 +464,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     awaySets += t.load[SLOTS[0].id] || 0;
   }
   /* by hand: the programme as it stands, to be edited in the page */
-  if (opts.manual) return { manual: true, focus: null, others: null, name: (cfg.program && cfg.program.name) || 'Своя программа', slots: clone(cur), cur, goals: {} as Record<string, string | null>, create: {} as Record<string, ExDef>, notes: [] as ProgNote[], cfg: clone(cfg), before, after: away.length ? progTally(cfg, cur) : before, same: !away.length, away: awaySets, dropped: [] as string[], dropFrom: [] as string[], triad: null as string[] | null };
+  if (opts.manual) return { manual: true, focus: null, others: null, name: (cfg.program && cfg.program.name) || 'Своя программа', slots: clone(cur), cur, goals: {} as Record<string, string | null>, create: {} as Record<string, ExDef>, notes: [] as ProgNote[], cfg: clone(cfg), before, after: away.length ? progTally(cfg, cur) : before, same: !away.length, away: awaySets, dropped: [] as string[], dropFrom: [] as string[], triad: null as string[] | null, lifts: null as string[] | null };
   const c2 = clone(cfg), slots = clone(byRole ? currentSlots(done, cfg) : cur), goals: Record<string, string | null> = {}, create: Record<string, ExDef> = clone(added), notes: ProgNote[] = [];   // (в эталоне нет) дни — по ролям новой цели
   const note = (t: string, x?: string) => notes.push({ t, x });
   /* (в эталоне нет: решение владельца, 19 ноября 2026) дни без привязки к дням недели: в заметках «в день 2» вместо «в среду»;
@@ -475,7 +482,9 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
      (на встроенном справочнике с мышцами в приоритете — на 2–5 минут). Поэтому попытка уровня проверяет время уже переставленных дней (attempt, settle) */
   const ownM = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), pmO = group && !ownM.every(m => group.m.includes(m)) ? group.m.filter(m => !cfg.ignore[m]) : aimM.length && !ownM.every(m => aimM.includes(m)) ? aimM : [];
   const mainsE = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]);
-  const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return focus && (e.ex === focus || e.ex === focus + '_light' || e.ex === focus + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
+  /* (в эталоне нет) у «Гибрида» с двумя движениями первыми — оба: тяжёлый день одного, за ним лёгкий день другого, до остальных базовых (1 декабря 2026) */
+  const goalIds = focus ? [focus] : mix2 ? aims : [], lightGoal = (e: ProgEntry) => mix2 && aims.some(g => e.ex === g + '_light');
+  const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return lightGoal(e) ? ORDER.goal + 0.5 : goalIds.some(g => e.ex === g || e.ex === g + '_light' || e.ex === g + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
   const sideE = (e: ProgEntry) => (c2.ex[e.ex] || {} as ExDef).uni ? JSON.stringify(Object.entries(mOf(e.ex)).sort()) : null;
   const orderOf = (L: ProgEntry[]) => dayOrder(L, tierE, mainsE, sideE);
   /* a day for a new exercise: no heavy work for the same muscles that day, at most one new exercise a day, the shortest day first */
@@ -528,24 +537,25 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
      сборка возвращает, когда дней снова хватает */
   /* (в эталоне нет) В «Массе» базовые идут по двойной прогрессии, а под «Силой: <упражнение>» по проценту идёт одно упражнение: жертвовать там нечем,
      и списка «Без базового» нет (решение владельца, 24 ноября 2026, пункт 8). Правило действует в «Гибриде» и в силе нескольких движений */
-  const oneBase = appRules() && !solo && (!!focus || strong), dropped: string[] = [], dropFrom: string[] = [], mine = (opts.drop || []).filter(id => isCycle(cfg, id) && id !== focus);
+  const oneBase = appRules() && !solo && (!!focus || strong || mix2), dropped: string[] = [], dropFrom: string[] = [], mine = (opts.drop || []).filter(id => isCycle(cfg, id) && id !== focus && !(multi && aims.includes(id)));
   let rivals = 0;
   const pickOut = (all: string[], byRule: string[]) => {            // byRule: первым — то, что по правилу лишнее всего
     const cands = [...new Set(all)];                                 // одно базовое, поставленное руками в два дня, — одно
     if (cands.length <= SLOTS.length) return [] as string[];
     rivals = cands.length;
-    for (const id of cands) if (id !== focus && !dropFrom.includes(id)) dropFrom.push(id);
-    const out = [...new Set(mine.concat(byRule).filter(id => cands.includes(id) && id !== focus))].slice(0, cands.length - SLOTS.length);
+    const keep = (id: string) => id === focus || (multi && aims.includes(id));   // (в эталоне нет) движения цели — тоже: их атлет выбрал сам
+    for (const id of cands) if (!keep(id) && !dropFrom.includes(id)) dropFrom.push(id);
+    const out = [...new Set(mine.concat(byRule).filter(id => cands.includes(id) && !keep(id)))].slice(0, cands.length - SLOTS.length);
     dropped.push(...out);
     return out;
   };
   /* (в эталоне нет) В «Массе» — и с мышцами в приоритете, и «Всем поровну» — базовые справочника с нуля сами не встают (решение владельца, 25 ноября 2026):
      силовой роли у них там нет (пункт 8), и первым в дне им стоять незачем — упражнения подбираются по мышцам из остального справочника.
      Базовые, которые в программе уже стоят, остаются; в «Силе» и «Гибриде» — как было */
-  if (scratch && !(appRules() && !focus && !opts.strength)) {
+  if (scratch && !(appRules() && !focus && !opts.strength && !mix2)) {
     const ls = Object.keys(cfg.ex).filter(id => isCycle(cfg, id) && (id === focus || aims.includes(id) || (!stop(id) && !shunned(id))));   // (в эталоне нет) стоп-упражнение и «Не тренировать» с нуля не встают; цель атлет выбрал сам
     if (focus) { ls.splice(ls.indexOf(focus), 1); ls.unshift(focus); }
-    if (tri) ls.sort((a, b) => aims.indexOf(a) - aims.indexOf(b));   // (в эталоне нет) тройка встаёт по дням в своём порядке: приседания, жим лежа, становая
+    if (multi) ls.sort((a, b) => aimAt(a) - aimAt(b));   // (в эталоне нет) тройка встаёт по дням в своём порядке: приседания, жим лежа, становая; два движения — первыми, в порядке выбора
     if (oneBase) for (const id of pickOut(ls, ls.slice().reverse())) ls.splice(ls.indexOf(id), 1);   // с нуля лишнее — последнее по списку
     /* (в эталоне нет) без привязки к трём дням: если базовых больше, чем дней, остальные встают вторыми по кругу — не больше двух в день
        (с правилами приложения лишних уже нет: они ушли выше) */
@@ -590,7 +600,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   if (appRules() && !scratch) {
     const isHeavy = (e: ProgEntry) => kindOf(cfg, e.ex) === 'base', nLift = (sl: Slot) => slots[sl.id].filter(e => { const k = kindOf(cfg, e.ex); return k === 'base' || k === 'light'; }).length;
     const P = cfg.program, back = ((P && P.drop) || []).filter((id, i, a) => a.indexOf(id) === i && isCycle(cfg, id) && id !== focus && !inProg(id) && !incoming.some(v => v.x === id));
-    const lone = (tri ? aims : focus ? [focus] : []).filter(x => !inProg(x) && !incoming.some(v => v.x === x));   // их ставит шаг ниже
+    const lone = (multi ? aims : focus ? [focus] : []).filter(x => !inProg(x) && !incoming.some(v => v.x === x));   // их ставит шаг ниже
     const inDays = SLOTS.flatMap(sl => slots[sl.id].filter(isHeavy).map((e, j) => ({ x: e.ex, j })));
     const out = !oneBase ? [] : pickOut(inDays.map(v => v.x).concat(incoming.map(v => v.x), back, lone),
       back.concat(incoming.slice().reverse().map(v => v.x), inDays.filter(v => v.j > 0).reverse().map(v => v.x), inDays.filter(v => !v.j).reverse().map(v => v.x)));
@@ -622,19 +632,19 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     note('Не в программе: ' + list(dropped.map(nm)), 'Базовых ' + num(rivals) + ', а дней ' + num(SLOTS.length) + ': в тренировке одно базовое, второе шло бы уже не на свежие силы. ' + (many ? 'Какие убрать, выбирается в списках' : 'Какое убрать, выбирается в списке') + ' «Без базового» над днями программы. Когда дней станет больше, ' + (many ? 'они вернутся в программу сами.' : 'оно вернётся в программу само.'));
   }
   /* (в эталоне нет) у «Силы: пауэрлифтерская тройка» так встаёт каждое движение тройки, которого в программе нет: по порядку тройки */
-  for (const x of scratch ? [] : (tri ? aims : focus ? [focus] : []).filter(x => !inProg(x) && !dropped.includes(x))) {
+  for (const x of scratch ? [] : (multi ? aims : focus ? [focus] : []).filter(x => !inProg(x) && !dropped.includes(x))) {
     const T0 = now(), open = SLOTS.filter(sl => everyDay || slots[sl.id].length), free = open.filter(sl => !slots[sl.id].some(e => kindOf(cfg, e.ex) === 'base'));
     /* (в эталоне нет) с днями «День N» тяжёлый день не встаёт туда, где стоит лёгкий день этого же базового */
     const own = (sl: Slot) => everyDay && slots[sl.id].some(e => isLight(cfg, e.ex) && cfg.ex[e.ex].of === x) ? 1 : 0;
     const day = (free.length ? free : open).sort((a, b) => (own(a) - own(b)) || (T0.load[a.id] - T0.load[b.id]))[0];
     if (everyDay) slots[day.id] = slots[day.id].filter(e => !(isLight(cfg, e.ex) && cfg.ex[e.ex].of === x));
     slots[day.id].unshift({ ex: x }); put.push(x);
-    note(nm(x) + ' — в программу ' + onDay(day.id), (tri ? 'В программе этого движения не было. Оно в тройке' : byRole ? 'В программе этого упражнения не было. Оно — цель программы' : 'В программе этого упражнения не было. Оно в приоритете') + ', поэтому встало первым — в день ' + (free.length ? 'без другого базового.' : 'с наименьшей нагрузкой.'));
+    note(nm(x) + ' — в программу ' + onDay(day.id), (tri ? 'В программе этого движения не было. Оно в тройке' : two ? 'В программе этого движения не было. Оно — одно из двух движений цели' : byRole ? 'В программе этого упражнения не было. Оно — цель программы' : 'В программе этого упражнения не было. Оно в приоритете') + ', поэтому встало первым — в день ' + (free.length ? 'без другого базового.' : 'с наименьшей нагрузкой.'));
   }
 
   /* 1. a light day belongs to the priority lift only */
   const midOk = (e: ProgEntry) => !cfg.ex[e.ex].mid;   // (в эталоне нет) среднего дня сборка больше не ставит: «Сила: <движение>» — два дня (решение владельца, 25 ноября 2026; strength.ts, SOLO)
-  const stays = (e: ProgEntry) => !isLight(cfg, e.ex) || (((focus && cfg.ex[e.ex].of === focus) || (strong && isCycle(cfg, cfg.ex[e.ex].of!) && inProg(cfg.ex[e.ex].of!))) && midOk(e));   // в силовом режиме лёгкий день есть у каждого базового
+  const stays = (e: ProgEntry) => !isLight(cfg, e.ex) || (((focus && cfg.ex[e.ex].of === focus) || (strong && isCycle(cfg, cfg.ex[e.ex].of!) && inProg(cfg.ex[e.ex].of!)) || (mix2 && aims.includes(cfg.ex[e.ex].of!))) && midOk(e));   // (в эталоне нет) mix2 — лёгкий день у обоих движений «Гибрида»   // в силовом режиме лёгкий день есть у каждого базового
   /* (в эталоне нет) После «Силы в одном базовом» лёгких дней у базового два. В любом другом режиме лёгкий день у базового один:
      остаётся самый дальний по календарю от тяжёлого дня, второй уходит */
   const extra: ProgEntry[] = [], told: string[] = [];
@@ -654,18 +664,19 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
 
   /* 2. the percentage lifts: priority, maintenance or the usual wave */
   const lifts = Object.keys(cfg.ex).filter(id => isCycle(cfg, id) && inProg(id)), held: string[] = [], back: string[] = [], grown: string[] = [];
-  if (tri) lifts.sort((a, b) => aims.indexOf(a) - aims.indexOf(b));   // (в эталоне нет) тройка — в своём порядке
+  if (multi) lifts.sort((a, b) => aimAt(a) - aimAt(b));   // (в эталоне нет) тройка и два движения — в своём порядке
   if (!lifts.length) strong = false;
   for (const id of lifts) {
     /* the lift in priority goes by reserve; the others hold, or keep what they do. A lift the athlete put on «сила по запасу» himself stays on it.
        (в эталоне нет) Методика под цель (решение владельца, 24 ноября 2026): с днями «День N» по проценту идёт только силовая роль, которую задаёт цель.
        «Сила» и выбранное базовое — сила по запасу; остальные базовые вокруг выбранного — поддержание или, если «растут», сила по запасу раз в неделю;
        в «Массе» базовые — на двойной прогрессии */
-    const was = goalOf(cfg0, id), want = appRules() ? (id === focus || strong ? 'auto' : focus ? (hold ? 'hold' : 'auto') : null) : id === focus || strong ? 'auto' : hold ? 'hold' : was === 'auto' ? 'auto' : null;
+    const goal = id === focus || (mix2 && aims.includes(id));        // (в эталоне нет) у «Гибрида» с двумя движениями цель — оба
+    const was = goalOf(cfg0, id), want = appRules() ? (goal || strong ? 'auto' : focus || mix2 ? (hold ? 'hold' : 'auto') : null) : id === focus || strong ? 'auto' : hold ? 'hold' : was === 'auto' ? 'auto' : null;
     setGoal(id, want);
     if (want === 'hold' && was !== 'hold') held.push(id);
     if (!want && was) back.push(id);
-    if (appRules() && want === 'auto' && was !== 'auto' && id !== focus && !strong) grown.push(id);
+    if (appRules() && want === 'auto' && was !== 'auto' && !goal && !strong) grown.push(id);
   }
   if (focus && inProg(focus)) {
     if (goalOf(cfg0, focus) !== 'auto') note(nm(focus) + ' — сила по запасу', AH.sets + ' × ' + AH.reps + ' одним весом, первый вес — ' + AH.pct + '% от расчётного максимума. Дальше решает запас в последнем подходе: ' + (appRules() ? AUTO.aim + '–' + (HEAVY.fast - 1) + ' повтора — на следующей неделе плюс шаг; ' + HEAVY.fast + ' и больше — сразу несколько шагов, но не больше ' + HEAVY.max * 100 + '% веса; 1 — вес тот же; ' : AUTO.aim + ' повтора и больше — на следующей неделе плюс шаг, 1 — вес тот же, ') + '0 или подходы не закрыты — минус ' + AUTO.down + '%.' + (appRules() ? ' Если шаг больше ' + HEAVY.big * 100 + '% веса, сначала растут повторы: ' + AH.sets + ' × ' + (AH.reps + 1) + ', ' + AH.sets + ' × ' + (AH.reps + HEAVY.reps) + ', потом шаг.' : '') + ' Запас отмечается в карточке упражнения.');
@@ -713,6 +724,36 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       }
     }
   }
+  /* (в эталоне нет) Два движения цели (просьба и выбор владельца, 1 декабря 2026; docs/03, раздел 29): числа дней у каждого свои — у изоляции 3 × 6 и 3 × 10,
+     у становой лёгкий день 3 × 6 (rules.ts, heavyOf, lightFor); заметка одна на оба движения */
+  const pairDays = (id: string) => { const H = heavyOf(cfg, id), L = lightFor(cfg, id); return nm(id) + ' — тяжёлый день ' + H.sets + ' × ' + H.reps + ' на ' + H.pct + '%, лёгкий ' + L.sets + ' × ' + L.reps + ' на ' + L.pct + '%'; };
+  const pairNote = (lead: string, tail: string) => note(lead + ': ' + list(aims.map(nm)) + ' — каждое два раза в неделю', aims.map(pairDays).join('; ') + '. Тяжёлый день — одним весом, вес на следующую неделю решает запас в последнем подходе; вес лёгкого дня идёт за тяжёлым сам. В обоих днях запас около ' + estRir(DAY_L.pct, DAY_L.reps) + ' повторов. ' + tail);
+  if (mix2) {
+    /* 3в. (в эталоне нет) «Гибрид» с двумя движениями: каждое — как цель «Гибрида»: тяжёлый день первым в своём дне и лёгкий день в другой — туда, где базовых
+           и лёгких дней меньше, при равенстве — в самый дальний по календарю от тяжёлого, как лёгкие дни силового режима (3а). Упражнение на массу
+           у каждого — шаг 4 */
+    const isLift = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return k === 'base' || k === 'light'; }, nLifts = (sl: Slot) => slots[sl.id].filter(isLift).length;
+    const nLight = (sl: Slot) => slots[sl.id].filter(e => kindOf(c2, e.ex) === 'light').length;   // два лёгких дня в одну тренировку — только когда иначе нельзя
+    const homeOf = (id: string) => SLOTS.find(sl => slots[sl.id].some(e => e.ex === id)), lone: string[] = [];
+    for (const id of aims) {
+      const home = homeOf(id), at = home ? slots[home.id].findIndex(e => e.ex === id) : -1;
+      if (at > 0) { slots[home!.id].unshift(slots[home!.id].splice(at, 1)[0]); note(nm(id) + ' — первым упражнением ' + onDay(home!.id), 'Движение цели делается на свежие силы, до всего остального.'); }
+    }
+    for (const id of aims) {
+      const lid = id + '_light', home = homeOf(id);
+      if (!home || inProg(lid)) continue;
+      const gap = (sl: Slot) => dayGap(cfg0, SLOTS, sl.id, home.id), T = now();
+      const day = SLOTS.filter(sl => sl !== home && (scratch || everyDay || slots[sl.id].length)).sort((a, b) => (nLight(a) - nLight(b)) || (nLifts(a) - nLifts(b)) || (gap(b) - gap(a)) || (T.load[a.id] - T.load[b.id]))[0];
+      if (!day) { lone.push(id); continue; }
+      const par = cfg.ex[id];
+      if (!cfg.ex[lid]) define(lid, { n: par.n + ' — лёгкий день', mode: 'light', of: id, pat: par.pat || 'iso', m: clone(par.m || {}) });
+      let at = 0;
+      slots[day.id].forEach((x, j) => { if (isLift(x)) at = j + 1; });
+      slots[day.id].splice(at, 0, { ex: lid }); put.push(lid);
+    }
+    pairNote('Гибрид', 'У каждого движения ещё упражнение на массу в другой день. Два движения вместо одного — выбор атлета: прямых исследований «одно или два движения в приоритете» нет, это тренерская практика.');
+    if (lone.length) note('Без лёгкого дня: ' + list(lone.map(nm)), 'Лёгкий день ставится в другой тренировочный день, а он в программе один. Добавь упражнения во второй день и собери программу ещё раз — иначе движение идёт на силу только раз в неделю.');
+  }
   if (held.length && appRules()) note(list(held.map(nm)) + ' — поддержание', HOLD.sets + ' × ' + HOLD.reps + ' на ' + HOLD.pct + '% от расчётного максимума, раз в неделю; максимум не растёт, вес остаётся прежним. По исследованиям этого хватает, чтобы сила не уходила, а восстановление достаётся приоритету.');
   else if (held.length) note(list(held.map(nm)) + ' — поддержание', 'Та же волна, ' + Math.max(2, cfg.cycle.sets - 1) + ' подхода вместо ' + cfg.cycle.sets + ', расчётный максимум не растёт. Вес остаётся прежним — этого хватает, чтобы сила не уходила, а восстановление достаётся приоритету.');
   if (grown.length) note(list(grown.map(nm)) + ' — сила по запасу раз в неделю', DAY_H.sets + ' × ' + DAY_H.reps + ' одним весом, первый вес — ' + DAY_H.pct + '% от расчётного максимума; дальше решает запас в последнем подходе: ' + AUTO.aim + ' и больше — плюс шаг, 1 — вес тот же, 0 — минус ' + AUTO.down + '%.');
@@ -731,7 +772,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       note(list(heavy.map(e => nm(e.ex))) + ' — первым упражнением ' + onDay(sl.id), 'Тяжёлый день делается на свежие силы, до всего остального.');
     }
     const H = appRules() ? DAY_H : AUTO, L = appRules() ? DAY_L : LIGHT_A;   // (в эталоне нет) с днями «День N» — «Новая схема» (strength.ts)
-    note((tri ? 'Тройка: ' + list(lifts.map(nm)) + ' — каждое' : 'Сила: ' + list(lifts.map(nm)) + ' —') + ' два раза в неделю', 'Тяжёлый день — ' + H.sets + ' × ' + H.reps + ' одним весом, первый вес — ' + H.pct + '% от расчётного максимума. Дальше решает запас в последнем подходе: ' + AUTO.aim + ' повтора и больше — на следующей неделе плюс шаг, 1 — вес тот же, 0 или подходы не закрыты — минус ' + AUTO.down + '%. Лёгкий день — ' + L.sets + ' × ' + L.reps + ' на ' + L.pct + '%' + (appRules() && lifts.some(id => isDeadlift(nm(id))) ? ', у становой — ' + DL_LIGHT.sets + ' × ' + DL_LIGHT.reps + ' на ' + DL_LIGHT.pct + '%' : '') + ', в запасе около ' + estRir(L.pct, L.reps) + ' повторов. '   // (в эталоне нет) лёгкий день становой — решение владельца, 25 ноября 2026
+    if (two) pairNote('Сила', 'По ' + (DAY_H.sets + DAY_L.sets) + ' подходов каждого движения в неделю: по исследованиям для силы считаются подходы самого движения, и 5–9 в неделю дают чуть больше, чем меньше пяти. Дни отличаются повторами: так силы прибавляется больше, чем от одинаковых тренировок. Два движения вместо одного — выбор атлета: прямых исследований «одно или два движения в приоритете» нет, это тренерская практика. Точные повторы — правило дневника.');   // (в эталоне нет) два движения цели
+    else note((tri ? 'Тройка: ' + list(lifts.map(nm)) + ' — каждое' : 'Сила: ' + list(lifts.map(nm)) + ' —') + ' два раза в неделю', 'Тяжёлый день — ' + H.sets + ' × ' + H.reps + ' одним весом, первый вес — ' + H.pct + '% от расчётного максимума. Дальше решает запас в последнем подходе: ' + AUTO.aim + ' повтора и больше — на следующей неделе плюс шаг, 1 — вес тот же, 0 или подходы не закрыты — минус ' + AUTO.down + '%. Лёгкий день — ' + L.sets + ' × ' + L.reps + ' на ' + L.pct + '%' + (appRules() && lifts.some(id => isDeadlift(nm(id))) ? ', у становой — ' + DL_LIGHT.sets + ' × ' + DL_LIGHT.reps + ' на ' + DL_LIGHT.pct + '%' : '') + ', в запасе около ' + estRir(L.pct, L.reps) + ' повторов. '   // (в эталоне нет) лёгкий день становой — решение владельца, 25 ноября 2026
       + (appRules() ? 'Всего ' + (H.sets + L.sets) + ' подходов движения в неделю: по исследованиям для силы считаются подходы самого движения, и 5–9 в неделю дают чуть больше, чем меньше пяти. Дни отличаются повторами: так силы прибавляется больше, чем от одинаковых тренировок. Точные повторы — правило дневника.'
         : 'По исследованиям для силы считаются подходы самого движения, и 5–9 в неделю дают чуть больше, чем меньше пяти. Второй день как способ набрать их без лишней усталости — тренерское правило, а не вывод исследования.'));
     const lights: string[] = [], lone: string[] = [];
@@ -739,7 +781,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       const lid = id + '_light';
       if (inProg(lid)) continue;
       const home = homeOf(id), gap = (sl: Slot) => dayGap(cfg0, SLOTS, sl.id, home.id), T = now();
-      const day = SLOTS.filter(sl => sl !== home && (scratch || everyDay || slots[sl.id].length)).sort((a, b) => (nLifts(a) - nLifts(b)) || (gap(b) - gap(a)) || (T.load[a.id] - T.load[b.id]))[0];
+      const nLight = (sl: Slot) => two ? slots[sl.id].filter(e => kindOf(c2, e.ex) === 'light').length : 0;   // (в эталоне нет) у двух движений два лёгких дня в одну тренировку — только когда иначе нельзя
+      const day = SLOTS.filter(sl => sl !== home && (scratch || everyDay || slots[sl.id].length)).sort((a, b) => (nLight(a) - nLight(b)) || (nLifts(a) - nLifts(b)) || (gap(b) - gap(a)) || (T.load[a.id] - T.load[b.id]))[0];
       if (!day) { lone.push(id); continue; }
       const par = cfg.ex[id];
       if (!cfg.ex[lid]) define(lid, { n: par.n + ' — лёгкий день', mode: 'light', of: id, pat: par.pat || 'iso', m: clone(par.m || {}) });
@@ -752,28 +795,31 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     if (lone.length) note('Без лёгкого дня: ' + list(lone.map(nm)), 'Лёгкий день ставится в другой тренировочный день, а он в программе один. Добавь упражнения во второй день и собери программу ещё раз — иначе базовое идёт на силу только раз в неделю.');
   }
 
-  if (focus && inProg(focus) && !solo) {
+  /* (в эталоне нет) у «Гибрида» с двумя движениями день на массу — у каждого (1 декабря 2026): упражнение, уже поставленное на массу другому движению,
+     берётся последним */
+  const massPins: string[] = [];
+  for (const g of focus && inProg(focus) && !solo ? [focus] : mix2 ? aims.filter(inProg) : []) {
     /* 4. two strength days and a mass day: the remaining day gets an exercise for the main muscles of the lift, in its usual range and near failure */
-    const fm: MuscleMap = cfg.ex[focus].m || {}, mains = Object.keys(fm).filter(m => fm[m] >= 1 && !cfg.ignore[m]), lid = focus + '_light';
+    const fm: MuscleMap = cfg.ex[g].m || {}, mains = Object.keys(fm).filter(m => fm[m] >= 1 && !cfg.ignore[m]), lid = g + '_light';
     const dp = (id: string) => { const k = kindOf(c2, id); return k === 'compound' || k === 'iso'; };
     const hitsMain = (id: string) => mains.some(m => (mOf(id)[m] || 0) >= 1), offMain = (id: string) => Object.entries(mOf(id)).some(([m, c]) => c >= 1 && cfg.ignore[m]);
     const like = (id: string) => { const a = mOf(id), ks = [...new Set(Object.keys(a).concat(Object.keys(fm)))]; return ks.reduce((t, k) => t + Math.min(a[k] || 0, fm[k] || 0), 0) / (ks.reduce((t, k) => t + Math.max(a[k] || 0, fm[k] || 0), 0) || 1); };
     /* (в эталоне нет) без привязки к трём дням день на массу один: самый дальний от тяжёлого из дней, где этого движения нет;
        при двух днях свободного дня не остаётся, и упражнение на массу встаёт в лёгкий день — после лёгких подходов */
-    let massDays = SLOTS.filter(sl => (scratch || everyDay || slots[sl.id].length > 0) && !slots[sl.id].some(e => e.ex === focus || e.ex === lid)), joint = false;
+    let massDays = SLOTS.filter(sl => (scratch || everyDay || slots[sl.id].length > 0) && !slots[sl.id].some(e => e.ex === g || e.ex === lid)), joint = false;
     if (everyDay) {
-      const home = SLOTS.find(sl => slots[sl.id].some(e => e.ex === focus))!, gap = (sl: Slot) => dayGap(cfg0, SLOTS, sl.id, home.id), T = now();
+      const home = SLOTS.find(sl => slots[sl.id].some(e => e.ex === g))!, gap = (sl: Slot) => dayGap(cfg0, SLOTS, sl.id, home.id), T = now();
       if (massDays.length) massDays = [massDays.slice().sort((a, b) => (gap(b) - gap(a)) || (T.load[a.id] - T.load[b.id]))[0]];
       else { massDays = SLOTS.filter(sl => slots[sl.id].some(e => e.ex === lid)).slice(0, 1); joint = true; }
     }
-    const lead = DAYS.week ? 'Третий день ' : joint ? 'Масса — вместе с лёгким днём, ' : 'День на массу — ';
+    const lead = (mix2 ? nm(g) + ': ' : '') + (DAYS.week ? 'Третий день ' : joint ? (mix2 ? 'масса' : 'Масса') + ' — вместе с лёгким днём, ' : (mix2 ? 'день' : 'День') + ' на массу — ');
     const tail = joint ? ' Дней в неделе два, отдельного дня на массу нет: упражнение стоит после лёгких подходов.' : DAYS.week ? ' Два дня движение идёт на силу, третий — на объём.' : ' Два дня движение идёт на силу, ещё один — на объём.';
     for (const sl of massDays) {
-      const have = slots[sl.id].find(e => dp(e.ex) && hitsMain(e.ex) && !offMain(e.ex));
-      if (have) { have.pin = true; note(lead + onDay(sl.id) + ': ' + nm(have.ex), 'Упражнение на те же мышцы в режиме массы: ' + rangeOf(done, c2, have.ex).join('–') + ' повторов почти до отказа. Оно уже стоит в этом дне.'); continue; }
-      const cand = Object.keys(c2.ex).filter(id => dp(id) && !c2.ex[id].uni && hitsMain(id) && !offMain(id) && !stop(id)).sort((a, b) => (inProg(b) - inProg(a)) || (like(b) - like(a)) || nm(a).localeCompare(nm(b), 'ru'))[0];
+      const have = slots[sl.id].find(e => dp(e.ex) && hitsMain(e.ex) && !offMain(e.ex) && !e.pin);
+      if (have) { have.pin = true; massPins.push(have.ex); note(lead + onDay(sl.id) + ': ' + nm(have.ex), 'Упражнение на те же мышцы в режиме массы: ' + rangeOf(done, c2, have.ex).join('–') + ' повторов почти до отказа. Оно уже стоит в этом дне.'); continue; }
+      const cand = Object.keys(c2.ex).filter(id => dp(id) && !c2.ex[id].uni && hitsMain(id) && !offMain(id) && !stop(id) && !slots[sl.id].some(e => e.ex === id)).sort((a, b) => (+massPins.includes(a) - +massPins.includes(b)) || (inProg(b) - inProg(a)) || (like(b) - like(a)) || nm(a).localeCompare(nm(b), 'ru'))[0];
       if (!cand) continue;
-      insert(sl, { ex: cand, n: 3, isNew: true, pin: true });
+      insert(sl, { ex: cand, n: 3, isNew: true, pin: true }); massPins.push(cand);
       note(lead + onDay(sl.id) + ': ' + nm(cand), '3 × ' + rangeOf(done, c2, cand).join('–') + ' почти до отказа: упражнение на те же мышцы в режиме массы.' + tail);
     }
   }
@@ -1223,7 +1269,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       if (seq(L) !== seq(to)) turned.push(sl.s.toLowerCase());
     }
     const up = pm.length ? (aimM.length ? ', затем упражнения на мышцы цели' : ', затем упражнения на мышцы в приоритете') : SLOTS.some(sl => slots[sl.id].some(e => e.pin)) ? ', затем упражнение на массу' : '';
-    if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? nm(focus).toLowerCase() + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
+    if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? nm(focus).toLowerCase() + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : two ? 'движения цели: тяжёлый день, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
   }
   /* the first weights: named in the settings, or to be found in the first workout */
   if (!opts.manual) {
@@ -1239,7 +1285,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   /* (в эталоне нет) с днями «День N» программа та же, только если и роли те же: цель и то, идут ли остальные базовые обычными упражнениями */
   const rk = (R: Roles | null) => R ? R.on.slice().sort().join() + (R.plain ? '+' : '') : '';
   const same = !away.length && sig(slots) === sig(cur) && Object.keys(goals).every(id => (goalOf(cfg0, id) || null) === goals[id]) && (!byRole || rk(programRoles(cfg0.program)) === rk(roles));
-  return { focus, others: focus ? (roles && roles.plain && !solo ? 'plain' : hold ? 'hold' : 'grow') : null, prio: group ? group.id : '', budget, strength: strong || solo, name: tri ? 'Сила: пауэрлифтерская тройка' : solo ? 'Сила: ' + nm(focus!).toLowerCase() : focus ? 'Пауэрбилдинг: ' + nm(focus).toLowerCase() : strong ? 'Сила: базовые два раза в неделю' : group ? 'Приоритет: ' + group.n.toLowerCase() : 'Равномерно на всё тело', slots, cur, goals, create, notes, cfg: c2, before, after: now(), same, away: awaySets, dropped, dropFrom, triad: tri ? aims.slice() : null };
+  return { focus, others: focus || mix2 ? (roles && roles.plain && !solo ? 'plain' : hold ? 'hold' : 'grow') : null, prio: group ? group.id : '', budget, strength: strong || solo, name: tri ? 'Сила: пауэрлифтерская тройка' : solo ? 'Сила: ' + nm(focus!).toLowerCase() : focus ? 'Пауэрбилдинг: ' + nm(focus).toLowerCase() : two ? (strong ? 'Сила: ' : 'Пауэрбилдинг: ') + aims.map(id => nm(id).toLowerCase()).join(' и ') : strong ? 'Сила: базовые два раза в неделю' : group ? 'Приоритет: ' + group.n.toLowerCase() : 'Равномерно на всё тело', slots, cur, goals, create, notes, cfg: c2, before, after: now(), same, away: awaySets, dropped, dropFrom, triad: tri ? aims.slice() : null, lifts: two ? aims.slice() : null };   // (в эталоне нет) lifts — два движения цели
 }
 
 export type OptRes = ReturnType<typeof optimise>;
