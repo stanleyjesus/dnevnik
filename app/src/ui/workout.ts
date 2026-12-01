@@ -12,7 +12,7 @@ import { appRules, cutAsk, HEAVY, heavyOf, LIGHT_RIR, lightWhy, restTag, rirOf }
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, planEta } from './pace.ts';
-import { warmLine } from './warmup.ts';
+import { warmClear, warmPaint, warmRows } from './warmup.ts';
 import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
 import { askSlow } from './slow.ts';
 import { askAfterWorkout } from './remind.ts';
@@ -198,8 +198,6 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   if (swap) card.appendChild(swap);
   const prop = A ? A.props.find(p => (p.ex === it.ex || (p.swap === it.ex && !d.items.some(x => x.ex === p.ex))) && !p.drop) : null;   // (в эталоне нет) возвращённое упражнение, которое убрала поправка «Не делал два раза», идёт по правилу; замена при долгом плато — по своей поправке
   if (prop && !bare) card.appendChild(adjBox(it, prop, A!));
-  const warm = appRules() && d.open ? warmLine(d, it, idx) : null;   // (в эталоне нет) раскладка разминки (просьба владельца, 25 ноября 2026; warmup.ts)
-  if (warm) card.appendChild(warm);
   if (it.cyc) cycleBlock(card, d, it, prim); else dpBlock(card, d, it, prim, idx, prop, A);
   if (!bare) card.appendChild(h('input', { type: 'text', id: 'ex-note-' + idx, style: 'width:100%;margin-top:8px', placeholder: 'Заметка к упражнению', 'aria-label': 'Заметка к упражнению', value: it.note || '', oninput: e => { it.note = e.target.value; touch(); } }));   // (в эталоне нет) в идущей тренировке с днями «День N» — без заметки к упражнению (просьба владельца, 29 ноября 2026)
   return card;
@@ -225,6 +223,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
     appRules() && d.open && cutAsk(it.sets, hh.prevSets) ? pill('info', 'вес ниже прошлого раза: отметь запас — по нему дневник решит, как быстро вернуть вес') : null));   // (в эталоне нет) пункт 5 разбора «Сила, масса и плато» (26 ноября 2026)
   const sets = h('div', { class: 'sets' });
   sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + rirOf(D.cfg, it.ex) }, 'Запас'), bare ? null : h('span')));
+  if (bare) warmRows(d, it, idx).forEach(r => sets.appendChild(r));   // (в эталоне нет) разминка — строками подходов над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
   it.sets.forEach((st, i) => {
     if (bare && st.skip) return;                                       // (в эталоне нет) подходы, которые после записанных ушли в замену (wkswap.ts)
     const prev = hh.prevSets[i], g = appl && (!baseIt!.sets[i] || baseIt!.sets[i].w !== prop.sets[i].w) ? { rule: 'adj', target: prop.sets[i].tg } : hh.sets[i];
@@ -233,7 +232,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
     const paint = () => { if (bare) return; track.setCur(st.r); fbEl.textContent = ''; const f = setFeedback(st, g, it.range!, hh.step); if (f) fbEl.appendChild(pill(f[0], f[1])); };
     sets.appendChild(h('div', { class: bare ? 'set bare' : 'set' },
       h('span', { class: 'i' }, i + 1),
-      h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'w-' + idx + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { st.w = toNum(e.target.value); if (bare) ownWeight(st); touch(); } }),   // (в эталоне нет) вес, вписанный руками, дневник по ходу тренировки не меняет (live.ts)
+      h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'w-' + idx + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { st.w = toNum(e.target.value); if (bare) { ownWeight(st); if (!i) warmPaint(d, it, idx); } touch(); } }),   // (в эталоне нет) вес, вписанный руками, дневник по ходу тренировки не меняет (live.ts)
       h('span', { class: 'x' }, '×'),
       h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'r-' + idx + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: !bare && g && g.rule !== 'repeat' ? g.target[0] + '+' : '', value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); delete st.skip; paint(); if (bare) liveApply(it, idx, hh.step); touch(); } }),   // (в эталоне нет) вес следующих подходов по этому (live.ts)
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'q-' + idx + '-' + i, 'aria-label': 'Запас повторов до отказа (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); paint(); if (bare) liveApply(it, idx, hh.step); touch(); } }),
@@ -289,8 +288,10 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
         + (light && appRules() ? '. Отметь в последнем подходе: ' + LIGHT_RIR.easy + ' и больше два раза подряд — вес на шаг выше, 0 — на шаг ниже' : '')));   // (в эталоне нет) вывод 7 аудита
     it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); touch(); } })));
   };
+  const wr = bare ? warmRows(d, it, d.items.indexOf(it)) : [];       // (в эталоне нет) разминка — строками подходов над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
+  if (wr.length) card.appendChild(h('div', { class: 'sets warm-sets' }, h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Разминка, кг'), h('span'), h('span', null, 'Повторы'), h('span')), wr));
   card.appendChild(h('div', { class: 'cyc' },
-    h('label', { class: 'f' }, h('span', null, 'Вес, кг'), h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid, value: w0 == null ? '' : C.fmt(w0, 3), oninput: e => { const v = toNum(e.target.value); it.sets.forEach(s => { s.w = v; }); it.tm = null; paintTm(); touch(); } })),
+    h('label', { class: 'f' }, h('span', null, 'Вес, кг'), h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid, value: w0 == null ? '' : C.fmt(w0, 3), oninput: e => { const v = toNum(e.target.value); it.sets.forEach(s => { s.w = v; }); it.tm = null; paintTm(); if (bare) warmPaint(d, it, d.items.indexOf(it)); touch(); } })),
     bare ? null : h('label', { class: 'f' }, h('span', null, 'Схема'), h('select', { id: 'cs-' + uid, onchange: e => { const r = +e.target.value; it.cyc = { reps: r, pct: pctOf(r) }; it.tm = null; touch(); render(true); } }, order.map(r => h('option', { value: r, selected: r === it.cyc!.reps, text: r + ' повт. · ' + pctOf(r) + '%' })))),
     bare ? null : h('label', { class: 'f' }, h('span', null, 'Подходов'), h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'cn-' + uid, value: it.sets.length, onchange: e => { const n = Math.max(1, Math.min(12, toInt(e.target.value) || 1)), w = it.sets[0] ? it.sets[0].w : null; while (it.sets.length < n) it.sets.push({ w, r: null }); it.sets.length = n; touch(); render(true); } }))));
   card.appendChild(repsRow);
@@ -325,7 +326,7 @@ export async function finishWorkout(confirmed: boolean) {
   const ok = await flushSave();
   if (!ok) { d.open = true; render(true); return; }
   S.draft = null; S.dirty = false; S.ui.confirm = null; backupDraft(); delete d.began;
-  if (appRules()) stopTimer();                                       // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts)
+  if (appRules()) { stopTimer(); warmClear(); }                      // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts), вписанное в строки разминки — тоже (warmup.ts)
   const moved = fx.length ? await skipProgram(d, fx) : false;
   const swapped = appRules() ? await swapProgram(d, !!moved) : '';   // (в эталоне нет) замены «в программе» — в принятую программу (wkswap.ts)
   /* (в эталоне нет) запись уже в хранилище, а список журнала догонит её сам; тренировки с темпом атлета не влезают во время — над «Обзором» подсказка пересобрать программу (slow.ts) */
@@ -346,7 +347,7 @@ export async function cancelWorkout() {
   const id = S.draftSaved;
   clearTimeout(saveT);
   S.draft = null; S.dirty = false; S.ui.confirm = null; S.draftSaved = null; backupDraft();
-  if (appRules()) stopTimer();                                       // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts)
+  if (appRules()) { stopTimer(); warmClear(); }                      // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts), вписанное в строки разминки — тоже (warmup.ts)
   if (id && S.db) { try { await S.db.doc(PT().w + '/' + id).delete(); } catch (e) { dbErr(e); } }
   S.workouts = S.workouts.filter(w => w.id !== id);
   go('overview');

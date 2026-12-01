@@ -2027,6 +2027,10 @@
 +  | Тренировка
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
 поля: целиком
+  ww-0-0=20
+  wr-0-0=
+  ww-0-1=30
+  wr-0-1=
   w-0-0=40
   r-0-0=
   q-0-0=
@@ -2045,6 +2049,8 @@
   w-1-2=40
   r-1-2=
   q-1-2=
+  ww-2-0=22.5
+  wr-2-0=
   w-2-0=32.5
   r-2-0=
   q-2-0=
@@ -2054,6 +2060,8 @@
   w-2-2=32.5
   r-2-2=
   q-2-2=
+  ww-3-0=4
+  wr-3-0=
   w-3-0=6
   r-3-0=
   q-3-0=
@@ -2087,6 +2095,8 @@
   w-6-1=10
   r-6-1=
   q-6-1=
+  ww-7-0=12.5
+  wr-7-0=
   w-7-0=20
   r-7-0=
   q-7-0=
@@ -2102,7 +2112,7 @@
   + td-draft-p2 {"id":"2025-11-19","date":"2025-11-19","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abduction","cyc":null,"range":[10,15],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":32.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,14],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,30],"sets":[{"w":4,"r":null},{"w":4,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null}],"began":1763546418000}
   + td-timer {"key":"p2/2025-11-19@1763546418000","k":"warm","end":1763546958000,"len":540}
 экран: правки к шагу 3
-@@ 2 -34 +386
+@@ 2 -34 +412
 +  div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
 +   span.wk-clock-l Тренировка идёт
 +   span#wk-clock.wk-clock-t 0:00
@@ -2137,7 +2147,6 @@
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
 +      div.howto-row
 +       button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 20 × 6 · 30 × 3
 +      div.ex-meta
 +       span.tag Ягодицы, Квадрицепс
 +       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин 30 с
@@ -2150,6 +2159,18 @@
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
++       div.set.bare.warm
++        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
++        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
++        span.x ×
++        input#wr-0-0.num(type="text" inputmode="numeric" aria-label="Повторы, разминочный подход 1" placeholder="6")
++        span
++       div.set.bare.warm
++        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
++        input#ww-0-1.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 2" placeholder="")
++        span.x ×
++        input#wr-0-1.num(type="text" inputmode="numeric" aria-label="Повторы, разминочный подход 2" placeholder="3")
++        span
 +       div.set.bare
 +        span.i 1
 +        input#w-0-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
@@ -2229,7 +2250,6 @@
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
 +      div.howto-row
 +       button#howto-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 22.5 × 5
 +      div.ex-meta
 +       span.tag Широчайшие
 +       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин
@@ -2241,6 +2261,12 @@
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
++       div.set.bare.warm
++        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
++        input#ww-2-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
++        span.x ×
++        input#wr-2-0.num(type="text" inputmode="numeric" aria-label="Повторы, разминочный подход 1" placeholder="5")
++        span
 +       div.set.bare
 +        span.i 1
 +        input#w-2-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
@@ -2274,7 +2300,6 @@
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
 +      div.howto-row
 +       button#howto-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 4 × 5
 +      div.ex-meta
 +       span.tag Передние дельты
 +       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин
@@ -2286,6 +2311,12 @@
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
++       div.set.bare.warm
++        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
++        input#ww-3-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
++        span.x ×
++        input#wr-3-0.num(type="text" inputmode="numeric" aria-label="Повторы, разминочный подход 1" placeholder="5")
++        span
 +       div.set.bare
 +        span.i 1
 +        input#w-3-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
@@ -2449,7 +2480,6 @@
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
 +      div.howto-row
 +       button#howto-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+      p#warm-7.sub.warm(title=#60d213b7c2) Разминка, кг: 12.5 × 5
 +      div.ex-meta
 +       span.tag Бицепс бедра
 +       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин
@@ -2461,6 +2491,12 @@
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
++       div.set.bare.warm
++        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
++        input#ww-7-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
++        span.x ×
++        input#wr-7-0.num(type="text" inputmode="numeric" aria-label="Повторы, разминочный подход 1" placeholder="5")
++        span
 +       div.set.bare
 +        span.i 1
 +        input#w-7-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
@@ -2543,6 +2579,10 @@
 
 === 19. подходы
 поля: целиком
+  ww-0-0=15
+  wr-0-0=
+  ww-0-1=22.5
+  wr-0-1=
   w-0-0=30
   r-0-0=10
   q-0-0=
@@ -2561,6 +2601,8 @@
   w-1-2=30
   r-1-2=10
   q-1-2=
+  ww-2-0=20
+  wr-2-0=
   w-2-0=30
   r-2-0=10
   q-2-0=
@@ -2570,6 +2612,8 @@
   w-2-2=30
   r-2-2=10
   q-2-2=
+  ww-3-0=20
+  wr-3-0=
   w-3-0=30
   r-3-0=10
   q-3-0=
@@ -2603,6 +2647,8 @@
   w-6-1=30
   r-6-1=10
   q-6-1=
+  ww-7-0=20
+  wr-7-0=
   w-7-0=30
   r-7-0=10
   q-7-0=
@@ -2627,34 +2673,34 @@
 +   button#wk-dot-5(type="button" aria-label="6. Махи гантелями в стороны" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Обратная бабочка" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Сгибания ног лежа" aria-current="false" data-done="")
-@@ 69 -1 +1
+@@ 80 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 114 -1 +1
+@@ 125 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 160 -1 +1
+@@ 176 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 217 -1 +1
+@@ 238 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 257 -1 +1
+@@ 278 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 296 -1 +1
+@@ 317 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 334 -1 +1
+@@ 355 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 374 -1 +1
+@@ 400 -1 +1
 -       button#wk-next-7.btn(type="button") К завершению
 +       button#wk-next-7.btn.primary(type="button") К завершению
-@@ 383 -1 +1
+@@ 409 -1 +1
 -       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
 +       span#eta по плану ≈ 1 ч 20 мин · все подходы записаны
-@@ 385 -1 +1
+@@ 411 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
