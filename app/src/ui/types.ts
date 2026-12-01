@@ -47,6 +47,7 @@ export interface RawCfg {
   pairs?: string[];                                                 // дни программы подряд: «mon-wed» (только приложение, core/rules.ts, pairsOf); нет поля — подряд нет
   maint?: string[];                                                 // группы мышц на поддержании (только приложение, core/rules.ts, maintOf); нет поля — никого
   avoid?: string[];                                                 // группы мышц «Не тренировать» (только приложение, core/rules.ts, avoidOf); нет поля — никого
+  backEx?: boolean;                                                 // гиперэкстензия для поясницы (только приложение, core/rules.ts, backOn); нет поля — выключена
 }
 /** Разбор от модели, сохранённый ещё в артефакте: приложение его хранит, но не показывает */
 export interface CoachNote { text: string; at?: string; q?: string; cut?: boolean }
