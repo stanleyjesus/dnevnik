@@ -2,7 +2,7 @@
 Сверяет: npm run screens -- --дни. Переписать (только намеренно): npm run screens -- --переписать. Как устроен — app/scripts/snapshots.mjs.
 
 === 1. данные: две кнопки, копии ещё не было
-адрес: "#setup"
+адрес: "#profiles"
 шапка: целиком
   div.wrap
    | "\n  "
@@ -27,23 +27,9 @@
   a(href="#progress") Прогресс
   a(href="#muscles") Мышцы
   a(href="#program") Программа
-  a(href="#setup" aria-current="page") Настройка
+  a(href="#setup") Упражнения
+  a(href="#profiles" aria-current="page") Профили
 поля: целиком
-  gear-step-machine=2.5
-  gear-add-machine=pec_fly
-  gear-step-cable=2.5
-  gear-add-cable=pec_fly
-  gear-step-barbell=2.5
-  gear-add-barbell=pec_fly
-  gear-step-dumbbell=2
-  gear-add-dumbbell=pec_fly
-  gear-step-none=2.5
-  gear-to-pec_fly=
-  gear-to-bayesian_curl=
-  gear-to-bench=
-  gear-to-leg_press=
-  gear-to-pullup=
-  gear-to-abs=
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
   pr-new=
@@ -86,393 +72,38 @@
   div.wrap.stack
    section.card
     div.sec-h
-     h2 Упражнения
-     button#ex-new.btn
+     div
+      h2 Профили
+      p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
+    div.plan-list
+     div.plan-row(style="align-items:center")
+      input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
+      span.tag.accent открыт
+     div.plan-row(style="align-items:center")
+      input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
+      button.btn.sm Открыть
+      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
+    div.row(style="margin-top:12px;align-items:flex-end")
+     label.f.grow
+      span Новый профиль
+      input#pr-new(type="text" placeholder="Имя")
+     label.row(style="font-size:13px;min-height:40px")
+      input#pr-copy(type="checkbox" checked="")
+      | скопировать упражнения из открытого
+     button#pr-add.btn
       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-      | Новое упражнение
-    div#starter-tools.row(style="margin-bottom:14px")
-     button#starter-sort.btn.sm(title=#8d9078b3f3) Разложить по снарядам: 6
-     button#starter-add.btn.sm(title="Добавить в справочник распространённые упражнения, которых в нём нет")
-      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-      | Типовые упражнения: 55
-    div(style="margin-bottom:14px")
-     div.row(style="justify-content:space-between;margin-bottom:4px")
-      div.eyebrow Снаряды
-     p.note(style="margin-bottom:10px") Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.
-     div.gear-grid
-      details#gear-machine.pday.gear-box
-       summary
-        b Тренажёр
-        span.cnt " 6"
-       div.row.gear-tools
-        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-         | Шаг, кг
-         input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
-       div.chips(style="justify-content:flex-start;margin:8px 0")
-        span.chip
-         | Бицепс бедра на тренажере лежа на животе
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс бедра на тренажере лежа на животе")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Бицепс бедра сидя в тренажере
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс бедра сидя в тренажере")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Вертикальная тяга в тренажере
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Вертикальная тяга в тренажере")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Горизонтальная тяга в тренажере
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Горизонтальная тяга в тренажере")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Разгибания ног в тренажере
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Разгибания ног в тренажере")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Средние дельты в тренажере
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Средние дельты в тренажере")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-       div.row(style="flex-wrap:nowrap")
-        select#gear-add-machine.grow(style="min-width:0" aria-label="Упражнение для снаряда: Тренажёр")
-         option(value="pec_fly") Бабочка
-         option(value="bayesian_curl") Бицепс Bayesian curl
-         option(value="bench") Жим лежа
-         option(value="leg_press") Жим ногами
-         option(value="pullup") Подтягивания
-         option(value="abs") Пресс
-         option(value="barbell_curl") Бицепс со штангой стоя (штанга)
-         option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
-         option(value="incline_db") Жим гантелей под углом 45 (гантель)
-         option(value="wrist_cable_l") Кисть на блоке левая (блок)
-         option(value="wrist_cable_r") Кисть на блоке правая (блок)
-         option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
-         option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
-         option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
-         option(value="hammer") Молотки с гантелями (гантель)
-         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
-         option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
-        button#gear-btn-machine.btn.sm
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-         | Добавить
-      details#gear-cable.pday.gear-box
-       summary
-        b Блок
-        span.cnt " 4"
-       div.row.gear-tools
-        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-         | Шаг, кг
-         input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
-       div.chips(style="justify-content:flex-start;margin:8px 0")
-        span.chip
-         | Кисть на блоке левая
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть на блоке левая")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Кисть на блоке правая
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть на блоке правая")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Трицепс из за головы на блоке с косичкой
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Трицепс из за головы на блоке с косичкой")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Трицепс с косичкой на блоке
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Трицепс с косичкой на блоке")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-       div.row(style="flex-wrap:nowrap")
-        select#gear-add-cable.grow(style="min-width:0" aria-label="Упражнение для снаряда: Блок")
-         option(value="pec_fly") Бабочка
-         option(value="bayesian_curl") Бицепс Bayesian curl
-         option(value="bench") Жим лежа
-         option(value="leg_press") Жим ногами
-         option(value="pullup") Подтягивания
-         option(value="abs") Пресс
-         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе (тренажёр)
-         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-         option(value="barbell_curl") Бицепс со штангой стоя (штанга)
-         option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
-         option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
-         option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
-         option(value="incline_db") Жим гантелей под углом 45 (гантель)
-         option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
-         option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
-         option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
-         option(value="hammer") Молотки с гантелями (гантель)
-         option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
-         option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
-        button#gear-btn-cable.btn.sm
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-         | Добавить
-      details#gear-barbell.pday.gear-box
-       summary
-        b Штанга
-        span.cnt " 2"
-       div.row.gear-tools
-        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-         | Шаг, кг
-         input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
-       div.chips(style="justify-content:flex-start;margin:8px 0")
-        span.chip
-         | Бицепс со штангой стоя
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс со штангой стоя")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Горизонтальная тяга Т-бар
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Горизонтальная тяга Т-бар")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-       div.row(style="flex-wrap:nowrap")
-        select#gear-add-barbell.grow(style="min-width:0" aria-label="Упражнение для снаряда: Штанга")
-         option(value="pec_fly") Бабочка
-         option(value="bayesian_curl") Бицепс Bayesian curl
-         option(value="bench") Жим лежа
-         option(value="leg_press") Жим ногами
-         option(value="pullup") Подтягивания
-         option(value="abs") Пресс
-         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе (тренажёр)
-         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-         option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
-         option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
-         option(value="incline_db") Жим гантелей под углом 45 (гантель)
-         option(value="wrist_cable_l") Кисть на блоке левая (блок)
-         option(value="wrist_cable_r") Кисть на блоке правая (блок)
-         option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
-         option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
-         option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
-         option(value="hammer") Молотки с гантелями (гантель)
-         option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
-         option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
-         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
-         option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
-        button#gear-btn-barbell.btn.sm
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-         | Добавить
-      details#gear-dumbbell.pday.gear-box
-       summary
-        b Гантель
-        span.cnt " 5"
-       div.row.gear-tools
-        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-         | Шаг, кг
-         input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
-       div.chips(style="justify-content:flex-start;margin:8px 0")
-        span.chip
-         | Жим гантелей под углом 45
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим гантелей под углом 45")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Кисть с гантелью левая рука
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть с гантелью левая рука")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Кисть с гантелью правая рука
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть с гантелью правая рука")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Махи с гантелями на плечи
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Махи с гантелями на плечи")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        span.chip
-         | Молотки с гантелями
-         button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Молотки с гантелями")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-       div.row(style="flex-wrap:nowrap")
-        select#gear-add-dumbbell.grow(style="min-width:0" aria-label="Упражнение для снаряда: Гантель")
-         option(value="pec_fly") Бабочка
-         option(value="bayesian_curl") Бицепс Bayesian curl
-         option(value="bench") Жим лежа
-         option(value="leg_press") Жим ногами
-         option(value="pullup") Подтягивания
-         option(value="abs") Пресс
-         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе (тренажёр)
-         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-         option(value="barbell_curl") Бицепс со штангой стоя (штанга)
-         option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
-         option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
-         option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
-         option(value="wrist_cable_l") Кисть на блоке левая (блок)
-         option(value="wrist_cable_r") Кисть на блоке правая (блок)
-         option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
-         option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
-         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
-         option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
-        button#gear-btn-dumbbell.btn.sm
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-         | Добавить
-      details#gear-none.pday.gear-box.gear-loose
-       summary
-        b Без снаряда
-        span#gear-loose-n.cnt " 6"
-       div.row.gear-tools
-        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-         | Шаг, кг
-         input#gear-step-none.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Без снаряда")
-       div.chips(style="justify-content:flex-start;margin:8px 0 2px")
-        span.chip
-         | Бабочка
-         select#gear-to-pec_fly.chip-sel(aria-label="Снаряд для: Бабочка")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-        span.chip
-         | Бицепс Bayesian curl
-         select#gear-to-bayesian_curl.chip-sel(aria-label="Снаряд для: Бицепс Bayesian curl")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-        span.chip
-         | Жим лежа
-         select#gear-to-bench.chip-sel(aria-label="Снаряд для: Жим лежа")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-        span.chip
-         | Жим ногами
-         select#gear-to-leg_press.chip-sel(aria-label="Снаряд для: Жим ногами")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-        span.chip
-         | Подтягивания
-         select#gear-to-pullup.chip-sel(aria-label="Снаряд для: Подтягивания")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-        span.chip
-         | Пресс
-         select#gear-to-abs.chip-sel(aria-label="Снаряд для: Пресс")
-          option(value="") снаряд…
-          option(value="machine") Тренажёр
-          option(value="cable") Блок
-          option(value="barbell") Штанга
-          option(value="dumbbell") Гантель
-    div#known(style="margin-bottom:14px")
-     div.eyebrow(style="margin-bottom:4px") Известные веса
-     p.note(style="margin-bottom:10px") Для упражнений, которых ещё нет в журнале: рабочий вес или разовый максимум, хватит одного. С них стартует первая тренировка.
-     details(style="margin-top:10px")
-      summary.sub(style="cursor:pointer") Уже в журнале: 23 — веса берутся из него
-      div.kw(style="margin-top:8px")
-       div.kw-row
-        div.kw-n
-         | Жим лежа
-         span.tag(style="margin-left:6px") базовое
-        div.kw-log.sub Есть в журнале: 95 кг × 3, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Вертикальная тяга в тренажере
-        div.kw-log.sub Есть в журнале: 55 кг × 12, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Бицепс бедра сидя в тренажере
-        div.kw-log.sub Есть в журнале: 37.5 кг × 11, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Средние дельты в тренажере
-        div.kw-log.sub Есть в журнале: 22.5 кг × 10, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Трицепс из за головы на блоке с косичкой
-        div.kw-log.sub Есть в журнале: 20 кг × 9, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Молотки с гантелями
-        div.kw-log.sub Есть в журнале: 16 кг × 10, 10 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Разгибания ног в тренажере
-        div.kw-log.sub Есть в журнале: 50 кг × 12, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n
-         | Жим ногами
-         span.tag(style="margin-left:6px") базовое
-        div.kw-log.sub Есть в журнале: 195 кг × 3, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Жим гантелей под углом 45
-        div.kw-log.sub Есть в журнале: 24 кг × 9, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Горизонтальная тяга Т-бар
-        div.kw-log.sub Есть в журнале: 30 кг × 11, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Бицепс со штангой стоя
-        div.kw-log.sub Есть в журнале: 30 кг, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Кисть на блоке правая
-        div.kw-log.sub Есть в журнале: 15 кг × 9, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Кисть на блоке левая
-        div.kw-log.sub Есть в журнале: 12.5 кг × 14, 5 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n
-         | Подтягивания
-         span.tag(style="margin-left:6px") базовое
-        div.kw-log.sub Есть в журнале: 92.5 кг × 4, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Бабочка
-        div.kw-log.sub Есть в журнале: 45 кг × 14, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Бицепс бедра на тренажере лежа на животе
-        div.kw-log.sub Есть в журнале: 32.5 кг × 8, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Трицепс с косичкой на блоке
-        div.kw-log.sub Есть в журнале: 22.5 кг × 10, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Бицепс Bayesian curl
-        div.kw-log.sub Есть в журнале: 10 кг × 16, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Кисть с гантелью правая рука
-        div.kw-log.sub Есть в журнале: 12 кг × 10, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Кисть с гантелью левая рука
-        div.kw-log.sub Есть в журнале: 10 кг × 15, 7 ноя — веса берутся из него.
-       div.kw-row
-        div.kw-n Горизонтальная тяга в тренажере
-        div.kw-log.sub Есть в журнале: 45 кг × 8, 15 окт — веса берутся из него.
-       div.kw-row
-        div.kw-n Махи с гантелями на плечи
-        div.kw-log.sub Есть в журнале: 10 кг × 9, 15 окт — веса берутся из него.
-       div.kw-row
-        div.kw-n Пресс
-        div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
-   details#setup-more.morebox(open="")
-    summary Остальные настройки: профили, данные
-    section.card
-     div.sec-h
-      div
-       h2 Профили
-       p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
-     div.plan-list
-      div.plan-row(style="align-items:center")
-       input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-       span.tag.accent открыт
-      div.plan-row(style="align-items:center")
-       input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-       button.btn.sm Открыть
-       button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-     div.row(style="margin-top:12px;align-items:flex-end")
-      label.f.grow
-       span Новый профиль
-       input#pr-new(type="text" placeholder="Имя")
-      label.row(style="font-size:13px;min-height:40px")
-       input#pr-copy(type="checkbox" checked="")
-       | скопировать упражнения из открытого
-      button#pr-add.btn
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-       | Добавить
-    section.card
-     div.sec-h
-      div
-       h2 Данные
-       p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
-     div.row
-      button#backup-all.btn.primary Сохранить
-      button#import-backup.btn Загрузить
-     p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
-     p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
-     p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
+      | Добавить
+   section#data-card.card
+    div.sec-h
+     div
+      h2 Данные
+      p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
+    div.row
+     button#backup-all.btn.primary Сохранить
+     button#import-backup.btn Загрузить
+    p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
+    p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
+    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
 === 2. первая тренировка: план
 адрес: "#workout"
@@ -480,9 +111,9 @@
 @@ 19 -1 +1
 - a(href="#workout") Тренировка
 + a(href="#workout" aria-current="page") Тренировка
-@@ 24 -1 +1
-- a(href="#setup" aria-current="page") Настройка
-+ a(href="#setup") Настройка
+@@ 25 -1 +1
+- a(href="#profiles" aria-current="page") Профили
++ a(href="#profiles") Профили
 поля: целиком
   np-date=2025-11-12
 экран: целиком
@@ -2162,97 +1793,17 @@
 @@ 2 -5 +0
 
 === 12. данные: дата последней копии
-адрес: "#setup"
+адрес: "#profiles"
 шапка: как в шаге 1
-поля: правки к шагу 1
-@@ 14 -0 +1
-+ gear-to-x_rear=
+поля: как в шаге 1
 файл: ""
 экран: правки к шагу 1
-@@ 9 -1 +1
--    button#starter-sort.btn.sm(title=#8d9078b3f3) Разложить по снарядам: 6
-+    button#starter-sort.btn.sm(title=#8d9078b3f3) Разложить по снарядам: 7
-@@ 12 -1 +1
--     | Типовые упражнения: 55
-+     | Типовые упражнения: 54
-@@ 57 -0 +1
-+        option(value="x_rear") Обратная бабочка
-@@ 104 -0 +1
-+        option(value="x_rear") Обратная бабочка
-@@ 145 -0 +1
-+        option(value="x_rear") Обратная бабочка
-@@ 200 -0 +1
-+        option(value="x_rear") Обратная бабочка
-@@ 220 -1 +1
--       span#gear-loose-n.cnt " 6"
-+       span#gear-loose-n.cnt " 7"
-@@ 259 -0 +8
-+        | Обратная бабочка
-+        select#gear-to-x_rear.chip-sel(aria-label="Снаряд для: Обратная бабочка")
-+         option(value="") снаряд…
-+         option(value="machine") Тренажёр
-+         option(value="cable") Блок
-+         option(value="barbell") Штанга
-+         option(value="dumbbell") Гантель
-+       span.chip
-@@ 278 -1 +1
--     summary.sub(style="cursor:pointer") Уже в журнале: 23 — веса берутся из него
-+     summary.sub(style="cursor:pointer") Уже в журнале: 24 — веса берутся из него
-@@ 302 -1 +1
--       div.kw-log.sub Есть в журнале: 50 кг × 12, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 52.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 307 -1 +1
--       div.kw-log.sub Есть в журнале: 195 кг × 3, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 192.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 310 -1 +1
--       div.kw-log.sub Есть в журнале: 24 кг × 9, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 24 кг × 10, 12 ноя — веса берутся из него.
-@@ 313 -1 +1
--       div.kw-log.sub Есть в журнале: 30 кг × 11, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 32.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 316 -1 +1
--       div.kw-log.sub Есть в журнале: 30 кг, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 30 кг × 10, 12 ноя — веса берутся из него.
-@@ 319 -1 +1
--       div.kw-log.sub Есть в журнале: 15 кг × 9, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 15 кг × 10, 12 ноя — веса берутся из него.
-@@ 322 -1 +1
--       div.kw-log.sub Есть в журнале: 12.5 кг × 14, 5 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 12.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 324 -0 +3
-+       div.kw-n Обратная бабочка
-+       div.kw-log.sub Есть в журнале: 0 кг × 10, 12 ноя — веса берутся из него.
-+      div.kw-row
-@@ 327 -1 +1
--       div.kw-log.sub Есть в журнале: 92.5 кг × 4, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 90 кг × 10, 12 ноя — веса берутся из него.
-@@ 330 -1 +1
--       div.kw-log.sub Есть в журнале: 45 кг × 14, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 47.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 333 -1 +1
--       div.kw-log.sub Есть в журнале: 32.5 кг × 8, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 30 кг × 10, 12 ноя — веса берутся из него.
-@@ 336 -1 +1
--       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 339 -1 +1
--       div.kw-log.sub Есть в журнале: 10 кг × 16, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 10 кг × 10, 12 ноя — веса берутся из него.
-@@ 342 -1 +1
--       div.kw-log.sub Есть в журнале: 12 кг × 10, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 12 кг × 10, 12 ноя — веса берутся из него.
-@@ 345 -1 +1
--       div.kw-log.sub Есть в журнале: 10 кг × 15, 7 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 10 кг × 10, 12 ноя — веса берутся из него.
-@@ 355 -1 +1
--  details#setup-more.morebox(open="")
-+  details#setup-more.morebox
-@@ 384 -1 +1
--      p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
-+      p.note Записей в дневнике: 26. Они хранятся на этом устройстве и никуда не отправляются.
-@@ 390 -1 +1
--    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
-+    p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
+@@ 29 -1 +1
+-     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
++     p.note Записей в дневнике: 26. Они хранятся на этом устройстве и никуда не отправляются.
+@@ 35 -1 +1
+-   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
++   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
 
 === 13. третья тренировка: план
 адрес: "#workout"
@@ -2845,48 +2396,19 @@
 +    span.mv 9
 
 === 17. копии семь дней
-адрес: "#setup"
+адрес: "#profiles"
 шапка: как в шаге 1
-поля: как в шаге 12
+поля: как в шаге 1
 сообщение: ""
 черновик:
   + td-backup 2025-11-05
 экран: правки к шагу 12
-@@ 296 -1 +1
--       div.kw-log.sub Есть в журнале: 95 кг × 3, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 92.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 299 -1 +1
--       div.kw-log.sub Есть в журнале: 55 кг × 12, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 60 кг × 10, 12 ноя — веса берутся из него.
-@@ 302 -1 +1
--       div.kw-log.sub Есть в журнале: 37.5 кг × 11, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 37.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 305 -1 +1
--       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 22.5 кг × 10, 12 ноя — веса берутся из него.
-@@ 308 -1 +1
--       div.kw-log.sub Есть в журнале: 20 кг × 9, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 20 кг × 10, 12 ноя — веса берутся из него.
-@@ 311 -1 +1
--       div.kw-log.sub Есть в журнале: 16 кг × 10, 10 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 16 кг × 10, 12 ноя — веса берутся из него.
-@@ 313 -0 +3
-+       div.kw-n Обратная бабочка
-+       div.kw-log.sub Есть в журнале: 0 кг × 10, 12 ноя — веса берутся из него.
-+      div.kw-row
-@@ 336 -3 +0
--       div.kw-n Обратная бабочка
--       div.kw-log.sub Есть в журнале: 0 кг × 10, 12 ноя — веса берутся из него.
--      div.kw-row
-@@ 370 -1 +1
--  details#setup-more.morebox
-+  details#setup-more.morebox(open="")
-@@ 399 -1 +1
--      p.note Записей в дневнике: 26. Они хранятся на этом устройстве и никуда не отправляются.
-+      p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
-@@ 405 -1 +1
--    p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
-+    p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 5 ноября.
+@@ 29 -1 +1
+-     p.note Записей в дневнике: 26. Они хранятся на этом устройстве и никуда не отправляются.
++     p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
+@@ 35 -1 +1
+-   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
++   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 5 ноября.
 
 === 18. через неделю: план
 адрес: "#workout"
@@ -3146,13 +2668,10 @@
 @@ 2 -5 +0
 
 === 23. данные после перезагрузки
-адрес: "#setup"
+адрес: "#profiles"
 шапка: как в шаге 1
-поля: как в шаге 12
+поля: как в шаге 1
 экран: правки к шагу 17
-@@ 317 -1 +1
--       div.kw-log.sub Есть в журнале: 52.5 кг × 10, 12 ноя — веса берутся из него.
-+       div.kw-log.sub Есть в журнале: 50 кг × 10, 12 ноя — веса берутся из него.
-@@ 399 -1 +1
--      p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
-+      p.note Записей в дневнике: 28. Они хранятся на этом устройстве и никуда не отправляются.
+@@ 29 -1 +1
+-     p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
++     p.note Записей в дневнике: 28. Они хранятся на этом устройстве и никуда не отправляются.

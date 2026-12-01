@@ -27,7 +27,8 @@
   a(href="#progress") Прогресс
   a(href="#muscles") Мышцы
   a(href="#program") Программа
-  a(href="#setup") Настройка
+  a(href="#setup") Упражнения
+  a(href="#profiles") Профили
 поля: —
 сообщение: ""
 курсор: ""
@@ -3124,9 +3125,9 @@
 шапка: правки к шагу 7
 @@ 23 -2 +2
 - a(href="#program" aria-current="page") Программа
-- a(href="#setup") Настройка
+- a(href="#setup") Упражнения
 + a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Настройка
++ a(href="#setup" aria-current="page") Упражнения
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=pec_fly
@@ -3143,12 +3144,8 @@
   gear-to-leg_press=
   gear-to-pullup=
   gear-to-abs=
-  pr-n-me=Мой дневник
-  pr-n-p2=Второй профиль
-  pr-new=
-  pr-copy=true
 экран: правки к шагу 7
-@@ 4 -129 +387
+@@ 4 -129 +351
 +    h2 Упражнения
 +    button#ex-new.btn
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
@@ -3500,44 +3497,58 @@
 +      div.kw-row
 +       div.kw-n Пресс
 +       div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
-+  details#setup-more.morebox
-+   summary Остальные настройки: профили, данные
-+   section.card
-+    div.sec-h
-+     div
-+      h2 Профили
-+      p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
-+    div.plan-list
-+     div.plan-row(style="align-items:center")
-+      input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-+      span.tag.accent открыт
-+     div.plan-row(style="align-items:center")
-+      input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-+      button.btn.sm Открыть
-+      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-+    div.row(style="margin-top:12px;align-items:flex-end")
-+     label.f.grow
-+      span Новый профиль
-+      input#pr-new(type="text" placeholder="Имя")
-+     label.row(style="font-size:13px;min-height:40px")
-+      input#pr-copy(type="checkbox" checked="")
-+      | скопировать упражнения из открытого
-+     button#pr-add.btn
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+      | Добавить
-+   section.card
-+    div.sec-h
-+     div
-+      h2 Данные
-+      p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
-+    div.row
-+     button#backup-all.btn.primary Сохранить
-+     button#import-backup.btn Загрузить
-+    p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
-+    p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
-+    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 9. программа: пауэрбилдинг при своих лимитах
+=== 9. profiles со своими лимитами
+адрес: "#profiles"
+шапка: правки к шагу 8
+@@ 24 -2 +2
+- a(href="#setup" aria-current="page") Упражнения
+- a(href="#profiles") Профили
++ a(href="#setup") Упражнения
++ a(href="#profiles" aria-current="page") Профили
+поля: целиком
+  pr-n-me=Мой дневник
+  pr-n-p2=Второй профиль
+  pr-new=
+  pr-copy=true
+экран: правки к шагу 8
+@@ 4 -2 +19
+-    h2 Упражнения
+-    button#ex-new.btn
++    div
++     h2 Профили
++     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
++   div.plan-list
++    div.plan-row(style="align-items:center")
++     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     span.tag.accent открыт
++    div.plan-row(style="align-items:center")
++     input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     button.btn.sm Открыть
++     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
++   div.row(style="margin-top:12px;align-items:flex-end")
++    label.f.grow
++     span Новый профиль
++     input#pr-new(type="text" placeholder="Имя")
++    label.row(style="font-size:13px;min-height:40px")
++     input#pr-copy(type="checkbox" checked="")
++     | скопировать упражнения из открытого
++    button#pr-add.btn
+@@ 7 -348 +12
++     | Добавить
++  section#data-card.card
++   div.sec-h
++    div
++     h2 Данные
++     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
++   div.row
++    button#backup-all.btn.primary Сохранить
++    button#import-backup.btn Загрузить
++   p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
++   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
++   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
+
+=== 10. программа: пауэрбилдинг при своих лимитах
 адрес: "#program"
 шапка: как в шаге 7
 поля: —
@@ -3733,11 +3744,11 @@
      button#onb-back.btn(type="button") Назад
      button#onb-next.btn.primary(type="button") Дальше
 
-=== 10. лимит недели: самый малый
+=== 11. лимит недели: самый малый
 пропущен: кнопки шага на этих записях нет
 
-=== 11. равномерно
-экран: правки к шагу 9
+=== 12. равномерно
+экран: правки к шагу 11
 @@ 35 -1 +1
 -        span.sub 20 подходов · ≈ 1 ч 20 мин
 +        span.sub 19 подходов · ≈ 1 ч 10 мин
@@ -3889,11 +3900,11 @@
 @@ 178 -8 +1
 +          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 
-=== 12. план понедельника
+=== 13. план понедельника
 адрес: "#workout"
 шапка: как в шаге 2
 поля: как в шаге 2
-экран: правки к шагу 11
+экран: правки к шагу 12
 @@ 2 -12 +1
 +  div.card
 @@ 16 -168 +75
@@ -3973,5 +3984,5 @@
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
-=== 13. после перезагрузки то же
+=== 14. после перезагрузки то же
 экран: как в шаге 2

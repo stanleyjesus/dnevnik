@@ -27,7 +27,8 @@
   a(href="#progress") Прогресс
   a(href="#muscles") Мышцы
   a(href="#program") Программа
-  a(href="#setup" aria-current="page") Настройка
+  a(href="#setup" aria-current="page") Упражнения
+  a(href="#profiles") Профили
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=barbell_curl
@@ -206,10 +207,6 @@
   kw-work-hip_thrust=
   kw-workR-hip_thrust=
   kw-max-hip_thrust=
-  pr-n-me=Мой дневник
-  pr-n-p2=Второй профиль
-  pr-new=
-  pr-copy=true
 сообщение: "Добавлено упражнений: 45"
 курсор: ""
 файл: ""
@@ -1385,42 +1382,6 @@
        div.kw-row
         div.kw-n Пресс
         div.kw-log.sub Есть в журнале: 7.5 кг × 15, 3 окт — веса берутся из него.
-   details#setup-more.morebox
-    summary Остальные настройки: профили, данные
-    section.card
-     div.sec-h
-      div
-       h2 Профили
-       p.note У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.
-     div.plan-list
-      div.plan-row(style="align-items:center")
-       input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-       span.tag.accent открыт
-      div.plan-row(style="align-items:center")
-       input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-       button.btn.sm Открыть
-       button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-     div.row(style="margin-top:12px;align-items:flex-end")
-      label.f.grow
-       span Новый профиль
-       input#pr-new(type="text" placeholder="Имя")
-      label.row(style="font-size:13px;min-height:40px")
-       input#pr-copy(type="checkbox" checked="")
-       | скопировать упражнения из открытого
-      button#pr-add.btn
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-       | Добавить
-    section.card
-     div.sec-h
-      div
-       h2 Данные
-       p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
-     div.row
-      button#backup-all.btn.primary Сохранить
-      button#import-backup.btn Загрузить
-     p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
-     p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
-     p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
 === 2. полный справочник: второй профиль
 шапка: правки к шагу 1
@@ -1787,28 +1748,69 @@
 @@ 1128 -5 +2
 +       div.kw-n Бицепс со штангой стоя
 +       div.kw-log.sub Есть в журнале: 10 кг × 11, 14 ноя — веса берутся из него.
-@@ 1143 -1 +2
--      span.tag.accent открыт
-+      button.btn.sm Открыть
-+      button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
-@@ 1146 -2 +1
--      button.btn.sm Открыть
--      button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-+      span.tag.accent открыт
-@@ 1162 -1 +1
--      p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
-+      p.note Записей в дневнике: 2. Они хранятся на этом устройстве и никуда не отправляются.
 
-=== 3. настройка
-шапка: как в шаге 1
-поля: как в шаге 1
+=== 3. профили
+адрес: "#profiles"
+шапка: правки к шагу 2
+@@ 10 -3 +3
+-     option(value="me") Мой дневник
+-     option(value="p2" selected="") Второй профиль
+-   span#week-badge Неделя 2 · 17 ноя – 23 ноя
++     option(value="me" selected="") Мой дневник
++     option(value="p2") Второй профиль
++   span#week-badge Неделя 11 · 17 ноя – 23 ноя
+@@ 17 -1 +1
+- | " профиль=p2"
++ | " профиль=me"
+@@ 24 -2 +2
+- a(href="#setup" aria-current="page") Упражнения
+- a(href="#profiles") Профили
++ a(href="#setup") Упражнения
++ a(href="#profiles" aria-current="page") Профили
+поля: целиком
+  pr-n-me=Мой дневник
+  pr-n-p2=Второй профиль
+  pr-new=
+  pr-copy=true
 сообщение: "Дневник: Мой дневник"
 черновик:
   + td-profile me
-экран: правки к шагу 1
-@@ 1133 -1 +1
--  details#setup-more.morebox
-+  details#setup-more.morebox(open="")
+экран: правки к шагу 2
+@@ 4 -2 +19
+-    h2 Упражнения
+-    button#ex-new.btn
++    div
++     h2 Профили
++     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
++   div.plan-list
++    div.plan-row(style="align-items:center")
++     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     span.tag.accent открыт
++    div.plan-row(style="align-items:center")
++     input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     button.btn.sm Открыть
++     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
++   div.row(style="margin-top:12px;align-items:flex-end")
++    label.f.grow
++     span Новый профиль
++     input#pr-new(type="text" placeholder="Имя")
++    label.row(style="font-size:13px;min-height:40px")
++     input#pr-copy(type="checkbox" checked="")
++     | скопировать упражнения из открытого
++    button#pr-add.btn
+@@ 7 -1154 +12
++     | Добавить
++  section#data-card.card
++   div.sec-h
++    div
++     h2 Данные
++     p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
++   div.row
++    button#backup-all.btn.primary Сохранить
++    button#import-backup.btn Загрузить
++   p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
++   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
++   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
 === 4. сохранить копию
 сообщение: ""
@@ -1816,9 +1818,9 @@
 черновик:
   + td-backup 2025-11-19
 экран: правки к шагу 3
-@@ 1168 -1 +1
--    p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
-+    p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 19 ноября.
+@@ 35 -1 +1
+-   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
++   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 19 ноября.
 
 === 5. испортить записи: удалить тренировку
 адрес: "#journal"
@@ -1826,9 +1828,9 @@
 @@ 20 -1 +1
 - a(href="#journal") Журнал
 + a(href="#journal" aria-current="page") Журнал
-@@ 24 -1 +1
-- a(href="#setup" aria-current="page") Настройка
-+ a(href="#setup") Настройка
+@@ 25 -1 +1
+- a(href="#profiles" aria-current="page") Профили
++ a(href="#profiles") Профили
 поля: —
 сообщение: "Запись удалена"
 файл: ""
@@ -4009,9 +4011,9 @@
         span.chip 10 × 8
 
 === 6. добавить в историю: вернулась удалённая тренировка
-адрес: "#setup"
-шапка: как в шаге 1
-поля: как в шаге 1
+адрес: "#profiles"
+шапка: как в шаге 3
+поля: как в шаге 3
 сообщение: "В историю добавлено: 1 тренировка"
 записи:
   + workouts/2025-11-17 {"date":"2025-11-17","slot":"mon","items":[{"ex":"bench","cyc":"77/5","sets":"85x5@1 85x5@1 85x5@1 85x5@1"},{"ex":"lat_pulldown","rng":"8-12","sets":"57.5x11@0 55x10@2 52.5x12@1 52.5x10@1"},{"ex":"leg_curl_seated","rng":"8-12","sets":"37.5x11@1 37.5x10@1 35x12@1 35x10@1"},{"ex":"lat_raise_machine","rng":"8-13","sets":"22.5x10@1 22.5x10@1 22.5x8@1 20x12@1"},{"ex":"tri_overhead","rng":"8-13","sets":"20x10@0 20x8@3 17.5x12@1"},{"ex":"hammer","rng":"8-14","sets":"16x10@1 14x14@1 14x13@3"}]}
@@ -4028,9 +4030,5 @@
 
 === 10. после перезагрузки записи те же
 файл: ""
-экран: правки к шагу 9
-@@ 1133 -1 +1
--  details#setup-more.morebox(open="")
-+  details#setup-more.morebox
 
 === 11. сверка после перезагрузки
