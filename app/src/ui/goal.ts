@@ -8,7 +8,7 @@
    под «Гибридом» — одно из тех же восьми ('l:<id>'). «Все базовые» ('s') с днями «День N» не предлагаются. */
 import { C, h } from './dom.ts';
 import { DAY_H, ISO, STRONG, TRIAD_DAYS } from '../core/strength.ts';
-import { appRules, prioGroups, prioSecond, targetName } from '../core/rules.ts';
+import { appRules, prioGroups, prioList, prioSecond, targetName } from '../core/rules.ts';
 import type { Cfg } from '../core/index.ts';
 import type { ProgUi } from './types.ts';
 
@@ -88,7 +88,7 @@ export function goalPicker(st: ProgUi, cfg: Cfg, lifts: string[], pick: (focus: 
   return [
     h('div', { class: 'pf', id: 'pg' }, h('span', null, 'Цель'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Цель программы' },
       goals.map(g => h('button', { type: 'button', id: 'pg-' + g[0], 'aria-pressed': String(g[0] === now), onclick: () => { if (g[0] !== now) pick(to[g[0]]); } }, g[1])))),
-    now === 'mass' ? list('pm', 'Мышцы в приоритете', [['even', 'Всем поровну']].concat(C.PRIOS.filter(g => g.m.some(m => !cfg.ignore[m])).map(g => ['m:' + g.id, g.n])),   // (в эталоне нет) группы, все мышцы которой «Не тренировать», нет
+    now === 'mass' ? list('pm', 'Мышцы в приоритете', [['even', 'Всем поровну']].concat(prioList(C.PRIOS).filter(g => g.m.some(m => !cfg.ignore[m])).map(g => ['m:' + g.id, g.n])),   // (в эталоне нет) группы, все мышцы которой «Не тренировать», нет; с днями «День N» — только отдельные группы (1 декабря 2026; core/rules.ts, prioList)
       first ? 'm:' + first : st.focus, withSecond)
       : now === 'mix' ? list('pl', 'Базовое в приоритете', lifts.map(id => ['l:' + id, name(id)]))
       : now === 'force' ? list('ps', 'Базовые на силу', (!appRules() ? [['s', 'Все базовые']] : triadOk() ? [['p', 'Пауэрлифтерская тройка']] : []).concat(lifts.map(id => ['s:' + id, name(id)]))) : null,
