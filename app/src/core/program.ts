@@ -617,14 +617,18 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     if (oneBase) for (const v of incoming) if (!out.includes(v.x)) { const day = place(v.x); movedFrom[v.x] = v.d; note(nm(v.x) + ' — ' + onDay(day.id), 'Дней в неделе стало меньше, а это базовое стояло в дне, которого больше нет. Оно переехало сюда.'); }
     const grew = !!P && Object.keys(P.slots).length < SLOTS.length;   // программа принята на меньшее число дней
     for (const x of back) if (!out.includes(x)) { const day = place(x); note(nm(x) + ' — ' + onDay(day.id), !oneBase ? 'Этим базовым программа жертвовала, когда дней не хватало. В «Массе» базовые идут по двойной прогрессии, и жертвовать ими не нужно: оно вернулось в программу.' : (grew ? 'Дней в неделе стало больше. Этим базовым программа жертвовала, потому что дней не хватало, — оно вернулось' : 'Этим базовым программа жертвовала, а теперь в списке «Без базового» выбрано другое. Оно вернулось') + ' в день без другого базового.'); }
-    if (out.length) for (let g = 0; g < SLOTS.length; g++) {
+    /* (в эталоне нет) У тройки и двух движений цели тяжёлые дни — в разных тренировках (docs/03, раздел 29, пункт 2), даже когда ничего не убрано:
+       движения, которые уже стояли в одном дне (одно — целью прежней программы, другое — подсобкой), иначе становились тяжёлыми оба в этом дне
+       (ошибка, найденная владельцем 1 декабря 2026). Переезжает второе: сначала базовое не из цели, потом то, что стоит в дне позже */
+    if (out.length || multi) for (let g = 0; g < SLOTS.length; g++) {
       const two = SLOTS.find(sl => slots[sl.id].filter(isHeavy).length > 1);
       if (!two || !SLOTS.some(sl => !slots[sl.id].some(isHeavy))) break;
-      const e = slots[two.id].filter(x => isHeavy(x) && x.ex !== focus).pop()!;
+      const hv = slots[two.id].filter(x => isHeavy(x) && x.ex !== focus), e = hv.filter(x => !aims.includes(x.ex)).pop() || hv.pop()!;
       slots[two.id].splice(slots[two.id].indexOf(e), 1);
-      const day = place(e.ex);
+      const day = place(e.ex), stay = slots[two.id].find(x => isHeavy(x) && aims.includes(x.ex));
       movedFrom[e.ex] = movedFrom[e.ex] || two.id;
-      note(nm(e.ex) + ' — ' + onDay(day.id), 'В тренировке одно базовое, а этот день остался без базового. Оно переехало сюда из дня ' + dayNo(two.id) + '.');
+      note(nm(e.ex) + ' — ' + onDay(day.id), multi && aims.includes(e.ex) && stay ? 'У каждого движения цели свой тяжёлый день, и они стоят в разных тренировках, а в дне ' + dayNo(two.id) + ' тяжёлым уже идёт ' + nm(stay.ex) + '. Оно переехало сюда из дня ' + dayNo(two.id) + '.'
+        : 'В тренировке одно базовое, а этот день остался без базового. Оно переехало сюда из дня ' + dayNo(two.id) + '.');
     }
   }
   if (dropped.length) {

@@ -12,7 +12,7 @@
 import { C, h } from './dom.ts';
 import { D } from './render.ts';
 import { loadText, progScheme } from './program.ts';
-import { careOf, swappable, zoneName } from '../core/rules.ts';
+import { appRules, careOf, swappable, zoneName } from '../core/rules.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
 import { howRow } from './howto.ts';
 import type { Cfg, ProgEntry, Slot, Swap } from '../core/types.ts';
@@ -21,9 +21,12 @@ import type { ProgEdit } from './types.ts';
 /** Красные пилюли больных мест, которые нагружает упражнение */
 /* больные места — из нынешней настройки (D.cfg), а не из черновика: отметка в «Что беречь» видна сразу, без пересборки */
 export const carePills = (cfg: Cfg, id: string, def?: { n?: string } | null) => careOf(D.cfg, id, cfg.ex[id] || def).map(z => h('span', { class: 'tag crit' }, zoneName(z)));
+/** (в эталоне нет) Метка базового в дне программы: с днями «День N» у силы по запасу — «тяжёлый день», в пару к «— лёгкий день» в названии лёгкого
+    (просьба владельца, 1 декабря 2026: у двух движений в одном дне одинаковая «сила по запасу» не говорила, какой день какой); остальное — как было */
+export const dayGoal = (cfg: Cfg, id: string) => appRules() && C.goalOf(cfg, id) === 'auto' ? 'тяжёлый день' : C.goalName(cfg, id);
 export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, edit: ProgEdit, how = false) {
   const rows = list.map((e, i) => {
-    const k = C.kindOf(cfg, e.ex), nm = C.exName(cfg, e.ex), sid = 'sw-' + sl.id + '-' + i, goal = k === 'base' ? C.goalName(cfg, e.ex) : null;
+    const k = C.kindOf(cfg, e.ex), nm = C.exName(cfg, e.ex), sid = 'sw-' + sl.id + '-' + i, goal = k === 'base' ? dayGoal(cfg, e.ex) : null;
     const alts = swappable(cfg, e.ex) ? C.swapsFor(cfg, e.ex, list.map(x => x.ex)) : null, can = !!alts && alts.same.length + alts.near.length > 0;
     const open = can && edit.swapAt === sl.id + ':' + i;
     let first = true;                                                   // первое упражнение списка получает фокус, когда список открывается (swapOpen в draft.ts)
