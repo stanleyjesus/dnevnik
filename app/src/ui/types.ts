@@ -78,6 +78,7 @@ export interface UiState {
   prog: ProgUi | null; bodyBy: 'fact' | 'plan' | null; bodySel: string | null;
   newEx?: NewExUi | null; setupMore?: boolean;
   backupAsk?: boolean;                                                                    // (в эталоне нет) напомнить о резервной копии над «Обзором» (remind.ts)
+  slowAsk?: boolean;                                                                      // (в эталоне нет) тренировки идут дольше плана: подсказка над «Обзором» (slow.ts)
 }
 /** Связь с хранилищем: ещё не открыто, записи грузятся, готово, хранилища нет, сбой */
 export type Conn = 'connecting' | 'loading' | 'ready' | 'none' | 'error';

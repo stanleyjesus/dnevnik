@@ -6,6 +6,7 @@
    Часы обновляются раз в секунду ровно на границе секунды и только пока таймер на экране. */
 import { $, h } from './dom.ts';
 import { S } from './state.ts';
+import { timerWake } from './timer.ts';
 
 /* прошло времени: 4:05, 1:02:09 */
 export const hms = (ms: number) => {
@@ -27,12 +28,13 @@ const run = (t0: number) => { if (!ticking) { ticking = true; setTimeout(tick, 1
 export function workoutClock(t0: number) {
   const el = h('span', { class: 'timer', id: 'wk-timer', title: 'тренировка идёт: время от «Начать тренировку»' }, hms(Date.now() - t0));
   run(t0);
+  timerWake();                                                            // отсчёт отдыха идёт и на других вкладках: сигнал на нуле (timer.ts)
   return el;
 }
-/** Часы наверху идущей тренировки: «Тренировка идёт» и время от «Начать тренировку» крупно */
-export function bigClock(t0: number) {
+/** Часы наверху идущей тренировки: «Тренировка идёт» и время от «Начать тренировку» крупно; tm — отсчёт разминки и отдыха в той же карточке (timer.ts) */
+export function bigClock(t0: number, tm?: HTMLElement) {
   const el = h('div', { class: 'wk-clock', role: 'timer', 'aria-label': 'Тренировка идёт: время от «Начать тренировку»' },
-    h('span', { class: 'wk-clock-l' }, 'Тренировка идёт'), h('span', { class: 'wk-clock-t', id: 'wk-clock' }, hms(Date.now() - t0)));
+    h('span', { class: 'wk-clock-l' }, 'Тренировка идёт'), h('span', { class: 'wk-clock-t', id: 'wk-clock' }, hms(Date.now() - t0)), tm);
   run(t0);
   return el;
 }

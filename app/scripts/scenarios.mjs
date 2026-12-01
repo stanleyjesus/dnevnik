@@ -1118,7 +1118,7 @@ export const SCENARIOS = [
         + expect('document.getElementById("wk-timer").textContent === "0:00" && !document.querySelector("#tabs .dot")', 'на вкладке «Тренировка» — часы от старта')
         /* на тестировании часы на вкладке не заметили (просьба владельца, 29 ноября 2026): первая карточка памятки — «Время пошло», наверху тренировки — часы крупно */
         + expect('document.querySelector("#memo-sheet .memo-i b").textContent === "Время пошло" && document.querySelector("#memo-sheet .memo-i p").textContent.includes("«Завершить тренировку»")', 'первая карточка памятки — «Время пошло»: где часы и что нажать в конце')
-        + expect('document.getElementById("wk-clock").textContent === "0:00" && document.querySelector("#view .wk-clock").textContent === "Тренировка идёт0:00" && document.querySelector("#view .wk-clock").nextElementSibling === document.querySelector("#view .wk-dots")', 'наверху тренировки, над полосами упражнений, — часы «Тренировка идёт»')
+        + expect('document.getElementById("wk-clock").textContent === "0:00" && document.querySelector("#view .wk-clock-l").textContent + document.getElementById("wk-clock").textContent === "Тренировка идёт0:00" && document.querySelector("#view .wk-clock").nextElementSibling === document.querySelector("#view .wk-dots")', 'наверху тренировки, над полосами упражнений, — часы «Тренировка идёт»')
         + click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && !document.getElementById("toast").textContent.includes("Время пошло")', 'памятку закрыли — всплывающего «Время пошло» нет: о часах говорит первая карточка памятки (просьба владельца, 29 ноября 2026)') + (i ? '' : ''
         /* раскладка разминки (просьба владельца, 25 ноября 2026; docs/03, раздел 17): первое упражнение на мышцу в тренажёре — один подход на 70%,
            базовое — два, 50% и 80%; бицепс уже работал в тяге — без разминки */
@@ -1245,29 +1245,65 @@ export const SCENARIOS = [
       + expect(planNames + '.includes(sessionStorage.getItem("was2")) && !' + planNames + '.includes(sessionStorage.getItem("to2"))', 'после «Вернуть прежнюю» в дне 2 снова прежнее упражнение')]
   ] },
 
-  /* программа короче, когда не успеваешь (просьба владельца, 25 ноября 2026; docs/03, раздел 20): программа принята под 1 ч 30 мин, а тренировки идут
-     около двух часов. После двух таких тренировок дневник только считает время по темпу; после третьей сам собирает программу той же цели под то же время,
-     уже с темпом, и принимает её. «Вернуть прежнюю» отменяет сокращение, и ту программу дневник больше сам не сокращает */
-  { name: 'программа короче, когда не успеваешь', data: 'seed', app: true, steps: [
+  /* подсказка «Тренировки идут дольше плана» (решение владельца, 1 декабря 2026; docs/03, раздел 20; до него программа сокращалась сама): программа
+     принята под 1 ч 30 мин, а тренировки идут около двух часов. После третьей такой тренировки над «Обзором» — подсказка пересобрать программу;
+     программа сама не меняется. «Пересобрать» открывает мастер новой программы, «Оставить как есть» про эту программу больше не спрашивает,
+     новая программа под то же время с темпом атлета выходит короче */
+  { name: 'программа: подсказка, когда тренировки идут дольше', data: 'seed', app: true, steps: [
     ['программа под полтора часа', go('program') + settle + pick('#pt', 90) + settle + click('#prog-accept') + settle + accepted
-      + expect(cfgMain + '.program.fit.time === 90 && !' + cfgMain + '.program.trim', 'программа принята под 1 ч 30 мин')],
+      + expect(cfgMain + '.program.fit.time === 90 && !' + cfgMain + '.program.slowOff', 'программа принята под 1 ч 30 мин')
+      + 'sessionStorage.setItem("p0", JSON.stringify(' + cfgMain + '.program.slots));'],
     ...[[1, 0], [2, 2], [3, 4]].flatMap(([n, d]) => [
       ['день ' + n + ': план', go('workout') + settle + press('День ' + n) + settle + typeDay('#np-date', d)],
-      ['день ' + n + ': старт и подходы', press('Начать тренировку') + settle + typeAll('input[id^="r-"]', 10)],
+      ['день ' + n + ': старт и подходы', press('Начать тренировку') + settle + click('#memo-ok') + settle + typeAll('input[id^="r-"]', 10)],
       ['день ' + n + ': шла 1 ч 58 мин', ahead(118) + FINISH + settle
-        + (n < 3 ? expect(toastIs('Тренировка сохранена, шла 1 ч 58 мин') + ' && !' + cfgMain + '.program.trim', 'программа та же: долгих тренировок со временем пока меньше трёх')
-          : expect('document.getElementById("toast").textContent.startsWith("Тренировка сохранена, шла 1 ч 58 мин. Программа сокращена под 1 ч 30 мин: тренировки идут ×1.3 к расчёту, подходов в неделю 77 → 53")', 'сообщение: программа сокращена, почему и насколько')
-            + expect('(t => t && t.k === 1.3 && t.time === 90 && t.to < t.from)(' + cfgMain + '.program.trim) && ' + cfgMain + '.program.fit.time === 90', 'новая программа под то же время, подходов меньше'))]
+        + expect(toastIs('Тренировка сохранена, шла 1 ч 58 мин') + ' && JSON.stringify(' + cfgMain + '.program.slots) === sessionStorage.getItem("p0") && !' + cfgMain + '.program.trim', 'программа та же: сама она больше не сокращается')
+        + (n < 3 ? expect('!document.getElementById("slow-ask")', 'подсказки нет: долгих тренировок со временем пока меньше трёх')
+          : expect('(e => !!e && e.textContent.startsWith("Тренировки идут дольше плана: ×1.3 к расчёту, самая длинная — ≈ ") && e.textContent.includes(" вместо 1 ч 30 мин. Пересобрать программу под твой темп?") && location.hash === "#overview")(document.getElementById("slow-ask"))', 'над «Обзором» — подсказка: во сколько раз дольше, сколько выходит и что сделать'))]
     ]),
-    ['план: строка о сокращении', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 7) + settle
-      + expect('!!document.getElementById("trim-note") && document.getElementById("trim-note").textContent.startsWith("Дневник сократил программу под 1 ч 30 мин")', 'над планом сказано, что программу сократил дневник')
-      + expect('(m => m && (+m[1] || 0) * 60 + (+m[2] || 0) <= 90)(document.getElementById("view").textContent.match(/≈ (?:(\\d+) ч)?\\s*(?:(\\d+) мин)?/))', 'план с поправками дневника укладывается в 1 ч 30 мин по темпу')],
-    ['программа: кто сократил', go('program') + settle + expect('document.getElementById("view").textContent.includes("Сократил дневник: тренировки шли ×1.3 к расчёту")', 'в строке о программе — что её сократил дневник')],
-    ['вернуть прежнюю', click('#prog-undo') + settle + expect(cfgMain + '.program.trimOff === true && !' + cfgMain + '.program.trim && ' + cfgMain + '.program.fit.time === 90', 'прежняя программа вернулась, дневник её больше сам не сокращает')],
-    ['день 1: план', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 7) + settle + expect('!document.getElementById("trim-note")', 'строки о сокращении нет')],
-    ['день 1: старт и подходы', press('Начать тренировку') + settle + typeAll('input[id^="r-"]', 10)],
-    ['день 1: снова долго', ahead(118) + FINISH + settle
-      + expect(toastIs('Тренировка сохранена, шла 1 ч 58 мин') + ' && !' + cfgMain + '.program.trim', 'программа не сокращена: атлет её вернул')]
+    ['пересобрать: мастер новой программы', click('#slow-new') + settle
+      + expect('location.hash === "#program" && document.body.classList.contains("onb-on") && !!document.getElementById("onb-cancel")', 'на «Программе» открыт мастер новой программы с той же целью и временем')],
+    ['отмена: программа та же, подсказки до следующей тренировки нет', click('#onb-cancel') + settle + go('overview') + settle
+      + expect('JSON.stringify(' + cfgMain + '.program.slots) === sessionStorage.getItem("p0") && !document.getElementById("slow-ask")', 'программа не изменилась, подсказки над «Обзором» нет')],
+    ['день 1: план', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 7)],
+    ['день 1: старт и подходы', press('Начать тренировку') + settle + click('#memo-ok') + settle + typeAll('input[id^="r-"]', 10)],
+    ['день 1: снова долго — подсказка снова', ahead(118) + FINISH + settle + expect('!!document.getElementById("slow-ask")', 'после тренировки подсказка снова над «Обзором»: на неё ещё не ответили')],
+    ['оставить как есть', click('#slow-keep') + settle
+      + expect(cfgMain + '.program.slowOff === true && JSON.stringify(' + cfgMain + '.program.slots) === sessionStorage.getItem("p0") && !document.getElementById("slow-ask")', 'программа та же, про неё дневник больше не спрашивает')],
+    ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 9)],
+    ['день 2: старт и подходы', press('Начать тренировку') + settle + click('#memo-ok') + settle + typeAll('input[id^="r-"]', 10)],
+    ['день 2: снова долго — подсказки нет', ahead(118) + FINISH + settle + expect('!document.getElementById("slow-ask")', 'подсказки нет: атлет оставил программу как есть')],
+    ['новая программа под то же время — короче', go('program') + settle + pick('#pt', 90) + settle + click('#prog-accept') + settle + accepted
+      + expect('((a, b, n) => n(a) < n(b))(' + cfgMain + '.program.slots, JSON.parse(sessionStorage.getItem("p0")), S => Object.values(S).flat().reduce((x, e) => x + (+e.n || 0), 0))', 'с темпом атлета подходов в неделю меньше: дни влезают в 1 ч 30 мин')
+      + expect(cfgMain + '.program.fit.time === 90 && !' + cfgMain + '.program.slowOff', 'у новой программы подсказка снова возможна')]
+  ] },
+
+  /* таймеры идущей тренировки (решение владельца, 1 декабря 2026; docs/03, раздел 20): после «Начать тренировку» — отсчёт разминки до первого рабочего
+     подхода, после записанного подхода — отсчёт отдыха упражнения; таймер подсказывает, а не запирает: «+30 с», «Пропустить», подход можно записать до нуля.
+     Ноль на другой вкладке — сообщение; после последнего подхода тренировки отсчёта нет. Звука в проверке нет: его браузер включает только после нажатия человека */
+  { name: 'тренировка: таймеры разминки и отдыха', data: 'seed', app: true, steps: [
+    ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)],
+    ['старт: отсчёт разминки', press('Начать тренировку') + settle
+      + expect('document.querySelector("#memo-sheet .memo-i p").textContent.includes("отсчёт разминки, а после каждого подхода — отдыха")', 'в памятке — что под часами отсчёт разминки и отдыха')
+      + click('#memo-ok') + settle
+      + expect('(e => !!e && !e.hidden && e.parentElement.classList.contains("wk-clock") && e.querySelector(".wk-tm-l").textContent === "Разминка" && document.getElementById("wk-tm-t").textContent === "7:30")(document.getElementById("wk-tm"))', 'в карточке часов — разминка 7 мин 30 с: общая 5 мин, минута на снаряд и разминочный подход разгибаний ног')
+      + expect('!!document.getElementById("wk-tm-add") && document.getElementById("wk-tm-stop").textContent === "Пропустить"', 'отсчёт можно продлить и пропустить')],
+    ['+30 с', click('#wk-tm-add') + settle + expect('document.getElementById("wk-tm-t").textContent === "7:59"', 'разминка продлена на 30 секунд')],
+    ['разминка прошла', ahead(9) + wait(1000) + settle
+      + expect('document.getElementById("wk-tm").classList.contains("over") && document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка закончилась" && /^\\+1:0\\d$/.test(document.getElementById("wk-tm-t").textContent) && document.getElementById("wk-tm-stop").textContent === "Скрыть"', 'отсчёт дошёл до нуля: «Разминка закончилась» и сколько прошло сверх')],
+    ['первый подход: отсчёт отдыха', type('#r-0-0', '10') + settle
+      + expect('!document.getElementById("wk-tm").classList.contains("over") && document.querySelector("#wk-tm .wk-tm-l").textContent === "Отдых" && document.getElementById("wk-tm-t").textContent === "2:00"', 'после подхода разгибаний ног — отдых 2 мин, как в карточке упражнения')],
+    ['пропустить', click('#wk-tm-stop') + settle + expect('document.getElementById("wk-tm").hidden && !localStorage.getItem("td-timer")', 'отсчёта нет')],
+    ['второй подход — отдых снова', type('#r-0-1', '10') + settle + expect('document.getElementById("wk-tm-t").textContent === "2:00"', 'подход записан — отдых считается заново')],
+    ['перезагрузка: отсчёт на месте', RELOAD],
+    ['после перезагрузки', go('workout') + settle + wait(1000) + settle
+      + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Отдых" && /^1:5\\d$/.test(document.getElementById("wk-tm-t").textContent)', 'отсчёт отдыха продолжается: записанные подходы его не запускают заново')],
+    ['ноль на другой вкладке — сообщение', go('overview') + settle + '{ const t = JSON.parse(localStorage.getItem("td-timer")); __t.ahead((t.end - Date.now()) / 60000); }' + wait(1000) + settle
+      + expect(toastIs('Отдых закончился'), 'на «Обзоре» — сообщение «Отдых закончился»')],
+    ['тренировка: отдых закончился', go('workout') + settle + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Отдых закончился"', 'в карточке часов — «Отдых закончился»')],
+    ['все подходы записаны — отсчёта нет', typeAll('input[id^="r-"]', 10) + ifAny('input[id^="cr-"]', typeAll('input[id^="cr-"]', 5)) + settle
+      + expect('document.getElementById("wk-tm").hidden', 'после последнего подхода тренировки отдыхать незачем')],
+    ['завершить', FINISH + settle + expect('!localStorage.getItem("td-timer") && !document.getElementById("wk-tm")', 'тренировка закончена — отсчёта нет')]
   ] },
 
   /* программа второго профиля: приоритет «ягодицы» при лимите 60, известные веса, первая тренировка */
