@@ -28,24 +28,7 @@
   a(href="#muscles") Мышцы
   a(href="#program" aria-current="page") Программа
   a(href="#setup") Настройка
-поля: целиком
-  onb-step-none=2.5
-  onb-step-machine=2.5
-  onb-step-dumbbell=2
-  onb-step-barbell=2.5
-  onb-step-cable=2.5
-  kw-work-x_rdl=
-  kw-workR-x_rdl=
-  kw-max-x_rdl=
-  kw-work-x_ohp=
-  kw-workR-x_ohp=
-  kw-max-x_ohp=
-  kw-work-x_thrust=
-  kw-workR-x_thrust=
-  kw-max-x_thrust=
-  kw-work-x_rear=
-  kw-workR-x_rear=
-  kw-max-x_rear=
+поля: —
 сообщение: "Программа принята: следующие тренировки пойдут по ней"
 курсор: ""
 файл: ""
@@ -82,137 +65,152 @@
   td-profile me
 экран: целиком
   div.wrap.stack
-   section#onb.card(data-step="weights" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on
-     i.on
-     i.on
-     i.on
-     i.on.now
-     i
-    div.onb-top
-     span
-      b Готово на 83%
-     button#onb-end.btn.ghost.sm(type="button") К программе
+   section.card
     div.sec-h
      div
-      div#onb-n.eyebrow Шаг 5 из 6
-      h2 Веса
-    div.onb-box
-     div.eyebrow(style="margin-bottom:4px") Шаг веса
-     p.note(style="margin-bottom:8px") Прибавка веса на снаряде в твоём зале.
-     div#onb-gear.stack(style="gap:6px")
-      div.row(style="flex-wrap:nowrap;gap:8px")
-       span.grow(style="min-width:0") Без снаряда
-       input#onb-step-none.num.sm(type="text" inputmode="decimal" placeholder="кг" aria-label="Шаг веса, кг: Без снаряда")
-       span.sub(style="min-width:96px") кг
-      div.row(style="flex-wrap:nowrap;gap:8px")
-       span.grow(style="min-width:0") Тренажёр
-       input#onb-step-machine.num.sm(type="text" inputmode="decimal" placeholder="кг" aria-label="Шаг веса, кг: Тренажёр")
-       span.sub(style="min-width:96px") кг
-      div.row(style="flex-wrap:nowrap;gap:8px")
-       span.grow(style="min-width:0") Гантель
-       input#onb-step-dumbbell.num.sm(type="text" inputmode="decimal" placeholder="кг" aria-label="Шаг веса, кг: Гантель")
-       span.sub(style="min-width:96px") кг
-      div.row(style="flex-wrap:nowrap;gap:8px")
-       span.grow(style="min-width:0") Штанга
-       input#onb-step-barbell.num.sm(type="text" inputmode="decimal" placeholder="кг" aria-label="Шаг веса, кг: Штанга")
-       span.sub(style="min-width:96px") кг
-      div.row(style="flex-wrap:nowrap;gap:8px")
-       span.grow(style="min-width:0") Блок
-       input#onb-step-cable.num.sm(type="text" inputmode="decimal" placeholder="кг" aria-label="Шаг веса, кг: Блок")
-       span.sub(style="min-width:96px") кг
-    div.onb-box
-     div.eyebrow(style="margin-bottom:4px") Веса упражнений
-     p.note(style="margin-bottom:8px") Что знаешь: рабочий вес с повторами или разовый максимум.
-     div#known.kw
-      div.kw-row.kw-head
-       span Упражнение
-       span Рабочий вес, кг
-       span Повторов
-       span Разовый максимум, кг
-       span Что возьмёт дневник
-      div.kw-row
-       div.kw-n
-        | Жим лежа
-        span.tag(style="margin-left:6px") базовое
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Вертикальная тяга в тренажере
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Румынская тяга
-       input#kw-work-x_rdl.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Румынская тяга")
-       input#kw-workR-x_rdl.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Румынская тяга")
-       input#kw-max-x_rdl.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Румынская тяга")
-       div#kw-out-x_rdl.kw-out.sub вес подберёшь на первой тренировке
-      div.kw-row
-       div.kw-n Жим над головой
-       input#kw-work-x_ohp.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим над головой")
-       input#kw-workR-x_ohp.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Жим над головой")
-       input#kw-max-x_ohp.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Жим над головой")
-       div#kw-out-x_ohp.kw-out.sub вес подберёшь на первой тренировке
-      div.kw-row
-       div.kw-n Ягодичный мост
-       input#kw-work-x_thrust.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Ягодичный мост")
-       input#kw-workR-x_thrust.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Ягодичный мост")
-       input#kw-max-x_thrust.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Ягодичный мост")
-       div#kw-out-x_thrust.kw-out.sub вес подберёшь на первой тренировке
-      div.kw-row
-       div.kw-n Горизонтальная тяга в тренажере
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Бицепс бедра сидя в тренажере
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Средние дельты в тренажере
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Обратная бабочка
-       input#kw-work-x_rear.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Обратная бабочка")
-       input#kw-workR-x_rear.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Обратная бабочка")
-       input#kw-max-x_rear.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Обратная бабочка")
-       div#kw-out-x_rear.kw-out.sub вес подберёшь на первой тренировке
-      div.kw-row
-       div.kw-n
-        | Жим ногами
-        span.tag(style="margin-left:6px") базовое
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Жим гантелей под углом 45
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Горизонтальная тяга Т-бар
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Разгибания ног в тренажере
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Бицепс со штангой стоя
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n
-        | Подтягивания
-        span.tag(style="margin-left:6px") базовое
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Бабочка
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Бицепс бедра на тренажере лежа на животе
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Трицепс с косичкой на блоке
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Бицепс Bayesian curl
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-      div.kw-row
-       div.kw-n Махи с гантелями на плечи
-       div.kw-log.sub Есть в журнале — веса берутся из него.
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     button#onb-back.btn(type="button") Назад
-     button#onb-next.btn.primary(type="button") Дальше
+      div.eyebrow Действует сейчас
+      h2 Равномерно на всё тело
+     span.sub 77 подходов в неделю
+    p.sub Принята 12 ноября. По ней ещё не было ни одной тренировки. Лимит недели — 100 подходов.
+    div.row(style="margin-top:8px")
+     button#prog-undo.btn.sm Вернуть прежнюю
+    div(style="margin-top:12px")
+     div.pdots
+      button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
+      button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
+      button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
+     div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
+      div.pslot(data-off="0")
+       div.pclip
+        div.pday
+         div.pday-h
+          b День 1
+          span.sub 27 подходов · ≈ 1 ч 30 мин
+         div.prow
+          div.grow
+           div.pn Жим лежа
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Вертикальная тяга в тренажере
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Румынская тяга
+           div.sub 3 × 6–10
+         div.prow
+          div.grow
+           div.pn Жим над головой
+           div.sub 2 × 6–10
+         div.prow
+          div.grow
+           div.pn Ягодичный мост
+           div.sub 2 × 6–10
+         div.prow
+          div.grow
+           div.pn Горизонтальная тяга в тренажере
+           div.sub 2 × 6–10
+         div.prow
+          div.grow
+           div.pn Бицепс бедра сидя в тренажере
+           div.sub 2 × 8–12
+         div.prow
+          div.grow
+           div.pn Средние дельты в тренажере
+           div.sub 5 × 8–12
+         div.prow
+          div.grow
+           div.pn Обратная бабочка
+           div.sub 3 × 8–12
+       span.plab(aria-hidden="true") День 1
+       span.pnotch(aria-hidden="true")
+      div.pslot(data-off="1")
+       div.pclip(inert="")
+        div.pday
+         div.pday-h
+          b День 2
+          span.sub 25 подходов · ≈ 1 ч 30 мин
+         div.prow
+          div.grow
+           div.pn Жим ногами
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Жим гантелей под углом 45
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Горизонтальная тяга Т-бар
+           div.sub 3 × 6–10
+         div.prow
+          div.grow
+           div.pn Жим над головой
+           div.sub 3 × 6–10
+         div.prow
+          div.grow
+           div.pn Румынская тяга
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Разгибания ног в тренажере
+           div.sub 3 × 8–12
+         div.prow
+          div.grow
+           div.pn Бицепс со штангой стоя
+           div.sub 2 × 8–12
+         div.prow
+          div.grow
+           div.pn Обратная бабочка
+           div.sub 2 × 8–12
+       span.plab(aria-hidden="true") День 2
+       span.pnotch(aria-hidden="true")
+      div.pslot(data-off="2")
+       div.pclip(inert="")
+        div.pday
+         div.pday-h
+          b День 3
+          span.sub 25 подходов · ≈ 1 ч 30 мин
+         div.prow
+          div.grow
+           div.pn Подтягивания
+           div.sub 4 × 6–10
+         div.prow
+          div.grow
+           div.pn Бабочка
+           div.sub 3 × 8–12
+         div.prow
+          div.grow
+           div.pn Бицепс бедра на тренажере лежа на животе
+           div.sub 2 × 8–12
+         div.prow
+          div.grow
+           div.pn Трицепс с косичкой на блоке
+           div.sub 4 × 8–12
+         div.prow
+          div.grow
+           div.pn Бицепс Bayesian curl
+           div.sub 2 × 8–16
+         div.prow
+          div.grow
+           div.pn Разгибания ног в тренажере
+           div.sub 4 × 8–12
+         div.prow
+          div.grow
+           div.pn Махи с гантелями на плечи
+           div.sub 3 × 8–16
+         div.prow
+          div.grow
+           div.pn Обратная бабочка
+           div.sub 3 × 8–12
+       span.plab(aria-hidden="true") День 3
+       span.pnotch(aria-hidden="true")
+   section#prog-new-box.card
+    div.sec-h
+     div
+      div.eyebrow Новая программа
+      h2 Собрать новую
+    p.sub(style="margin-bottom:12px") По шагам: цель, время, что беречь, дни и веса. Действующая остаётся, пока не примешь новую.
+    button#prog-new.btn.primary Собрать новую программу
 
 === 2. день 1: план
 адрес: "#workout"
@@ -226,97 +224,98 @@
 поля: целиком
   np-date=2025-11-12
 сообщение: ""
-экран: правки к шагу 1
-@@ 2 -12 +1
-+  div.card
-@@ 16 -117 +87
-+     div.eyebrow Новая тренировка
-+     h2 Среда, 12 ноября
-+   div.row(style="margin-bottom:12px")
-+    label.f
-+     span Дата
-+     input#np-date(type="date")
-+    label.f
-+     span День программы
-+     div.seg(role="group" aria-label="День программы")
-+      button(type="button" aria-pressed="true") День 1
-+      button(type="button" aria-pressed="false") День 2
-+      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px") Основа — программа «Равномерно на всё тело»: в этот день она идёт первый раз, веса взяты из последних тренировок каждого упражнения. В плане 27 подходов. Всё можно поправить по ходу.
-+   p.sub(style="margin-bottom:6px")
-+    b Время: ≈ 1 ч 30 мин
-+    | " — разминка, 27 подходов и отдых: у каждого упражнения свой, от 2 до 5 мин."
-+   div.plan-list
-+    div.plan-row
-+     span.n
-+      | Жим лежа
-+      span.tag.accent(style="margin-left:6px") Отказ
-+     div.chips
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-+    div.plan-row
-+     span.n
-+      | Вертикальная тяга в тренажере
-+      span.tag.accent(style="margin-left:6px") Недогруз
-+     div.chips
-+      span.chip.adj 60
-+      span.chip.adj 57.5
-+      span.chip.up 55 ↑
-+      span.chip.adj 55
-+    div.plan-row
-+     span.n Румынская тяга
-+     div.chips
-+      span.chip 3 подхода
-+      span.tag вес подбирается
-+    div.plan-row
-+     span.n Жим над головой
-+     div.chips
-+      span.chip 2 подхода
-+      span.tag вес подбирается
-+    div.plan-row
-+     span.n Ягодичный мост
-+     div.chips
-+      span.chip 2 подхода
-+      span.tag вес подбирается
-+    div.plan-row
-+     span.n Горизонтальная тяга в тренажере
-+     div.chips
-+      span.chip 45
-+      span.chip 45
-+    div.plan-row
-+     span.n Бицепс бедра сидя в тренажере
-+     div.chips
-+      span.chip 37.5
-+      span.chip 37.5
-+    div.plan-row
-+     span.n
-+      | Средние дельты в тренажере
-+      span.tag.accent(style="margin-left:6px") Проверка запаса
-+     div.chips
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip.up 22.5 ↑
-+      span.chip 20
-+      span.chip 20
-+    div.plan-row
-+     span.n Обратная бабочка
-+     div.chips
-+      span.chip 3 подхода
-+      span.tag вес подбирается
-+   div.legend-line
-+    span
-+     span.chip.up 40 ↑
-+     | " прошлый раз взят верх диапазона, вес повышен"
-+    span
-+     span.chip.down 40 ↓
-+     | " было ниже диапазона"
-+    span
-+     span.chip.adj 40
-+     | " поправка дневника"
-+   div.row(style="margin-top:14px")
-+    button.btn.primary Начать тренировку
+экран: целиком
+  div.wrap.stack
+   div.card
+    div.sec-h
+     div
+      div.eyebrow Новая тренировка
+      h2 Среда, 12 ноября
+    div.row(style="margin-bottom:12px")
+     label.f
+      span Дата
+      input#np-date(type="date")
+     label.f
+      span День программы
+      div.seg(role="group" aria-label="День программы")
+       button(type="button" aria-pressed="true") День 1
+       button(type="button" aria-pressed="false") День 2
+       button(type="button" aria-pressed="false") День 3
+    p.sub(style="margin-bottom:6px") Основа — программа «Равномерно на всё тело»: в этот день она идёт первый раз, веса взяты из последних тренировок каждого упражнения. В плане 27 подходов. Всё можно поправить по ходу.
+    p.sub(style="margin-bottom:6px")
+     b Время: ≈ 1 ч 30 мин
+     | " — разминка, 27 подходов и отдых: у каждого упражнения свой, от 2 до 5 мин."
+    div.plan-list
+     div.plan-row
+      span.n
+       | Жим лежа
+       span.tag.accent(style="margin-left:6px") Отказ
+      div.chips
+       span.chip.adj 92.5
+       span.chip.adj 92.5
+       span.chip.adj 92.5
+       span.chip.adj 92.5
+     div.plan-row
+      span.n
+       | Вертикальная тяга в тренажере
+       span.tag.accent(style="margin-left:6px") Недогруз
+      div.chips
+       span.chip.adj 60
+       span.chip.adj 57.5
+       span.chip.up 55 ↑
+       span.chip.adj 55
+     div.plan-row
+      span.n Румынская тяга
+      div.chips
+       span.chip 3 подхода
+       span.tag вес подбирается
+     div.plan-row
+      span.n Жим над головой
+      div.chips
+       span.chip 2 подхода
+       span.tag вес подбирается
+     div.plan-row
+      span.n Ягодичный мост
+      div.chips
+       span.chip 2 подхода
+       span.tag вес подбирается
+     div.plan-row
+      span.n Горизонтальная тяга в тренажере
+      div.chips
+       span.chip 45
+       span.chip 45
+     div.plan-row
+      span.n Бицепс бедра сидя в тренажере
+      div.chips
+       span.chip 37.5
+       span.chip 37.5
+     div.plan-row
+      span.n
+       | Средние дельты в тренажере
+       span.tag.accent(style="margin-left:6px") Проверка запаса
+      div.chips
+       span.chip 22.5
+       span.chip 22.5
+       span.chip.up 22.5 ↑
+       span.chip 20
+       span.chip 20
+     div.plan-row
+      span.n Обратная бабочка
+      div.chips
+       span.chip 3 подхода
+       span.tag вес подбирается
+    div.legend-line
+     span
+      span.chip.up 40 ↑
+      | " прошлый раз взят верх диапазона, вес повышен"
+     span
+      span.chip.down 40 ↓
+      | " было ниже диапазона"
+     span
+      span.chip.adj 40
+      | " поправка дневника"
+    div.row(style="margin-top:14px")
+     button.btn.primary Начать тренировку
 
 === 3. день 1: старт и подходы
 шапка: правки к шагу 2
@@ -2171,218 +2170,93 @@
 адрес: "#program"
 шапка: как в шаге 1
 поля: —
-экран: правки к шагу 10
-@@ 2 -17 +1
-+  section.card
-@@ 21 -61 +129
-+     div.eyebrow Действует сейчас
-+     h2 Равномерно на всё тело
+экран: правки к шагу 1
+@@ 7 -2 +2
+-    span.sub 77 подходов в неделю
+-   p.sub Принята 12 ноября. По ней ещё не было ни одной тренировки. Лимит недели — 100 подходов.
 +    span.sub 53 подхода в неделю
 +   p.sub Принята 12 ноября. По ней ещё не было ни одной тренировки. Лимит недели — 100 подходов. Сократил дневник: тренировки шли ×1.3 к расчёту и не влезали в 1 ч 30 мин, было 77 подходов в неделю.
-+   div.row(style="margin-top:8px")
-+    button#prog-undo.btn.sm Вернуть прежнюю
-+   div(style="margin-top:12px")
-+    div.pdots
-+     button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
-+     button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
-+     button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
-+    div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-+     div.pslot(data-off="0")
-+      div.pclip
-+       div.pday
-+        div.pday-h
-+         b День 1
+@@ 22 -1 +1
+-         span.sub 27 подходов · ≈ 1 ч 30 мин
 +         span.sub 19 подходов · ≈ 1 ч 30 мин
-+        div.prow
-+         div.grow
-+          div.pn Жим лежа
-+          div.sub 4 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Вертикальная тяга в тренажере
+@@ 30 -1 +1
+-          div.sub 4 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Румынская тяга
+@@ 34 -1 +1
+-          div.sub 3 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Жим над головой
-+          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Ягодичный мост
-+          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Горизонтальная тяга в тренажере
-+          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Средние дельты в тренажере
+@@ 49 -4 +0
+-          div.pn Бицепс бедра сидя в тренажере
+-          div.sub 2 × 8–12
+-        div.prow
+-         div.grow
+@@ 54 -1 +1
+-          div.sub 5 × 8–12
 +          div.sub 3 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Обратная бабочка
+@@ 58 -1 +1
+-          div.sub 3 × 8–12
 +          div.sub 2 × 8–12
-+      span.plab(aria-hidden="true") День 1
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="1")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
-+         b День 2
+@@ 66 -1 +1
+-         span.sub 25 подходов · ≈ 1 ч 30 мин
 +         span.sub 18 подходов · ≈ 1 ч 30 мин
-+        div.prow
-+         div.grow
-+          div.pn Жим ногами
-+          div.sub 4 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Жим гантелей под углом 45
+@@ 74 -1 +1
+-          div.sub 4 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Горизонтальная тяга Т-бар
+@@ 78 -1 +1
+-          div.sub 3 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Жим над головой
+@@ 82 -1 +1
+-          div.sub 3 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Румынская тяга
+@@ 86 -1 +1
+-          div.sub 4 × 6–10
 +          div.sub 2 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Разгибания ног в тренажере
+@@ 90 -1 +1
+-          div.sub 3 × 8–12
 +          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Бицепс со штангой стоя
-+          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Обратная бабочка
-+          div.sub 2 × 8–12
-+      span.plab(aria-hidden="true") День 2
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="2")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
-+         b День 3
+@@ 106 -1 +1
+-         span.sub 25 подходов · ≈ 1 ч 30 мин
 +         span.sub 16 подходов · ≈ 1 ч 25 мин
-+        div.prow
-+         div.grow
-+          div.pn Подтягивания
-+          div.sub 4 × 6–10
-+        div.prow
-+         div.grow
-+          div.pn Бабочка
+@@ 114 -1 +1
+-          div.sub 3 × 8–12
 +          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Бицепс бедра на тренажере лежа на животе
+@@ 122 -1 +1
+-          div.sub 4 × 8–12
 +          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Трицепс с косичкой на блоке
+@@ 125 -4 +0
+-          div.pn Бицепс Bayesian curl
+-          div.sub 2 × 8–16
+-        div.prow
+-         div.grow
+@@ 130 -1 +1
+-          div.sub 4 × 8–12
 +          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Разгибания ног в тренажере
-+          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-+          div.pn Махи с гантелями на плечи
+@@ 134 -1 +1
+-          div.sub 3 × 8–16
 +          div.sub 2 × 8–16
-+        div.prow
-+         div.grow
-+          div.pn Обратная бабочка
+@@ 138 -1 +1
+-          div.sub 3 × 8–12
 +          div.sub 2 × 8–12
-+      span.plab(aria-hidden="true") День 3
-+      span.pnotch(aria-hidden="true")
-+  section#prog-new-box.card
-@@ 84 -153 +4
-+     div.eyebrow Новая программа
-+     h2 Собрать новую
-+   p.sub(style="margin-bottom:12px") По шагам: цель, время, что беречь, дни и веса. Действующая остаётся, пока не примешь новую.
-+   button#prog-new.btn.primary Собрать новую программу
 
 === 13. вернуть прежнюю
 сообщение: "Вернул прежнюю программу"
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1},"x_rdl":{"n":"Румынская тяга","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":0.5,"forearms":0.5}},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5}},"x_thrust":{"n":"Ягодичный мост","pat":"hinge","m":{"glutes":1,"hams":0.5}},"x_ohp":{"n":"Жим над головой","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5}}},"time":90,"program":{"name":"Равномерно на всё тело","focus":"","others":"","since":"2025-11-12","made":"2025-11-12","slots":{"mon":[{"ex":"bench"},{"ex":"lat_pulldown","n":4},{"ex":"x_rdl","n":3},{"ex":"x_ohp","n":2},{"ex":"x_thrust","n":2},{"ex":"row_machine","n":2},{"ex":"leg_curl_seated","n":2},{"ex":"lat_raise_machine","n":5},{"ex":"x_rear","n":3}],"wed":[{"ex":"leg_press"},{"ex":"incline_db","n":4},{"ex":"tbar_row","n":3},{"ex":"x_ohp","n":3},{"ex":"x_rdl","n":4},{"ex":"leg_ext","n":3},{"ex":"barbell_curl","n":2},{"ex":"x_rear","n":2}],"fri":[{"ex":"pullup"},{"ex":"pec_fly","n":3},{"ex":"leg_curl_lying","n":2},{"ex":"tri_pushdown","n":4},{"ex":"bayesian_curl","n":2},{"ex":"leg_ext","n":4},{"ex":"lat_raise_db","n":3},{"ex":"x_rear","n":3}]},"budget":100,"fit":{"time":90,"rest":120,"mode":"even","days":3},"trimOff":true}}
-экран: правки к шагу 12
-@@ 7 -4 +2
--    span.sub 53 подхода в неделю
--   p.sub Принята 12 ноября. По ней ещё не было ни одной тренировки. Лимит недели — 100 подходов. Сократил дневник: тренировки шли ×1.3 к расчёту и не влезали в 1 ч 30 мин, было 77 подходов в неделю.
+экран: правки к шагу 1
+@@ 8 -3 +1
+-   p.sub Принята 12 ноября. По ней ещё не было ни одной тренировки. Лимит недели — 100 подходов.
 -   div.row(style="margin-top:8px")
 -    button#prog-undo.btn.sm Вернуть прежнюю
-+    span.sub 77 подходов в неделю
 +   p.sub Принята 12 ноября. Все дни уже идут по ней: дальше каждый день строится от своей прошлой тренировки. Лимит недели — 100 подходов.
 @@ 22 -1 +1
--         span.sub 19 подходов · ≈ 1 ч 30 мин
+-         span.sub 27 подходов · ≈ 1 ч 30 мин
 +         span.sub 27 подходов · ≈ 2 ч
-@@ 30 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 4 × 6–10
-@@ 34 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 3 × 6–10
-@@ 49 -0 +4
-+          div.pn Бицепс бедра сидя в тренажере
-+          div.sub 2 × 8–12
-+        div.prow
-+         div.grow
-@@ 50 -1 +1
--          div.sub 3 × 8–12
-+          div.sub 5 × 8–12
-@@ 54 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 3 × 8–12
-@@ 62 -1 +1
--         span.sub 18 подходов · ≈ 1 ч 30 мин
+@@ 66 -1 +1
+-         span.sub 25 подходов · ≈ 1 ч 30 мин
 +         span.sub 25 подходов · ≈ 1 ч 55 мин
-@@ 70 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 4 × 6–10
-@@ 74 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 3 × 6–10
-@@ 78 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 3 × 6–10
-@@ 82 -1 +1
--          div.sub 2 × 6–10
-+          div.sub 4 × 6–10
-@@ 86 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 3 × 8–12
-@@ 102 -1 +1
--         span.sub 16 подходов · ≈ 1 ч 25 мин
+@@ 106 -1 +1
+-         span.sub 25 подходов · ≈ 1 ч 30 мин
 +         span.sub 25 подходов · ≈ 2 ч
-@@ 110 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 3 × 8–12
-@@ 118 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 4 × 8–12
-@@ 121 -0 +4
-+          div.pn Бицепс Bayesian curl
-+          div.sub 2 × 8–16
-+        div.prow
-+         div.grow
-@@ 122 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 4 × 8–12
-@@ 126 -1 +1
--          div.sub 2 × 8–16
-+          div.sub 3 × 8–16
-@@ 130 -1 +1
--          div.sub 2 × 8–12
-+          div.sub 3 × 8–12
 
 === 14. день 1: план
 адрес: "#workout"
