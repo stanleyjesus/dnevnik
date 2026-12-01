@@ -192,7 +192,7 @@ function inPage(base, isRef, seed, known, pack) {
   };
   /* где лежит элемент прежнего блока: выбор цели, вторая группа в приоритете, «Поддерживать» и «Не тренировать», времени и дней — на шаге «Цель и время» (у своей программы дни — на шаге «Программа»),
      «Вернуть прежнюю» и дни действующей программы — на самой вкладке, всё остальное — на шаге «Программа»; «Принять программу» — кнопка мастера */
-  const TAB = /^#(prog-undo|prog-new|pc-|pd-away)/, GOAL = /^#(pg-|pm2?$|pl$|ps$|pt$|po-|pd-drop|pd-\d|maint-|avoid-)/;
+  const TAB = /^#(prog-undo|prog-new|pc-|pd-away)/, GOAL = /^#(pg-|pm2?$|pl2?$|ps2?$|pt$|po-|pd-drop|pd-\d|maint-|avoid-)/;
   const ALIAS = { '#prog-accept': '#onb-accept' };
   const el = (sel, n = 0) => {
     if (!wiz()) return find(sel, n);

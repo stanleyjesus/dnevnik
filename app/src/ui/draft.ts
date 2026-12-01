@@ -6,7 +6,7 @@ import { S } from './state.ts';
 import { toast } from './toast.ts';
 import { D, render } from './render.ts';
 import { progSig } from './program.ts';
-import { lostMode, modeAfter, modeBudget, modeKey, othersOf, setMode } from './goal.ts';
+import { lostMode, modeAfter, modeBudget, modeKey, othersOf, pairOf, setMode } from './goal.ts';
 import { fitBudget, timeOf } from './fit.ts';
 import { appRules, BASE_SETS, PACE, prioPick, targetIds } from '../core/rules.ts';
 import { balanceText, rebalance, shiftText } from '../core/balance.ts';
@@ -25,7 +25,7 @@ export function progLifts(cfg: Cfg) {
 /** Режим сборки, с которого начинается черновик: тот, по которому собрана действующая программа; без программы — «Вручную», если дни пусты, иначе «Равномерно».
     Тот же начальный режим берёт мастер новой программы (onboard.ts) */
 export function progFocus(P: Cfg['program'], lifts: string[], empty: boolean) {
-  return P && P.strength && P.triad && P.triad.length && appRules() ? 'p' : P && P.strength && P.focus && lifts.includes(P.focus) ? 's:' + P.focus : P && P.strength && lifts.length ? 's' : P && P.focus && lifts.includes(P.focus) ? 'l:' + P.focus : P && P.prio && prioPick(C.PRIOS, P.prio) ? 'm:' + prioPick(C.PRIOS, P.prio) : empty ? 'manual' : 'even';   // (в эталоне нет) с днями «День N» — до двух отдельных групп: сборная группа принятой программы раскладывается (core/rules.ts, prioPick)
+  return P && P.strength && P.triad && P.triad.length && appRules() ? 'p' : P && P.lifts && P.lifts.length === 2 && appRules() && P.lifts.every(id => lifts.includes(id)) ? (P.strength ? 's:' : 'l:') + P.lifts.join(',') : P && P.strength && P.focus && lifts.includes(P.focus) ? 's:' + P.focus : P && P.strength && lifts.length ? 's' : P && P.focus && lifts.includes(P.focus) ? 'l:' + P.focus : P && P.prio && prioPick(C.PRIOS, P.prio) ? 'm:' + prioPick(C.PRIOS, P.prio) : empty ? 'manual' : 'even';   // (в эталоне нет) с днями «День N» — до двух отдельных групп: сборная группа принятой программы раскладывается (core/rules.ts, prioPick)
 }
 
 /** Черновик новой программы для того, что действует сейчас (cur; empty — в днях пусто), и обработчики правок в днях.
@@ -39,9 +39,10 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
   if (lostMode(ui.prog.focus, lifts)) setMode(ui.prog, modeAfter(ui.prog.focus, lifts), cfg.caps.week);   // выбранного базового больше нет в справочнике: в эталоне экран оставался в режиме, которого уже не собрать
   /* (в эталоне нет) группа в приоритете, все мышцы которой атлет отметил «Не тренировать», из выбора уходит; сборная группа — отдельными (core/rules.ts, prioPick) */
   if (appRules() && ui.prog.focus.startsWith('m:')) { const g = prioPick(C.PRIOS, ui.prog.focus.slice(2), cfg.ignore), f = g ? 'm:' + g : 'even'; if (f !== ui.prog.focus) ui.prog.focus = f; }
-  const st = ui.prog, manual = st.focus === 'manual', lift = st.focus.startsWith('l:') ? st.focus.slice(2) : null, prio = st.focus.startsWith('m:') ? st.focus.slice(2) : '';
+  const pair = pairOf(ui.prog.focus);                                  // (в эталоне нет) два движения «Силы» или «Гибрида» (выбор владельца, 1 декабря 2026)
+  const st = ui.prog, manual = st.focus === 'manual', lift = st.focus.startsWith('l:') && !pair ? st.focus.slice(2) : null, prio = st.focus.startsWith('m:') ? st.focus.slice(2) : '';
   const strong = st.focus === 's';                                    // силовой режим: в эталоне его нет (решение владельца, 19 ноября 2026)
-  const solo = st.focus.startsWith('s:') ? st.focus.slice(2) : null;  // сила в одном базовом: в эталоне нет (решение владельца, 19 ноября 2026)
+  const solo = st.focus.startsWith('s:') && !pair ? st.focus.slice(2) : null;  // сила в одном базовом: в эталоне нет (решение владельца, 19 ноября 2026)
   const triad = st.focus === 'p';                                      // «Сила: пауэрлифтерская тройка»: в эталоне нет (решение владельца, 24 ноября 2026)
   if (!budgets.includes(st.budget)) st.budget = cfg.caps.week;
   /* время на тренировку (в эталоне нет: решение владельца, 19 ноября 2026): лимит недели — самый большой из списка, при котором самая длинная
@@ -49,7 +50,7 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
      в том числе темп атлета (core/pace.ts): с ним оценка времени другая */
   const time = manual ? 0 : timeOf(S.cfgRaw);
   /* (в эталоне нет) от времени зависит и число упражнений в дне (решение владельца, 23 ноября 2026): сборка получает его вместе с лимитом */
-  const build = (budget: number) => C.buildProgram(D.W, cfg, { manual, focus: lift || solo, others: st.others, prio, budget, strength: strong || !!solo || triad, triad, time, drop: st.drop });
+  const build = (budget: number) => C.buildProgram(D.W, cfg, { manual, focus: lift || solo, others: st.others, prio, budget, strength: strong || !!solo || triad || (!!pair && st.focus.startsWith('s:')), triad, time, drop: st.drop, lifts: pair || undefined });
   let fit = null as ReturnType<typeof fitBudget> | null;
   if (time) {
     const fkey = st.focus + '|' + st.others + '|' + progSig(cur) + '|' + PACE.k + '|' + lifts.map(id => C.goalOf(cfg, id) || '').join(',') + '|' + (P ? P.since : '') + '|' + JSON.stringify(cfg.ex) + '|' + cfg.caps.day + '/' + cfg.caps.week + '|' + Object.keys(cfg.ignore).sort().join(',') + '|' + cfg.rest + '|' + time + '|' + C.SLOTS.length + '|' + awaySig + (st.drop ? '|' + st.drop.join(',') : '');
@@ -105,5 +106,5 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
   };
   /* силовой режим предлагается со своим лимитом недели: он меньше обычного, потому что подсобке в нём отведено меньше (setMode) */
   const pick = (f: string, o?: 'hold' | 'grow' | 'plain') => { setMode(st, f, cfg.caps.week); if (o) st.others = o; st.draft = null; render(true); };
-  return { st, pr, edit, fit, time, budgets, manual, lift, prio, strong, solo, triad, changed, recount, pick };
+  return { st, pr, edit, fit, time, budgets, manual, lift, prio, strong, solo, triad, pair, changed, recount, pick };
 }
