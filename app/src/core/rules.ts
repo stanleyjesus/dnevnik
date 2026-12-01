@@ -590,12 +590,13 @@ export function withBody(cfg: Cfg, id: string) {
 }
 /** Роли программы: on — что идёт по проценту; plain — базовые справочника, кроме on, идут по двойной прогрессии */
 export interface Roles { on: string[]; plain: boolean }
-/** Роли принятой программы: «Сила: тройка» и «Сила: <упражнение>» — по проценту только цель; «Гибрид» — цель и остальные базовые справочника,
+/** Роли принятой программы: «Сила: тройка», «Сила: <упражнение>» и «Сила» с двумя движениями (lifts) — по проценту только цель; «Гибрид» — цель (одно или два движения) и остальные базовые справочника,
     а с остальными «как подсобка» — только цель;
     «Масса», «Вручную» и силовой режим «все базовые», принятый до 24 ноября 2026, — справочник как есть */
 export function programRoles(P: ProgramCfg | null | undefined): Roles | null {
   if (!appRules() || !P) return null;
   if (P.triad && P.triad.length) return { on: P.triad.slice(), plain: true };
+  if (P.lifts && P.lifts.length) return { on: P.lifts.slice(), plain: !!P.strength || P.others === 'plain' };   // (в эталоне нет) два движения цели (1 декабря 2026): как одно
   return P.focus ? { on: [P.focus], plain: !!P.strength || P.others === 'plain' } : null;   // «Гибрид» с остальными базовыми «как подсобка» — как под «Силой» (25 ноября 2026)
 }
 /** Справочник под роли (меняет c.ex): цель — базовое, остальные базовые — по двойной прогрессии, если так велит роль. Сохранённый режим помнит
@@ -640,10 +641,11 @@ export function appCfg(c: Cfg) {
   const R = programRoles(P);
   applyRoles(c, R);
   if (R && R.plain) for (const sl of Object.keys(P.slots)) for (const e of P.slots[sl] || []) { const x = c.ex[e.ex]; if (x && x.stored === 'cycle' && !(+e.n! > 0)) e.n = BASE_SETS; }
-  if (!P.focus || P.others !== 'grow' || P.strength) return;
+  const aims = P.lifts && P.lifts.length ? P.lifts : P.focus ? [P.focus] : [];   // (в эталоне нет) у «Гибрида» с двумя движениями — оба (1 декабря 2026)
+  if (!aims.length || P.others !== 'grow' || P.strength) return;
   for (const sl of Object.keys(P.slots)) for (const e of P.slots[sl] || []) {
     const x = c.ex[e.ex];
-    if (x && x.mode === 'cycle' && e.ex !== P.focus && !x.goal) c.ex[e.ex] = Object.assign({}, x, { goal: 'auto' });
+    if (x && x.mode === 'cycle' && !aims.includes(e.ex) && !x.goal) c.ex[e.ex] = Object.assign({}, x, { goal: 'auto' });
   }
 }
 
@@ -798,15 +800,14 @@ export function prioPick(G: PrioDef[], prio: string | null | undefined, ign?: Re
 /** Группы строк «Минимальный объём» и «Не тренировать», которые в приоритете prio: в строках их нет (просьба владельца, 1 декабря 2026) —
     мышца в приоритете растёт, даже если её группа отмечена (maintOf) */
 export const prioRows = (prio: string | null | undefined): string[] => !appRules() ? [] : (prioPick(PRIO_ONE, prio) || '').split(',').map(id => (PRIO_ONE.find(g => g.id === id) || { g: '' }).g).filter(Boolean);
-/** Мышцы в приоритете принятой программы: группы (prio) и у «Силы: <движение>» — основные мышцы движения. План читает их, чтобы мышце в приоритете,
+/** Мышцы в приоритете принятой программы: группы (prio) и у «Силы: <движение>» — основные мышцы движения (двух движений — обоих). План читает их, чтобы мышце в приоритете,
     группа которой отмечена «Минимальный объём», не урезать «Мало объёма» (adapt.ts) */
 export function prioOf(cfg: Cfg): Record<string, number> {
   const P = cfg.program, out: Record<string, number> = {};
   if (!appRules() || !P) return out;
   const g = prioGroups([], P.prio, cfg.ignore);
   if (g) for (const m of g.m) if (!cfg.ignore[m]) out[m] = 1;
-  const f = P.strength && P.focus ? cfg.ex[P.focus] : null;
-  if (f) for (const [m, c] of Object.entries(f.m || {})) if (c >= 1 && !cfg.ignore[m]) out[m] = 1;
+  for (const id of P.strength ? (P.lifts && P.lifts.length ? P.lifts : P.focus ? [P.focus] : []) : []) { const f = cfg.ex[id]; if (f) for (const [m, c] of Object.entries(f.m || {})) if (c >= 1 && !cfg.ignore[m]) out[m] = 1; }
   return out;
 }
 /** Группы в приоритете из строки программы (prio) по списку групп G: одна группа или PRIO_MAX, слитые в одну — id через запятую, названия через запятую, мышцы обеих.
