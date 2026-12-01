@@ -1,6 +1,7 @@
 # Проверки и сайт. На каждую отправку в main, в пробную ветку try/… и на каждый запрос на слияние — все проверки проекта
-# (без браузера, в браузере со сверкой с эталоном и в браузере с днями «День N» — три задания идут одновременно);
-# из ветки main, если проверки прошли, — сборка и публикация сайта на GitHub Pages. Пробная ветка сайт не трогает.
+# (без браузера, в браузере со сверкой с эталоном и в браузере с днями «День N»; сценарии в браузере разбиты на части,
+# и все задания идут одновременно, каждое на своей машине); из ветки main, если проверки прошли, — сборка и публикация
+# сайта на GitHub Pages. Пробная ветка сайт не трогает.
 # Чтобы публикация заработала, в настройках репозитория: Settings → Pages → Source → GitHub Actions.
 name: Проверки и сайт
 
@@ -13,9 +14,11 @@ on:
 permissions:
   contents: read
 
+# Новая отправка в запрос на слияние отменяет прогон прежней: его итог уже ничего не решает, а ждать его конца — до 20 минут.
+# В main и пробной ветке прогон доходит до конца: публикация не обрывается на середине
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -50,10 +53,17 @@ jobs:
         working-directory: app
         run: npm run check
 
+  # Сценарии, которые сверяются с эталоном, — двумя частями на двух машинах сразу (части примерно равны по числу шагов,
+  # вместе — все сценарии ровно по разу). Сценарии «только в приложении» эталона не имеют: они идут в задании «День N»
+  # точно так же и ещё сверяются со снимками, поэтому здесь второй раз не повторяются
   browser:
-    name: Проверки в браузере
+    name: 'Проверки в браузере, часть ${{ matrix.part }}'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false        # упавшая часть не обрывает остальные: видно всё, что не прошло
+      matrix:
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,18 +75,24 @@ jobs:
         working-directory: app
         run: npm ci
       - name: Работа без сети и обновление
+        if: matrix.part == 1
         working-directory: app
         run: npm run offline
       - name: Сверка экранов с эталоном
         working-directory: app
-        run: npm run screens
+        run: npm run screens -- --только-сверка --часть=${{ matrix.part }}/${{ strategy.job-total }}
 
-  # Те же сценарии с днями приложения «День 1…N»: с эталоном их не сравнить, поэтому каждый шаг сверяется со снимком
-  # в app/snapshots/. Идёт рядом с проверками в браузере, а не после них, — ждать дольше не приходится.
+  # Все сценарии с днями приложения «День 1…N»: с эталоном их не сравнить, поэтому каждый шаг сверяется со снимком
+  # в app/snapshots/. Четырьмя частями на четырёх машинах, рядом с проверками в браузере, а не после них.
+  # Снимки сценариев, которых больше нет, проверяет часть 1
   days:
-    name: 'Проверки в браузере: дни «День N»'
+    name: 'Проверки в браузере: дни «День N», часть ${{ matrix.part }}'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false        # упавшая часть не обрывает остальные: снимки «что получилось» приходят от всех частей
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,14 +103,14 @@ jobs:
       - name: Установка
         working-directory: app
         run: npm ci
-      - name: Все сценарии с днями «День N» и сверка со снимками
+      - name: Сценарии с днями «День N» и сверка со снимками
         working-directory: app
-        run: npm run screens -- --дни
+        run: npm run screens -- --дни --часть=${{ matrix.part }}/${{ strategy.job-total }}
       - name: Что получилось вместо снимков — чтобы сравнить без повторного прогона
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: snapshots-now
+          name: snapshots-now-${{ matrix.part }}
           path: app/.snapshots/
           if-no-files-found: ignore
 
