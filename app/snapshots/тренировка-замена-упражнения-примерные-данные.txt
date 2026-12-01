@@ -1141,8 +1141,11 @@
   div.wrap.stack
    div.card
     div.sec-h
-     div
+     div.np-head
       div.eyebrow Новая тренировка
+      span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
+       | ≈ 1 ч 35 мин
       h2 Среда, 19 ноября
     div.row(style="margin-bottom:12px")
      label.f
@@ -1154,10 +1157,6 @@
        button(type="button" aria-pressed="true") День 1
        button(type="button" aria-pressed="false") День 2
        button(type="button" aria-pressed="false") День 3
-    p.sub(style="margin-bottom:6px") Основа — тренировка 12 ноября. В плане 27 подходов. Всё можно поправить по ходу.
-    p.sub(style="margin-bottom:6px")
-     b Время: ≈ 1 ч 35 мин
-     | " — разминка, 27 подходов и отдых: у каждого упражнения свой, от 2 до 5 мин."
     div.plan-list
      div.plan-row
       span.n
@@ -2086,12 +2085,12 @@
 сообщение: ""
 экран: правки к шагу 6
 @@ 2 -16 +0
-@@ 21 -4 +16
--     div.eyebrow Следующая тренировка
--     h2 Четверг, 13 ноября
--    a.btn.primary(href="#workout") Открыть план
--   p.sub(style="margin-bottom:6px") 28 подходов, ≈ 1 ч 40 мин с отдыхом по упражнению. Первый раз по программе «Равномерно на всё тело»: веса взяты из последних тренировок каждого упражнения. В план уже внесены поправки дневника: 2.
+@@ 20 -5 +16
++    div.np-head
 +     div.eyebrow Новая тренировка
++     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
++      | ≈ 1 ч 40 мин
 +     h2 Пятница, 21 ноября
 +   div.row(style="margin-bottom:12px")
 +    label.f
@@ -2103,10 +2102,6 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-+   p.sub(style="margin-bottom:6px") Основа — программа «Равномерно на всё тело»: в этот день она идёт первый раз, веса взяты из последних тренировок каждого упражнения. В плане 28 подходов. Всё можно поправить по ходу.
-+   p.sub(style="margin-bottom:6px")
-+    b Время: ≈ 1 ч 40 мин
-+    | " — разминка, 28 подходов и отдых: у каждого упражнения свой, от 2 до 5 мин."
 @@ 27 -3 +1
 -     span.n
 -      | Жим ногами
@@ -2167,13 +2162,10 @@
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1},"x_rdl":{"n":"Румынская тяга","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":0.5,"forearms":0.5}},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5}},"x_ohp":{"n":"Жим над головой","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5}},"x_thrust":{"n":"Ягодичный мост","pat":"hinge","m":{"glutes":1,"hams":0.5}}},"program":{"name":"Равномерно на всё тело","focus":"","others":"","since":"2025-11-12","made":"2025-11-12","slots":{"mon":[{"ex":"bench"},{"ex":"lat_pulldown","n":4},{"ex":"x_rdl","n":2},{"ex":"x_ohp","n":2},{"ex":"leg_curl_seated","n":4},{"ex":"lat_raise_machine","n":4},{"ex":"tri_overhead","n":3},{"ex":"x_rear","n":4}],"wed":[{"ex":"leg_press"},{"ex":"incline_db","n":4},{"ex":"tbar_row","n":4},{"ex":"x_thrust","n":4},{"ex":"x_ohp","n":2},{"ex":"leg_ext","n":3},{"ex":"barbell_curl","n":3},{"ex":"x_rear","n":2},{"ex":"lat_raise_db","n":2}],"fri":[{"ex":"pullup"},{"ex":"x_thrust","n":2},{"ex":"pec_fly","n":4},{"ex":"leg_curl_lying","n":3},{"ex":"tri_pushdown","n":2},{"ex":"bayesian_curl","n":3},{"ex":"leg_ext","n":3},{"ex":"x_rear","n":2},{"ex":"lat_raise_db","n":2}]},"budget":100}}
 экран: правки к шагу 11
-@@ 17 -1 +1
--   p.sub(style="margin-bottom:6px") Основа — программа «Равномерно на всё тело»: в этот день она идёт первый раз, веса взяты из последних тренировок каждого упражнения. В плане 28 подходов. Всё можно поправить по ходу.
-+   p.sub(style="margin-bottom:6px") Основа — тренировка 14 ноября. В плане 28 подходов. Всё можно поправить по ходу.
-@@ 30 -1 +1
+@@ 29 -1 +1
 -     span.n Жим лежа
 +     span.n Жим гантелей под углом 45
-@@ 32 -4 +4
+@@ 31 -4 +4
 -      span.chip.up 85 ↑
 -      span.chip.up 85 ↑
 -      span.chip.up 85 ↑
