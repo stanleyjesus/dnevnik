@@ -175,14 +175,17 @@ export function vOverview() {
   /* muscles */
   if (D.wi.ref.length) {
     const z = D.cfg.zones, rows = [];
+    /* (в эталоне нет) с днями «День N» мышцы вне расчёта без нагрузки (икры, пресс, разгибатели спины, «Не тренировать») не показываются: программа их не тренирует (просьба владельца, 1 декабря 2026);
+       с подходами — от упражнения, где мышца помогает, или своего — строка остаётся со значком «вне расчёта» */
+    const shown = C.MUSCLES.filter(m => !(appRules() && D.cfg.ignore[m.id] && !(D.avg[m.id] > 0)));
     let g = null;
-    for (const m of C.MUSCLES) {
+    for (const m of shown) {
       if (m.g !== g) { g = m.g; rows.push(h('div', { class: 'grp eyebrow' }, g)); }
       const off = !!D.cfg.ignore[m.id] && D.avg[m.id] < z.opt;
       rows.push(h('span', { class: 'mn' }, m.n), meter(D.avg[m.id], z), h('span', { class: 'mv' }, C.fmt(D.avg[m.id], 1)), appRules() ? zoneMark(D.avg[m.id], z, off) : off ? h('span', { class: 'pill' }, 'вне расчёта') : zonePill(D.avg[m.id], z));   // (в эталоне нет) с днями «День N» — значок зоны без подписи, легенда под списком (marks.ts)
     }
     out.push(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Нагрузка по мышцам'), h('p', { class: 'sub' }, 'Подходов в неделю, ' + refTxt + '. Подсвеченный участок шкалы — рабочая зона ' + z.opt + '–' + z.high + ', риска — минимум ' + z.min + '.')), h('a', { class: 'btn ghost sm', href: '#muscles' }, 'По неделям')),
-      h('div', { class: appRules() ? 'meters marks' : 'meters' }, rows), appRules() ? zoneKey(z, C.MUSCLES.some(m => D.cfg.ignore[m.id] && D.avg[m.id] < z.opt)) : null));
+      h('div', { class: appRules() ? 'meters marks' : 'meters' }, rows), appRules() ? zoneKey(z, shown.some(m => D.cfg.ignore[m.id] && D.avg[m.id] < z.opt)) : null));
   } else if (appRules() && !weekDays()) out.push(soonMuscles());     // (в эталоне нет) первой полной недели ещё нет: блок на месте, числа — после неё (later.ts)
   return out;
 }
