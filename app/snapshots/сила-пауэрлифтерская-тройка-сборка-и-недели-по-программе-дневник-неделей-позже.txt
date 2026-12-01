@@ -886,19 +886,23 @@
 +  | Тренировка
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
 поля: целиком
-  cw-bench=92.5
+  cw-bench-0=92.5
   cr-bench-0=
-  cr-bench-1=
-  cr-bench-2=
   cq-bench-0=
+  cw-bench-1=92.5
+  cr-bench-1=
   cq-bench-1=
+  cw-bench-2=92.5
+  cr-bench-2=
   cq-bench-2=
-  cw-squat_light=60
+  cw-squat_light-0=60
   cr-squat_light-0=
-  cr-squat_light-1=
-  cr-squat_light-2=
   cq-squat_light-0=
+  cw-squat_light-1=60
+  cr-squat_light-1=
   cq-squat_light-1=
+  cw-squat_light-2=60
+  cr-squat_light-2=
   cq-squat_light-2=
   w-2-0=60
   r-2-0=
@@ -1002,20 +1006,31 @@
         span.tag Грудь
         span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 5 мин
         span.goal Цель: 3 × до 4 повторов, каждый подход — до запаса 2
-       div.cyc
-        label.f
+       div.sets.cyc-rows
+        div.set.head.bare
+         span
          span Вес, кг
-         input#cw-bench.num(type="text" inputmode="decimal")
-       div.cyc-sets
-        span.sub Повторы по подходам
-        input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
-        input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
-        input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-        button.btn.sm Все по 4
-        span.sub Запас: сколько ещё мог бы — пиши как было
-        input#cq-bench-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-        input#cq-bench-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-        input#cq-bench-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+         span
+         span Повторы
+         span(title="Сколько повторов оставалось до отказа") Запас
+        div.set.bare
+         span.i 1
+         input#cw-bench-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+         span.x ×
+         input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+         input#cq-bench-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+        div.set.bare
+         span.i 2
+         input#cw-bench-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+         span.x ×
+         input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+         input#cq-bench-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+        div.set.bare
+         span.i 3
+         input#cw-bench-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+         span.x ×
+         input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+         input#cq-bench-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
        p#cyc-live-bench.sub.live(hidden="")
        div.row.wk-next
         button#wk-next-0.btn(type="button") Следующее упражнение
@@ -1035,20 +1050,31 @@
         span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 3 мин
         span.goal Цель: 3 × до 8 повторов, каждый подход — до запаса 2 · лёгкий день
         span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-       div.cyc
-        label.f
+       div.sets.cyc-rows
+        div.set.head.bare
+         span
          span Вес, кг
-         input#cw-squat_light.num(type="text" inputmode="decimal")
-       div.cyc-sets
-        span.sub Повторы по подходам
-        input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8")
-        input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8")
-        input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8")
-        button.btn.sm Все по 8
-        span.sub Запас: сколько ещё мог бы — пиши как было
-        input#cq-squat_light-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-        input#cq-squat_light-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-        input#cq-squat_light-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+         span
+         span Повторы
+         span(title="Сколько повторов оставалось до отказа") Запас
+        div.set.bare
+         span.i 1
+         input#cw-squat_light-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+         span.x ×
+         input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+         input#cq-squat_light-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+        div.set.bare
+         span.i 2
+         input#cw-squat_light-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+         span.x ×
+         input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+         input#cq-squat_light-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+        div.set.bare
+         span.i 3
+         input#cw-squat_light-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+         span.x ×
+         input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+         input#cq-squat_light-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
        p#cyc-live-squat_light.sub.live(hidden="")
        div.row.wk-next
         button#wk-next-1.btn(type="button") Следующее упражнение
@@ -1395,75 +1421,81 @@
      button.btn.ghost.danger(title="Удалить эту тренировку") Отменить
 
 === 9. неделя 1, пн: подходы
-поля: правки к шагу 8
-@@ 2 -6 +6
-+ cr-bench-0=4
-+ cr-bench-1=4
-+ cr-bench-2=4
-+ cq-bench-0=2
-+ cq-bench-1=2
-+ cq-bench-2=2
-@@ 9 -6 +6
-+ cr-squat_light-0=8
-+ cr-squat_light-1=8
-+ cr-squat_light-2=8
-+ cq-squat_light-0=2
-+ cq-squat_light-1=2
-+ cq-squat_light-2=2
-@@ 16 -1 +1
-- r-2-0=
-+ r-2-0=10
-@@ 19 -1 +1
-- r-2-1=
-+ r-2-1=10
-@@ 22 -1 +1
-- r-3-0=
-+ r-3-0=10
-@@ 25 -1 +1
-- r-3-1=
-+ r-3-1=10
-@@ 28 -1 +1
-- r-3-2=
-+ r-3-2=10
-@@ 31 -1 +1
-- r-4-0=
-+ r-4-0=10
-@@ 34 -1 +1
-- r-4-1=
-+ r-4-1=10
-@@ 37 -1 +1
-- r-5-0=
-+ r-5-0=10
-@@ 40 -1 +1
-- r-5-1=
-+ r-5-1=10
-@@ 43 -1 +1
-- r-5-2=
-+ r-5-2=10
-@@ 46 -1 +1
-- r-5-3=
-+ r-5-3=10
-@@ 49 -1 +1
-- r-6-0=
-+ r-6-0=10
-@@ 52 -1 +1
-- r-6-1=
-+ r-6-1=10
-@@ 55 -1 +1
-- r-6-2=
-+ r-6-2=10
-@@ 58 -1 +1
-- r-7-0=
-+ r-7-0=10
-@@ 61 -1 +1
-- r-7-1=
-+ r-7-1=10
-@@ 64 -1 +1
-- r-7-2=
-+ r-7-2=10
-@@ 67 -1 +1
-- r-7-3=
-+ r-7-3=10
+поля: целиком
+  cw-bench-0=92.5
+  cr-bench-0=4
+  cq-bench-0=2
+  cw-bench-1=92.5
+  cr-bench-1=4
+  cq-bench-1=2
+  cw-bench-2=92.5
+  cr-bench-2=4
+  cq-bench-2=2
+  cw-squat_light-0=60
+  cr-squat_light-0=8
+  cq-squat_light-0=2
+  cw-squat_light-1=60
+  cr-squat_light-1=8
+  cq-squat_light-1=2
+  cw-squat_light-2=60
+  cr-squat_light-2=8
+  cq-squat_light-2=2
+  w-2-0=60
+  r-2-0=10
+  q-2-0=
+  w-2-1=57.5
+  r-2-1=10
+  q-2-1=
+  w-3-0=
+  r-3-0=10
+  q-3-0=
+  w-3-1=
+  r-3-1=10
+  q-3-1=
+  w-3-2=
+  r-3-2=10
+  q-3-2=
+  w-4-0=37.5
+  r-4-0=10
+  q-4-0=
+  w-4-1=37.5
+  r-4-1=10
+  q-4-1=
+  w-5-0=22.5
+  r-5-0=10
+  q-5-0=
+  w-5-1=22.5
+  r-5-1=10
+  q-5-1=
+  w-5-2=22.5
+  r-5-2=10
+  q-5-2=
+  w-5-3=22.5
+  r-5-3=10
+  q-5-3=
+  w-6-0=20
+  r-6-0=10
+  q-6-0=
+  w-6-1=20
+  r-6-1=10
+  q-6-1=
+  w-6-2=17.5
+  r-6-2=10
+  q-6-2=
+  w-7-0=
+  r-7-0=10
+  q-7-0=
+  w-7-1=
+  r-7-1=10
+  q-7-1=
+  w-7-2=
+  r-7-2=10
+  q-7-2=
+  w-7-3=
+  r-7-3=10
+  q-7-3=
+  add-ex=pec_fly
+  wk-note=
 курсор: ""
 черновик:
   + td-draft {"id":"2025-11-24","date":"2025-11-24","slot":"mon","note":"","open":true,"items":[{"ex":"bench","cyc":{"pct":83,"reps":4},"range":null,"sets":[{"w":92.5,"r":4,"q":2},{"w":92.5,"r":4,"q":2},{"w":92.5,"r":4,"q":2}],"note":"","skip":false,"rir":null,"tm":110.39},{"ex":"squat_light","cyc":{"pct":75,"reps":8},"range":null,"sets":[{"w":60,"r":8,"q":2},{"w":60,"r":8,"q":2},{"w":60,"r":8,"q":2}],"note":"","skip":false,"rir":null,"tm":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":60,"r":10},{"w":57.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,10],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_seated","cyc":null,"range":[8,12],"sets":[{"w":37.5,"r":10},{"w":37.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"lat_raise_machine","cyc":null,"range":[8,12],"sets":[{"w":22.5,"r":10},{"w":22.5,"r":10},{"w":22.5,"r":10},{"w":22.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tri_overhead","cyc":null,"range":[8,13],"sets":[{"w":20,"r":10},{"w":20,"r":10},{"w":17.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null}],"began":1763546408000}
@@ -1472,55 +1504,42 @@
 @@ 5 -9 +1
 +   div#wk-tm.wk-tm(role="status" hidden="")
 @@ 15 -8 +8
-+   button#wk-dot-0(type="button" aria-label="1. Жим лежа" aria-current="false" data-done="")
-+   button#wk-dot-1(type="button" aria-label="2. Приседания со штангой —…" aria-current="true" data-done="")
++   button#wk-dot-0(type="button" aria-label="1. Жим лежа" aria-current="true" data-done="")
++   button#wk-dot-1(type="button" aria-label="2. Приседания со штангой —…" aria-current="false" data-done="")
 +   button#wk-dot-2(type="button" aria-label="3. Вертикальная тяга в тре…" aria-current="false" data-done="")
 +   button#wk-dot-3(type="button" aria-label="4. Жим гантелей сидя" aria-current="false" data-done="")
 +   button#wk-dot-4(type="button" aria-label="5. Бицепс бедра сидя в тре…" aria-current="false" data-done="")
 +   button#wk-dot-5(type="button" aria-label="6. Средние дельты в тренаж…" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Трицепс из за головы на…" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Обратная бабочка" aria-current="false" data-done="")
-@@ 25 -2 +2
--   div.pslot(data-off="0")
--    div.pclip
-+   div.pslot(data-off="-1")
-+    div.pclip(inert="")
-@@ 54 -1 +1
+@@ 65 -1 +1
 -      p#cyc-live-bench.sub.live(hidden="")
 +      p#cyc-live-bench.sub.live В следующий раз — 95 кг: все подходы по 4, в последнем запас 2
-@@ 56 -1 +1
+@@ 67 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 59 -2 +2
--   div.pslot(data-off="1")
--    div.pclip(inert="")
-+   div.pslot(data-off="0")
-+    div.pclip
-@@ 89 -1 +1
+@@ 111 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 92 -1 +1
--   div.pslot(data-off="2")
-+   div.pslot(data-off="1")
-@@ 129 -1 +1
+@@ 151 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 174 -1 +1
+@@ 196 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 214 -1 +1
+@@ 236 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 265 -1 +1
+@@ 287 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 310 -1 +1
+@@ 332 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 362 -1 +1
+@@ 384 -1 +1
 -       button#wk-next-7.btn(type="button") К завершению
 +       button#wk-next-7.btn.primary(type="button") К завершению
-@@ 371 -1 +1
+@@ 393 -1 +1
 -       span#eta по плану ≈ 1 ч 40 мин · осталось ≈ 1 ч 35 мин
 +       span#eta по плану ≈ 1 ч 40 мин · все подходы записаны
 
@@ -1611,19 +1630,23 @@
 === 12. неделя 1, ср: старт
 шапка: как в шаге 8
 поля: целиком
-  cw-squat=60
+  cw-squat-0=60
   cr-squat-0=
-  cr-squat-1=
-  cr-squat-2=
   cq-squat-0=
+  cw-squat-1=60
+  cr-squat-1=
   cq-squat-1=
+  cw-squat-2=60
+  cr-squat-2=
   cq-squat-2=
-  cw-deadlift_light=60
+  cw-deadlift_light-0=60
   cr-deadlift_light-0=
-  cr-deadlift_light-1=
-  cr-deadlift_light-2=
   cq-deadlift_light-0=
+  cw-deadlift_light-1=60
+  cr-deadlift_light-1=
   cq-deadlift_light-1=
+  cw-deadlift_light-2=60
+  cr-deadlift_light-2=
   cq-deadlift_light-2=
   w-2-0=26
   r-2-0=
@@ -1697,84 +1720,96 @@
 +       span.tag Ягодицы, Квадрицепс
 @@ 40 -0 +1
 +       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 43 -1 +1
--        input#cw-bench.num(type="text" inputmode="decimal")
-+        input#cw-squat.num(type="text" inputmode="decimal")
-@@ 46 -3 +3
--       input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
--       input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
--       input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-+       input#cr-squat-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
-+       input#cr-squat-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
-+       input#cr-squat-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-@@ 51 -4 +4
--       input#cq-bench-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
--       input#cq-bench-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
--       input#cq-bench-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+@@ 49 -1 +1
+-        input#cw-bench-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        input#cw-squat-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+@@ 51 -2 +2
+-        input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+-        input#cq-bench-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
++        input#cr-squat-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
++        input#cq-squat-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+@@ 55 -1 +1
+-        input#cw-bench-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        input#cw-squat-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+@@ 57 -2 +2
+-        input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+-        input#cq-bench-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
++        input#cr-squat-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
++        input#cq-squat-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+@@ 61 -1 +1
+-        input#cw-bench-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        input#cw-squat-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+@@ 63 -3 +3
+-        input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+-        input#cq-bench-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 -      p#cyc-live-bench.sub.live(hidden="")
-+       input#cq-squat-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-+       input#cq-squat-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-+       input#cq-squat-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
++        input#cr-squat-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
++        input#cq-squat-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 +      p#cyc-live-squat.sub.live(hidden="")
-@@ 57 -1 +1
+@@ 68 -1 +1
 -    span.plab(aria-hidden="true") 1. Жим лежа
 +    span.plab(aria-hidden="true") 1. Приседания со штангой
-@@ 63 -1 +1
+@@ 74 -1 +1
 -       h3 Приседания со штангой — лёгкий день
 +       h3 Становая тяга — лёгкий день
-@@ 69 -1 +1
+@@ 80 -1 +1
 -       span.tag Ягодицы, Квадрицепс
 +       span.tag Бицепс бедра, Ягодицы, Разгибатели спины
-@@ 71 -1 +1
+@@ 82 -1 +1
 -       span.goal Цель: 3 × до 8 повторов, каждый подход — до запаса 2 · лёгкий день
 +       span.goal Цель: 3 × до 6 повторов, каждый подход — до запаса 2 · лёгкий день
-@@ 76 -1 +1
--        input#cw-squat_light.num(type="text" inputmode="decimal")
-+        input#cw-deadlift_light.num(type="text" inputmode="decimal")
-@@ 79 -4 +4
--       input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8")
--       input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8")
--       input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8")
--       button.btn.sm Все по 8
-+       input#cr-deadlift_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="6")
-+       input#cr-deadlift_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6")
-+       input#cr-deadlift_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6")
-+       button.btn.sm Все по 6
-@@ 84 -4 +4
--       input#cq-squat_light-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
--       input#cq-squat_light-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
--       input#cq-squat_light-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+@@ 93 -1 +1
+-        input#cw-squat_light-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        input#cw-deadlift_light-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+@@ 95 -2 +2
+-        input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+-        input#cq-squat_light-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
++        input#cr-deadlift_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
++        input#cq-deadlift_light-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+@@ 99 -1 +1
+-        input#cw-squat_light-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        input#cw-deadlift_light-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+@@ 101 -2 +2
+-        input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+-        input#cq-squat_light-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
++        input#cr-deadlift_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
++        input#cq-deadlift_light-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+@@ 105 -1 +1
+-        input#cw-squat_light-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        input#cw-deadlift_light-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+@@ 107 -3 +3
+-        input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+-        input#cq-squat_light-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 -      p#cyc-live-squat_light.sub.live(hidden="")
-+       input#cq-deadlift_light-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-+       input#cq-deadlift_light-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-+       input#cq-deadlift_light-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
++        input#cr-deadlift_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
++        input#cq-deadlift_light-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 +      p#cyc-live-deadlift_light.sub.live(hidden="")
-@@ 90 -1 +1
+@@ 112 -1 +1
 -    span.plab(aria-hidden="true") 2. Приседания со штангой —…
 +    span.plab(aria-hidden="true") 2. Становая тяга — лёгкий…
-@@ 96 -1 +1
+@@ 118 -1 +1
 -       h3 Вертикальная тяга в тренажере
 +       h3 Жим гантелей под углом 45
-@@ 98 -1 +1
+@@ 120 -1 +1
 -        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 103 -1 +1
+@@ 125 -1 +1
 -      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 5
 +      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 18 × 5
-@@ 105 -1 +1
+@@ 127 -1 +1
 -       span.tag Широчайшие
 +       span.tag Грудь
-@@ 130 -1 +1
+@@ 152 -1 +1
 -    span.plab(aria-hidden="true") 3. Вертикальная тяга в тре…
 +    span.plab(aria-hidden="true") 3. Жим гантелей под углом…
-@@ 136 -1 +1
+@@ 158 -1 +1
 -       h3 Жим гантелей сидя
 +       h3 Горизонтальная тяга Т-бар
-@@ 138 -0 +1
+@@ 160 -0 +1
 +        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 142 -0 +1
+@@ 164 -0 +1
 +      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 15 × 6 · 22.5 × 3
-@@ 143 -4 +5
+@@ 165 -4 +5
 -       span.tag Передние дельты
 -       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин
 -       span.goal Цель: 3 × 6–10 повторов, каждый подход — до запаса 1
@@ -1784,137 +1819,143 @@
 +       span.goal
 +        | Цель: 4 × 6–10 повторов, каждый подход — до запаса 2
 +        span.why : со свободным весом отказ опасен
-@@ 153 -1 +1
+@@ 175 -1 +1
 -        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
-@@ 172 -0 +6
+@@ 194 -0 +6
 +       div.set.bare
 +        span.i 4
 +        input#w-3-3.num(type="text" inputmode="decimal" aria-label="Вес, подход 4")
 +        span.x ×
 +        input#r-3-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="")
 +        input#q-3-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="–")
-@@ 175 -1 +1
+@@ 197 -1 +1
 -    span.plab(aria-hidden="true") 4. Жим гантелей сидя
 +    span.plab(aria-hidden="true") 4. Горизонтальная тяга Т-б…
-@@ 181 -1 +1
+@@ 203 -1 +1
 -       h3 Бицепс бедра сидя в тренажере
 +       h3 Разгибания ног в тренажере
-@@ 183 -1 +1
+@@ 205 -1 +1
 -        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 188 -1 +0
+@@ 210 -1 +0
 -      p#warm-4.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 5
-@@ 190 -1 +1
+@@ 212 -1 +1
 -       span.tag Бицепс бедра
 +       span.tag Квадрицепс
-@@ 215 -1 +1
+@@ 237 -1 +1
 -    span.plab(aria-hidden="true") 5. Бицепс бедра сидя в тре…
 +    span.plab(aria-hidden="true") 5. Разгибания ног в тренаж…
-@@ 221 -1 +1
+@@ 243 -1 +1
 -       h3 Средние дельты в тренажере
 +       h3 Бицепс со штангой стоя
-@@ 223 -1 +1
+@@ 245 -1 +1
 -        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 229 -1 +1
+@@ 251 -1 +1
 -       span.tag Средние дельты
 +       span.tag Бицепс
-@@ 231 -1 +1
+@@ 253 -1 +1
 -       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 251 -12 +0
-@@ 266 -1 +1
+@@ 273 -12 +0
+@@ 288 -1 +1
 -    span.plab(aria-hidden="true") 6. Средние дельты в тренаж…
 +    span.plab(aria-hidden="true") 6. Бицепс со штангой стоя
-@@ 272 -1 +1
+@@ 294 -1 +1
 -       h3 Трицепс из за головы на блоке с косичкой
 +       h3 Махи гантелями в стороны
-@@ 274 -1 +1
+@@ 296 -1 +1
 -        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 279 -0 +1
+@@ 301 -0 +1
 +      p#warm-6.sub.warm(title=#60d213b7c2) Разминка: 70% × 5 от рабочего веса
-@@ 280 -1 +1
+@@ 302 -1 +1
 -       span.tag Трицепс
 +       span.tag Средние дельты
-@@ 282 -1 +2
+@@ 304 -1 +2
 -       span.goal Цель: 3 × 8–13 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 2 × 10–20 повторов, каждый подход — до запаса 1
 +       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 302 -6 +0
-@@ 311 -1 +1
+@@ 324 -6 +0
+@@ 333 -1 +1
 -    span.plab(aria-hidden="true") 7. Трицепс из за головы на…
 +    span.plab(aria-hidden="true") 7. Махи гантелями в стороны
-@@ 323 -1 +0
+@@ 345 -1 +0
 -      p#warm-7.sub.warm(title=#60d213b7c2) Разминка: 70% × 5 от рабочего веса
-@@ 327 -2 +1
+@@ 349 -2 +1
 -       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 348 -12 +0
-@@ 371 -1 +1
+@@ 370 -12 +0
+@@ 393 -1 +1
 -       span#eta по плану ≈ 1 ч 40 мин · осталось ≈ 1 ч 35 мин
 +       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 
 === 13. неделя 1, ср: подходы
-поля: правки к шагу 12
-@@ 2 -6 +6
-+ cr-squat-0=4
-+ cr-squat-1=4
-+ cr-squat-2=4
-+ cq-squat-0=2
-+ cq-squat-1=2
-+ cq-squat-2=2
-@@ 9 -6 +6
-+ cr-deadlift_light-0=6
-+ cr-deadlift_light-1=6
-+ cr-deadlift_light-2=6
-+ cq-deadlift_light-0=2
-+ cq-deadlift_light-1=2
-+ cq-deadlift_light-2=2
-@@ 16 -1 +1
-- r-2-0=
-+ r-2-0=10
-@@ 19 -1 +1
-- r-2-1=
-+ r-2-1=10
-@@ 22 -1 +1
-- r-3-0=
-+ r-3-0=10
-@@ 25 -1 +1
-- r-3-1=
-+ r-3-1=10
-@@ 28 -1 +1
-- r-3-2=
-+ r-3-2=10
-@@ 31 -1 +1
-- r-3-3=
-+ r-3-3=10
-@@ 34 -1 +1
-- r-4-0=
-+ r-4-0=10
-@@ 37 -1 +1
-- r-4-1=
-+ r-4-1=10
-@@ 40 -1 +1
-- r-5-0=
-+ r-5-0=10
-@@ 43 -1 +1
-- r-5-1=
-+ r-5-1=10
-@@ 46 -1 +1
-- r-6-0=
-+ r-6-0=10
-@@ 49 -1 +1
-- r-6-1=
-+ r-6-1=10
-@@ 52 -1 +1
-- r-7-0=
-+ r-7-0=10
-@@ 55 -1 +1
-- r-7-1=
-+ r-7-1=10
+поля: целиком
+  cw-squat-0=60
+  cr-squat-0=4
+  cq-squat-0=2
+  cw-squat-1=60
+  cr-squat-1=4
+  cq-squat-1=2
+  cw-squat-2=60
+  cr-squat-2=4
+  cq-squat-2=2
+  cw-deadlift_light-0=60
+  cr-deadlift_light-0=6
+  cq-deadlift_light-0=2
+  cw-deadlift_light-1=60
+  cr-deadlift_light-1=6
+  cq-deadlift_light-1=2
+  cw-deadlift_light-2=60
+  cr-deadlift_light-2=6
+  cq-deadlift_light-2=2
+  w-2-0=26
+  r-2-0=10
+  q-2-0=
+  w-2-1=24
+  r-2-1=10
+  q-2-1=
+  w-3-0=30
+  r-3-0=10
+  q-3-0=
+  w-3-1=30
+  r-3-1=10
+  q-3-1=
+  w-3-2=30
+  r-3-2=10
+  q-3-2=
+  w-3-3=27.5
+  r-3-3=10
+  q-3-3=
+  w-4-0=52.5
+  r-4-0=10
+  q-4-0=
+  w-4-1=52.5
+  r-4-1=10
+  q-4-1=
+  w-5-0=30
+  r-5-0=10
+  q-5-0=
+  w-5-1=30
+  r-5-1=10
+  q-5-1=
+  w-6-0=
+  r-6-0=10
+  q-6-0=
+  w-6-1=
+  r-6-1=10
+  q-6-1=
+  w-7-0=0
+  r-7-0=10
+  q-7-0=
+  w-7-1=0
+  r-7-1=10
+  q-7-1=
+  add-ex=pec_fly
+  wk-note=
 черновик:
   + td-draft {"id":"2025-11-26","date":"2025-11-26","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":{"pct":83,"reps":4},"range":null,"sets":[{"w":60,"r":4,"q":2},{"w":60,"r":4,"q":2},{"w":60,"r":4,"q":2}],"note":"","skip":false,"rir":null,"tm":null},{"ex":"deadlift_light","cyc":{"pct":79,"reps":6},"range":null,"sets":[{"w":60,"r":6,"q":2},{"w":60,"r":6,"q":2},{"w":60,"r":6,"q":2}],"note":"","skip":false,"rir":null,"tm":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":26,"r":10},{"w":24,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":27.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":52.5,"r":10},{"w":52.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,20],"sets":[{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":0,"r":10},{"w":0,"r":10}],"note":"","skip":false,"rir":null}],"began":1763546412000}
   - td-timer
@@ -1922,55 +1963,42 @@
 @@ 5 -9 +1
 +   div#wk-tm.wk-tm(role="status" hidden="")
 @@ 15 -8 +8
-+   button#wk-dot-0(type="button" aria-label="1. Приседания со штангой" aria-current="false" data-done="")
-+   button#wk-dot-1(type="button" aria-label="2. Становая тяга — лёгкий…" aria-current="true" data-done="")
++   button#wk-dot-0(type="button" aria-label="1. Приседания со штангой" aria-current="true" data-done="")
++   button#wk-dot-1(type="button" aria-label="2. Становая тяга — лёгкий…" aria-current="false" data-done="")
 +   button#wk-dot-2(type="button" aria-label="3. Жим гантелей под углом…" aria-current="false" data-done="")
 +   button#wk-dot-3(type="button" aria-label="4. Горизонтальная тяга Т-б…" aria-current="false" data-done="")
 +   button#wk-dot-4(type="button" aria-label="5. Разгибания ног в тренаж…" aria-current="false" data-done="")
 +   button#wk-dot-5(type="button" aria-label="6. Бицепс со штангой стоя" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Махи гантелями в стороны" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Обратная бабочка" aria-current="false" data-done="")
-@@ 25 -2 +2
--   div.pslot(data-off="0")
--    div.pclip
-+   div.pslot(data-off="-1")
-+    div.pclip(inert="")
-@@ 55 -1 +1
+@@ 66 -1 +1
 -      p#cyc-live-squat.sub.live(hidden="")
 +      p#cyc-live-squat.sub.live В следующий раз — 62.5 кг: все подходы по 4, в последнем запас 2
-@@ 57 -1 +1
+@@ 68 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 60 -2 +2
--   div.pslot(data-off="1")
--    div.pclip(inert="")
-+   div.pslot(data-off="0")
-+    div.pclip
-@@ 90 -1 +1
+@@ 112 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 93 -1 +1
--   div.pslot(data-off="2")
-+   div.pslot(data-off="1")
-@@ 130 -1 +1
+@@ 152 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 184 -1 +1
+@@ 206 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 223 -1 +1
+@@ 245 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 262 -1 +1
+@@ 284 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 303 -1 +1
+@@ 325 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 341 -1 +1
+@@ 363 -1 +1
 -       button#wk-next-7.btn(type="button") К завершению
 +       button#wk-next-7.btn.primary(type="button") К завершению
-@@ 350 -1 +1
+@@ 372 -1 +1
 -       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 +       span#eta по плану ≈ 1 ч 35 мин · все подходы записаны
 
@@ -2106,19 +2134,23 @@
 === 16. неделя 1, пт: старт
 шапка: как в шаге 8
 поля: целиком
-  cw-deadlift=60
+  cw-deadlift-0=60
   cr-deadlift-0=
-  cr-deadlift-1=
-  cr-deadlift-2=
   cq-deadlift-0=
+  cw-deadlift-1=60
+  cr-deadlift-1=
   cq-deadlift-1=
+  cw-deadlift-2=60
+  cr-deadlift-2=
   cq-deadlift-2=
-  cw-bench_light=82.5
+  cw-bench_light-0=82.5
   cr-bench_light-0=
-  cr-bench_light-1=
-  cr-bench_light-2=
   cq-bench_light-0=
+  cw-bench_light-1=82.5
+  cr-bench_light-1=
   cq-bench_light-1=
+  cw-bench_light-2=82.5
+  cr-bench_light-2=
   cq-bench_light-2=
   w-2-0=92
   r-2-0=
@@ -2204,74 +2236,88 @@
 +       span.tag Бицепс бедра, Ягодицы, Разгибатели спины
 @@ 40 -0 +1
 +       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 43 -1 +1
--        input#cw-bench.num(type="text" inputmode="decimal")
-+        input#cw-deadlift.num(type="text" inputmode="decimal")
-@@ 46 -3 +3
--       input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
--       input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
--       input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-+       input#cr-deadlift-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
-+       input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
-+       input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-@@ 51 -4 +4
--       input#cq-bench-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
--       input#cq-bench-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
--       input#cq-bench-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+@@ 49 -1 +1
+-        input#cw-bench-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        input#cw-deadlift-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+@@ 51 -2 +2
+-        input#cr-bench-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+-        input#cq-bench-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
++        input#cr-deadlift-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
++        input#cq-deadlift-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+@@ 55 -1 +1
+-        input#cw-bench-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        input#cw-deadlift-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+@@ 57 -2 +2
+-        input#cr-bench-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+-        input#cq-bench-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
++        input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
++        input#cq-deadlift-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+@@ 61 -1 +1
+-        input#cw-bench-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        input#cw-deadlift-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+@@ 63 -3 +3
+-        input#cr-bench-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+-        input#cq-bench-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 -      p#cyc-live-bench.sub.live(hidden="")
-+       input#cq-deadlift-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-+       input#cq-deadlift-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-+       input#cq-deadlift-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
++        input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
++        input#cq-deadlift-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 +      p#cyc-live-deadlift.sub.live(hidden="")
-@@ 57 -1 +1
+@@ 68 -1 +1
 -    span.plab(aria-hidden="true") 1. Жим лежа
 +    span.plab(aria-hidden="true") 1. Становая тяга
-@@ 63 -1 +1
+@@ 74 -1 +1
 -       h3 Приседания со штангой — лёгкий день
 +       h3 Жим лежа — лёгкий день
-@@ 67 -1 +1
+@@ 78 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка: 50% × 6 · 80% × 3 от рабочего веса
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 6 · 65 × 3
-@@ 69 -1 +1
+@@ 80 -1 +1
 -       span.tag Ягодицы, Квадрицепс
 +       span.tag Грудь
-@@ 72 -1 +0
+@@ 83 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 76 -1 +1
--        input#cw-squat_light.num(type="text" inputmode="decimal")
-+        input#cw-bench_light.num(type="text" inputmode="decimal")
-@@ 79 -3 +3
--       input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8")
--       input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8")
--       input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8")
-+       input#cr-bench_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8")
-+       input#cr-bench_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8")
-+       input#cr-bench_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8")
-@@ 84 -4 +4
--       input#cq-squat_light-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
--       input#cq-squat_light-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
--       input#cq-squat_light-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+@@ 93 -1 +1
+-        input#cw-squat_light-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        input#cw-bench_light-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+@@ 95 -2 +2
+-        input#cr-squat_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+-        input#cq-squat_light-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
++        input#cr-bench_light-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
++        input#cq-bench_light-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+@@ 99 -1 +1
+-        input#cw-squat_light-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        input#cw-bench_light-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+@@ 101 -2 +2
+-        input#cr-squat_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+-        input#cq-squat_light-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
++        input#cr-bench_light-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
++        input#cq-bench_light-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+@@ 105 -1 +1
+-        input#cw-squat_light-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        input#cw-bench_light-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+@@ 107 -3 +3
+-        input#cr-squat_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+-        input#cq-squat_light-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 -      p#cyc-live-squat_light.sub.live(hidden="")
-+       input#cq-bench_light-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-+       input#cq-bench_light-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-+       input#cq-bench_light-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
++        input#cr-bench_light-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
++        input#cq-bench_light-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
 +      p#cyc-live-bench_light.sub.live(hidden="")
-@@ 90 -1 +1
+@@ 112 -1 +1
 -    span.plab(aria-hidden="true") 2. Приседания со штангой —…
 +    span.plab(aria-hidden="true") 2. Жим лежа — лёгкий день
-@@ 96 -1 +1
+@@ 118 -1 +1
 -       h3 Вертикальная тяга в тренажере
 +       h3 Подтягивания
-@@ 98 -1 +1
+@@ 120 -1 +1
 -        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 103 -1 +1
+@@ 125 -1 +1
 -      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 5
 +      p#warm-2.sub.warm(title=#60d213b7c2) Разминка: 5 повт. полегче — без отягощения или с помощью
-@@ 107 -1 +1
+@@ 129 -1 +1
 -       span.goal Цель: 2 × 6–10 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
-@@ 127 -0 +12
+@@ 149 -0 +12
 +       div.set.bare
 +        span.i 3
 +        input#w-2-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
@@ -2284,83 +2330,83 @@
 +        span.x ×
 +        input#r-2-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="")
 +        input#q-2-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="–")
-@@ 130 -1 +1
+@@ 152 -1 +1
 -    span.plab(aria-hidden="true") 3. Вертикальная тяга в тре…
 +    span.plab(aria-hidden="true") 3. Подтягивания
-@@ 136 -1 +1
+@@ 158 -1 +1
 -       h3 Жим гантелей сидя
 +       h3 Бабочка
-@@ 138 -0 +1
+@@ 160 -0 +1
 +        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 143 -1 +1
+@@ 165 -1 +1
 -       span.tag Передние дельты
 +       span.tag Грудь
-@@ 145 -2 +1
+@@ 167 -2 +1
 -       span.goal Цель: 3 × 6–10 повторов, каждый подход — до запаса 1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 166 -6 +0
-@@ 175 -1 +1
+@@ 188 -6 +0
+@@ 197 -1 +1
 -    span.plab(aria-hidden="true") 4. Жим гантелей сидя
 +    span.plab(aria-hidden="true") 4. Бабочка
-@@ 181 -1 +1
+@@ 203 -1 +1
 -       h3 Бицепс бедра сидя в тренажере
 +       h3 Бицепс бедра на тренажере лежа на животе
-@@ 183 -1 +1
+@@ 205 -1 +1
 -        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 188 -1 +0
+@@ 210 -1 +0
 -      p#warm-4.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 5
-@@ 215 -1 +1
+@@ 237 -1 +1
 -    span.plab(aria-hidden="true") 5. Бицепс бедра сидя в тре…
 +    span.plab(aria-hidden="true") 5. Бицепс бедра на тренаже…
-@@ 221 -1 +1
+@@ 243 -1 +1
 -       h3 Средние дельты в тренажере
 +       h3 Трицепс с косичкой на блоке
-@@ 223 -1 +1
+@@ 245 -1 +1
 -        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 229 -1 +1
+@@ 251 -1 +1
 -       span.tag Средние дельты
 +       span.tag Трицепс
-@@ 231 -1 +1
+@@ 253 -1 +1
 -       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 251 -12 +0
-@@ 266 -1 +1
+@@ 273 -12 +0
+@@ 288 -1 +1
 -    span.plab(aria-hidden="true") 6. Средние дельты в тренаж…
 +    span.plab(aria-hidden="true") 6. Трицепс с косичкой на б…
-@@ 272 -1 +1
+@@ 294 -1 +1
 -       h3 Трицепс из за головы на блоке с косичкой
 +       h3 Бицепс Bayesian curl
-@@ 274 -1 +1
+@@ 296 -1 +1
 -        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 280 -1 +1
+@@ 302 -1 +1
 -       span.tag Трицепс
 +       span.tag Бицепс
-@@ 282 -1 +1
+@@ 304 -1 +1
 -       span.goal Цель: 3 × 8–13 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 3 × 8–16 повторов, каждый подход — до запаса 1
-@@ 311 -1 +1
+@@ 333 -1 +1
 -    span.plab(aria-hidden="true") 7. Трицепс из за головы на…
 +    span.plab(aria-hidden="true") 7. Бицепс Bayesian curl
-@@ 317 -1 +1
+@@ 339 -1 +1
 -       h3 Обратная бабочка
 +       h3 Разгибания ног в тренажере
-@@ 319 -0 +1
+@@ 341 -0 +1
 +        button#wsw-7.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 323 -1 +1
+@@ 345 -1 +1
 -      p#warm-7.sub.warm(title=#60d213b7c2) Разминка: 70% × 5 от рабочего веса
 +      p#warm-7.sub.warm(title=#60d213b7c2) Разминка, кг: 35 × 5
-@@ 325 -1 +1
+@@ 347 -1 +1
 -       span.tag Задние дельты
 +       span.tag Квадрицепс
-@@ 327 -2 +1
+@@ 349 -2 +1
 -       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 348 -0 +28
+@@ 370 -0 +28
 +      p#live-7.sub.live(hidden="")
 +      div.row.wk-next
 +       button#wk-next-7.btn(type="button") Следующее упражнение
@@ -2389,101 +2435,107 @@
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
-@@ 349 -2 +2
+@@ 371 -2 +2
 -        span.i 3
 -        input#w-7-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
 +        span.i 1
 +        input#w-8-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
-@@ 352 -2 +2
+@@ 374 -2 +2
 -        input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="")
 -        input#q-7-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="–")
 +        input#r-8-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="")
 +        input#q-8-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="–")
-@@ 355 -2 +2
+@@ 377 -2 +2
 -        span.i 4
 -        input#w-7-3.num(type="text" inputmode="decimal" aria-label="Вес, подход 4")
 +        span.i 2
 +        input#w-8-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
-@@ 358 -3 +3
+@@ 380 -3 +3
 -        input#r-7-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="")
 -        input#q-7-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="–")
 -      p#live-7.sub.live(hidden="")
 +        input#r-8-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="")
 +        input#q-8-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="–")
 +      p#live-8.sub.live(hidden="")
-@@ 362 -2 +2
+@@ 384 -2 +2
 -       button#wk-next-7.btn(type="button") К завершению
 -    span.plab(aria-hidden="true") 8. Обратная бабочка
 +       button#wk-next-8.btn(type="button") К завершению
 +    span.plab(aria-hidden="true") 9. Махи с гантелями на пле…
 
 === 17. неделя 1, пт: подходы
-поля: правки к шагу 16
-@@ 2 -6 +6
-+ cr-deadlift-0=4
-+ cr-deadlift-1=4
-+ cr-deadlift-2=4
-+ cq-deadlift-0=2
-+ cq-deadlift-1=2
-+ cq-deadlift-2=2
-@@ 9 -6 +6
-+ cr-bench_light-0=8
-+ cr-bench_light-1=8
-+ cr-bench_light-2=8
-+ cq-bench_light-0=2
-+ cq-bench_light-1=2
-+ cq-bench_light-2=2
-@@ 16 -1 +1
-- r-2-0=
-+ r-2-0=10
-@@ 19 -1 +1
-- r-2-1=
-+ r-2-1=10
-@@ 22 -1 +1
-- r-2-2=
-+ r-2-2=10
-@@ 25 -1 +1
-- r-2-3=
-+ r-2-3=10
-@@ 28 -1 +1
-- r-3-0=
-+ r-3-0=10
-@@ 31 -1 +1
-- r-3-1=
-+ r-3-1=10
-@@ 34 -1 +1
-- r-4-0=
-+ r-4-0=10
-@@ 37 -1 +1
-- r-4-1=
-+ r-4-1=10
-@@ 40 -1 +1
-- r-5-0=
-+ r-5-0=10
-@@ 43 -1 +1
-- r-5-1=
-+ r-5-1=10
-@@ 46 -1 +1
-- r-6-0=
-+ r-6-0=10
-@@ 49 -1 +1
-- r-6-1=
-+ r-6-1=10
-@@ 52 -1 +1
-- r-6-2=
-+ r-6-2=10
-@@ 55 -1 +1
-- r-7-0=
-+ r-7-0=10
-@@ 58 -1 +1
-- r-7-1=
-+ r-7-1=10
-@@ 61 -1 +1
-- r-8-0=
-+ r-8-0=10
-@@ 64 -1 +1
-- r-8-1=
-+ r-8-1=10
+поля: целиком
+  cw-deadlift-0=60
+  cr-deadlift-0=4
+  cq-deadlift-0=2
+  cw-deadlift-1=60
+  cr-deadlift-1=4
+  cq-deadlift-1=2
+  cw-deadlift-2=60
+  cr-deadlift-2=4
+  cq-deadlift-2=2
+  cw-bench_light-0=82.5
+  cr-bench_light-0=8
+  cq-bench_light-0=2
+  cw-bench_light-1=82.5
+  cr-bench_light-1=8
+  cq-bench_light-1=2
+  cw-bench_light-2=82.5
+  cr-bench_light-2=8
+  cq-bench_light-2=2
+  w-2-0=92
+  r-2-0=10
+  q-2-0=
+  w-2-1=92
+  r-2-1=10
+  q-2-1=
+  w-2-2=92
+  r-2-2=10
+  q-2-2=
+  w-2-3=92
+  r-2-3=10
+  q-2-3=
+  w-3-0=47.5
+  r-3-0=10
+  q-3-0=
+  w-3-1=45
+  r-3-1=10
+  q-3-1=
+  w-4-0=30
+  r-4-0=10
+  q-4-0=
+  w-4-1=32.5
+  r-4-1=10
+  q-4-1=
+  w-5-0=25
+  r-5-0=10
+  q-5-0=
+  w-5-1=22.5
+  r-5-1=10
+  q-5-1=
+  w-6-0=12.5
+  r-6-0=10
+  q-6-0=
+  w-6-1=10
+  r-6-1=10
+  q-6-1=
+  w-6-2=12.5
+  r-6-2=10
+  q-6-2=
+  w-7-0=52.5
+  r-7-0=10
+  q-7-0=
+  w-7-1=50
+  r-7-1=10
+  q-7-1=
+  w-8-0=10
+  r-8-0=10
+  q-8-0=
+  w-8-1=10
+  r-8-1=10
+  q-8-1=
+  add-ex=pec_fly
+  wk-note=
 черновик:
   + td-draft {"id":"2025-11-28","date":"2025-11-28","slot":"fri","note":"","open":true,"items":[{"ex":"deadlift","cyc":{"pct":83,"reps":4},"range":null,"sets":[{"w":60,"r":4,"q":2},{"w":60,"r":4,"q":2},{"w":60,"r":4,"q":2}],"note":"","skip":false,"rir":null,"tm":null},{"ex":"bench_light","cyc":{"pct":75,"reps":8},"range":null,"sets":[{"w":82.5,"r":8,"q":2},{"w":82.5,"r":8,"q":2},{"w":82.5,"r":8,"q":2}],"note":"","skip":false,"rir":null,"tm":110.39},{"ex":"pullup","cyc":null,"range":[6,10],"sets":[{"w":92,"r":10},{"w":92,"r":10},{"w":92,"r":10},{"w":92,"r":10}],"note":"","skip":false,"rir":null},{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":47.5,"r":10},{"w":45,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":32.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tri_pushdown","cyc":null,"range":[8,12],"sets":[{"w":25,"r":10},{"w":22.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"bayesian_curl","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":10},{"w":10,"r":10},{"w":12.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":52.5,"r":10},{"w":50,"r":10}],"note":"","skip":false,"rir":null},{"ex":"lat_raise_db","cyc":null,"range":[8,16],"sets":[{"w":10,"r":10},{"w":10,"r":10}],"note":"","skip":false,"rir":null}],"began":1763546416000}
   - td-timer
@@ -2491,8 +2543,8 @@
 @@ 5 -9 +1
 +   div#wk-tm.wk-tm(role="status" hidden="")
 @@ 15 -9 +9
-+   button#wk-dot-0(type="button" aria-label="1. Становая тяга" aria-current="false" data-done="")
-+   button#wk-dot-1(type="button" aria-label="2. Жим лежа — лёгкий день" aria-current="true" data-done="")
++   button#wk-dot-0(type="button" aria-label="1. Становая тяга" aria-current="true" data-done="")
++   button#wk-dot-1(type="button" aria-label="2. Жим лежа — лёгкий день" aria-current="false" data-done="")
 +   button#wk-dot-2(type="button" aria-label="3. Подтягивания" aria-current="false" data-done="")
 +   button#wk-dot-3(type="button" aria-label="4. Бабочка" aria-current="false" data-done="")
 +   button#wk-dot-4(type="button" aria-label="5. Бицепс бедра на тренаже…" aria-current="false" data-done="")
@@ -2500,50 +2552,37 @@
 +   button#wk-dot-6(type="button" aria-label="7. Бицепс Bayesian curl" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Разгибания ног в тренаж…" aria-current="false" data-done="")
 +   button#wk-dot-8(type="button" aria-label="9. Махи с гантелями на пле…" aria-current="false" data-done="")
-@@ 26 -2 +2
--   div.pslot(data-off="0")
--    div.pclip
-+   div.pslot(data-off="-1")
-+    div.pclip(inert="")
-@@ 56 -1 +1
+@@ 67 -1 +1
 -      p#cyc-live-deadlift.sub.live(hidden="")
 +      p#cyc-live-deadlift.sub.live В следующий раз — 62.5 кг: все подходы по 4, в последнем запас 2
-@@ 58 -1 +1
+@@ 69 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 61 -2 +2
--   div.pslot(data-off="1")
--    div.pclip(inert="")
-+   div.pslot(data-off="0")
-+    div.pclip
-@@ 90 -1 +1
+@@ 112 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 93 -1 +1
--   div.pslot(data-off="2")
-+   div.pslot(data-off="1")
-@@ 142 -1 +1
+@@ 164 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 181 -1 +1
+@@ 203 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 220 -1 +1
+@@ 242 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 259 -1 +1
+@@ 281 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 304 -1 +1
+@@ 326 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 344 -1 +1
+@@ 366 -1 +1
 -       button#wk-next-7.btn(type="button") Следующее упражнение
 +       button#wk-next-7.btn.primary(type="button") Следующее упражнение
-@@ 384 -1 +1
+@@ 406 -1 +1
 -       button#wk-next-8.btn(type="button") К завершению
 +       button#wk-next-8.btn.primary(type="button") К завершению
-@@ 393 -1 +1
+@@ 415 -1 +1
 -       span#eta по плану ≈ 1 ч 40 мин · осталось ≈ 1 ч 35 мин
 +       span#eta по плану ≈ 1 ч 40 мин · все подходы записаны
 
@@ -2818,36 +2857,48 @@
 шапка: как в шаге 8
 поля: правки к шагу 8
 @@ 1 -1 +1
-- cw-bench=92.5
-+ cw-bench=95
-@@ 8 -1 +1
-- cw-squat_light=60
-+ cw-squat_light=55
-@@ 15 -1 +1
+- cw-bench-0=92.5
++ cw-bench-0=95
+@@ 4 -1 +1
+- cw-bench-1=92.5
++ cw-bench-1=95
+@@ 7 -1 +1
+- cw-bench-2=92.5
++ cw-bench-2=95
+@@ 10 -1 +1
+- cw-squat_light-0=60
++ cw-squat_light-0=55
+@@ 13 -1 +1
+- cw-squat_light-1=60
++ cw-squat_light-1=55
+@@ 16 -1 +1
+- cw-squat_light-2=60
++ cw-squat_light-2=55
+@@ 19 -1 +1
 - w-2-0=60
 + w-2-0=62.5
-@@ 18 -1 +1
+@@ 22 -1 +1
 - w-2-1=57.5
 + w-2-1=60
-@@ 21 -1 +1
+@@ 25 -1 +1
 - w-3-0=
 + w-3-0=2
-@@ 24 -1 +1
+@@ 28 -1 +1
 - w-3-1=
 + w-3-1=2
-@@ 27 -1 +1
+@@ 31 -1 +1
 - w-3-2=
 + w-3-2=2
-@@ 57 -1 +1
+@@ 61 -1 +1
 - w-7-0=
 + w-7-0=0
-@@ 60 -1 +1
+@@ 64 -1 +1
 - w-7-1=
 + w-7-1=0
-@@ 63 -1 +1
+@@ 67 -1 +1
 - w-7-2=
 + w-7-2=0
-@@ 66 -1 +1
+@@ 70 -1 +1
 - w-7-3=
 + w-7-3=0
 записи:
@@ -2862,67 +2913,79 @@
 @@ 35 -1 +1
 -      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 35 × 6 · 55 × 4 · 67.5 × 2 · 82.5 × 1
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 37.5 × 6 · 55 × 4 · 70 × 2 · 85 × 1
-@@ 67 -1 +1
+@@ 78 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка: 50% × 6 · 80% × 3 от рабочего веса
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 27.5 × 6 · 42.5 × 3
-@@ 72 -1 +0
+@@ 83 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 103 -1 +1
+@@ 125 -1 +1
 -      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 5
 +      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 42.5 × 5
-@@ 146 -1 +0
+@@ 168 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 328 -1 +0
+@@ 350 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 373 -1 +1
+@@ 395 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
 === 22. неделя 2, пн: подходы
 поля: правки к шагу 9
 @@ 1 -1 +1
-- cw-bench=92.5
-+ cw-bench=95
-@@ 5 -4 +4
+- cw-bench-0=92.5
++ cw-bench-0=95
+@@ 3 -2 +2
 - cq-bench-0=2
-- cq-bench-1=2
-- cq-bench-2=2
-- cw-squat_light=60
+- cw-bench-1=92.5
 + cq-bench-0=1
++ cw-bench-1=95
+@@ 6 -2 +2
+- cq-bench-1=2
+- cw-bench-2=92.5
 + cq-bench-1=1
++ cw-bench-2=95
+@@ 9 -2 +2
+- cq-bench-2=2
+- cw-squat_light-0=60
 + cq-bench-2=1
-+ cw-squat_light=55
-@@ 12 -4 +4
++ cw-squat_light-0=55
+@@ 12 -2 +2
 - cq-squat_light-0=2
+- cw-squat_light-1=60
++ cq-squat_light-0=1
++ cw-squat_light-1=55
+@@ 15 -2 +2
 - cq-squat_light-1=2
+- cw-squat_light-2=60
++ cq-squat_light-1=1
++ cw-squat_light-2=55
+@@ 18 -2 +2
 - cq-squat_light-2=2
 - w-2-0=60
-+ cq-squat_light-0=1
-+ cq-squat_light-1=1
 + cq-squat_light-2=1
 + w-2-0=62.5
-@@ 18 -1 +1
+@@ 22 -1 +1
 - w-2-1=57.5
 + w-2-1=60
-@@ 21 -1 +1
+@@ 25 -1 +1
 - w-3-0=
 + w-3-0=2
-@@ 24 -1 +1
+@@ 28 -1 +1
 - w-3-1=
 + w-3-1=2
-@@ 27 -1 +1
+@@ 31 -1 +1
 - w-3-2=
 + w-3-2=2
-@@ 57 -1 +1
+@@ 61 -1 +1
 - w-7-0=
 + w-7-0=0
-@@ 60 -1 +1
+@@ 64 -1 +1
 - w-7-1=
 + w-7-1=0
-@@ 63 -1 +1
+@@ 67 -1 +1
 - w-7-2=
 + w-7-2=0
-@@ 66 -1 +1
+@@ 70 -1 +1
 - w-7-3=
 + w-7-3=0
 черновик:
@@ -2932,20 +2995,20 @@
 @@ 27 -1 +1
 -      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 35 × 6 · 55 × 4 · 67.5 × 2 · 82.5 × 1
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 37.5 × 6 · 55 × 4 · 70 × 2 · 85 × 1
-@@ 46 -1 +1
+@@ 57 -1 +1
 -      p#cyc-live-bench.sub.live В следующий раз — 95 кг: все подходы по 4, в последнем запас 2
 +      p#cyc-live-bench.sub.live В следующий раз вес тот же: в последнем подходе запас 1
-@@ 59 -1 +1
+@@ 70 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка: 50% × 6 · 80% × 3 от рабочего веса
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 27.5 × 6 · 42.5 × 3
-@@ 64 -1 +0
+@@ 75 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 95 -1 +1
+@@ 117 -1 +1
 -      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 5
 +      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 42.5 × 5
-@@ 138 -1 +0
+@@ 160 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 320 -1 +0
+@@ 342 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 
 === 23. неделя 2, пн: завершить
@@ -3113,33 +3176,45 @@
 шапка: как в шаге 8
 поля: правки к шагу 12
 @@ 1 -1 +1
-- cw-squat=60
-+ cw-squat=62.5
-@@ 8 -1 +1
-- cw-deadlift_light=60
-+ cw-deadlift_light=57.5
-@@ 15 -1 +1
+- cw-squat-0=60
++ cw-squat-0=62.5
+@@ 4 -1 +1
+- cw-squat-1=60
++ cw-squat-1=62.5
+@@ 7 -1 +1
+- cw-squat-2=60
++ cw-squat-2=62.5
+@@ 10 -1 +1
+- cw-deadlift_light-0=60
++ cw-deadlift_light-0=57.5
+@@ 13 -1 +1
+- cw-deadlift_light-1=60
++ cw-deadlift_light-1=57.5
+@@ 16 -1 +1
+- cw-deadlift_light-2=60
++ cw-deadlift_light-2=57.5
+@@ 19 -1 +1
 - w-2-0=26
 + w-2-0=28
-@@ 18 -1 +1
+@@ 22 -1 +1
 - w-2-1=24
 + w-2-1=26
-@@ 21 -1 +1
+@@ 25 -1 +1
 - w-3-0=30
 + w-3-0=32.5
-@@ 24 -1 +1
+@@ 28 -1 +1
 - w-3-1=30
 + w-3-1=32.5
-@@ 27 -1 +1
+@@ 31 -1 +1
 - w-3-2=30
 + w-3-2=32.5
-@@ 30 -1 +1
+@@ 34 -1 +1
 - w-3-3=27.5
 + w-3-3=30
-@@ 45 -1 +1
+@@ 49 -1 +1
 - w-6-0=
 + w-6-0=0
-@@ 48 -1 +1
+@@ 52 -1 +1
 - w-6-1=
 + w-6-1=0
 записи:
@@ -3156,64 +3231,84 @@
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 6 · 37.5 × 4 · 45 × 2 · 55 × 1
 @@ 40 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 68 -1 +1
+@@ 79 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка: 50% × 6 · 80% × 3 от рабочего веса
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 27.5 × 6 · 45 × 3
-@@ 73 -1 +0
+@@ 84 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 144 -1 +1
+@@ 166 -1 +1
 -      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 15 × 6 · 22.5 × 3
 +      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 15 × 6 · 25 × 3
-@@ 281 -1 +0
+@@ 303 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 352 -1 +1
+@@ 374 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
 === 26. неделя 2, ср: подходы
-поля: правки к шагу 13
-@@ 1 -1 +1
-- cw-squat=60
-+ cw-squat=62.5
-@@ 5 -4 +4
-- cq-squat-0=2
-- cq-squat-1=2
-- cq-squat-2=2
-- cw-deadlift_light=60
-+ cq-squat-0=1
-+ cq-squat-1=1
-+ cq-squat-2=1
-+ cw-deadlift_light=57.5
-@@ 12 -4 +4
-- cq-deadlift_light-0=2
-- cq-deadlift_light-1=2
-- cq-deadlift_light-2=2
-- w-2-0=26
-+ cq-deadlift_light-0=1
-+ cq-deadlift_light-1=1
-+ cq-deadlift_light-2=1
-+ w-2-0=28
-@@ 18 -1 +1
-- w-2-1=24
-+ w-2-1=26
-@@ 21 -1 +1
-- w-3-0=30
-+ w-3-0=32.5
-@@ 24 -1 +1
-- w-3-1=30
-+ w-3-1=32.5
-@@ 27 -1 +1
-- w-3-2=30
-+ w-3-2=32.5
-@@ 30 -1 +1
-- w-3-3=27.5
-+ w-3-3=30
-@@ 45 -1 +1
-- w-6-0=
-+ w-6-0=0
-@@ 48 -1 +1
-- w-6-1=
-+ w-6-1=0
+поля: целиком
+  cw-squat-0=62.5
+  cr-squat-0=4
+  cq-squat-0=1
+  cw-squat-1=62.5
+  cr-squat-1=4
+  cq-squat-1=1
+  cw-squat-2=62.5
+  cr-squat-2=4
+  cq-squat-2=1
+  cw-deadlift_light-0=57.5
+  cr-deadlift_light-0=6
+  cq-deadlift_light-0=1
+  cw-deadlift_light-1=57.5
+  cr-deadlift_light-1=6
+  cq-deadlift_light-1=1
+  cw-deadlift_light-2=57.5
+  cr-deadlift_light-2=6
+  cq-deadlift_light-2=1
+  w-2-0=28
+  r-2-0=10
+  q-2-0=
+  w-2-1=26
+  r-2-1=10
+  q-2-1=
+  w-3-0=32.5
+  r-3-0=10
+  q-3-0=
+  w-3-1=32.5
+  r-3-1=10
+  q-3-1=
+  w-3-2=32.5
+  r-3-2=10
+  q-3-2=
+  w-3-3=30
+  r-3-3=10
+  q-3-3=
+  w-4-0=52.5
+  r-4-0=10
+  q-4-0=
+  w-4-1=52.5
+  r-4-1=10
+  q-4-1=
+  w-5-0=30
+  r-5-0=10
+  q-5-0=
+  w-5-1=30
+  r-5-1=10
+  q-5-1=
+  w-6-0=0
+  r-6-0=10
+  q-6-0=
+  w-6-1=0
+  r-6-1=10
+  q-6-1=
+  w-7-0=0
+  r-7-0=10
+  q-7-0=
+  w-7-1=0
+  r-7-1=10
+  q-7-1=
+  add-ex=pec_fly
+  wk-note=
 черновик:
   + td-draft {"id":"2025-12-03","date":"2025-12-03","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":{"pct":83,"reps":4},"range":null,"sets":[{"w":62.5,"r":4,"q":1},{"w":62.5,"r":4,"q":1},{"w":62.5,"r":4,"q":1}],"note":"","skip":false,"rir":null,"tm":75.3},{"ex":"deadlift_light","cyc":{"pct":79,"reps":6},"range":null,"sets":[{"w":57.5,"r":6,"q":1},{"w":57.5,"r":6,"q":1},{"w":57.5,"r":6,"q":1}],"note":"","skip":false,"rir":null,"tm":72.29},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":28,"r":10},{"w":26,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":10},{"w":32.5,"r":10},{"w":32.5,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":52.5,"r":10},{"w":52.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,20],"sets":[{"w":0,"r":10},{"w":0,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":0,"r":10},{"w":0,"r":10}],"note":"","skip":false,"rir":null}],"began":1763546425000}
   - td-timer
@@ -3223,18 +3318,18 @@
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 6 · 37.5 × 4 · 45 × 2 · 55 × 1
 @@ 32 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 47 -1 +1
+@@ 58 -1 +1
 -      p#cyc-live-squat.sub.live В следующий раз — 62.5 кг: все подходы по 4, в последнем запас 2
 +      p#cyc-live-squat.sub.live В следующий раз вес тот же: в последнем подходе запас 1
-@@ 60 -1 +1
+@@ 71 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка: 50% × 6 · 80% × 3 от рабочего веса
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 27.5 × 6 · 45 × 3
-@@ 65 -1 +0
+@@ 76 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 136 -1 +1
+@@ 158 -1 +1
 -      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 15 × 6 · 22.5 × 3
 +      p#warm-3.sub.warm(title=#60d213b7c2) Разминка, кг: 15 × 6 · 25 × 3
-@@ 273 -1 +0
+@@ 295 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 
 === 27. неделя 2, ср: завершить
@@ -3411,21 +3506,33 @@
 шапка: как в шаге 8
 поля: правки к шагу 16
 @@ 1 -1 +1
-- cw-deadlift=60
-+ cw-deadlift=62.5
-@@ 8 -1 +1
-- cw-bench_light=82.5
-+ cw-bench_light=85
-@@ 15 -1 +1
+- cw-deadlift-0=60
++ cw-deadlift-0=62.5
+@@ 4 -1 +1
+- cw-deadlift-1=60
++ cw-deadlift-1=62.5
+@@ 7 -1 +1
+- cw-deadlift-2=60
++ cw-deadlift-2=62.5
+@@ 10 -1 +1
+- cw-bench_light-0=82.5
++ cw-bench_light-0=85
+@@ 13 -1 +1
+- cw-bench_light-1=82.5
++ cw-bench_light-1=85
+@@ 16 -1 +1
+- cw-bench_light-2=82.5
++ cw-bench_light-2=85
+@@ 19 -1 +1
 - w-2-0=92
 + w-2-0=93
-@@ 18 -1 +1
+@@ 22 -1 +1
 - w-2-1=92
 + w-2-1=93
-@@ 21 -1 +1
+@@ 25 -1 +1
 - w-2-2=92
 + w-2-2=93
-@@ 24 -1 +1
+@@ 28 -1 +1
 - w-2-3=92
 + w-2-3=93
 записи:
@@ -3442,43 +3549,55 @@
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 6 · 37.5 × 4 · 45 × 2 · 55 × 1
 @@ 41 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 69 -1 +1
+@@ 80 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 6 · 65 × 3
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 42.5 × 6 · 67.5 × 3
-@@ 395 -1 +1
+@@ 417 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
 === 30. неделя 2, пт: подходы
 поля: правки к шагу 17
 @@ 1 -1 +1
-- cw-deadlift=60
-+ cw-deadlift=62.5
-@@ 5 -4 +4
+- cw-deadlift-0=60
++ cw-deadlift-0=62.5
+@@ 3 -2 +2
 - cq-deadlift-0=2
-- cq-deadlift-1=2
-- cq-deadlift-2=2
-- cw-bench_light=82.5
+- cw-deadlift-1=60
 + cq-deadlift-0=1
++ cw-deadlift-1=62.5
+@@ 6 -2 +2
+- cq-deadlift-1=2
+- cw-deadlift-2=60
 + cq-deadlift-1=1
++ cw-deadlift-2=62.5
+@@ 9 -2 +2
+- cq-deadlift-2=2
+- cw-bench_light-0=82.5
 + cq-deadlift-2=1
-+ cw-bench_light=85
-@@ 12 -4 +4
++ cw-bench_light-0=85
+@@ 12 -2 +2
 - cq-bench_light-0=2
+- cw-bench_light-1=82.5
++ cq-bench_light-0=1
++ cw-bench_light-1=85
+@@ 15 -2 +2
 - cq-bench_light-1=2
+- cw-bench_light-2=82.5
++ cq-bench_light-1=1
++ cw-bench_light-2=85
+@@ 18 -2 +2
 - cq-bench_light-2=2
 - w-2-0=92
-+ cq-bench_light-0=1
-+ cq-bench_light-1=1
 + cq-bench_light-2=1
 + w-2-0=93
-@@ 18 -1 +1
+@@ 22 -1 +1
 - w-2-1=92
 + w-2-1=93
-@@ 21 -1 +1
+@@ 25 -1 +1
 - w-2-2=92
 + w-2-2=93
-@@ 24 -1 +1
+@@ 28 -1 +1
 - w-2-3=92
 + w-2-3=93
 черновик:
@@ -3490,10 +3609,10 @@
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 25 × 6 · 37.5 × 4 · 45 × 2 · 55 × 1
 @@ 33 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 48 -1 +1
+@@ 59 -1 +1
 -      p#cyc-live-deadlift.sub.live В следующий раз — 62.5 кг: все подходы по 4, в последнем запас 2
 +      p#cyc-live-deadlift.sub.live В следующий раз вес тот же: в последнем подходе запас 1
-@@ 61 -1 +1
+@@ 72 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 6 · 65 × 3
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 42.5 × 6 · 67.5 × 3
 

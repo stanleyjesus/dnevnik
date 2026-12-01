@@ -644,12 +644,14 @@
 +  | Тренировка
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
 поля: целиком
-  cw-deadlift=
+  cw-deadlift-0=
   cr-deadlift-0=
-  cr-deadlift-1=
-  cr-deadlift-2=
   cq-deadlift-0=
+  cw-deadlift-1=
+  cr-deadlift-1=
   cq-deadlift-1=
+  cw-deadlift-2=
+  cr-deadlift-2=
   cq-deadlift-2=
   w-1-0=192.5
   r-1-0=
@@ -753,20 +755,31 @@
         span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 5 мин
         span.goal Цель: 3 × до 4 повторов, каждый подход — до запаса 2
         span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-       div.cyc
-        label.f
+       div.sets.cyc-rows
+        div.set.head.bare
+         span
          span Вес, кг
-         input#cw-deadlift.num(type="text" inputmode="decimal")
-       div.cyc-sets
-        span.sub Повторы по подходам
-        input#cr-deadlift-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="4")
-        input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
-        input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
-        button.btn.sm Все по 4
-        span.sub Запас: сколько ещё мог бы — пиши как было
-        input#cq-deadlift-0.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
-        input#cq-deadlift-1.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
-        input#cq-deadlift-2.num(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
+         span
+         span Повторы
+         span(title="Сколько повторов оставалось до отказа") Запас
+        div.set.bare
+         span.i 1
+         input#cw-deadlift-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
+         span.x ×
+         input#cr-deadlift-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1")
+         input#cq-deadlift-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 1" placeholder="–")
+        div.set.bare
+         span.i 2
+         input#cw-deadlift-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
+         span.x ×
+         input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2")
+         input#cq-deadlift-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 2" placeholder="–")
+        div.set.bare
+         span.i 3
+         input#cw-deadlift-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
+         span.x ×
+         input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3")
+         input#cq-deadlift-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов (RIR), подход 3" placeholder="–")
        p#cyc-live-deadlift.sub.live(hidden="")
        div.row.wk-next
         button#wk-next-0.btn(type="button") Следующее упражнение
@@ -1104,66 +1117,68 @@
 
 === 7. день 2: вес становой и подходы
 поля: правки к шагу 6
-@@ 1 -7 +7
-+ cw-deadlift=120
+@@ 1 -9 +9
++ cw-deadlift-0=120
 + cr-deadlift-0=4
-+ cr-deadlift-1=4
-+ cr-deadlift-2=4
 + cq-deadlift-0=2
++ cw-deadlift-1=120
++ cr-deadlift-1=4
 + cq-deadlift-1=2
++ cw-deadlift-2=120
++ cr-deadlift-2=4
 + cq-deadlift-2=2
-@@ 9 -1 +1
+@@ 11 -1 +1
 - r-1-0=
 + r-1-0=10
-@@ 12 -1 +1
+@@ 14 -1 +1
 - r-1-1=
 + r-1-1=10
-@@ 15 -1 +1
+@@ 17 -1 +1
 - r-1-2=
 + r-1-2=10
-@@ 18 -1 +1
+@@ 20 -1 +1
 - r-1-3=
 + r-1-3=10
-@@ 21 -1 +1
+@@ 23 -1 +1
 - r-2-0=
 + r-2-0=10
-@@ 24 -1 +1
+@@ 26 -1 +1
 - r-2-1=
 + r-2-1=10
-@@ 27 -1 +1
+@@ 29 -1 +1
 - r-2-2=
 + r-2-2=10
-@@ 30 -1 +1
+@@ 32 -1 +1
 - r-2-3=
 + r-2-3=10
-@@ 33 -1 +1
+@@ 35 -1 +1
 - r-3-0=
 + r-3-0=10
-@@ 36 -1 +1
+@@ 38 -1 +1
 - r-3-1=
 + r-3-1=10
-@@ 39 -1 +1
+@@ 41 -1 +1
 - r-3-2=
 + r-3-2=10
-@@ 42 -1 +1
+@@ 44 -1 +1
 - r-4-0=
 + r-4-0=10
-@@ 45 -1 +1
+@@ 47 -1 +1
 - r-4-1=
 + r-4-1=10
-@@ 48 -1 +1
+@@ 50 -1 +1
 - r-5-0=
 + r-5-0=10
-@@ 51 -1 +1
+@@ 53 -1 +1
 - r-5-1=
 + r-5-1=10
-@@ 54 -1 +1
+@@ 56 -1 +1
 - r-5-2=
 + r-5-2=10
-@@ 57 -1 +1
+@@ 59 -1 +1
 - r-6-0=
 + r-6-0=10
-@@ 60 -1 +1
+@@ 62 -1 +1
 - r-6-1=
 + r-6-1=10
 курсор: ""
@@ -1181,34 +1196,34 @@
 +   button#wk-dot-4(type="button" aria-label="5. Бицепс со штангой стоя" aria-current="false" data-done="")
 +   button#wk-dot-5(type="button" aria-label="6. Махи с гантелями на пле…" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Обратная бабочка" aria-current="false" data-done="")
-@@ 54 -1 +1
+@@ 65 -1 +1
 -      p#cyc-live-deadlift.sub.live(hidden="")
 +      p#cyc-live-deadlift.sub.live В следующий раз — 122.5 кг: все подходы по 4, в последнем запас 2
-@@ 56 -1 +1
+@@ 67 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 107 -1 +1
+@@ 118 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 159 -1 +1
+@@ 170 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 203 -1 +1
+@@ 214 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 243 -1 +1
+@@ 254 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 289 -1 +1
+@@ 300 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 329 -1 +1
+@@ 340 -1 +1
 -       button#wk-next-6.btn(type="button") К завершению
 +       button#wk-next-6.btn.primary(type="button") К завершению
-@@ 338 -1 +1
+@@ 349 -1 +1
 -       span#eta по плану ≈ 1 ч 30 мин · осталось ≈ 1 ч 25 мин
 +       span#eta по плану ≈ 1 ч 30 мин · все подходы записаны
-@@ 340 -1 +1
+@@ 351 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -3565,36 +3580,42 @@
 шапка: как в шаге 6
 поля: правки к шагу 6
 @@ 1 -1 +1
-- cw-deadlift=
-+ cw-deadlift=122.5
-@@ 8 -1 +1
+- cw-deadlift-0=
++ cw-deadlift-0=122.5
+@@ 4 -1 +1
+- cw-deadlift-1=
++ cw-deadlift-1=122.5
+@@ 7 -1 +1
+- cw-deadlift-2=
++ cw-deadlift-2=122.5
+@@ 10 -1 +1
 - w-1-0=192.5
 + w-1-0=195
-@@ 11 -1 +1
+@@ 13 -1 +1
 - w-1-1=192.5
 + w-1-1=195
-@@ 14 -1 +1
+@@ 16 -1 +1
 - w-1-2=192.5
 + w-1-2=195
-@@ 17 -1 +1
+@@ 19 -1 +1
 - w-1-3=192.5
 + w-1-3=195
-@@ 20 -1 +1
+@@ 22 -1 +1
 - w-2-0=24
 + w-2-0=26
-@@ 23 -1 +1
+@@ 25 -1 +1
 - w-2-1=24
 + w-2-1=26
-@@ 26 -1 +1
+@@ 28 -1 +1
 - w-2-2=22
 + w-2-2=24
-@@ 29 -1 +1
+@@ 31 -1 +1
 - w-2-3=22
 + w-2-3=24
-@@ 56 -1 +1
+@@ 58 -1 +1
 - w-6-0=
 + w-6-0=0
-@@ 59 -1 +1
+@@ 61 -1 +1
 - w-6-1=
 + w-6-1=0
 записи:
@@ -3611,11 +3632,11 @@
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 47.5 × 6 · 72.5 × 4 · 90 × 2 · 110 × 1
 @@ 39 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-@@ 69 -1 +1
+@@ 80 -1 +1
 -      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 132.5 × 5
 +      p#warm-1.sub.warm(title=#60d213b7c2) Разминка, кг: 135 × 5
-@@ 121 -1 +1
+@@ 132 -1 +1
 -      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 16 × 5
 +      p#warm-2.sub.warm(title=#60d213b7c2) Разминка, кг: 18 × 5
-@@ 307 -1 +0
+@@ 318 -1 +0
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход

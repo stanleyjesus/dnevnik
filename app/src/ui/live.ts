@@ -65,17 +65,24 @@ function cycSay(it: Item, aim: number, step: number, heavy: Heavy) {
   return 'В следующий раз — ' + w + (H.steps > 1 ? ', плюс ' + H.steps + ' ' + C.plural(H.steps, ['шаг', 'шага', 'шагов']) : '') + ': все подходы' + at + ' по ' + n + ', в последнем запас ' + x.rz;
 }
 /** Строка дня силовой роли под подходами: aim — запас дня, step — шаг веса (0 — вес по ходу не меняется: поддержание), heavy — тяжёлый день.
-    apply — подход записан или исправлен (и веса следующих подходов), base — атлет вписал вес плана */
+    apply — подход записан или исправлен: веса следующих подходов (без перерисовки, поля `cw-<упражнение>-<подход>`) и строка;
+    own — атлет вписал вес подхода: этот вес дневник больше не меняет, следующие подходы без повторов и без своего веса идут за ним */
 export function cycLive(it: Item, aim: number, step: number, heavy: Heavy) {
   const el = h('p', { class: 'sub live', id: 'cyc-live-' + it.ex }, '');
   const apply = () => {
-    if (step > 0) {
-      const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step);
-      it.sets.forEach((s, j) => { if (s.r == null) s.w = r.w[j]; });
-    }
+    const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step);
+    it.sets.forEach((s, j) => {
+      if (s.r != null || own.has(s) || s.w === r.w[j]) return;
+      s.w = r.w[j];
+      const f = $('cw-' + it.ex + '-' + j);
+      if (f) f.value = s.w == null ? '' : C.fmt(s.w, 3);
+    });
     const t = cycSay(it, aim, step, heavy); el.textContent = t; el.hidden = !t;
   };
-  const base = (v: number | null) => { it.sets.forEach(s => plan.set(s, v)); apply(); };
+  const mine = (i: number, v: number | null) => {
+    it.sets.forEach((s, j) => { if (j === i) { own.add(s); plan.set(s, v); } else if (j > i && s.r == null && !own.has(s)) plan.set(s, v); });
+    apply();
+  };
   apply();
-  return { el, apply, base };
+  return { el, apply, own: mine };
 }

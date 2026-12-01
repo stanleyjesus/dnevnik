@@ -280,27 +280,42 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     S.canWrite ? goalSelect(it) : null,
     (appRules() && !!d.open) ? null : pc.prev ? h('span', null, 'прошлый раз ' + C.fmtDate(pc.prev.date) + ': ' + C.fmt(pc.prev.top.w) + ' × ' + pc.prev.item.cyc!.reps) : null,   // (в эталоне нет) в идущей тренировке с днями «День N» — без прошлого раза (просьба владельца, 26 ноября 2026)
     (appRules() && !!d.open) ? null : said || (lm ? pill(lm > 0 ? 'good' : 'warn', lightWhy(lm)) : null) || (pc.repeat ? pill('warn', 'в прошлый раз подходы не закрыты: неделя повторяется') : pc.hard ? pill('warn', 'в прошлый раз был подход в отказ: максимум не повышен') : null)));
+  /* (в эталоне нет) идущая тренировка с днями «День N»: подходы строками, как у двойной прогрессии, — у подходов бывает разный вес: подход с большим
+     запасом делает следующие тяжелее (просьба владельца, 1 декабря 2026). Под подходами одна строка: подход ушёл ближе к отказу, чем задано, —
+     следующий остановить раньше; подход заметно легче — следующие тяжелее; после последнего подхода тяжёлого дня — вес следующего раза (выбор владельца,
+     1 декабря 2026; live.ts). Шаг — как у плана; поддержание — одним весом. Вес, вписанный руками, дневник не меняет, а следующие подходы без повторов
+     и без своего веса идут за ним */
+  if (bare) {
+    const ex = D.cfg.ex[it.ex] || {}, q = +ex.round! || +((D.cfg.ex[ex.of!] || {}).round!) || 2.5;
+    const cl = cycLive(it, aim, auto || light ? q : 0, auto ? { r0: A.reps } : null);
+    const sets = h('div', { class: 'sets cyc-rows' });
+    sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас')));
+    it.sets.forEach((st, i) => sets.appendChild(h('div', { class: 'set bare' },
+      h('span', { class: 'i' }, i + 1),
+      h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) it.tm = null; cl.own(i, v); touch(); } }),
+      h('span', { class: 'x' }, '×'),
+      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),
+      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));
+    card.appendChild(sets);
+    card.appendChild(cl.el);
+    return;
+  }
   const repsRow = h('div', { class: 'cyc-sets' });
-  /* (в эталоне нет) строка под подходами: подход ушёл ближе к отказу, чем задано, — следующий остановить раньше; подход заметно легче — следующие
-     тяжелее; после последнего подхода тяжёлого дня — вес следующего раза (выбор владельца, 1 декабря 2026; live.ts). Шаг — как у плана; поддержание — одним весом */
-  const ex = D.cfg.ex[it.ex] || {}, q = +ex.round! || +((D.cfg.ex[ex.of!] || {}).round!) || 2.5;
-  const cl = bare ? cycLive(it, aim, auto || light ? q : 0, auto ? { r0: A.reps } : null) : null;
   const paintSets = () => {
     repsRow.textContent = '';
     repsRow.appendChild(h('span', { class: 'sub' }, 'Повторы по подходам'));
-    it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: it.cyc!.reps, value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); if (cl) cl.apply(); touch(); } })));
-    repsRow.appendChild(h('button', { class: 'btn sm', onclick: () => { it.sets.forEach(s => { s.r = it.cyc!.reps; }); touch(); paintSets(); if (cl) cl.apply(); } }, 'Все по ' + it.cyc!.reps));
-    repsRow.appendChild(h('span', { class: 'sub' }, bare ? 'Запас: сколько ещё мог бы — пиши как было' : auto ? 'Запас: сколько повторов оставалось до отказа. Отметь хотя бы в последнем подходе — он решает вес на следующей неделе: ' + C.AUTO.aim + ' и больше — плюс шаг, 1 — тот же, 0 — минус ' + C.AUTO.down + '%'
+    it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: it.cyc!.reps, value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); touch(); } })));
+    repsRow.appendChild(h('button', { class: 'btn sm', onclick: () => { it.sets.forEach(s => { s.r = it.cyc!.reps; }); touch(); paintSets(); } }, 'Все по ' + it.cyc!.reps));
+    repsRow.appendChild(h('span', { class: 'sub' }, auto ? 'Запас: сколько повторов оставалось до отказа. Отметь хотя бы в последнем подходе — он решает вес на следующей неделе: ' + C.AUTO.aim + ' и больше — плюс шаг, 1 — тот же, 0 — минус ' + C.AUTO.down + '%'
       : 'Запас по подходам: сколько повторов оставалось до отказа. По расчёту здесь около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))
         + (light && appRules() ? '. Отметь в последнем подходе: ' + LIGHT_RIR.easy + ' и больше два раза подряд — вес на шаг выше, 0 — на шаг ниже' : '')));   // (в эталоне нет) вывод 7 аудита
-    it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); if (cl) cl.apply(); touch(); } })));
+    it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); touch(); } })));
   };
   card.appendChild(h('div', { class: 'cyc' },
-    h('label', { class: 'f' }, h('span', null, 'Вес, кг'), h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid, value: w0 == null ? '' : C.fmt(w0, 3), oninput: e => { const v = toNum(e.target.value); it.sets.forEach(s => { s.w = v; }); it.tm = null; paintTm(); if (cl) cl.base(v); touch(); } })),
-    bare ? null : h('label', { class: 'f' }, h('span', null, 'Схема'), h('select', { id: 'cs-' + uid, onchange: e => { const r = +e.target.value; it.cyc = { reps: r, pct: pctOf(r) }; it.tm = null; touch(); render(true); } }, order.map(r => h('option', { value: r, selected: r === it.cyc!.reps, text: r + ' повт. · ' + pctOf(r) + '%' })))),
-    bare ? null : h('label', { class: 'f' }, h('span', null, 'Подходов'), h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'cn-' + uid, value: it.sets.length, onchange: e => { const n = Math.max(1, Math.min(12, toInt(e.target.value) || 1)), w = it.sets[0] ? it.sets[0].w : null; while (it.sets.length < n) it.sets.push({ w, r: null }); it.sets.length = n; touch(); render(true); } }))));
+    h('label', { class: 'f' }, h('span', null, 'Вес, кг'), h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid, value: w0 == null ? '' : C.fmt(w0, 3), oninput: e => { const v = toNum(e.target.value); it.sets.forEach(s => { s.w = v; }); it.tm = null; paintTm(); touch(); } })),
+    h('label', { class: 'f' }, h('span', null, 'Схема'), h('select', { id: 'cs-' + uid, onchange: e => { const r = +e.target.value; it.cyc = { reps: r, pct: pctOf(r) }; it.tm = null; touch(); render(true); } }, order.map(r => h('option', { value: r, selected: r === it.cyc!.reps, text: r + ' повт. · ' + pctOf(r) + '%' })))),
+    h('label', { class: 'f' }, h('span', null, 'Подходов'), h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'cn-' + uid, value: it.sets.length, onchange: e => { const n = Math.max(1, Math.min(12, toInt(e.target.value) || 1)), w = it.sets[0] ? it.sets[0].w : null; while (it.sets.length < n) it.sets.push({ w, r: null }); it.sets.length = n; touch(); render(true); } }))));
   card.appendChild(repsRow);
-  if (cl) card.appendChild(cl.el);
   paintSets(); paintTm();
 }
 export function addExercise(id: string) {
