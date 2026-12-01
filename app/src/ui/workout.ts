@@ -295,7 +295,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
       h('span', { class: 'i' }, i + 1),
       h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) { it.tm = null; warmPaint(d, it, idx); } cl.own(i, v); touch(); } }),
       h('span', { class: 'x' }, '×'),
-      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),
+      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: 'до ' + it.cyc!.reps, value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы из строки цели (просьба владельца, 1 декабря 2026)
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: String(aim), value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));   // серым — запас из строки цели, в каждом подходе (просьба владельца, 1 декабря 2026)
     card.appendChild(sets);
     card.appendChild(cl.el);
