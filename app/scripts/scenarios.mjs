@@ -1017,7 +1017,7 @@ export const SCENARIOS = [
       + expect(draftRows + '.flat().filter(t => /^(Жим лежа|Приседания со штангой)/.test(t)).length === 4', 'у каждого — тяжёлый и лёгкий день')],
     ['принять: в программе оба движения', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
       + expect('JSON.stringify(c.program.lifts) === \'["bench","squat"]\' && c.program.strength === true && !c.program.focus && c.program.name === "Сила: жим лежа и приседания со штангой"', 'программа — сила в жиме лежа и приседаниях')],
-    ['программа: строка о ней и тот же выбор', click('#onb-end') + settle + go('program') + settle + expect('document.getElementById("view").innerText.includes("Сила: «Жим лежа» и «Приседания со штангой» — каждое два раза в неделю")', 'строка о действующей программе называет оба движения')
+    ['программа: строка о ней и тот же выбор', ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Сила: «Жим лежа» и «Приседания со штангой» — каждое два раза в неделю")', 'строка о действующей программе называет оба движения')
       + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && ' + listIs('ps2', 's:bench,squat'), 'новая программа начинается с того же выбора')],
     ['гибрид: жим штанги стоя и подтягивания', click('#pg-mix') + settle + pick('#pl', 'l:ohp') + settle + pick('#pl2', 'l:ohp,pullup') + settle
       + expect(progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания" && (' + AT('goal') + 'document.getElementById("po-plain").getAttribute("aria-pressed") === "true")', 'два движения, остальные базовые — как подсобка')],
