@@ -2,22 +2,22 @@
    Перенесено из reference/src/ui1.js без изменения кода: добавлены только типы.
    Всё, чем экраны отличаются от эталона, перечислено в scripts/tokens.mjs. */
 import { $, C, h, put } from './dom.ts';
-import { derive, S, VIEWS } from './state.ts';
+import { derive, S } from './state.ts';
 import { switchProfile } from './storage.ts';
 import { drawCharts } from './charts.ts';
 import { VIEW_FN } from './views.ts';
 import { newOn, onbOn } from './onboard.ts';
-import { weekDays } from './platform.ts';
 import { workoutClock } from './clock.ts';
 import { appRules } from '../core/rules.ts';
 import { backupAsk } from './remind.ts';
 import { slowAsk } from './slow.ts';
 import { saveBackup } from './setup.ts';
+import { menu } from './proftab.ts';
 import type { Derived } from './types.ts';
 
 export let D = null as unknown as Derived;
 /* ---------- routing + render loop ---------- */
-export function route() { const v = (location.hash || '').replace('#', ''); S.view = VIEWS.some(x => x[0] === v) && (v !== 'coach' || weekDays()) ? v : 'overview'; }   // (в эталоне нет) с днями «День N» вкладки «Советы» нет (решение владельца, 25 ноября 2026)
+export function route() { const v = (location.hash || '').replace('#', ''); S.view = menu().some(x => x[0] === v) ? v : 'overview'; }   // (в эталоне нет) с днями «День N» вкладки «Советы» нет (решение владельца, 25 ноября 2026), а вместо «Настройки» — «Упражнения» и «Профили» (просьба владельца, 1 декабря 2026; proftab.ts)
 export let stale = false, raf = 0;
 export function softRender() {
   const a = document.activeElement;
@@ -62,6 +62,6 @@ export function paintTop() {
   const tabs = $('tabs');
   tabs!.textContent = '';
   const crit = d.ins.some(i => i.sev === 'crit');
-  for (const [id, name] of VIEWS.filter(x => x[0] !== 'coach' || weekDays())) tabs!.appendChild(h('a', { href: '#' + id, 'aria-current': S.view === id ? 'page' : null }, name, id === 'workout' && S.draft && S.draft.open ? (S.draft.began && appRules() ? workoutClock(S.draft.began) : h('span', { class: 'dot', title: 'тренировка идёт' })) : null, id === 'coach' && crit ? h('span', { class: 'dot', title: 'есть важные замечания' }) : null));
+  for (const [id, name] of menu()) tabs!.appendChild(h('a', { href: '#' + id, 'aria-current': S.view === id ? 'page' : null }, name, id === 'workout' && S.draft && S.draft.open ? (S.draft.began && appRules() ? workoutClock(S.draft.began) : h('span', { class: 'dot', title: 'тренировка идёт' })) : null, id === 'coach' && crit ? h('span', { class: 'dot', title: 'есть важные замечания' }) : null));
 }
 export function go(v: string) { if (location.hash === '#' + v) { route(); render(); } else location.hash = v; }

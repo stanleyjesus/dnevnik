@@ -9,6 +9,7 @@ import { vProgress } from './progress.ts';
 import { vMuscles } from './muscles.ts';
 import { vCoach } from './coach.ts';
 import { vSetup } from './setup.ts';
+import { vProfiles } from './proftab.ts';
 import type { View } from './types.ts';
 
-export const VIEW_FN: Record<string, () => View> = { overview: vOverview, workout: vWorkout, journal: vJournal, progress: vProgress, muscles: vMuscles, coach: vCoach, program: vProgram, setup: vSetup };
+export const VIEW_FN: Record<string, () => View> = { overview: vOverview, workout: vWorkout, journal: vJournal, progress: vProgress, muscles: vMuscles, coach: vCoach, program: vProgram, setup: vSetup, profiles: vProfiles };   // (в эталоне нет) с днями «День N» «Профили» — своя вкладка (proftab.ts)

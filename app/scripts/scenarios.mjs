@@ -16,6 +16,9 @@ const J = v => JSON.stringify(v);
 
 /* действия */
 export const go = view => 'await __t.go(' + J(view) + ');';                                   // открыть вкладку
+/* «Настройка» с днями «День N» — две вкладки, «Упражнения» (#setup) и «Профили» (#profiles) (просьба владельца, 1 декабря 2026): MORE — «раскрыть остальные настройки»
+   (с днями «День N» — открыть «Профили»), DATA — открыть место, где профили и данные (у эталона — «Настройку», с днями «День N» — «Профили») */
+export const MORE = 'await __t.more();', DATA = 'await __t.data();';
 /* открыть вкладку из меню: вкладки «Советы» с днями «День N» нет (решение владельца, 25 ноября 2026) — такой шаг идёт через maybe и там пропускается */
 export const tab = view => '__t.el(' + J('#tabs a[href="#' + view + '"]') + '); ' + go(view);
 /* шаг, который возвращает с «Советов»: с днями «День N» прошлый шаг пропущен, и возвращаться неоткуда — тогда и этот пропускается */
@@ -41,8 +44,9 @@ export const maybe = code => '@maybe ' + code;                                  
 export const size = (w, h) => '@size ' + w + ' ' + h;                                         // сменить размер экрана
 export const RELOAD = '@reload';                                                              // перезагрузить обе страницы
 
-const TABS = ['overview', 'workout', 'journal', 'progress', 'muscles', 'coach', 'program', 'setup'];
-const tabs = note => TABS.map(v => [v + (note ? ' ' + note : ''), v === 'coach' ? maybe(tab(v)) : go(v)]);
+/* вкладки «Профили» нет у эталона и с таблицей дней эталона (с днями «День N» — просьба владельца, 1 декабря 2026): такой шаг идёт через maybe */
+const TABS = ['overview', 'workout', 'journal', 'progress', 'muscles', 'coach', 'program', 'setup', 'profiles'];
+const tabs = note => TABS.map(v => [v + (note ? ' ' + note : ''), v === 'coach' || v === 'profiles' ? maybe(tab(v)) : go(v)]);
 /* вкладки приложения с днями «День N»: «Советов» там нет (решение владельца, 25 ноября 2026) — для сценариев, которые идут только в приложении */
 const APP_TABS = TABS.filter(v => v !== 'coach');
 const AUTOSAVE = 2800;                                                                        // черновик сохраняется через 2,5 с после правки
@@ -97,6 +101,7 @@ const ALL = click('#import-all') + settle;
 const chips = 'document.querySelectorAll("#view .gear-grid .chip").length', looseN = 'document.getElementById("gear-loose-n").textContent.trim()';
 const toastIs = text => 'document.getElementById("toast").textContent === ' + J(text);
 /* «Настройка»: группы снарядов и имена профилей в «Профилях» */
+const cardsH2 = '[...document.querySelectorAll("#view section.card h2")].map(x => x.textContent).join()';
 const gearBoxes = '[...document.querySelectorAll("#view .gear-box")]', profRows = '[...document.querySelectorAll("input[id^=\\"pr-n-\\"]")].map(e => e.value).join()';
 /* убрать упражнения из справочника открытого профиля прямо в настройке: кнопки «Убрать» с днями «День N» нет (просьба владельца, 29 ноября 2026) */
 const dropEx = (...ids) => go('setup') + settle + '{ const S = window.__dnevnik.S, raw = JSON.parse(JSON.stringify(S.cfgRaw)); for (const id of ' + J(ids) + ') delete raw.ex[id]; S.ui.plan = null; if (S.ui.prog) S.ui.prog.draft = null; await S.db.doc(' + J('config/main') + ').set(raw); }';   // как «Убрать» было: план и черновик программы считаются заново
@@ -341,10 +346,12 @@ export const SCENARIOS = [
     ...APP_TABS.slice(1).map(v => opens(v)),
     ['настройка: справочник заполнен и разложен по снарядам', go('setup') + settle + expect(chips + ' === 78', '78 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')
       + expect('!!document.getElementById("gear-g_pullup")', 'есть снаряд «Подтягивания»') + expect('!document.getElementById("starter-tools")', 'кнопок справочника нет: раскладывать и добавлять нечего')
-      + expect(stored + ' === "[]"', 'список встроен: в хранилище по-прежнему пусто')],
-    ['блока «Лимиты и методика» нет', click('#setup-more > summary') + settle + expect('!document.getElementById("st-start") && !document.getElementById("view").textContent.includes("Лимиты и методика")', 'в «Остальных настройках» нет лимитов и методики')
-      /* (просьба владельца, 29 ноября 2026) «Что беречь» — в мастере, справочник зашит в приложение: в свёрнутой части только профили и данные */
-      + expect('[...document.querySelectorAll("#setup-more section.card h2")].map(x => x.textContent).join() === "Профили,Данные" && document.querySelector("#setup-more > summary").textContent === "Остальные настройки: профили, данные"', 'в «Остальных настройках» два раздела: профили и данные')],
+      + expect(stored + ' === "[]"', 'список встроен: в хранилище по-прежнему пусто')
+      /* (просьба владельца, 1 декабря 2026) «Настройка» — две вкладки: на «Упражнениях» только упражнения, свёрнутой строки нет */
+      + expect(cardsH2 + ' === "Упражнения" && !document.getElementById("setup-more")', 'на «Упражнениях» одна карточка — упражнения, свёрнутой строки нет')],
+    ['профили: блока «Лимиты и методика» нет', go('profiles') + settle + expect('!document.getElementById("st-start") && !document.getElementById("view").textContent.includes("Лимиты и методика")', 'на «Профилях» нет лимитов и методики')
+      /* (просьба владельца, 29 ноября 2026) «Что беречь» — в мастере, справочник зашит в приложение; с 1 декабря 2026 профили и данные — своя вкладка */
+      + expect(cardsH2 + ' === "Профили,Данные"', 'на «Профилях» два раздела: профили и данные')],
     /* с днями «День N» на «Программе» вместо блока сборки — кнопка, которая открывает мастер (просьба владельца, 28 ноября 2026) */
     ['программа: кнопка «Собрать программу»', go('program') + settle + expect('document.getElementById("prog-new").textContent === "Собрать программу" && !document.getElementById("onb")', 'на «Программе» пустого дневника — кнопка «Собрать программу», мастер не открыт')],
     ['своя программа: в списке дня — весь справочник', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && ' + tabsOff, 'мастер на весь экран, без вкладок: «Своя программа» — сразу дни')
@@ -518,12 +525,12 @@ export const SCENARIOS = [
 
   { name: 'настройка: остальное', steps: [
     ['настройка', go('setup')],
-    ['раскрыть остальные настройки', click('#setup-more > summary')],
+    ['раскрыть остальные настройки', MORE],
     ['имя профиля', type('#pr-n-p2', 'Гость')],
     ['новый профиль без имени', click('#pr-add')],
     ['новый профиль с упражнениями', type('#pr-new', 'Гость') + click('#pr-add')],
     ['обзор нового профиля', go('overview')],
-    ['настройка нового профиля', go('setup')],
+    ['настройка нового профиля', DATA],
     ['открыть свой дневник кнопкой', press('Открыть')],
     /* с днями «День N» карточки «Справочник упражнений» нет (просьба владельца, 29 ноября 2026): справочник зашит в приложение, эти шаги пропускаются */
     ['справочник: изменить', maybe(press('Изменить', 2))],
@@ -924,7 +931,8 @@ export const SCENARIOS = [
     ['все три подряд нельзя', click('#pp-fri-mon') + settle + expect(toastIs('Все дни подряд не бывают: между последним и первым днём недели есть отдых'), 'сообщение') + expect('document.getElementById("pp-fri-mon").getAttribute("aria-pressed") === "false"', 'третья пара не отмечена')],
     ['снять дни 2 и 3', click('#pp-wed-fri') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'одна пара')],
     /* (просьба владельца, 29 ноября 2026) «Что беречь» — только в мастере новой программы: в «Настройке» этой карточки нет */
-    ['настройка: что беречь — не здесь', go('setup') + settle + click('#setup-more > summary') + settle + expect('document.querySelector("#setup-more > summary").textContent === "Остальные настройки: профили, данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'в «Настройке» нет «Что беречь»')],
+    ['упражнения и профили: что беречь — не здесь', go('setup') + settle + expect('!document.getElementById("care-card") && !document.getElementById("care")', 'на «Упражнениях» нет «Что беречь»')
+      + go('profiles') + settle + expect(cardsH2 + ' === "Профили,Данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'на «Профилях» нет «Что беречь»')],
     ['мастер: что беречь', go('program') + settle + '__t.at("care");' + settle + expect('__t.wizStep() === "build:care" && !!document.getElementById("care-knee")', 'шаг «Что беречь» мастера новой программы')],
     ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && document.getElementById("care-knee").getAttribute("aria-pressed") === "true"', 'колено отмечено и сохранено')],
     /* (пункт 11 вопросов владельца, 28 ноября 2026, вариант «Поддерживать»; с 1 декабря 2026 — «Минимальный объём») группы мышц на поддержании: треть уровня, не меньше четырёх в неделю;
@@ -1404,7 +1412,7 @@ export const SCENARIOS = [
     ['раскрыть первый снаряд', click('#view .gear-box > summary') + settle + expect(gearBoxes + '.map(d => d.open).join() === [true, ...' + gearBoxes + '.slice(1).map(() => false)].join()', 'раскрыт только первый снаряд')],
     ['шаг веса в раскрытой группе: она не свернулась', type('#view .gear-box input[id^="gear-step-"]', '5') + settle + expect('document.querySelector("#view .gear-box").open', 'группа раскрыта и после сохранения шага')],
     ['уйти и вернуться: всё снова свёрнуто', go('overview') + settle + go('setup') + settle + expect(gearBoxes + '.every(d => !d.open)', 'все группы снарядов снова свёрнуты')],
-    ['остальные настройки: профили и данные', click('#setup-more > summary') + settle + expect('[...document.querySelectorAll("#setup-more section.card h2")].map(x => x.textContent).join() === "Профили,Данные"', 'два раздела: профили и данные')
+    ['профили: профили и данные', go('profiles') + settle + expect(cardsH2 + ' === "Профили,Данные"', 'два раздела: профили и данные')
       + expect('!document.getElementById("pr-del-me") && !!document.getElementById("pr-del-p2")', '«Удалить» — только у профиля, который сейчас не открыт')],
     ['удалить второй профиль: сначала вопрос', click('#pr-del-p2') + settle + expect('document.getElementById("pr-ask").textContent.startsWith("Удалить профиль «Второй профиль»?") && !document.getElementById("pr-del-p2")', 'подтверждение в строке профиля')],
     ['передумал', click('#pr-del-no') + settle + expect('!document.getElementById("pr-ask") && !!document.getElementById("pr-del-p2") && ' + stored + '.includes("config/p2")', 'вопрос закрыт, профиль на месте')],
@@ -1418,12 +1426,12 @@ export const SCENARIOS = [
       + 'const L = JSON.parse(' + stored + '), P = L.find(x => x[0] === "config/profiles")[1];' + expect('!L.some(x => x[0] === "config/main" || x[0] === "notes/coach" || /^(workouts|body)\\//.test(x[0]))', 'записей «Моего дневника» в хранилище нет')
       + expect('P.me === false && P.list.map(p => p.n).join() === "Новый"', 'в списке профилей — только «Новый», с пометкой me: false') + expect(profRows + ' === "Новый"', 'на экране — один профиль')],
     ['после перезагрузки «Мой дневник» не вернулся', RELOAD],
-    ['профиль после перезагрузки', go('setup') + settle + click('#setup-more > summary') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')]
+    ['профиль после перезагрузки', go('profiles') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')]
   ] },
 
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */
   { name: 'новый профиль без копии упражнений', app: true, steps: [
-    ['настройка', go('setup') + settle + click('#setup-more > summary')],
+    ['профили', go('profiles')],
     ['профиль без копии упражнений', click('#pr-copy') + type('#pr-new', 'Новичок') + click('#pr-add') + settle
       + expect('document.getElementById("prof").selectedOptions[0].textContent === "Новичок"', 'открыт профиль «Новичок»')],
     ...APP_TABS.map(v => opens(v, 'у новичка')),
@@ -1457,7 +1465,8 @@ export const SCENARIOS = [
     ['добавить типовые упражнения', go('setup') + settle + click('#starter-add') + settle + expect('document.getElementById("toast").textContent === "Добавлено упражнений: " + (78 - +sessionStorage.getItem("n"))', 'сообщение с числом добавленных')
       + expect(chips + ' === 78', 'упражнений стало 78') + expect(looseN + ' === "0"', '«без снаряда» пусто') + expect('!document.getElementById("starter-tools")', 'кнопок справочника больше нет')],
     ['в списке дня программы есть типовые', go('program') + settle + mode('manual') + settle + expect('[...document.querySelectorAll("#pa-mon option")].some(o => o.value === "face_pull")', 'в списке понедельника есть «Тяга к лицу на блоке»')],
-    ['справочника и «Убрать» на «Настройке» нет', go('setup') + settle + click('#setup-more > summary') + settle + expect('!document.getElementById("catalogue") && !document.querySelector("button[id^=\\"ex-del-\\"]") && !document.getElementById("view").textContent.includes("Справочник упражнений")', 'карточки «Справочник упражнений» и кнопок «Убрать» нет')],
+    ['справочника и «Убрать» на «Упражнениях» и «Профилях» нет', go('setup') + settle + expect('!document.getElementById("catalogue") && !document.querySelector("button[id^=\\"ex-del-\\"]") && !document.getElementById("view").textContent.includes("Справочник упражнений")', 'на «Упражнениях» карточки «Справочник упражнений» и кнопок «Убрать» нет')
+      + go('profiles') + settle + expect('!document.getElementById("catalogue") && !document.getElementById("view").textContent.includes("Справочник упражнений")', 'на «Профилях» тоже нет')],
     ['после перезагрузки то же', RELOAD],
     ['справочник после перезагрузки', go('setup') + settle + expect(chips + ' === 78', '78 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')]
   ] },
@@ -1476,14 +1485,18 @@ export const SCENARIOS = [
 
   { name: 'советы: сохранённый разбор', data: 'notes', steps: [
     ['советы', maybe(tab('coach'))],
-    ['резервная копия хранит разбор', go('setup') + settle + click('#setup-more > summary') + settle + click('#backup-all')],
+    ['резервная копия хранит разбор', go('setup') + settle + MORE + settle + click('#backup-all')],
     ['после перезагрузки то же', RELOAD]
   ] },
 
   /* только в приложении: лишнего на экранах нет (решение владельца, 25 ноября 2026) — вкладки «Советы» нет, на «Обзоре» сверху две плитки
      и нет блока «Требует внимания», на «Тренировке» нет выбора «Вариант плана»: план всегда с поправками дневника (с 26 ноября 2026 — без галочек) */
   { name: 'лишнего на экранах нет', data: 'seed', app: true, steps: [
-    ['меню: семь вкладок, «Советов» нет', go('overview') + settle + expect('[...document.querySelectorAll("#tabs a")].map(a => a.getAttribute("href")).join() === "#overview,#workout,#journal,#progress,#muscles,#program,#setup"', 'в меню семь вкладок, «Советов» среди них нет')],
+    ['меню: восемь вкладок, «Советов» и «Настройки» нет', go('overview') + settle + expect('[...document.querySelectorAll("#tabs a")].map(a => a.getAttribute("href") + " " + a.textContent).join() === "#overview Обзор,#workout Тренировка,#journal Журнал,#progress Прогресс,#muscles Мышцы,#program Программа,#setup Упражнения,#profiles Профили"', 'в меню восемь вкладок: «Советов» нет, вместо «Настройки» — «Упражнения» и «Профили»')],
+    /* (просьба владельца, 1 декабря 2026) на телефоне все вкладки не помещаются, панель листается вбок: открытая вкладка всегда видна целиком */
+    ['профили: вкладка видна в меню', go('profiles') + settle + 'await __t.pause(400);' + expect('(t => { const w = document.getElementById("tabs").getBoundingClientRect(), r = t.getBoundingClientRect(); return t.getAttribute("href") === "#profiles" && r.left >= w.left && r.right <= w.right; })(document.querySelector("#tabs a[aria-current=page]"))', 'вкладка «Профили» в меню видна целиком')],
+    ['упражнения: вкладка видна в меню', go('setup') + settle + 'await __t.pause(400);' + expect('(t => { const w = document.getElementById("tabs").getBoundingClientRect(), r = t.getBoundingClientRect(); return t.getAttribute("href") === "#setup" && r.left >= w.left && r.right <= w.right; })(document.querySelector("#tabs a[aria-current=page]"))', 'вкладка «Упражнения» в меню видна целиком')
+      + go('overview') + settle + 'await __t.pause(400);' + expect('(t => { const w = document.getElementById("tabs").getBoundingClientRect(), r = t.getBoundingClientRect(); return t.getAttribute("href") === "#overview" && r.left >= w.left && r.right <= w.right; })(document.querySelector("#tabs a[aria-current=page]"))', 'и «Обзор» после них — тоже')],
     ['обзор: две плитки, без «Требует внимания»', expect('[...document.querySelectorAll("#view .tiles.two .tile .l")].map(e => e.textContent).join() === "Тренировок записано,Индекс силы" && ![...document.querySelectorAll("#view h2")].some(e => e.textContent === "Требует внимания") && !document.querySelector("#view a[href=\\"#coach\\"]")', 'сверху только «Тренировок записано» и «Индекс силы», блока «Требует внимания» и ссылки на советы нет')],
     ['адрес «Советов» открывает обзор', go('coach') + settle + expect('location.hash === "#coach" && !!document.querySelector("#view .tiles.two") && document.querySelector("#tabs a[aria-current=page]").getAttribute("href") === "#overview"', 'по адресу #coach открыт «Обзор»')],
     /* просьбы владельца 26 ноября 2026: план выставляет дневник — без карточки поправок с галочками и без «Начать с пустого листа»; у весов плана нет повторов («8+») */
@@ -1555,19 +1568,19 @@ export const SCENARIOS = [
   { name: 'копия туда и обратно', app: true, steps: [
     ['полный справочник: первый профиль', go('setup') + settle + click('#starter-sort') + settle + click('#starter-add') + settle + expect('!document.getElementById("starter-tools")', 'разложить и добавить нечего')],
     ['полный справочник: второй профиль', pick('#prof', 'p2') + settle + go('setup') + settle + click('#starter-sort') + settle + click('#starter-add') + settle + expect('!document.getElementById("starter-tools")', 'разложить и добавить нечего')],
-    ['настройка', pick('#prof', 'me') + settle + go('setup') + settle + click('#setup-more > summary')],
+    ['профили', pick('#prof', 'me') + settle + go('profiles')],
     ['сохранить копию', 'sessionStorage.setItem("keep", ' + stored + ');' + click('#backup-all') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
       + expect('s && /^dnevnik-backup-\\d{4}-\\d\\d-\\d\\d\\.json$/.test(s.filename)', 'имя файла копии с датой') + 'sessionStorage.setItem("file", s.text);'],
     ['испортить записи: удалить тренировку', go('journal') + settle + press('Удалить') + settle + click('.wo .btn.sm.danger:not(.ghost)') + settle + expect(stored + ' !== sessionStorage.getItem("keep")', 'записи изменились')],
     /* с днями «День N» в приложении с записями копию можно добавить, ничего не заменяя (просьба владельца, 29 ноября 2026): у первого профиля программы нет —
        удалённая тренировка возвращается обычной записью, остальное не меняется */
-    ['добавить в историю: вернулась удалённая тренировка', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle
+    ['добавить в историю: вернулась удалённая тренировка', go('profiles') + settle + loadCopy('sessionStorage.getItem("file")') + settle
       + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся")', 'тренировки на те же даты не добавятся')
       + click('#import-add') + settle + expect(toastIs('В историю добавлено: 1 тренировка'), 'сообщение: добавлена одна тренировка')
       + 'const a = JSON.parse(' + stored + '), b = JSON.parse(sessionStorage.getItem("keep"));'
       + expect('a.length === b.length && a.every((x, i) => x[0] === b[i][0] && [x[1], Object.assign({}, x[1], { old: undefined })].some(d => JSON.stringify(d) === JSON.stringify(b[i][1])))',
         'записи снова те же, что в копии: удалённая тренировка вернулась (в профиле с программой — с пометкой «прежний дневник»), остальное не изменилось')],
-    ['загрузить сохранённую копию', go('setup') + settle + loadCopy('sessionStorage.getItem("file")') + settle + ALL + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
+    ['загрузить сохранённую копию', go('profiles') + settle + loadCopy('sessionStorage.getItem("file")') + settle + ALL + expect(box + ' && ' + box + '.textContent.includes("Сейчас в нём")', 'видно, сколько записей будет заменено')
       + expect('!document.getElementById("import-fill")', 'справочники полные: дополнять нечего') + click('#import-go')],
     ['записи те же, что до правки', expect(stored + ' === sessionStorage.getItem("keep")', 'после загрузки копии записи совпадают с сохранёнными')],
     ['сначала сохранить нынешние', loadCopy('sessionStorage.getItem("file")') + settle + ALL + press('Сначала сохранить нынешние') + settle + 'const s = JSON.parse((await __t.look()).saved || "null");'
@@ -1581,7 +1594,7 @@ export const SCENARIOS = [
      с пометкой «прежний дневник», план и программа остаются; с 29 ноября 2026 так же можно добавить и копию, которую сделало приложение */
   { name: 'копия прежнего дневника поверх программы', data: 'seed', app: true, steps: [
     ['второй профиль: обзор до загрузки', pick('#prof', 'p2') + settle + go('overview') + settle + 'sessionStorage.setItem("ov", document.getElementById("view").innerText);'],
-    ['настройка: данные', go('setup') + settle + click('#setup-more > summary')],
+    ['профили: данные', go('profiles')],
     ['копию приложения тоже можно добавить', loadCopy('JSON.stringify(Object.assign(JSON.parse(__t.pack), { app: true }))') + settle
       + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'и у копии, которую сделало приложение, — «Добавить в историю» и «Заменить всё» (просьба владельца, 29 ноября 2026)') + press('Отмена')],
     ['копия прежнего дневника: дополнить историю', loadCopy(OLD_COPY) + settle + expect(box + ' && document.getElementById("import-add") && document.getElementById("import-all") && !document.getElementById("import-go")', 'кнопки «Добавить в историю» и «Заменить всё»')
@@ -1594,7 +1607,7 @@ export const SCENARIOS = [
     ['журнал: пометка «прежний дневник»', go('journal') + settle + expect('document.querySelectorAll(".wo.old").length === 3 && [...document.querySelectorAll(".wo.old .wo-h .tag")].map(t => t.textContent).join() === "прежний дневник,прежний дневник,прежний дневник"', 'три записи другим фоном с пометкой «прежний дневник»')],
     ['обзор: план тот же, что до загрузки', go('overview') + settle + expect('document.getElementById("view").innerText === sessionStorage.getItem("ov")', '«Обзор» второго профиля — тот же, что до загрузки: план идёт по программе')],
     ['прогресс: серым — прежний дневник', go('progress') + settle + expect('document.querySelectorAll("#ex-detail tr.old").length > 0 && document.getElementById("ex-old") && [...document.querySelectorAll("#ex-detail .legend span")].some(e => e.textContent === "Прежний дневник")', 'в истории упражнения серые строки и серая линия «Прежний дневник»')],
-    ['повторная загрузка ничего не добавляет', go('setup') + settle + loadCopy(OLD_COPY) + settle + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся 27 тренировок")', 'все тренировки копии уже в журнале')
+    ['повторная загрузка ничего не добавляет', go('profiles') + settle + loadCopy(OLD_COPY) + settle + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся 27 тренировок")', 'все тренировки копии уже в журнале')
       + click('#import-add') + settle + expect(toastIs('Новых тренировок в копии нет'), 'сообщение: новых тренировок нет')],
     ['после перезагрузки пометка на месте', RELOAD],
     ['журнал после перезагрузки', go('journal') + settle + expect('document.querySelectorAll(".wo.old").length === 3', 'три записи прежнего дневника после перезагрузки')]
@@ -1604,7 +1617,7 @@ export const SCENARIOS = [
      копии на устройстве не было — после «Завершить» над «Обзором» «Сохранить копию»; «Не сейчас» убирает его до следующей тренировки;
      сохранённая копия запоминает дату, и неделю напоминания нет; через семь дней без копии оно возвращается */
   { name: 'напоминание о резервной копии', data: 'seed', app: true, steps: [
-    ['данные: две кнопки, копии ещё не было', go('setup') + settle + click('#setup-more > summary') + settle
+    ['данные: две кнопки, копии ещё не было', go('profiles') + settle
       + expect('[...document.querySelectorAll("#backup-all, #import-backup")].map(b => b.textContent).join() === "Сохранить,Загрузить" && ![...document.querySelectorAll("#view button")].some(b => b.textContent.includes("CSV"))', 'в «Данных» только «Сохранить» и «Загрузить»')
       + expect('document.getElementById("backup-last").textContent === "Резервную копию на этом устройстве ещё не сохраняли."', 'видно, что копии ещё не было')],
     ...session('первая тренировка', 'День 2', 0, null, null, 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')).slice(0, 3),
@@ -1615,15 +1628,15 @@ export const SCENARIOS = [
     ['сохранить копию', click('#backup-now') + settle + 'const f = JSON.parse((await __t.look()).saved || "null");'
       + expect('f && JSON.parse(f.text).profiles.length === 2 && JSON.parse(f.text).app === true', 'сохранён файл со всеми профилями')
       + expect('!document.getElementById("backup-ask") && localStorage.getItem("td-backup") === __t.day(0)', 'напоминание ушло, дата копии запомнена')],
-    ['данные: дата последней копии', go('setup') + settle + click('#setup-more > summary') + settle
+    ['данные: дата последней копии', go('profiles') + settle
       + expect('document.getElementById("backup-last").textContent.startsWith("Последняя резервная копия на этом устройстве — ")', 'в «Данных» — дата последней копии')],
     ...session('третья тренировка', 'День 1', 0, null, null, 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')).slice(0, 3),
     ['третья тренировка: завершить', FINISH + settle + expect('location.hash === "#overview" && !document.getElementById("backup-ask")', 'копия сегодняшняя — напоминания нет')],
     ['копии семь дней', 'const [y, m, d] = localStorage.getItem("td-backup").split("-").map(Number); localStorage.setItem("td-backup", new Date(Date.UTC(y, m - 1, d - 7)).toISOString().slice(0, 10));'
-      + go('setup') + settle + click('#setup-more > summary')],
+      + go('profiles')],
     ...session('через неделю', 'День 2', 0, null, null, 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')).slice(0, 3),
     ['через неделю: завершить', FINISH + settle + expect('document.getElementById("backup-ask").textContent.startsWith("Резервной копии не было с ")', 'семь дней без копии — напоминание вернулось')],
     ['после перезагрузки напоминания нет', RELOAD],
-    ['данные после перезагрузки', go('setup') + settle + click('#setup-more > summary') + settle + expect('document.getElementById("backup-last").textContent.startsWith("Последняя резервная копия")', 'дата копии на месте')]
+    ['данные после перезагрузки', go('profiles') + settle + expect('document.getElementById("backup-last").textContent.startsWith("Последняя резервная копия")', 'дата копии на месте')]
   ] }
 ];
