@@ -722,9 +722,9 @@ export const SCENARIOS = [
     ['масса: ещё в приоритете — руки', expect(listOf('pm2') + ' === "m:back,m:back,pecs,m:back,delts,m:back,arms,m:back,thighs,m:back,glutes" && ' + listIs('pm2', 'm:back'), 'во втором списке — «Нет» и пять остальных групп')
       + expect('(' + AT('goal') + '[...document.getElementById("pm2").options].map(o => o.textContent).join("|") === "Нет|Грудь|Плечи|Руки|Бёдра|Ягодицы")', 'названия пунктов')
       + pick('#pm2', 'm:back,arms') + settle + expect(listIs('pm', 'm:back') + ' && ' + listIs('pm2', 'm:back,arms'), 'в приоритете спина и руки') + expect(progTitle + ' === "Приоритет: спина, руки"', 'название программы')
-      + expect('[...document.querySelectorAll("#pv-maint button")].map(b => b.textContent).join() === "Грудь,Плечи,Бёдра,Ягодицы"', 'в строках ниже — четыре группы: спина и руки в приоритете')],
+      + expect('(' + AT('goal') + '[...document.querySelectorAll("#pv-maint button")].map(b => b.textContent).join() === "Грудь,Плечи,Бёдра,Ягодицы")', 'в строках ниже — четыре группы: спина и руки в приоритете')],
     ['масса: вторую группу убрать', pick('#pm2', 'm:back') + settle + expect(listIs('pm2', 'm:back') + ' && ' + progTitle + ' === "Приоритет: спина"', 'снова одна спина')
-      + expect('!!document.getElementById("maint-arms") && !!document.getElementById("avoid-arms")', 'руки снова в строках')],
+      + expect('(' + AT('goal') + '!!document.getElementById("maint-arms") && !!document.getElementById("avoid-arms"))', 'руки снова в строках')],
     /* «Не тренировать» (просьба владельца, 29 ноября 2026): мышцы группы — вне расчёта, упражнений, где они основные, сборка не ставит */
     ['не тренировать: грудь', click('#avoid-chest') + settle + expect('JSON.stringify(' + cfgMain + '.avoid) === \'["chest"]\' && (' + AT('goal') + 'document.getElementById("avoid-chest").getAttribute("aria-pressed") === "true")', 'грудь отмечена и сохранена в настройке профиля')
       + expect('!' + draftRows + '.flat().some(n => /^(Жим лежа|Жим гантелей лежа|Жим гантелей под углом|Жим штанги под углом|Жим в тренажере на грудь|Бабочка|Сведение|Разводка)(?! узким)/.test(n))', 'в программе нет упражнений, где грудь основная')],
@@ -733,8 +733,8 @@ export const SCENARIOS = [
     /* (просьба владельца, 1 декабря 2026) группа, отмеченная до того, как её выбрали в приоритет: в строках её нет, она растёт; отметка в настройке остаётся
        и снова видна, когда группа уходит из приоритета */
     ['руки — минимальный объём, потом в приоритет', click('#maint-arms') + settle + pick('#pm2', 'm:back,arms') + settle
-      + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && !document.getElementById("maint-arms") && ' + progTitle + ' === "Приоритет: спина, руки"', 'рук в строках нет, в приоритете — спина и руки, отметка сохранена')],
-    ['руки из приоритета: отметка снова видна', pick('#pm2', 'm:back') + settle + expect('document.getElementById("maint-arms").getAttribute("aria-pressed") === "true"', 'руки снова на минимальном объёме') + click('#maint-arms') + settle
+      + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && (' + AT('goal') + '!document.getElementById("maint-arms") && !!document.getElementById("maint-chest")) && ' + progTitle + ' === "Приоритет: спина, руки"', 'рук в строках нет, в приоритете — спина и руки, отметка сохранена')],
+    ['руки из приоритета: отметка снова видна', pick('#pm2', 'm:back') + settle + expect('(' + AT('goal') + 'document.getElementById("maint-arms").getAttribute("aria-pressed") === "true")', 'руки снова на минимальном объёме') + click('#maint-arms') + settle
       + expect('!("maint" in ' + cfgMain + ') && ' + progTitle + ' === "Приоритет: спина"', 'отметку сняли')],
     ['лимит недели — сам', expect(noPicks + ' && ' + capOf + ' === 100', 'списка «Подходов в неделю» нет: лимит недели — 100, потолок методики')],
     ['гибрид: первая цель', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl" && ' + listIs('pl', 'l:bench') + ' && !document.querySelector("#pm, #ps")', 'цель «Гибрид»: в списке восемь движений, выбрано первое')
@@ -766,7 +766,8 @@ export const SCENARIOS = [
     ['сила на большом экране', click('#pg-force') + settle + expect(goalIs('force'), 'цель «Сила»')],
     ['телефон', size(390, 844)],
     ['второй профиль: базовых в справочнике нет, а цели «Силы» и «Гибрида» есть', pick('#prof', 'p2') + settle + go('program') + settle + expect(goals + ' === "Масса,Сила,Гибрид"', 'роль базового задаёт цель: «Сила» и «Гибрид» есть и без базовых в справочнике')
-      + expect(goalIs('mass') + ' && ' + listOf('pm') + ' === "even,m:pecs,m:back,m:delts,m:arms,m:thighs,m:glutes"', 'масса со списком мышц')],
+      /* у второго профиля грудь вне расчёта: группы «Грудь», все мышцы которой вне расчёта, в списке нет (до 1 декабря 2026 её закрывала сборная «Грудь и плечи») */
+      + expect(goalIs('mass') + ' && ' + listOf('pm') + ' === "even,m:back,m:delts,m:arms,m:thighs,m:glutes"', 'масса со списком мышц: без груди — она у профиля вне расчёта')],
     ['программа второго профиля: ягодицы в приоритете', mode('m:glutes') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:glutes'), 'в списке — ягодицы') + expect(progTitle + ' === "Приоритет: ягодицы"', 'название программы')],
     ['программа второго профиля: своя и снова собрать', mode('manual') + settle + expect('__t.wizStep() === "own:prog"', 'своя программа') + mode('even') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'even'), 'снова собрать: масса, всем поровну')]
   ] },
