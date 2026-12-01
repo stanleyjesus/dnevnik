@@ -192,7 +192,7 @@ const daysRow = () => h('div', { class: 'pf', id: 'pd' }, h('span', null, 'Дн�
 
 function vStart(): View {
   const opt = (id: string, title: string, text: string, act: () => void) => h('button', { type: 'button', class: 'ex-card', id, onclick: act }, h('span', { class: 'nm' }, title), h('span', { class: 'sub' }, text));
-  const now = O!.kind === 'new';                                     // новая программа: записи уже есть, переноса из файла здесь нет — он в «Настройке» → «Данные»
+  const now = O!.kind === 'new';                                     // новая программа: записи уже есть, переноса из файла здесь нет — он на вкладке «Профили» → «Данные»
   return [frame(now ? 'Новая программа' : 'С чего начнём?', now ? 'Текущая действует, пока не примешь новую.' : 'Записи хранятся только на этом устройстве.', [
     h('div', { class: 'stack', style: 'gap:8px' },
       opt('onb-build', 'Собрать программу', 'Под твою цель и время.', () => { O!.path = 'build'; if (O!.focus === 'manual') O!.focus = 'even'; S.ui.prog = null; to('goal'); }),

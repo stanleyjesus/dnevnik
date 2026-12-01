@@ -244,6 +244,11 @@ function inPage(base, isRef, seed, known, pack) {
     /* часы страницы уходят вперёд на min минут до конца шага: столько шла тренировка между «Начать» и «Завершить» */
     ahead(min) { now += min * 60000; },
     async go(view) { location.hash = view; await pause(120); },
+    /* «Настройка» с днями «День N» — две вкладки, «Упражнения» и «Профили» (просьба владельца, 1 декабря 2026): свёрнутой части с профилями и данными нет.
+       more — «раскрыть остальные настройки»: у эталона и с таблицей дней эталона раскрывает строку, с днями «День N» открывает «Профили»;
+       data — открыть то место, где профили и данные: «Настройку» или «Профили» */
+    async more() { if (!isRef && !window.__dnevnikWeek) { location.hash = 'profiles'; await pause(120); } else el('#setup-more > summary').click(); },
+    async data() { location.hash = !isRef && !window.__dnevnikWeek ? 'profiles' : 'setup'; await pause(120); },
     el,
     count: sel => all(sel).length,
     /* нажатие: у частей рисунка (svg) своего click() нет, им событие отправляется напрямую */

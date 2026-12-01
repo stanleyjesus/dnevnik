@@ -1,4 +1,4 @@
-/* Экран «Настройка».
+/* Экран «Настройка»; с днями «День N» — вкладка «Упражнения», а профили и данные — на вкладке «Профили» (proftab.ts).
    Перенесено из reference/src/ui3.js без изменения кода: добавлены только типы.
    Всё, чем экраны отличаются от эталона, перечислено в scripts/tokens.mjs. */
 import { $, C, h, icon, toInt, toNum } from './dom.ts';
@@ -13,7 +13,7 @@ import { deviceNote } from './device.ts';
 import { dropExButton, starterTools } from './starter.ts';
 import { startLine } from './onboard.ts';
 import { appRules } from '../core/rules.ts';
-import { backupLine, markBackup } from './remind.ts';
+import { markBackup } from './remind.ts';
 import { delAsk, delButton } from './profdel.ts';
 import { foldBox } from './gearbox.ts';
 import type { ExDef, ExGuess, MuscleMap } from '../core/index.ts';
@@ -222,7 +222,7 @@ export function profilesCard() {
   };
   const del = appRules() && !ro;                                    // (в эталоне нет) удалить можно любой профиль, кроме открытого (profdel.ts)
   return h('section', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, appRules() ? 'У каждого профиля свои тренировки, программа и настройка. Удалить можно профиль, который сейчас не открыт.' : 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
+    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, appRules() ? 'У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.' : 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
     h('div', { class: 'plan-list' }, S.profiles.map(p => [h('div', { class: 'plan-row', style: 'align-items:center' },
       h('input', { type: 'text', id: 'pr-n-' + p.id, 'aria-label': 'Имя профиля', value: p.n, disabled: ro, style: 'flex:1 1 200px', onchange: e => rename(p, e.target.value) }),
       p.id === S.profile ? h('span', { class: 'tag accent' }, 'открыт') : h('button', { class: 'btn sm', onclick: () => switchProfile(p.id) }, 'Открыть'),
@@ -239,9 +239,6 @@ export function vSetup() {
   /* блока «Лимиты и методика» здесь нет (решение владельца, 18 ноября 2026): методика зашита в расчёт и видна в программе и в поправках плана.
      Сохранённые в профиле лимиты, зоны, запас и волна действуют как раньше; отдых выбирается в «Тренировке» и «Программе» */
   const rest = [profilesCard()];
-  /* (в эталоне нет) с днями «День N» в свёрнутой части только «Профили» и «Данные» (просьба владельца, 29 ноября 2026): «Что беречь» задаётся в мастере,
-     когда собираешь программу (onboard.ts, care.ts), а справочник упражнений зашит в приложение (core/starter.ts) — карточек «Что беречь» и «Справочник упражнений» нет */
-  const lean = appRules();
 
   /* exercises: the kinds of equipment are the list; a new one needs a name only */
   out.push(h('section', { class: 'card' },
@@ -251,44 +248,40 @@ export function vSetup() {
     starterTools(),
     gearBlock(),
     knownBlock()));
+  /* (в эталоне нет) с днями «День N» «Настройка» — две вкладки (просьба владельца, 1 декабря 2026): здесь, на «Упражнениях», только упражнения,
+     а «Профили» и «Данные» — на вкладке «Профили» (proftab.ts); свёрнутой строки нет. Карточек «Что беречь» (она в мастере, когда собираешь программу)
+     и «Справочник упражнений» (справочник зашит в приложение) с днями «День N» нет с 29 ноября 2026 */
+  if (appRules()) return out;
 
   /* the catalogue with names, ranges, progression and muscles: rarely needed, so it lives in the folded part */
-  if (!lean) {
-    const ids = Object.keys(cfg.ex).sort((a, b) => (D.prog.has(b) - D.prog.has(a)) || C.exName(cfg, a).localeCompare(C.exName(cfg, b), 'ru'));
-    const list = [];
-    for (const id of ids) {
-      const e = cfg.ex[id];
-      if (ui.exForm === id) { list.push(h('div', { class: 'card', style: 'margin:8px 0' }, exForm(id, () => { ui.exForm = null; render(true); }))); continue; }
-      list.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, e.n, D.prog.has(id) ? null : h('span', { class: 'muted' }, ' · не в программе')),
-        h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : cfg.gear[C.gearOf(cfg, id)].n.toLowerCase() + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
-        ro || e.mode === 'light' ? null : h('button', { class: 'btn ghost sm', onclick: () => { ui.exForm = id; render(true); } }, 'Изменить'),
-        dropExButton(id)));
-    }
-    rest.push(h('section', { class: 'card', id: 'catalogue' },
-      h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Справочник упражнений'), h('p', { class: 'note' }, 'Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.'))),
-      h('div', { class: 'plan-list' }, list.length ? list : h('p', { class: 'sub' }, 'Справочник пуст.'))));
+  const ids = Object.keys(cfg.ex).sort((a, b) => (D.prog.has(b) - D.prog.has(a)) || C.exName(cfg, a).localeCompare(C.exName(cfg, b), 'ru'));
+  const list = [];
+  for (const id of ids) {
+    const e = cfg.ex[id];
+    if (ui.exForm === id) { list.push(h('div', { class: 'card', style: 'margin:8px 0' }, exForm(id, () => { ui.exForm = null; render(true); }))); continue; }
+    list.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, e.n, D.prog.has(id) ? null : h('span', { class: 'muted' }, ' · не в программе')),
+      h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : cfg.gear[C.gearOf(cfg, id)].n.toLowerCase() + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
+      ro || e.mode === 'light' ? null : h('button', { class: 'btn ghost sm', onclick: () => { ui.exForm = id; render(true); } }, 'Изменить'),
+      dropExButton(id)));
   }
+  rest.push(h('section', { class: 'card', id: 'catalogue' },
+    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Справочник упражнений'), h('p', { class: 'note' }, 'Название, прогрессия, диапазон повторов и мышцы каждого упражнения. Мышцы дневник определяет сам по названию; здесь их можно поправить.'))),
+    h('div', { class: 'plan-list' }, list.length ? list : h('p', { class: 'sub' }, 'Справочник пуст.'))));
 
   /* data */
   const csv = () => C.toCsv(D.WA, cfg);   // (в эталоне нет) в таблице вся история, и тренировки прежнего дневника (state.ts, derive)
-  /* (в эталоне нет) с днями «День N» — только две кнопки, «Сохранить» и «Загрузить» (просьба владельца, 28 ноября 2026): выгрузки CSV нет */
-  const two = appRules();
   rest.push(h('section', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Данные'), h('p', { class: 'note' }, 'Записей в дневнике: ' + D.WA.length + '. Они хранятся на этом устройстве и никуда не отправляются.' + (two ? '' : ' Выгрузка — таблица «один подход в строке».')))),
-    two ? h('div', { class: 'row' },
-      h('button', { class: 'btn primary', id: 'backup-all', onclick: saveBackup }, 'Сохранить'),
-      S.canWrite ? h('button', { class: 'btn', id: 'import-backup', onclick: pickBackup }, 'Загрузить') : null)
-    : h('div', { class: 'row' },
+    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Данные'), h('p', { class: 'note' }, 'Записей в дневнике: ' + D.WA.length + '. Они хранятся на этом устройстве и никуда не отправляются. Выгрузка — таблица «один подход в строке».'))),
+    h('div', { class: 'row' },
       S.downloads ? h('button', { class: 'btn', onclick: async () => { try { await S.downloads!.save({ filename: 'trenirovki-' + D.today + '.csv', data: '﻿' + csv() }); } catch (e: any) { if (!e || e.code !== 'declined') toast('Файл не сохранился. Попробуй скопировать таблицу'); } } }, 'Скачать CSV') : null,
       h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(csv()); toast('Таблица скопирована'); } catch (e) { toast('Браузер не дал скопировать'); } } }, 'Скопировать CSV'),
       h('button', { class: 'btn', id: 'backup-all', onclick: saveBackup }, 'Резервная копия всех профилей (JSON)'),
       S.canWrite ? h('button', { class: 'btn', id: 'import-backup', onclick: pickBackup }, 'Загрузить копию из файла') : null),
-    h('p', { class: 'note', style: 'margin-top:8px' }, two ? '«Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.' : 'CSV — тренировки открытого профиля. Резервная копия — всё сразу: профили, настройка, программы, тренировки и вес тела. Это единственный способ перенести записи на другое устройство или вернуть их, если это сломается.'),
+    h('p', { class: 'note', style: 'margin-top:8px' }, 'CSV — тренировки открытого профиля. Резервная копия — всё сразу: профили, настройка, программы, тренировки и вес тела. Это единственный способ перенести записи на другое устройство или вернуть их, если это сломается.'),
     h('p', { class: 'note', id: 'device-note', style: 'margin-top:6px' }, deviceNote()),
-    backupLine(),                                                     // (в эталоне нет) когда сохранялась последняя копия (remind.ts)
     importBox()));
   /* the rest is needed rarely: one folded line keeps it within reach without crowding the page */
   out.push(h('details', { class: 'morebox', id: 'setup-more', open: !!ui.setupMore, ontoggle: e => { ui.setupMore = e.target.open; } },
-    h('summary', null, 'Остальные настройки: ' + (lean ? 'профили, данные' : 'профили, справочник, данные')), rest));
+    h('summary', null, 'Остальные настройки: профили, справочник, данные'), rest));
   return out;
 }

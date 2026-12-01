@@ -23,10 +23,27 @@ export function tabDrop() {
     if (!still && blob.animate) blob.animate([{ top: '5px', bottom: '5px' }, { top: '8px', bottom: '8px', offset: .4 }, { top: '4px', bottom: '4px', offset: .75 }, { top: '5px', bottom: '5px' }], { duration: 560, easing: 'ease-out' });
     cur = i;
   };
-  new MutationObserver(() => place(live)).observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-  wrap.addEventListener('scroll', () => place(false), { passive: true });
-  addEventListener('resize', () => place(false));
+  /* Вкладок больше, чем помещается на телефоне (с 1 декабря 2026 их восемь: «Настройка» — это «Упражнения» и «Профили»), панель листается вбок.
+     Вкладки рисуются заново при каждой перерисовке, и панель при этом уезжает в начало: она возвращается туда, где была, а открытая вкладка,
+     если она за краем или под гаснущим краем, выезжает целиком. Край панели гаснет только с той стороны, где есть ещё вкладки (theme.css) */
+  const FADE = 30;
+  let keep = 0, shown = '', mine = false;
+  const edges = () => { const max = wrap.scrollWidth - wrap.clientWidth; wrap.classList.toggle('more-l', wrap.scrollLeft > 1); wrap.classList.toggle('more-r', wrap.scrollLeft < max - 1); };
+  const scrollTo = (x: number) => { const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth), v = Math.max(0, Math.min(max, Math.round(x))); if (v !== wrap.scrollLeft) { mine = true; wrap.scrollLeft = v; } };
+  const reveal = () => {
+    scrollTo(keep);
+    const a = wrap.querySelector('a[aria-current="page"]'), id = a ? a.getAttribute('href') || '' : '';
+    if (a && id !== shown) {
+      const w = wrap.getBoundingClientRect(), r = a.getBoundingClientRect();
+      if (r.right > w.right - FADE) scrollTo(wrap.scrollLeft + r.right - w.right + FADE);
+      else if (r.left < w.left + FADE) scrollTo(wrap.scrollLeft - (w.left + FADE - r.left));
+    }
+    shown = id; keep = wrap.scrollLeft; edges();
+  };
+  new MutationObserver(() => { reveal(); place(live); }).observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+  wrap.addEventListener('scroll', () => { edges(); if (mine) { mine = false; return; } keep = wrap.scrollLeft; place(false); }, { passive: true });
+  addEventListener('resize', () => { edges(); place(false); });
   /* шрифт догружается позже первой отрисовки — ширина вкладок меняется */
-  if (document.fonts) void document.fonts.ready.then(() => place(false));
-  place(false); live = true;
+  if (document.fonts) void document.fonts.ready.then(() => { shown = ''; reveal(); place(false); });
+  reveal(); place(false); live = true;
 }
