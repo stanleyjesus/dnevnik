@@ -13,7 +13,7 @@ import { saveCfg } from './storage.ts';
 import { toast } from './toast.ts';
 import { D, render } from './render.ts';
 import { dayNo } from '../core/days.ts';
-import { MAINT_GROUPS, ZONES, dayLinks, pairsOf } from '../core/rules.ts';
+import { MAINT_GROUPS, ZONES, dayLinks, pairsOf, prioRows } from '../core/rules.ts';
 
 /* стоп-упражнения и дни подряд меняют сборку: черновик и план считаются заново. Программу «Вручную» (и свою программу в онбординге)
    атлет раскладывает сам — её черновик с правками остаётся. Больное место сборку не меняет: пилюли считаются при показе (builtday.ts, carePills) */
@@ -45,19 +45,22 @@ export function careBox(ro?: boolean) {
       can.map(id => h('option', { value: id, text: C.exName(cfg, id) }))));
 }
 
-/** Мышцы на поддержании и мышцы, которые атлет не тренирует: строки на шаге «Цель и время» мастера. Группа — в одной из двух строк
-    (нажатие в другой переносит её); хотя бы одна группа растёт: всё на поддержании и всё «не тренировать» не бывает */
+/** Мышцы на поддержании («Минимальный объём») и мышцы, которые атлет не тренирует: строки на шаге «Цель и время» мастера. Группа — в одной из двух строк
+    (нажатие в другой переносит её); хотя бы одна группа растёт: всё на минимальном объёме и всё «не тренировать» не бывает.
+    (просьба владельца, 1 декабря 2026) Группы, выбранной в приоритете, в строках нет: она растёт (core/rules.ts, prioRows). Если она уже была отмечена,
+    отметка остаётся в настройке и снова видна, когда группа уходит из приоритета; пока группа в приоритете, сборка и план её не урезают (maintOf, prioOf) */
 export function muscleRows() {
-  const cfg = D.cfg, now = { maint: cfg.maint || [], avoid: cfg.avoid || [] };
+  const cfg = D.cfg, now = { maint: cfg.maint || [], avoid: cfg.avoid || [] }, st = S.ui.prog;
+  const up = st && st.focus.startsWith('m:') ? prioRows(st.focus.slice(2)) : [], shown = MAINT_GROUPS.filter(g => !up.includes(g.id));
   const flip = async (key: 'maint' | 'avoid', id: string) => {
-    const on = !now[key].includes(id), grow = MAINT_GROUPS.filter(g => g.id !== id && !now.maint.includes(g.id) && !now.avoid.includes(g.id)).length;
-    if (on && !grow) { toast(key === 'maint' ? 'Всё на поддержании не бывает: тогда расти нечему' : 'Не тренировать всё нельзя: хотя бы одна группа должна расти'); return; }
+    const on = !now[key].includes(id), grow = MAINT_GROUPS.filter(g => g.id !== id && (up.includes(g.id) || (!now.maint.includes(g.id) && !now.avoid.includes(g.id)))).length;
+    if (on && !grow) { toast(key === 'maint' ? 'Минимальный объём всем не бывает: тогда расти нечему' : 'Не тренировать всё нельзя: хотя бы одна группа должна расти'); return; }
     if (!(await saveCfg(raw => { for (const k of ['maint', 'avoid'] as const) { const L = Array.isArray(raw[k]) ? raw[k]!.filter((x: string) => x !== id) : []; if (k === key && on) L.push(id); if (L.length) raw[k] = L; else delete raw[k]; } }))) return;
     fresh();
   };
   const row = (key: 'maint' | 'avoid', label: string) => h('div', { class: 'pf', id: 'pv-' + key, style: 'margin-bottom:10px' }, h('span', null, label),
-    h('div', { class: 'picks', role: 'group', 'aria-label': label }, MAINT_GROUPS.map(g => h('button', { type: 'button', class: 'btn sm', id: key + '-' + g.id, 'aria-pressed': String(now[key].includes(g.id)), onclick: () => flip(key, g.id) }, g.n))));
-  return h('div', { id: 'pv' }, row('maint', 'Поддерживать'), row('avoid', 'Не тренировать'));
+    h('div', { class: 'picks', role: 'group', 'aria-label': label }, shown.map(g => h('button', { type: 'button', class: 'btn sm', id: key + '-' + g.id, 'aria-pressed': String(now[key].includes(g.id)), onclick: () => flip(key, g.id) }, g.n))));
+  return h('div', { id: 'pv' }, row('maint', 'Минимальный объём'), row('avoid', 'Не тренировать'));   // «Минимальный объём» — до 1 декабря 2026 «Поддерживать» (просьба владельца: непонятно)
 }
 
 /** Какие дни программы идут подряд: соседние дни по кругу, при двух днях — ничего */
