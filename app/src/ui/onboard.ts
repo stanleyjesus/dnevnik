@@ -268,7 +268,7 @@ function vGoal(): View {
       daysRow(),
       h('label', { class: 'f' }, h('span', null, 'Время на тренировку'), h('select', { id: 'pt', onchange: async e => { const v = +e.target.value; await saveCfg(raw => { if (v) raw.time = v; else delete raw.time; }); if (!v) { st.budget = modeBudget(st.focus, cfg.caps.week); delete st.keep; } st.draft = null; render(true); } },
         [0].concat(TIMES.includes(time) || !time ? TIMES : TIMES.concat(time).sort((a, b) => a - b)).map(v => h('option', { value: v, selected: v === time, text: v ? 'до ' + C.fmtDur(v) : 'не ограничено' }))))),
-    muscleRows(),                                                      // «Поддерживать» и «Не тренировать» — рядом с приоритетом (выбор владельца, 29 ноября 2026; care.ts)
+    muscleRows(),                                                      // «Минимальный объём» и «Не тренировать» — рядом с приоритетом (выбор владельца, 29 ноября 2026; care.ts)
     now ? fitNote(d) : null],
     () => to('start'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('care') }, 'Дальше'))];
 }

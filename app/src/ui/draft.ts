@@ -9,7 +9,7 @@ import { progSig } from './program.ts';
 import { lostMode, modeAfter, modeBudget, modeKey, othersOf, setMode } from './goal.ts';
 import { needGear } from './starter.ts';
 import { fitBudget, timeOf } from './fit.ts';
-import { appRules, BASE_SETS, PACE, prioGroups, targetIds } from '../core/rules.ts';
+import { appRules, BASE_SETS, PACE, prioPick, targetIds } from '../core/rules.ts';
 import { balanceText, rebalance, shiftText } from '../core/balance.ts';
 import type { Cfg, ProgSlots } from '../core/index.ts';
 import type { Built, ProgEdit, RawCfg } from './types.ts';
@@ -26,7 +26,7 @@ export function progLifts(cfg: Cfg) {
 /** Режим сборки, с которого начинается черновик: тот, по которому собрана действующая программа; без программы — «Вручную», если дни пусты, иначе «Равномерно».
     Тот же начальный режим берёт мастер новой программы (onboard.ts) */
 export function progFocus(P: Cfg['program'], lifts: string[], empty: boolean) {
-  return P && P.strength && P.triad && P.triad.length && appRules() ? 'p' : P && P.strength && P.focus && lifts.includes(P.focus) ? 's:' + P.focus : P && P.strength && lifts.length ? 's' : P && P.focus && lifts.includes(P.focus) ? 'l:' + P.focus : P && P.prio && prioGroups(C.PRIOS, P.prio) ? 'm:' + prioGroups(C.PRIOS, P.prio)!.id : empty ? 'manual' : 'even';   // (в эталоне нет) с днями «День N» — до двух групп (core/rules.ts, prioGroups)
+  return P && P.strength && P.triad && P.triad.length && appRules() ? 'p' : P && P.strength && P.focus && lifts.includes(P.focus) ? 's:' + P.focus : P && P.strength && lifts.length ? 's' : P && P.focus && lifts.includes(P.focus) ? 'l:' + P.focus : P && P.prio && prioPick(C.PRIOS, P.prio) ? 'm:' + prioPick(C.PRIOS, P.prio) : empty ? 'manual' : 'even';   // (в эталоне нет) с днями «День N» — до двух отдельных групп: сборная группа принятой программы раскладывается (core/rules.ts, prioPick)
 }
 
 /** Черновик новой программы для того, что действует сейчас (cur; empty — в днях пусто), и обработчики правок в днях.
@@ -38,8 +38,8 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
   if (!ui.prog) ui.prog = { focus: progFocus(P, lifts, empty),
     others: othersOf(P), budget: P && +P.budget! > 0 && +P.budget! <= cfg.caps.week ? +P.budget! : cfg.caps.week, draft: null, key: '' };
   if (lostMode(ui.prog.focus, lifts)) setMode(ui.prog, modeAfter(ui.prog.focus, lifts), cfg.caps.week);   // выбранного базового больше нет в справочнике: в эталоне экран оставался в режиме, которого уже не собрать
-  /* (в эталоне нет) группа в приоритете, все мышцы которой атлет отметил «Не тренировать», из выбора уходит (core/rules.ts, prioGroups) */
-  if (appRules() && ui.prog.focus.startsWith('m:')) { const g = prioGroups(C.PRIOS, ui.prog.focus.slice(2), cfg.ignore), f = g ? 'm:' + g.id : 'even'; if (f !== ui.prog.focus) ui.prog.focus = f; }
+  /* (в эталоне нет) группа в приоритете, все мышцы которой атлет отметил «Не тренировать», из выбора уходит; сборная группа — отдельными (core/rules.ts, prioPick) */
+  if (appRules() && ui.prog.focus.startsWith('m:')) { const g = prioPick(C.PRIOS, ui.prog.focus.slice(2), cfg.ignore), f = g ? 'm:' + g : 'even'; if (f !== ui.prog.focus) ui.prog.focus = f; }
   const st = ui.prog, manual = st.focus === 'manual', lift = st.focus.startsWith('l:') ? st.focus.slice(2) : null, prio = st.focus.startsWith('m:') ? st.focus.slice(2) : '';
   const strong = st.focus === 's';                                    // силовой режим: в эталоне его нет (решение владельца, 19 ноября 2026)
   const solo = st.focus.startsWith('s:') ? st.focus.slice(2) : null;  // сила в одном базовом: в эталоне нет (решение владельца, 19 ноября 2026)

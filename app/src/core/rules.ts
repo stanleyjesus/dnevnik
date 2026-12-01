@@ -763,13 +763,59 @@ export const maintAim = (lvl: number) => Math.max(MAINT.min, Math.round(lvl * MA
 export const PRIO_MAX = 2;
 type PrioDef = { id: string; n: string; m: string[] };
 export type PrioGroup = PrioDef & { ids: string[] };
+/* Отдельные группы в приоритете (просьба владельца, 1 декабря 2026; docs/03, раздел 28). Раз групп в приоритете может быть две, сборных групп
+   («Ноги и ягодицы», «Верх тела», «Грудь и плечи») в списке нет: с днями «День N» в нём шесть отдельных групп — те же, что в строках «Минимальный объём»
+   и «Не тренировать» (MAINT_GROUPS, поле g), а пару атлет собирает двумя списками: «Бёдра» и «Ягодицы», «Грудь» и «Плечи». Мышцы групп, которые были
+   и раньше («Спина», «Плечи», «Руки», «Ягодицы»), — прежние: с ними сборка та же. Это меняет только выбор, а не методику: перевес группы — тот же PRIO_K.
+   Программа, принятая со сборной группой, читается, как принята (PRIO_OLD — те же группы, что в program.ts, PRIOS), а в выборе группа раскладывается
+   на отдельные (prioPick). «Верх тела» — четыре группы: двумя его не собрать, такая программа открывает выбор с «Всем поровну». С таблицей дней эталона —
+   список эталона (program.ts, PRIOS) */
+export const PRIO_ONE: (PrioDef & { g: string })[] = [
+  { id: 'pecs', n: 'Грудь', m: ['chest'], g: 'chest' },
+  { id: 'back', n: 'Спина', m: ['lats', 'upper_back', 'delt_rear'], g: 'back' },
+  { id: 'delts', n: 'Плечи', m: ['delt_front', 'delt_mid', 'delt_rear'], g: 'delts' },
+  { id: 'arms', n: 'Руки', m: ['biceps', 'triceps'], g: 'arms' },
+  { id: 'thighs', n: 'Бёдра', m: ['quads', 'hams'], g: 'thighs' },
+  { id: 'glutes', n: 'Ягодицы', m: ['glutes'], g: 'glutes' }
+];
+/** Сборные группы программ, принятых до 1 декабря 2026, — как в program.ts, PRIOS, — и на какие отдельные группы они раскладываются в выборе */
+const PRIO_OLD: PrioDef[] = [
+  { id: 'legs', n: 'Ноги и ягодицы', m: ['quads', 'hams', 'glutes'] },
+  { id: 'upper', n: 'Верх тела', m: ['chest', 'lats', 'upper_back', 'delt_front', 'delt_mid', 'delt_rear', 'biceps', 'triceps'] },
+  { id: 'chest', n: 'Грудь и плечи', m: ['chest', 'delt_front', 'delt_mid'] }
+];
+const PRIO_SPLIT: Record<string, string[]> = { legs: ['thighs', 'glutes'], chest: ['pecs', 'delts'], upper: [] };
+/** Группы, из которых выбирается приоритет: с днями «День N» — отдельные (PRIO_ONE), с таблицей дней эталона — список эталона G */
+export const prioList = (G: PrioDef[]): PrioDef[] => appRules() ? PRIO_ONE : G;
+/** Приоритет для выбора на экране: id групп через запятую или null. С днями «День N» — только отдельные группы: сборная группа принятой программы
+    раскладывается на отдельные, лишнее сверх PRIO_MAX отбрасывается. С таблицей дней эталона — как prioGroups */
+export function prioPick(G: PrioDef[], prio: string | null | undefined, ign?: Record<string, number>): string | null {
+  if (!appRules()) { const g = prioGroups(G, prio, ign); return g ? g.id : null; }
+  const ids = String(prio || '').split(',').map(x => x.trim()).flatMap(id => PRIO_SPLIT[id] || (PRIO_ONE.some(g => g.id === id) ? [id] : []));
+  const g = prioGroups(PRIO_ONE, ids.join(','), ign);
+  return g ? g.id : null;
+}
+/** Группы строк «Минимальный объём» и «Не тренировать», которые в приоритете prio: в строках их нет (просьба владельца, 1 декабря 2026) —
+    мышца в приоритете растёт, даже если её группа отмечена (maintOf) */
+export const prioRows = (prio: string | null | undefined): string[] => !appRules() ? [] : (prioPick(PRIO_ONE, prio) || '').split(',').map(id => (PRIO_ONE.find(g => g.id === id) || { g: '' }).g).filter(Boolean);
+/** Мышцы в приоритете принятой программы: группы (prio) и у «Силы: <движение>» — основные мышцы движения. План читает их, чтобы мышце в приоритете,
+    группа которой отмечена «Минимальный объём», не урезать «Мало объёма» (adapt.ts) */
+export function prioOf(cfg: Cfg): Record<string, number> {
+  const P = cfg.program, out: Record<string, number> = {};
+  if (!appRules() || !P) return out;
+  const g = prioGroups([], P.prio, cfg.ignore);
+  if (g) for (const m of g.m) if (!cfg.ignore[m]) out[m] = 1;
+  const f = P.strength && P.focus ? cfg.ex[P.focus] : null;
+  if (f) for (const [m, c] of Object.entries(f.m || {})) if (c >= 1 && !cfg.ignore[m]) out[m] = 1;
+  return out;
+}
 /** Группы в приоритете из строки программы (prio) по списку групп G: одна группа или PRIO_MAX, слитые в одну — id через запятую, названия через запятую, мышцы обеих.
     ign — мышцы вне расчёта: группа, все мышцы которой вне расчёта (например, отмечены «Не тренировать»), в приоритет не идёт */
 export function prioGroups(G: PrioDef[], prio: string | null | undefined, ign?: Record<string, number>): PrioGroup | null {
   if (!prio) return null;
   if (!appRules()) { const g = G.find(x => x.id === prio); return g ? Object.assign({ ids: [g.id] }, g) : null; }
-  const picked: PrioDef[] = [];
-  for (const id of String(prio).split(',')) { const g = G.find(x => x.id === id.trim()); if (g && !picked.includes(g) && (!ign || g.m.some(m => !ign[m]))) picked.push(g); }
+  const L = (PRIO_ONE as PrioDef[]).concat(PRIO_OLD), picked: PrioDef[] = [];   // (1 декабря 2026) с днями «День N» — отдельные группы и сборные групп из принятых раньше программ
+  for (const id of String(prio).split(',')) { const g = L.find(x => x.id === id.trim()); if (g && !picked.includes(g) && (!ign || g.m.some(m => !ign[m]))) picked.push(g); }
   const gs = picked.filter((g, i) => !picked.some((o, j) => j !== i && g.m.every(m => o.m.includes(m)) && (o.m.length > g.m.length || j < i))).slice(0, PRIO_MAX);
   if (!gs.length) return null;
   return { id: gs.map(g => g.id).join(','), n: gs.map(g => g.n).join(', '), m: [...new Set(gs.flatMap(g => g.m))], ids: gs.map(g => g.id) };
@@ -777,10 +823,11 @@ export function prioGroups(G: PrioDef[], prio: string | null | undefined, ign?: 
 /** Какие группы списка G можно выбрать второй к группе first: не та же, не внутри неё и не вокруг неё (её мышцы и так в приоритете)
     и не та, с которой в приоритете оказались бы все мышцы в расчёте, — это было бы «Всем поровну». С таблицей дней эталона — никакие */
 export function prioSecond(G: PrioDef[], cfg: Cfg, first: string): PrioDef[] {
-  const a = G.find(g => g.id === first);
-  if (!a || !appRules()) return [];
+  if (!appRules()) return [];
+  const L = prioList(G), a = L.find(g => g.id === first);
+  if (!a) return [];
   const own = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id);
-  return G.filter(b => b !== a && b.m.some(m => !cfg.ignore[m]) && !b.m.every(m => a.m.includes(m)) && !a.m.every(m => b.m.includes(m)) && !own.every(m => a.m.includes(m) || b.m.includes(m)));
+  return L.filter(b => b !== a && b.m.some(m => !cfg.ignore[m]) && !b.m.every(m => a.m.includes(m)) && !a.m.every(m => b.m.includes(m)) && !own.every(m => a.m.includes(m) || b.m.includes(m)));
 }
 /* «Не тренировать» (просьба владельца, 29 ноября 2026; docs/03, раздел 28). Те же шесть групп, что у «Поддерживать» (MAINT_GROUPS). С днями «День N» мышцы
    отмеченных групп — вне расчёта (cfg.ignore, config.ts): сборка не ставит упражнений, где они основные, уже стоящие в днях убирает (базовое тоже)

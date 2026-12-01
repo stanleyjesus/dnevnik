@@ -50,10 +50,10 @@ test('«Масса», «Поровну», без времени: руки на �
     assert.ok(daysOf(pr, m) >= 2, m + ': один день');
   }
   assert.ok(total(pr) < total(base), total(pr) + ' подходов против ' + total(base));
-  const say = noteOf(pr, /^На поддержании: /);
-  assert.ok(say && /^На поддержании: бицепс и трицепс — /.test(say.t), JSON.stringify(pr.notes.map(n => n.t)));
+  const say = noteOf(pr, /^Минимальный объём: /);
+  assert.ok(say && /^Минимальный объём: бицепс и трицепс — /.test(say.t), JSON.stringify(pr.notes.map(n => n.t)));
   assert.match(say!.x!, /треть общего уровня, но не меньше 4 подходов в неделю/);
-  assert.ok(!noteOf(base, /^На поддержании/), 'без отметки заметки нет');
+  assert.ok(!noteOf(base, /^Минимальный объём/), 'без отметки заметки нет');
   assert.equal(Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), {}).same, true, 'после «Принять»');
 }));
 
@@ -76,8 +76,8 @@ test('мышцы в приоритете и мышцы цели «Силы» р�
   const glutes = (maint: string[], o: BuildOpts) => Core.buildProgram([], Core.mergeCfg(starter({ maint })), o);
   const a = glutes(['glutes'], { prio: 'glutes' }), b = glutes([], { prio: 'glutes' });
   assert.equal(a.after.pv.glutes, b.after.pv.glutes);
-  assert.ok(!noteOf(a, /^На поддержании/));
+  assert.ok(!noteOf(a, /^Минимальный объём/));
   const c = glutes(['chest', 'arms'], { focus: 'bench', strength: true }), d = glutes([], { focus: 'bench', strength: true });
   assert.equal(c.after.pv.chest, d.after.pv.chest, 'грудь — мышца цели «Сила: жим лежа»');
-  assert.match(noteOf(c, /^На поддержании: /)!.t, /^На поддержании: бицепс и трицепс — /);
+  assert.match(noteOf(c, /^Минимальный объём: /)!.t, /^Минимальный объём: бицепс и трицепс — /);
 }));

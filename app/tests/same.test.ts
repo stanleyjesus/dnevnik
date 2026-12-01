@@ -60,6 +60,8 @@ test('сразу после «Принять» — та же программа:
   const CASES: [number, string, number][] = [
     [2, 'm:glutes', 75], [2, 'm:delts', 105], [3, 'even', 75], [3, 'm:delts', 120], [3, 's:barbell_curl', 90], [3, 'l:pullup', 135],
     [4, 'm:legs', 105], [4, 'm:chest', 120], [4, 'm:arms', 90], [4, 'l:squat', 75], [4, 'l:deadlift', 150], [4, 'l:ohp', 90],
+    /* (1 декабря 2026) отдельные группы вместо сборных: перебор 60 сочетаний (грудь, бёдра, бёдра и ягодицы, грудь и плечи, ягодицы и спина; 2–4 дня; без времени, 1 ч 15 мин, 1 ч 45 мин, 2 ч 15 мин) — везде та же */
+    [3, 'm:thighs,glutes', 105], [4, 'm:pecs,delts', 75],
   ];
   for (const [days, focus, time] of CASES) {
     const r = twice(days, focus, time), at = days + ' дн, ' + focus + ', ' + (time || 'без времени');
