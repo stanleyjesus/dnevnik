@@ -14,11 +14,12 @@ import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, paceText } from './pace.ts';
 import { warmLine } from './warmup.ts';
 import { liveApply, liveLine, ownWeight, PICK } from './live.ts';
-import { trimLine, trimProgram } from './trim.ts';
+import { askSlow } from './slow.ts';
 import { askAfterWorkout } from './remind.ts';
 import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
 import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в эталоне нет) замена упражнения на тренировке (просьба владельца, 29 ноября 2026)
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
+import { stopTimer, timerBar } from './timer.ts';   // (в эталоне нет) таймеры разминки и отдыха (решение владельца, 1 декабря 2026)
 import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
@@ -51,7 +52,6 @@ export function vWorkout() {
         h('button', { type: 'button', 'aria-pressed': String(!adj), onclick: () => { pl.variant = 'base'; render(true); } }, 'Только по моим правилам'))) : null,
       restSelect('np-rest')),
     A.deload ? h('div', { class: 'banner', style: 'margin-bottom:12px' }, h('b', null, 'Похоже на накопленную усталость. '), 'В ' + A.worse + ' из ' + A.of + ' упражнений последняя тренировка слабее предыдущей, поэтому ' + (appRules() ? 'в плане разгрузка: половина подходов.' : 'вариант с поправками — разгрузочный.')) : null,
-    trimLine(),   // (в эталоне нет) программу сократил дневник: тренировки не влезали во время (trim.ts)
     /* (в эталоне нет) с днями «День N» карточки поправок с галочками нет: план выставляет дневник по алгоритму, руками его не правят (просьба владельца, 26 ноября 2026) */
     n && adj && !appRules() ? h('div', { class: 'adj-box', style: 'margin-bottom:12px' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Что дневник меняет в плане и почему'), h('p', { class: 'sub' }, 'Сними галочку, если поправка не нужна. По умолчанию включены все изменения веса, до двух добавочных подходов и одно новое упражнение за тренировку — остальное можно отметить самому.'),
       propList(A, pl.off, (k, isOff) => { if (isOff) pl.off![k] = true; else delete pl.off![k]; render(true); })) : null,
@@ -127,7 +127,7 @@ export function workoutEditor() {
   }
   dst.push(h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
-  if (car && d.began) out.push(bigClock(d.began));                        // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts)
+  if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки или отдыха (timer.ts)
   if (car) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex)), h('div', { class: 'ex wk-end' }, h('div', { class: 'ex-h' }, h('h3', null, 'Конец тренировки')),
     h('p', { class: 'sub' }, h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, '')), h('div', { class: 'stack' }, tail))));
 
@@ -324,13 +324,13 @@ export async function finishWorkout(confirmed: boolean) {
   const ok = await flushSave();
   if (!ok) { d.open = true; render(true); return; }
   S.draft = null; S.dirty = false; S.ui.confirm = null; backupDraft(); delete d.began;
+  if (appRules()) stopTimer();                                       // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts)
   const moved = fx.length ? await skipProgram(d, fx) : false;
   const swapped = appRules() ? await swapProgram(d, !!moved) : '';   // (в эталоне нет) замены «в программе» — в принятую программу (wkswap.ts)
-  /* (в эталоне нет) запись уже в хранилище, а список журнала догонит её сам; программа, которая с темпом атлета не влезает во время, сокращается (trim.ts) */
-  let cut: string | null = null;
-  if (appRules()) { S.workouts = C.sortW(S.workouts.filter(w => w.id !== d.id).concat([C.clone(d)])); cut = await trimProgram(); }
+  /* (в эталоне нет) запись уже в хранилище, а список журнала догонит её сам; тренировки с темпом атлета не влезают во время — над «Обзором» подсказка пересобрать программу (slow.ts) */
+  if (appRules()) { S.workouts = C.sortW(S.workouts.filter(w => w.id !== d.id).concat([C.clone(d)])); askSlow(); }
   askAfterWorkout(D.today);                                          // (в эталоне нет) копии не было неделю — над «Обзором» кнопка «Сохранить копию» (remind.ts)
-  toast('Тренировка сохранена' + (fact ? ', шла ' + factDur(fact) : '') + (moved ? '. Программа поправлена: ' + fx.map(f => C.exName(D.cfg, f.ex) + (f.kind === 'move' ? ' — в ' + C.SLOT[f.to!].n : ' — подходы другим упражнениям')).join(', ') : '') + (swapped ? '. ' + swapped : '') + (cut ? '. ' + cut : ''));
+  toast('Тренировка сохранена' + (fact ? ', шла ' + factDur(fact) : '') + (moved ? '. Программа поправлена: ' + fx.map(f => C.exName(D.cfg, f.ex) + (f.kind === 'move' ? ' — в ' + C.SLOT[f.to!].n : ' — подходы другим упражнениям')).join(', ') : '') + (swapped ? '. ' + swapped : ''));
   go('overview');
 }
 export async function saveEdit() {
@@ -345,6 +345,7 @@ export async function cancelWorkout() {
   const id = S.draftSaved;
   clearTimeout(saveT);
   S.draft = null; S.dirty = false; S.ui.confirm = null; S.draftSaved = null; backupDraft();
+  if (appRules()) stopTimer();                                       // (в эталоне нет) отсчёт отдыха кончается вместе с тренировкой (timer.ts)
   if (id && S.db) { try { await S.db.doc(PT().w + '/' + id).delete(); } catch (e) { dbErr(e); } }
   S.workouts = S.workouts.filter(w => w.id !== id);
   go('overview');

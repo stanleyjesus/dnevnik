@@ -1460,11 +1460,21 @@
   + workouts_p2/2025-11-12 {"date":"2025-11-12","slot":"mon","items":[{"ex":"hip_thrust","rng":"6-10","sets":"60x? 60x? 60x?"},{"ex":"leg_press","rng":"6-10","sets":"80x? 80x? 80x? 80x?"},{"ex":"db_ohp","rng":"6-10","sets":"6x? 6x? 6x?"},{"ex":"back_ext","rng":"10-15","sets":"0x? 0x? 0x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x? 20x?"},{"ex":"abs","rng":"10-15","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941611000}
 черновик:
   + td-draft-p2 {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"hip_thrust","cyc":null,"range":[6,10],"sets":[{"w":60,"r":null},{"w":60,"r":null},{"w":60,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":80,"r":null},{"w":80,"r":null},{"w":80,"r":null},{"w":80,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,10],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"back_ext","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abs","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941611000}
+  + td-timer {"key":"p2/2025-11-12@1762941611000","k":"warm","end":1762942061000,"len":450}
 экран: целиком
   div.wrap.stack
    div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
     span.wk-clock-l Тренировка идёт
     span#wk-clock.wk-clock-t 0:00
+    div#wk-tm.wk-tm(role="status" data-s="warm11762942061000")
+     div.wk-tm-h
+      span.wk-tm-l Разминка
+      span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 7:30
+     div.wk-tm-bar(aria-hidden="true")
+      i#wk-tm-p(style="width: 100%;")
+     div.row.wk-tm-b
+      button#wk-tm-add.btn.sm(type="button") +30 с
+      button#wk-tm-stop.btn.ghost.sm(type="button") Пропустить
    div.pdots.wk-dots
     button#wk-dot-0(type="button" aria-label="1. Ягодичный мост со штанг…" aria-current="true")
     button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false")
@@ -1831,11 +1841,20 @@
 курсор: ""
 черновик:
   + td-draft-p2 {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"hip_thrust","cyc":null,"range":[6,10],"sets":[{"w":40,"r":12,"q":2},{"w":40,"r":11},{"w":60,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":80,"r":null},{"w":80,"r":null},{"w":80,"r":null},{"w":80,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,10],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"back_ext","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abs","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941611000}
+  + td-timer {"key":"p2/2025-11-12@1762941611000","k":"rest","end":1762941732000,"len":120}
 экран: правки к шагу 11
-@@ 304 -1 +1
+@@ 5 -1 +1
+-   div#wk-tm.wk-tm(role="status" data-s="warm11762942061000")
++   div#wk-tm.wk-tm(role="status" data-s="rest11762941732000")
+@@ 7 -2 +2
+-     span.wk-tm-l Разминка
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 7:30
++     span.wk-tm-l Отдых
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца отдыха") 2:00
+@@ 313 -1 +1
 -       span#eta по плану ≈ 1 ч 10 мин · осталось ≈ 1 ч 5 мин
 +       span#eta по плану ≈ 1 ч 10 мин · осталось ≈ 55 мин
-@@ 306 -1 +1
+@@ 315 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -3910,16 +3929,22 @@
 @@ 4 -1 +1
 -   span#wk-clock.wk-clock-t 0:00
 +   span#wk-clock.wk-clock-t 0:05
-@@ 25 -1 +1
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца отдыха") 2:00
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца отдыха") 1:56
+@@ 10 -1 +1
+-     i#wk-tm-p(style="width: 100%;")
++     i#wk-tm-p(style="width: 96.7%;")
+@@ 34 -1 +1
 -      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 40 × 5
 +      p#warm-0.sub.warm(title=#60d213b7c2) Разминка, кг: 27.5 × 5
-@@ 175 -1 +1
+@@ 184 -1 +1
 -       span.pick Подбери вес: прибавляй по шагу по 3–5 повторов; где вес пошёл заметно медленнее — с него первый подход. Дальше вес поставит дневник
 +       span первая запись: подбери вес под эту цель
-@@ 267 -1 +1
+@@ 276 -1 +1
 -       span.pick Подбери вес: прибавляй по шагу по 3–5 повторов; где вес пошёл заметно медленнее — с него первый подход. Дальше вес поставит дневник
 +       span первая запись: подбери вес под эту цель
-@@ 306 -1 +1
+@@ 315 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
@@ -3929,6 +3954,12 @@
 @@ 4 -1 +1
 -   span#wk-clock.wk-clock-t 0:05
 +   span#wk-clock.wk-clock-t 0:00
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца отдыха") 1:56
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца отдыха") 2:12
+@@ 10 -1 +1
+-     i#wk-tm-p(style="width: 96.7%;")
++     i#wk-tm-p(style="width: 100%;")
 
 === 18. завершить
 адрес: "#overview"
@@ -3939,6 +3970,7 @@
   + workouts_p2/2025-11-12 {"date":"2025-11-12","slot":"mon","items":[{"ex":"hip_thrust","rng":"6-10","sets":"40x12@2 40x11"},{"ex":"leg_press","rng":"6-10","sets":"80x- 80x- 80x- 80x-","skip":true},{"ex":"db_ohp","rng":"6-10","sets":"6x- 6x- 6x-","skip":true},{"ex":"back_ext","rng":"10-15","sets":"0x- 0x- 0x-","skip":true},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x- 20x- 20x-","skip":true},{"ex":"abs","rng":"10-15","sets":"0x- 0x- 0x-","skip":true}]}
 черновик:
   - td-draft-p2
+  - td-timer
 экран: целиком
   div.wrap.stack
    div#backup-ask.banner
