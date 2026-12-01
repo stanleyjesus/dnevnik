@@ -891,7 +891,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       }
       for (let g = 0; g < 60; g++) {
         const T1 = progTally(c2, S), len = (sl: Slot) => byTime ? estMinutes(c2, S[sl.id]) : T1.load[sl.id];
-        const byLoad = SLOTS.slice().sort((a, b) => len(b) - len(a)), lo = byLoad[byLoad.length - 1];
+        const byLoad = SLOTS.slice().sort((a, b) => len(b) - len(a));
+        let lo = byLoad[byLoad.length - 1];
         let hi = byLoad[0], diff = len(hi) - len(lo);
         if (diff <= (byTime ? EVEN.min : 3)) break;
         const got = (sl: Slot, m: string) => (T1.day[sl.id] || {} as Record<string, number>)[m] || 0;
@@ -953,6 +954,13 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
         let mv = find();
         /* (в эталоне нет) с днями «День N»: из самого длинного дня переносить нечего — в короткий день идёт что-то из следующего по длине: короткий день растёт, разница сжимается */
         if (!mv && byTime) for (const src of byLoad.slice(1, -1)) { hi = src; diff = len(hi) - len(lo); if (diff <= 0.01) break; mv = find(); if (mv) break; }
+        /* (в эталоне нет) сплит при четырёх днях (rules.ts, splitDays): упражнения дня одной половины в день другой не переезжают, и самый короткий день
+           часто из другой половины. Тогда день отдаёт самому короткому дню, куда его упражнения можно: обычно это день его половины. Правило «10 минут»
+           для сплита ослаблено, но дни внутри половины выравниваются так же (решение владельца, 1 декабря 2026; docs/03, раздел 30, пункт 5) */
+        if (!mv && byTime && four) for (const src of byLoad.slice(0, -1)) {
+          for (const dst of byLoad.slice(byLoad.indexOf(src) + 1).reverse()) { hi = src; lo = dst; diff = len(hi) - len(lo); if (diff <= EVEN.min) break; mv = find(); if (mv) break; }
+          if (mv) break;
+        }
         if (!mv) break;
         const whole = (cand: ProgEntry, from: Slot, to: Slot) => {
           S[from.id].splice(S[from.id].indexOf(cand), 1);
@@ -1131,7 +1139,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     const evened = ev.evened, shifted = ev.shifted;
     for (const id of Object.keys(create)) if (!SLOTS.some(sl => slots[sl.id].some(e => e.ex === id))) { delete create[id]; delete c2.ex[id]; }
     const shiftList = [...ev.shiftText].map(([k, n]) => k.replace(/\)$/, ', ' + nSets(n) + ')'));
-    if (ev.text.length || shiftList.length) note('Дни выровнены по длине', ev.text.concat(shiftList).join(', ') + '. ' + (byTime ? 'Упражнение или подход переезжает из самого длинного дня в самый короткий, пока разница между ними больше ' + EVEN.min + ' минут' : 'Упражнение целиком переехало из самого длинного дня в самый короткий') + ': объём за неделю тот же, меняется только день.');
+    if (ev.text.length || shiftList.length) note('Дни выровнены по длине', ev.text.concat(shiftList).join(', ') + '. ' + (byTime && four ? 'Упражнение или подход переезжает из длинного дня в короткий, куда можно по половинам сплита, пока разница между ними больше ' + EVEN.min + ' минут' : byTime ? 'Упражнение или подход переезжает из самого длинного дня в самый короткий, пока разница между ними больше ' + EVEN.min + ' минут' : 'Упражнение целиком переехало из самого длинного дня в самый короткий') + ': объём за неделю тот же, меняется только день.');
     const T = now(), tot = SLOTS.reduce((a, sl) => a + (T.load[sl.id] || 0), 0);
     const names = (ids: string[]) => list(ids.map(m => MUSCLE[m].n.toLowerCase()));
     const spanOf = (ids: string[]) => { const v = ids.map(m => T.pv[m] || 0), a = fmt(Math.min(...v), 1), b = fmt(Math.max(...v), 1); return a === b ? a : 'от ' + a + ' до ' + b; };

@@ -507,3 +507,16 @@ test('дневник неделей позже: два и четыре дня с
     assert.deepEqual(loads(Core.buildProgram(W, cfg, { strength: true, triad: true, budget: 80 })), [17, 16, 20, 14]);
   });
 });
+
+test('четыре дня «Массы» после «Гибрида» на двух днях (сценарий «дни: два, три и четыре»): дни одной половины сплита выровнены, хотя самый короткий день — из другой', () => {
+  const raw = seedRaw(), W = seedW();
+  const hyb = withDays(2, () => acceptAs(raw, Core.buildProgram(W, appCfg(raw), { focus: 'bench', others: 'grow' }), '2025-11-12'));
+  withDays(4, () => {
+    const pr = Core.buildProgram(W, hyb, {}), mins = Object.fromEntries(Core.SLOTS.map(sl => [sl.id, Core.estMinutes(pr.cfg, pr.slots[sl.id])]));
+    assert.ok(titles(pr).some(t => t.startsWith('Сплит: ')), titles(pr).join(' | '));
+    /* половины — дни 1 и 3, 2 и 4: упражнения длинного дня в короткий день другой половины не идут, поэтому длинный отдаёт дню своей половины
+       (docs/03, раздел 30, пункт 5); до этого правила дни 1 и 3 расходились на 16 минут */
+    assert.ok(Math.abs(mins.mon - mins.fri) <= EVEN.min && Math.abs(mins.wed - mins.d4) <= EVEN.min, JSON.stringify(mins));
+    sound(hyb, pr, 100);
+  });
+});
