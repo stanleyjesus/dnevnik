@@ -12,7 +12,7 @@ import { bodyMap } from './bodymap.ts';
 import { goalPicker, mixText, modeBudget, soloNow, soloText } from './goal.ts';
 import { TIMES } from './fit.ts';
 import { progDraft, progLifts, putProgram } from './draft.ts';
-import { builtDay, carePills } from './builtday.ts';
+import { builtDay, carePills, dayGoal } from './builtday.ts';
 import { pairsRow } from './care.ts';
 import { weekDays } from './platform.ts';
 import { DAY_COUNTS, awayDays, daysOf, useDays } from '../core/days.ts';
@@ -42,7 +42,7 @@ export function progDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, was
   const rows = list.map((e, i) => {
     const k = C.kindOf(cfg, e.ex), tags = [], nm = C.exName(cfg, e.ex);
     if (e.isNew) tags.push(h('span', { class: 'tag accent', title: e.from ? 'Перенесено с другого дня: ' + C.SLOT[e.from].n.toLowerCase() : null }, e.from ? 'перенос' : 'новое'));
-    if (k === 'base' && C.goalName(cfg, e.ex)) tags.push(h('span', { class: 'tag' + (['strength', 'auto'].includes(C.goalOf(cfg, e.ex)!) ? ' accent' : '') }, C.goalName(cfg, e.ex)));
+    if (k === 'base' && C.goalName(cfg, e.ex)) tags.push(h('span', { class: 'tag' + (['strength', 'auto'].includes(C.goalOf(cfg, e.ex)!) ? ' accent' : '') }, dayGoal(cfg, e.ex)));   // (в эталоне нет) с днями «День N» у силы по запасу — «тяжёлый день» (builtday.ts, dayGoal)
     if (e.chg && !e.isNew) tags.push(h('span', { class: 'tag accent' }, (e.chg > 0 ? '+' : '−') + Math.abs(e.chg) + ' ' + C.plural(Math.abs(e.chg), ['подход', 'подхода', 'подходов'])));
     const ctl = edit ? h('div', { class: 'pctl' },
       i > 0 ? h('button', { class: 'icon-btn', title: 'Выше', 'aria-label': 'Переместить выше: ' + nm, onclick: () => edit.up(sl.id, i) }, icon('arrowU')) : null,

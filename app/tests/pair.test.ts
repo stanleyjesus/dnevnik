@@ -189,3 +189,31 @@ test('выбор на экране: «s:A,B» и «l:A,B» — два движе
   const one = Core.buildProgram(W, cfg, { focus: 'bench', budget: 100 }), two = Core.buildProgram(W, cfg, { focus: 'bench', lifts: ['bench', 'pullup'], budget: 100 });
   assert.deepEqual([sig(two.slots), two.name, two.lifts], [sig(one.slots), one.name, null]);
 });
+
+test('движения, которые уже стояли в одном дне, расходятся: тяжёлые дни — в разных тренировках и тогда, когда ни одно базовое не убрано; тройка — так же', () => {
+  /* ошибка, найденная владельцем 1 декабря 2026: после «Гибрида: бицепс со штангой стоя», где жим лежа шёл подсобкой в том же дне, «Гибрид: жим лежа
+     и бицепс со штангой стоя» ставил оба тяжёлых дня в день 1 — бицепс первым, жим вторым. Разводила сборка их, только когда какое-то базовое уходило из программы */
+  const raw = withStarter(null) as Raw, heavy = (pr: Built) => Core.SLOTS.map(sl => pr.slots[sl.id].filter(e => Core.kindOf(pr.cfg, e.ex) === 'base').length);
+  const FIRST: [string, Parameters<typeof Core.buildProgram>[2]][] = [['Гибрид: бицепс', { focus: 'barbell_curl', others: 'plain', budget: 100 }], ['Сила: бицепс', { focus: 'barbell_curl', strength: true, budget: 80 }], ['Гибрид: жим', { focus: 'bench', others: 'plain', budget: 100 }]];
+  for (const days of [2, 3, 4]) withDays(days, () => {
+    for (const [was, opts] of FIRST) {
+      const r1 = accept(raw, Core.buildProgram([], Core.mergeCfg(plain(raw)), opts));
+      if (days === 3 && was === 'Гибрид: бицепс') assert.deepEqual(['barbell_curl', 'bench'].map(id => Core.SLOTS.findIndex(sl => r1.program!.slots[sl.id].some(e => e.ex === id))), [0, 0], 'случай владельца: жим и бицепс — в дне 1');
+      for (const focus of ['l:bench,barbell_curl', 's:bench,barbell_curl']) for (const time of [0, 105]) {
+        const at = days + ' дн, после «' + was + '», ' + focus + ', ' + (time || 'без времени'), a = draft(Core.mergeCfg(plain(r1)), focus, time);
+        pairShape(a.pr, ['bench', 'barbell_curl'], focus.startsWith('s:') ? 80 : 100);
+        const b = draft(Core.mergeCfg(accept(r1, a.pr, time, a.mode)), focus, time);
+        assert.ok(b.pr.same, at + ': после «Принять» другая программа\n' + sig(a.pr.slots) + '\n→ ' + sig(b.pr.slots));
+        if (days === 3 && was === 'Гибрид: бицепс' && !time) assert.ok(a.pr.notes.some(n => /^Жим лежа — в день \d$/.test(n.t) && /в разных тренировках, а в дне 1 тяжёлым уже идёт Бицепс со штангой стоя/.test(n.x || '')), at + ': ' + titles(a.pr).join(' | '));
+      }
+      /* «Сила: пауэрлифтерская тройка» (от трёх дней): в каждом дне — одно тяжёлое */
+      if (days < 3) continue;
+      const t = Core.buildProgram([], Core.mergeCfg(plain(r1)), { triad: true, strength: true, budget: 80 });
+      assert.deepEqual(t.triad, ['squat', 'bench', 'deadlift']);
+      assert.ok(heavy(t).every(n => n <= 1), days + ' дн, после «' + was + '», тройка: тяжёлых по дням — ' + heavy(t).join(' / '));
+      for (const id of t.triad!) assert.equal(daysWith(t, id).length, 1, id);
+      const r2 = accept(r1, t); r2.program!.triad = t.triad!.slice();
+      assert.ok(Core.buildProgram([], Core.mergeCfg(plain(r2)), { triad: true, strength: true, budget: 80 }).same, days + ' дн, после «' + was + '», тройка: после «Принять» другая программа');
+    }
+  });
+});
