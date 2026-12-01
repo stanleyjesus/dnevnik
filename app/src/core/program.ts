@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backOn, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -116,7 +116,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
   const step = (L: ProgEntry[], e: ProgEntry, k: number) => { const sb = sibling(L, e); e.n! += k; e.chg = (e.chg || 0) + k; if (sb) { sb.n! += k; sb.chg = (sb.chg || 0) + k; } };
   const weight = (L: ProgEntry[]) => L.reduce((a, e) => a + (info(e.ex).uni ? 0.5 : 1), 0);
   /* an exercise only for muscles left out of the count is the athlete's own business: its sets are in the week, but the search leaves it alone */
-  const byHand = (id: string) => { const ms = Object.entries(mOf(id)).filter(x => x[1] > 0); return ms.length > 0 && ms.every(x => ign[x[0]]); };
+  const byHand = (id: string) => { const ms = Object.entries(mOf(id)).filter(x => x[1] > 0); return backEx(c2, id) || (ms.length > 0 && ms.every(x => ign[x[0]])); };   // (в эталоне нет) гиперэкстензию для поясницы поиск тоже не трогает (1 декабря 2026)
   /* how much of an exercise goes to muscles left out of the count: the search prefers a cleaner choice,
      and never brings in a new exercise where such a muscle is a main mover — that would be giving it sets after all */
   /* (в эталоне нет) хват — половина подхода предплечьям во всех тягах и сгибаниях (вывод 2 аудита): чистоте выбора он не мешает, иначе тяги проигрывали бы всему остальному */
@@ -146,7 +146,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
     let hit: { sl: Slot; m: string } | null = null;
     for (const sl of SLOTS) { for (const m of MUSCLES) if ((T.day[sl.id][m.id] || 0) > o.dayCap + 0.01) { hit = { sl, m: m.id }; break; } if (hit) break; }
     if (!hit) break;
-    const e = slots[hit.sl.id].filter(x => x.n! > 1 && mOf(x.ex)[hit.m] > 0).sort((a, b) => (mOf(b.ex)[hit.m] - mOf(a.ex)[hit.m]) || (b.n! - a.n!))[0];
+    const e = slots[hit.sl.id].filter(x => x.n! > 1 && mOf(x.ex)[hit.m] > 0 && !backEx(c2, x.ex)).sort((a, b) => (mOf(b.ex)[hit.m] - mOf(a.ex)[hit.m]) || (b.n! - a.n!))[0];
     if (!e) break;
     step(slots[hit.sl.id], e, -1);
   }
@@ -213,7 +213,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
     const armOk = (id: string, def: ExDef) => !armLift(def) || isoIn(nowIds, id);
     /* и изоляция, ради которой оно встало, не уходит из недели, пока оно стоит: armBad — сколько таких упражнений осталось без неё */
     const armBad = (ids: (d: string) => string[]) => SLOTS.reduce((a, x) => a + ids(x.id).filter(id => armLift(info(id)) && !isoIn(ids, id)).length, 0);
-    const poolOf = () => Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id) && armOk(id, info(id))).concat(LIB.filter(L => !c2.ex[L.id] && !L.def.uni && !stop(L.id, L.def) && armOk(L.id, L.def) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));   // (в эталоне нет) без стоп-упражнений
+    const poolOf = () => Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id) && armOk(id, info(id)) && !backEx(c2, id)).concat(LIB.filter(L => !c2.ex[L.id] && !L.def.uni && !stop(L.id, L.def) && armOk(L.id, L.def) && !backEx(c2, L.id, L.def) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));   // (в эталоне нет) без стоп-упражнений; гиперэкстензию для поясницы ставит сборка (buildProgram)
     const work = same && o.glutes ? GLUTE_WORK.filter(g => poolOf().some(id => !mainOff(id) && g.is(info(id)))) : [];
     const unmet = (ids: (d: string) => string[]) => work.filter(g => !SLOTS.some(x => ids(x.id).some(id => g.is(info(id))))).length;
     const foldOnce = () => {
@@ -354,7 +354,7 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
     let best: { sc: number; sl: Slot; e: ProgEntry } | null = null;
     for (const sl of SLOTS) for (const e of slots[sl.id]) {
       const c = mOf(e.ex)[m] || 0;
-      if (!e.n || c <= 0 || (o.keep && o.keep(sl, e))) continue;   // (в эталоне нет) упражнение, которое атлет только что выбрал заменой, «−» не трогает (balance.ts)
+      if (!e.n || c <= 0 || (o.keep && o.keep(sl, e)) || backEx(c2, e.ex)) continue;   // (в эталоне нет) упражнение, которое атлет только что выбрал заменой, «−» не трогает (balance.ts); гиперэкстензию для поясницы — тоже
       /* the purest exercise for this muscle first: the neighbours should lose as little as possible, least of all those not yet in the working zone */
       const others = Object.entries(mOf(e.ex)).filter(([x, v]) => x !== m && v > 0 && !ign[x]);
       const side = others.reduce((a, x) => a + x[1], 0), harm = others.filter(([x, v]) => (T.pv[x] || 0) - v * uniF(e.ex) < o.z.opt).reduce((a, x) => a + x[1], 0);
@@ -374,7 +374,7 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
   /* (в эталоне нет) и упражнение, где основная — мышца «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts, avoidOf): выравнивание после замены
      в программе и на тренировке поднимает трицепс подходом, а не отжиманиями на брусьях, когда грудь отмечена */
   const avoid = avoidOf(c2), shun = (m0: MuscleMap) => Object.keys(m0).some(x => avoid[x] && m0[x] >= 1);
-  const pool = Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id) && !shun(mOf(id))).concat(LIB.filter(L => !c2.ex[L.id] && !stop(L.id, L.def) && !shun(L.def.m) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));
+  const pool = Object.keys(c2.ex).filter(id => isDp(id) && !c2.ex[id].uni && !stop(id) && !shun(mOf(id)) && !backEx(c2, id)).concat(LIB.filter(L => !c2.ex[L.id] && !stop(L.id, L.def) && !shun(L.def.m) && !Object.keys(c2.ex).some(id => isDp(id) && sameM(mOf(id), L.def.m))).map(L => L.id));
   let best = null as { sc: number; sl: Slot; id: string; isAdd: boolean } | null, why = '', full = 0;                              // full: 1 — the week is full, 2 — one set is free but a new exercise takes two
   const rate = (sl: Slot, id: string, sets: number, isAdd: boolean) => {
     const c = mOf(id)[m] || 0, cost = sets * uniF(id), ms = Object.entries(mOf(id)).filter(x => x[1] > 0);
@@ -390,7 +390,7 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
   };
   for (const sl of days) {
     const L = slots[sl.id];
-    for (const e of L) { if (!e.n || e.n >= 5 || !isDp(e.ex)) continue; if (info(e.ex).uni && !pair(L, e)) continue; rate(sl, e.ex, info(e.ex).uni ? 2 : 1, false); }
+    for (const e of L) { if (!e.n || e.n >= 5 || !isDp(e.ex) || backEx(c2, e.ex)) continue; if (info(e.ex).uni && !pair(L, e)) continue; rate(sl, e.ex, info(e.ex).uni ? 2 : 1, false); }   // (в эталоне нет) гиперэкстензия для поясницы — 2 подхода, «+» её не трогает
     /* a new exercise goes where the day is shorter; the athlete asked for it, so a long day is no reason to refuse */
     for (const id of pool) { if (L.some(e => e.ex === id)) continue; rate(sl, id, 2, true); }
   }
@@ -484,7 +484,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   const mainsE = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]);
   /* (в эталоне нет) у «Гибрида» с двумя движениями первыми — оба: тяжёлый день одного, за ним лёгкий день другого, до остальных базовых (1 декабря 2026) */
   const goalIds = focus ? [focus] : mix2 ? aims : [], lightGoal = (e: ProgEntry) => mix2 && aims.some(g => e.ex === g + '_light');
-  const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return lightGoal(e) ? ORDER.goal + 0.5 : goalIds.some(g => e.ex === g || e.ex === g + '_light' || e.ex === g + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
+  const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return backEx(c2, e.ex) ? ORDER.rest + 2 : lightGoal(e) ? ORDER.goal + 0.5 : goalIds.some(g => e.ex === g || e.ex === g + '_light' || e.ex === g + '_mid') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
   const sideE = (e: ProgEntry) => (c2.ex[e.ex] || {} as ExDef).uni ? JSON.stringify(Object.entries(mOf(e.ex)).sort()) : null;
   const orderOf = (L: ProgEntry[]) => dayOrder(L, tierE, mainsE, sideE);
   /* a day for a new exercise: no heavy work for the same muscles that day, at most one new exercise a day, the shortest day first */
@@ -845,8 +845,31 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
        так их читает принятая программа (rules.ts, appCfg), и сразу после «Принять» сборка не меняет их число */
     if (roles && roles.plain) for (const sl of SLOTS) for (const e of slots[sl.id]) { const x = c2.ex[e.ex]; if (x && x.stored === 'cycle' && x.mode !== 'cycle' && !(+e.n! > 0)) e.n = BASE_SETS; }
     const offMain = (id: string) => Object.entries(mOf(id)).some(([m, c]) => c >= 1 && cfg.ignore[m]), gone: { ex: string; sl: Slot }[] = [];
-    for (const sl of SLOTS) slots[sl.id] = slots[sl.id].filter(e => { const k = kindOf(c2, e.ex); if ((k !== 'compound' && k !== 'iso') || !offMain(e.ex)) return true; gone.push({ ex: e.ex, sl }); return false; });
-    const empty = SLOTS.every(sl => !slots[sl.id].length);
+    for (const sl of SLOTS) slots[sl.id] = slots[sl.id].filter(e => { const k = kindOf(c2, e.ex); if ((k !== 'compound' && k !== 'iso') || !offMain(e.ex) || backEx(c2, e.ex)) return true; gone.push({ ex: e.ex, sl }); return false; });   // (в эталоне нет) гиперэкстензию для поясницы ставит шаг ниже
+    const empty = SLOTS.every(sl => slots[sl.id].every(e => backEx(c2, e.ex)));   // (в эталоне нет) гиперэкстензия для поясницы программу пустой не делает
+    /* (в эталоне нет) Гиперэкстензия для поясницы (выбор владельца «Выбор атлета», 1 декабря 2026; rules.ts, BACK_EX; docs/03, раздел 18, пункт 5): атлет отметил поясницу
+       и сам включил галочку — гиперэкстензия встаёт в два дня недели, самых дальних друг от друга (dayGap: и с днями подряд), при равенстве — где меньше упражнений,
+       которые сборка не двигает и которые нагружают поясницу (базовые и лёгкие дни: становая, приседания со штангой), затем по порядку дней. BACK_EX.sets подхода,
+       закреплена (pin): поиск её не двигает и не меняет, а её подходы и время учитывает; последней в дне её ставит порядок (tierE). Своя гиперэкстензия
+       из справочника — раньше встроенной; стоп-упражнение не встаёт. Где она стояла в принятой программе, сборка ставит заново по тому же правилу */
+    const backId = byRole && backOn(cfg0) ? (() => {
+      const own = Object.keys(c2.ex).filter(id => backEx(c2, id) && !c2.ex[id].uni && !stop(id)).sort((a, b) => (+(b === 'back_ext') - +(a === 'back_ext')) || nm(a).localeCompare(nm(b), 'ru'));
+      if (own.length) return own[0];
+      if (c2.ex.back_ext || stop('back_ext', STARTER.back_ext)) return null;
+      define('back_ext', clone(STARTER.back_ext));
+      return 'back_ext';
+    })() : null;
+    if (backId) {
+      for (const sl of SLOTS) slots[sl.id] = slots[sl.id].filter(e => !backEx(c2, e.ex));
+      const spine = (d: string) => slots[d].filter(e => { const k = kindOf(c2, e.ex); return k !== 'compound' && k !== 'iso' && zonesOf(nm(e.ex)).includes('lowback'); }).length;
+      let pick = SLOTS.slice(0, BACK_EX.days).map(sl => sl.id), best = -1;
+      if (SLOTS.length > BACK_EX.days) for (let i = 0; i < SLOTS.length; i++) for (let j = i + 1; j < SLOTS.length; j++) {
+        const a = SLOTS[i].id, b = SLOTS[j].id, sc = dayGap(cfg0, SLOTS, a, b) * 100 - (spine(a) + spine(b));
+        if (sc > best) { best = sc; pick = [a, b]; }
+      }
+      for (const d of pick) slots[d].push({ ex: backId, n: BACK_EX.sets, pin: true, isNew: !(cur[d] || []).some(e => e.ex === backId) });
+      note('Поясница: ' + nm(backId) + ' ' + pick.map(onDay).join(' и '), 'Без веса, ' + BACK_EX.sets + ' × ' + BACK_EX.lo + '–' + BACK_EX.hi + ' с запасом ' + BACK_EX.rir + ', последним упражнением: её включил ты в «Что беречь». При хронической боли в пояснице упражнения помогают, а при острой боли, боли в ногу или онемении — сначала к врачу.');
+    }
     /* (в эталоне нет) в дне нет места ещё одному упражнению по два подхода: в нём девять упражнений, а с выбранным временем — оно уже не укладывается */
     const places = (L: ProgEntry[]) => L.reduce((a, e) => a + ((c2.ex[e.ex] || {} as ExDef).uni ? 0.5 : 1), 0);
     const crowded = (L: ProgEntry[]) => places(L) + 1 > (time ? TIME_EX.day : MAX_EX) + 0.6;   // (в эталоне нет) с выбранным временем — десять упражнений (rules.ts)
@@ -1276,13 +1299,13 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       const had = (cur[sl.id] || []).map(e => e.ex), seq = (A: ProgEntry[]) => A.filter(e => had.includes(e.ex)).map(e => e.ex).join();
       if (seq(L) !== seq(to)) turned.push(sl.s.toLowerCase());
     }
-    const up = pm.length ? (aimM.length ? ', затем упражнения на мышцы цели' : ', затем упражнения на мышцы в приоритете') : SLOTS.some(sl => slots[sl.id].some(e => e.pin)) ? ', затем упражнение на массу' : '';
+    const up = pm.length ? (aimM.length ? ', затем упражнения на мышцы цели' : ', затем упражнения на мышцы в приоритете') : SLOTS.some(sl => slots[sl.id].some(e => e.pin && !backEx(c2, e.ex))) ? ', затем упражнение на массу' : '';
     if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? nm(focus).toLowerCase() + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : two ? 'движения цели: тяжёлый день, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
   }
   /* the first weights: named in the settings, or to be found in the first workout */
   if (!opts.manual) {
     const ids = [...new Set(SLOTS.flatMap(sl => slots[sl.id].map(e => e.ex)))].filter(id => !lastSessionItem(done, isLight(c2, id) ? c2.ex[id].of! : id, null, null));
-    const got = ids.map(id => ({ id, s: startOf(done, c2, id) })).filter(x => x.s), none = ids.filter(id => !got.some(x => x.id === id) && !isLight(c2, id));
+    const got = ids.map(id => ({ id, s: startOf(done, c2, id) })).filter(x => x.s), none = ids.filter(id => !got.some(x => x.id === id) && !isLight(c2, id) && !backEx(c2, id));   // (в эталоне нет) гиперэкстензия для поясницы — без веса
     if (got.length) note('Стартовые веса — из «Настройки»', got.map(x => nm(x.id) + ' — ' + fmt(x.s!.w) + ' кг' + (x.s!.pct ? ' (' + x.s!.pct + '% от максимума ' + fmt(x.s!.tm, 1) + ')' : x.s!.src === 'max' ? ' (от разового максимума)' : '')).join('; ') + '. Первая тренировка начнётся с них, дальше веса ведёт журнал.');
     if (none.length && (got.length || done.length === 0)) note('Вес пока не задан: ' + none.length + ' ' + plural(none.length, ['упражнение', 'упражнения', 'упражнений']), list(none.map(nm)) + '. Его можно подобрать на первой тренировке — или указать рабочий вес либо разовый максимум в «Настройке» → «Известные веса», тогда дневник поставит его сам.');
   }

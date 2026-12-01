@@ -101,6 +101,7 @@ export interface Cfg {
   pairs?: string[];                           // (только приложение) дни программы подряд: пары id дней, «mon-wed» (rules.ts, pairsOf)
   maint?: string[];                           // (только приложение) группы мышц на поддержании по id из MAINT_GROUPS (rules.ts, maintOf)
   avoid?: string[];                           // (только приложение) группы мышц «Не тренировать» по id из MAINT_GROUPS: с днями «День N» их мышцы вне расчёта (rules.ts, avoidOf)
+  backEx?: boolean;                           // (только приложение) гиперэкстензия для поясницы: действует, когда в care отмечена поясница (rules.ts, backOn)
 }
 /** Всё, что нужно замечаниям и запросу для разбора */
 export interface State { workouts: Workout[]; cfg: Cfg; body: BodyRec[]; today: string }

@@ -12,15 +12,19 @@
 import { C, h } from './dom.ts';
 import { D } from './render.ts';
 import { loadText, progScheme } from './program.ts';
-import { careOf, swappable, zoneName } from '../core/rules.ts';
+import { backEx, careOf, swappable, zoneName } from '../core/rules.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
 import { howRow } from './howto.ts';
 import type { Cfg, ProgEntry, Slot, Swap } from '../core/types.ts';
 import type { ProgEdit } from './types.ts';
 
 /** Красные пилюли больных мест, которые нагружает упражнение */
-/* больные места — из нынешней настройки (D.cfg), а не из черновика: отметка в «Что беречь» видна сразу, без пересборки */
-export const carePills = (cfg: Cfg, id: string, def?: { n?: string } | null) => careOf(D.cfg, id, cfg.ex[id] || def).map(z => h('span', { class: 'tag crit' }, zoneName(z)));
+/* больные места — из нынешней настройки (D.cfg), а не из черновика: отметка в «Что беречь» видна сразу, без пересборки.
+   (выбор владельца, 1 декабря 2026) у гиперэкстензии для поясницы вместо красной пилюли — пометка «для поясницы» (rules.ts, backEx) */
+export const carePills = (cfg: Cfg, id: string, def?: { n?: string } | null) => {
+  const e = cfg.ex[id] || def, L = careOf(D.cfg, id, e).map(z => h('span', { class: 'tag crit' }, zoneName(z)));
+  return backEx(D.cfg, id, e) ? [h('span', { class: 'tag' }, 'для поясницы')].concat(L) : L;
+};
 export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, edit: ProgEdit, how = false) {
   const rows = list.map((e, i) => {
     const k = C.kindOf(cfg, e.ex), nm = C.exName(cfg, e.ex), sid = 'sw-' + sl.id + '-' + i, goal = k === 'base' ? C.goalName(cfg, e.ex) : null;

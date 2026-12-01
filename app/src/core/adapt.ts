@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, byPct, dayRuns, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
+import { appRules, backEx, byPct, dayRuns, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -74,7 +74,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   };
   /* (в эталоне нет) с днями «День N» последняя тренировка упражнения сравнивается с прошлой тренировкой того же дня (rules.ts, ofDay; просьба владельца 29 ноября 2026) */
   const runOf = (s: ExStat) => appRules() ? ofDay(s.ss, s.last.slot) : s.ss;
-  const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
+  const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && !backEx(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
   const worse = dps.filter(s => { const r = runOf(s); return s.last.metric < r[r.length - 2].metric * 0.98; });
   const deload = dps.length >= 6 && worse.length >= dps.length / 2;
   const short: Record<string, number> = {}, over: Record<string, number> = {}, used: Record<string, boolean> = {};
@@ -98,6 +98,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     if (fix) { props.push({ key: it.ex, ex: it.ex, idx, tag: SKIP.tag, notes: fix.notes, sets: [], cyc: null, range: null, drop: true, fix }); return; }   // (в эталоне нет) упражнение уходит из дня
 
     if (isLight(cfg, it.ex)) return;                                  // the light day follows the lift's maximum, nothing to adjust
+    if (backEx(cfg, it.ex)) return;                                   // (в эталоне нет) гиперэкстензия для поясницы: вес и подходы не меняются (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX)
     if (it.cyc) {
       const c = planCycle(workouts, cfg, it.ex, date), rq = +ex.round! || 2.5;
       if (!c.prev) return;
