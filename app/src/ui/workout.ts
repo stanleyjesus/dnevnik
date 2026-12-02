@@ -44,7 +44,8 @@ export function vWorkout() {
     startWorkout({ slot: pl.slot, date: pl.date, items, dl: !!A.dlw });   // (в эталоне нет) план недели разгрузки — тренировка с пометкой dl (core/rules.ts, DELOAD)
   };
   return [h('div', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', appRules() ? { class: 'np-head' } : null, h('div', { class: 'eyebrow' }, 'Новая тренировка'), appRules() && sel.items.length ? planEta(durText(sel.items)) : null, h('h2', null, dayTitle(pl.date)))),   // (в эталоне нет) с днями «День N» — примерное время тренировки в шапке плана, справа над датой (просьба владельца, 1 декабря 2026; pace.ts)
+    h('div', { class: 'sec-h' }, h('div', appRules() ? { class: 'np-head' } : null, h('div', { class: 'eyebrow' }, 'Новая тренировка'), null, h('h2', null, dayTitle(pl.date)))),   // (примерка) время — в шапке карточки дня
+   // (в эталоне нет) с днями «День N» — примерное время тренировки в шапке плана, справа над датой (просьба владельца, 1 декабря 2026; pace.ts)
     h('div', { class: 'row', style: 'margin-bottom:12px' },
       h('label', { class: 'f' }, h('span', null, 'Дата'), h('input', { type: 'date', id: 'np-date', value: pl.date, onchange: e => { if (e.target.value) { ui.plan = { slot: pl.slot, date: e.target.value }; render(true); } } })),
       h('label', { class: 'f' }, h('span', null, 'День программы'), h('div', { class: 'seg', role: 'group', 'aria-label': 'День программы' }, C.SLOTS.map(s => h('button', { type: 'button', 'aria-pressed': String(pl.slot === s.id), onclick: () => { ui.plan = { slot: s.id, date: C.nextDate(s.id, D.today, D.W) }; render(true); } }, s.n)))),
