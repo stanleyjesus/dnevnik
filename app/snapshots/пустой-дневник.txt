@@ -2790,10 +2790,85 @@
 === 21. обзор: первая тренировка по программе
 адрес: "#overview"
 шапка: как в шаге 1
+поля: целиком
+  fav-add-0=
+  fav-add-1=
 сообщение: ""
 экран: правки к шагу 4
 @@ 2 -6 +0
-@@ 17 -0 +77
+@@ 17 -0 +140
++  section#fav
++   div.sec-h
++    h2 Топ упражнения
++    button#fav-edit.btn.ghost.sm(type="button" aria-pressed="false") Изменить
++   div.grid3
++    div.ex-card.soon
++     span.nm
++      | Жим лежа
++      span.tag.accent(style="margin-left:6px") сила по запасу
++     div.sub Вес, расчётный максимум и график появится после первой тренировки
++    label.ex-card.fav-add
++     span.fav-plus(aria-hidden="true")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++     span.nm Добавь любимое упражнение
++     select#fav-add-0(aria-label="Добавь любимое упражнение")
++      option(value="" selected="") Выбери упражнение
++      optgroup(label="В программе")
++       option(value="row_machine") Горизонтальная тяга в тренажере
++       option(value="squat") Приседания со штангой
++       option(value="db_ohp") Жим гантелей сидя
++       option(value="rdl") Румынская тяга
++       option(value="pullup") Подтягивания
++       option(value="lat_raise") Махи гантелями в стороны
++       option(value="x_rear") Обратная бабочка
++       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++       option(value="incline_press_machine") Жим в тренажере на грудь под углом
++       option(value="tbar_row") Горизонтальная тяга Т-бар
++       option(value="lunge") Выпады с гантелями
++       option(value="ohp") Жим штанги стоя
++       option(value="lat_pulldown") Вертикальная тяга в тренажере
++       option(value="lat_raise_db") Махи с гантелями на плечи
++       option(value="face_pull") Тяга к лицу на блоке
++       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++       option(value="seated_row") Тяга нижнего блока к поясу
++       option(value="smith_squat") Приседания в тренажере Смита
++       option(value="pulldown_cable") Тяга верхнего блока
++       option(value="shoulder_press_machine") Жим в тренажере на плечи
++       option(value="leg_press") Жим ногами
++       option(value="barbell_curl") Бицепс со штангой стоя
++       option(value="lat_raise_machine") Средние дельты в тренажере
++       option(value="rear_delt_db") Махи гантелями в наклоне
++    label.ex-card.fav-add
++     span.fav-plus(aria-hidden="true")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++     span.nm Добавь любимое упражнение
++     select#fav-add-1(aria-label="Добавь любимое упражнение")
++      option(value="" selected="") Выбери упражнение
++      optgroup(label="В программе")
++       option(value="row_machine") Горизонтальная тяга в тренажере
++       option(value="squat") Приседания со штангой
++       option(value="db_ohp") Жим гантелей сидя
++       option(value="rdl") Румынская тяга
++       option(value="pullup") Подтягивания
++       option(value="lat_raise") Махи гантелями в стороны
++       option(value="x_rear") Обратная бабочка
++       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++       option(value="incline_press_machine") Жим в тренажере на грудь под углом
++       option(value="tbar_row") Горизонтальная тяга Т-бар
++       option(value="lunge") Выпады с гантелями
++       option(value="ohp") Жим штанги стоя
++       option(value="lat_pulldown") Вертикальная тяга в тренажере
++       option(value="lat_raise_db") Махи с гантелями на плечи
++       option(value="face_pull") Тяга к лицу на блоке
++       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++       option(value="seated_row") Тяга нижнего блока к поясу
++       option(value="smith_squat") Приседания в тренажере Смита
++       option(value="pulldown_cable") Тяга верхнего блока
++       option(value="shoulder_press_machine") Жим в тренажере на плечи
++       option(value="leg_press") Жим ногами
++       option(value="barbell_curl") Бицепс со штангой стоя
++       option(value="lat_raise_machine") Средние дельты в тренажере
++       option(value="rear_delt_db") Махи гантелями в наклоне
 +  div.grid2
 +   div.card
 +    div.sec-h
@@ -2862,15 +2937,6 @@
 +    div.why
 +     b Программу можно править
 +     div.sub Новую программу собери по шагам или поправь свою во вкладке «Программа», упражнения и шаг веса — во вкладке «Упражнения».
-+  section#soon-lifts
-+   div.sec-h
-+    h2 Базовые
-+   div.grid3
-+    div.ex-card.soon
-+     span.nm
-+      | Жим лежа
-+      span.tag.accent(style="margin-left:6px") сила по запасу
-+     div.sub Вес, расчётный максимум и график появится после первой тренировки
 
 === 22. известный максимум жима ногами
 адрес: "#setup"
@@ -4105,90 +4171,39 @@
 === 26. завершить
 адрес: "#overview"
 шапка: как в шаге 1
-поля: —
+поля: как в шаге 21
 сообщение: "Тренировка сохранена"
 записи:
   + workouts/2025-11-12 {"date":"2025-11-12","slot":"mon","items":[{"ex":"bench","cyc":"83/4","sets":"0x4 0x4 0x4"},{"ex":"row_machine","rng":"6-10","sets":"20x10 20x10"},{"ex":"squat","rng":"6-10","sets":"20x10 20x10"},{"ex":"db_ohp","rng":"6-10","sets":"20x10 20x10"},{"ex":"rdl","rng":"6-10","sets":"20x10 20x10"},{"ex":"pullup","rng":"6-10","sets":"20x10 20x10"},{"ex":"lat_raise","rng":"10-20","sets":"20x10 20x10"},{"ex":"x_rear","rng":"8-12","sets":"20x10 20x10"},{"ex":"leg_curl_seated","rng":"8-12","sets":"20x10 20x10 20x10 20x10"}]}
 черновик:
   - td-draft
   - td-timer
-экран: правки к шагу 23
-@@ 2 -0 +16
+экран: правки к шагу 21
+@@ 2 -1 +6
+-  div#soon-tiles.tiles.two
 +  div#backup-ask.banner
 +   p Резервной копии ещё нет. Записи есть только на этом устройстве.
 +   div.row(style="margin-top:8px")
 +    button#backup-now.btn.primary.sm Сохранить копию
 +    button#backup-later.btn.ghost.sm Не сейчас
 +  div.tiles.two
-+   div.tile
-+    span.l Тренировок записано
+@@ 5 -2 +2
+-    span.v 0
+-    span.d пока ни одной
 +    span.v 1
 +    span.d с 12 ноября
-+   div.tile
-+    span.l Индекс силы
+@@ 9 -2 +4
+-    span.v –
+-    span.d появится после первой тренировки
 +    div.tile-top
 +     span.v 100
 +     svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
 +    span.d 0% к первой неделе
-@@ 4 -16 +5
-+    div
-+     div.eyebrow Следующая тренировка
-+     h2 Четверг, 13 ноября
-+    a.btn.primary(href="#workout") Открыть план
-+   p.sub(style="margin-bottom:6px") 24 подхода, ≈ 1 ч 30 мин с отдыхом по упражнению. Первый раз по программе «Пауэрбилдинг: жим лежа»: веса взяты из последних тренировок каждого упражнения.  Поправок дневник не предлагает.
-@@ 22 -3 +1
--     span.n
--      | Жим лежа
--      span.tag(style="margin-left:6px") сила по запасу
-+     span.n Жим в тренажере на грудь под углом
-@@ 26 -6 +1
-+      span.chip 4 подхода
-@@ 34 -1 +1
--     span.n Приседания со штангой
-+     span.n Горизонтальная тяга Т-бар
-@@ 39 -1 +1
--     span.n Жим гантелей сидя
-+     span.n Выпады с гантелями
-@@ 44 -1 +1
--     span.n Румынская тяга
-+     span.n Жим штанги стоя
-@@ 46 -1 +1
--      span.chip 2 подхода
-+      span.chip 3 подхода
-@@ 49 -1 +1
--     span.n Подтягивания
-+     span.n Вертикальная тяга в тренажере
-@@ 51 -1 +1
--      span.chip 2 подхода
-+      span.chip 3 подхода
-@@ 54 -1 +1
--     span.n Махи гантелями в стороны
-+     span.n Махи с гантелями на плечи
-@@ 59 -1 +1
--     span.n Обратная бабочка
-+     span.n Тяга к лицу на блоке
-@@ 66 -1 +8
--      span.chip 4 подхода
-+      span.chip 20
-+      span.chip 20
-+      span.chip 20
-+      span.chip 20
-+    div.plan-row
-+     span.n Трицепс из за головы на блоке с косичкой
-+     div.chips
-+      span.chip 2 подхода
-@@ 75 -2 +24
--   div.row(style="margin-top:14px")
--    button.btn.primary Начать тренировку
-+  section
-+   div.sec-h
-+    h2 Базовые
-+    span.sub сила по запасу: 3 × 4, вес по запасу
-+   div.grid3
+@@ 16 -1 +1
+-    div.ex-card.soon
 +    button.ex-card
-+     span.nm
-+      | Жим лежа
-+      span.tag.accent(style="margin-left:6px") сила по запасу
+@@ 20 -1 +8
+-     div.sub Вес, расчётный максимум и график появится после первой тренировки
 +     div.ln
 +      div
 +       div.big 0 × 4
@@ -4197,17 +4212,74 @@
 +     div.sub
 +      | "Расчётный максимум 0 кг · дальше "
 +      b 2.5 × 4
-+  section#soon-muscles.card
+@@ 83 -68 +62
++  div.card
 +   div.sec-h
 +    div
-+     h2 Нагрузка по мышцам
-+     p.sub Подходов в неделю на каждую мышцу и зона нагрузки.
-+    a.btn.ghost.sm(href="#muscles") По неделям
-+   p.empty.soon Появится, когда пройдёт первая неделя с тренировками.
++     div.eyebrow Следующая тренировка
++     h2 Четверг, 13 ноября
++    a.btn.primary(href="#workout") Открыть план
++   p.sub(style="margin-bottom:6px") 24 подхода, ≈ 1 ч 30 мин с отдыхом по упражнению. Первый раз по программе «Пауэрбилдинг: жим лежа»: веса взяты из последних тренировок каждого упражнения.  Поправок дневник не предлагает.
++   div.plan-list
++    div.plan-row
++     span.n Жим в тренажере на грудь под углом
++     div.chips
++      span.chip 4 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Горизонтальная тяга Т-бар
++     div.chips
++      span.chip 2 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Выпады с гантелями
++     div.chips
++      span.chip 2 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Жим штанги стоя
++     div.chips
++      span.chip 3 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Вертикальная тяга в тренажере
++     div.chips
++      span.chip 3 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Махи с гантелями на плечи
++     div.chips
++      span.chip 2 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Тяга к лицу на блоке
++     div.chips
++      span.chip 2 подхода
++      span.tag вес подбирается
++    div.plan-row
++     span.n Бицепс бедра сидя в тренажере
++     div.chips
++      span.chip 20
++      span.chip 20
++      span.chip 20
++      span.chip 20
++    div.plan-row
++     span.n Трицепс из за головы на блоке с косичкой
++     div.chips
++      span.chip 2 подхода
++      span.tag вес подбирается
++   div.legend-line
++    span
++     span.chip.up 40 ↑
++     | " прошлый раз взят верх диапазона, вес повышен"
++    span
++     span.chip.down 40 ↓
++     | " было ниже диапазона"
 
 === 27. журнал: одна запись
 адрес: "#journal"
 шапка: как в шаге 6
+поля: —
 сообщение: ""
 экран: целиком
   div.wrap.stack
@@ -4293,6 +4365,7 @@
 === 28. overview после первой тренировки: открывается
 адрес: "#overview"
 шапка: как в шаге 1
+поля: как в шаге 21
 экран: как в шаге 26
 
 === 29. workout после первой тренировки: открывается
@@ -4301,8 +4374,8 @@
 поля: целиком
   np-date=2025-11-13
 экран: правки к шагу 28
-@@ 2 -16 +0
-@@ 20 -2 +5
+@@ 2 -95 +0
+@@ 99 -2 +5
 -    div
 -     div.eyebrow Следующая тренировка
 +    div.np-head
@@ -4310,7 +4383,7 @@
 +     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
 +      | ≈ 1 ч 30 мин
-@@ 23 -2 +10
+@@ 102 -2 +10
 -    a.btn.primary(href="#workout") Открыть план
 -   p.sub(style="margin-bottom:6px") 24 подхода, ≈ 1 ч 30 мин с отдыхом по упражнению. Первый раз по программе «Пауэрбилдинг: жим лежа»: веса взяты из последних тренировок каждого упражнения.  Поправок дневник не предлагает.
 +   div.row(style="margin-bottom:12px")
@@ -4323,7 +4396,7 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-@@ 80 -24 +2
+@@ 159 -7 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
