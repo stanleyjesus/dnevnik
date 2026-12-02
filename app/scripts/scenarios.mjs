@@ -1681,9 +1681,11 @@ export const SCENARIOS = [
       + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('JSON.stringify(c.fav) === \'["bench"]\'', 'в настройке профиля — fav: ["bench"]')
       + expect('document.querySelectorAll("#fav button.ex-card").length === 1 && document.querySelectorAll("#fav .fav-add").length === 2 && !document.querySelector("#fav-add-0 option[value=\\"bench\\"]")', 'карточка жима лежа и две с плюсом; в списке жима больше нет')],
     ['добавить трицепс из-за головы', pick('#fav-add-0', 'tri_overhead') + settle
-      + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Жим лежа,Трицепс из за головы на блоке с косичкой" && document.querySelectorAll("#fav .fav-add").length === 1', 'две карточки в порядке выбора и одна с плюсом')],
+      + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Жим лежа,Трицепс из за головы на блоке с косичкой" && document.querySelectorAll("#fav .fav-add").length === 1', 'две карточки в порядке выбора и одна с плюсом')
+      + expect('[...document.querySelectorAll("#fav button.ex-card")].every(c => c.querySelector(".big") && c.querySelectorAll(".sub").length === 1 && /^Расчётный максимум [\\d.]+ кг$/.test(c.querySelector(".sub").textContent) && !c.querySelector(".pill, .tag") && !!c.querySelector("svg"))', 'в карточке — лучший подход, расчётный максимум и мини-график; даты, статуса и «дальше» нет (просьба владельца, 2 декабря 2026)')],
     ['карточка открывает упражнение на «Прогрессе»', click('#fav button.ex-card', 1) + settle
-      + expect('location.hash === "#progress" && document.querySelector("#ex-detail h3").textContent === "Трицепс из за головы на блоке с косичкой"', 'открыт «Прогресс» трицепса')],
+      + expect('location.hash === "#progress" && document.querySelector("#ex-detail h3").textContent === "Трицепс из за головы на блоке с косичкой"', 'открыт «Прогресс» трицепса')
+      + expect('scrollY > 0 && Math.abs(document.getElementById("ex-detail").getBoundingClientRect().top - 12) < 2', 'экран прокручен к карточке трицепса: она сверху, над ней 12 px (просьба владельца, 2 декабря 2026)')],
     ['назад к обзору', go('overview')],
     ['«Изменить» — у карточек крестик', click('#fav-edit') + settle
       + expect('document.querySelectorAll("#fav .fav-x").length === 2 && !document.querySelector("#fav button.ex-card") && document.getElementById("fav-edit").textContent === "Готово"', 'у двух карточек — «Убрать», кнопка — «Готово»')],
@@ -1692,6 +1694,25 @@ export const SCENARIOS = [
     ['«Готово»', click('#fav-edit') + settle + expect('!document.querySelector("#fav .fav-x") && document.getElementById("fav-edit").textContent === "Изменить"', 'крестиков нет')],
     ['перезагрузка', RELOAD],
     ['после перезагрузки выбор тот же', go('overview') + settle + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Трицепс из за головы на блоке с косичкой"', 'в блоке — трицепс из-за головы')]
+  ] },
+
+  /* только в приложении: «Нагрузка по мышцам» на «Обзоре» — «Среднее» и «Эта неделя», как у фигуры на «Мышцах» (просьба владельца, 2 декабря 2026; bodyweek.ts):
+     «Эта неделя» — подходы законченных тренировок текущей недели, те же числа, что в столбце этой недели таблицы по неделям на «Мышцах» */
+  { name: 'обзор: нагрузка по мышцам за эту неделю', data: 'seed', app: true, steps: [
+    ['«Нагрузка по мышцам»: «Среднее» и «Эта неделя»', go('overview') + settle + 'const sec = [...document.querySelectorAll(\"#view h2\")].find(e => e.textContent === \"Нагрузка по мышцам\").closest(\"section\");'
+      + expect('[...sec.querySelectorAll(".seg[aria-label=\\"Что показать в нагрузке по мышцам\\"] button")].map(b => b.id + " " + b.textContent).join() === "ov-fact Среднее,ov-week Эта неделя" && document.getElementById("ov-fact").getAttribute("aria-pressed") === "true"', 'переключатель «Среднее» / «Эта неделя», открыто «Среднее»')
+      + expect('sec.querySelector(".sec-h .sub").textContent.startsWith("Подходов в неделю, среднее за недели ") && !!sec.querySelector(".row a[href=\\"#muscles\\"]")', 'подпись — среднее за полные недели; «По неделям» — в строке переключателя')
+      + expect('(c => !!c && ![...c.querySelectorAll("p")].some(p => /подход|поправки дневника|с отдыхом/.test(p.textContent)))([...document.querySelectorAll("#view .eyebrow")].find(e => e.textContent === "Следующая тренировка")?.closest(".card"))', 'в карточке следующей тренировки нет строки о подходах, времени и поправках (просьба владельца, 2 декабря 2026)')],
+    ['эта неделя: сделанное за неделю', click('#ov-week') + settle + 'const sec = [...document.querySelectorAll(\"#view h2\")].find(e => e.textContent === \"Нагрузка по мышцам\").closest(\"section\");'
+      + expect('document.getElementById("ov-week").getAttribute("aria-pressed") === "true" && sec.querySelector(".sec-h .sub").textContent.startsWith("Подходов за эту неделю: 1 тренировка из 3. ")', 'подпись: сколько тренировок недели сделано')
+      + expect('sec.querySelectorAll(".meters .mn").length > 8 && [...sec.querySelectorAll(".meters .mn")].some(e => e.nextSibling.nextSibling.textContent === "0")', 'мышцы, которые на этой неделе ещё не работали, — с нулём')
+      + 'window.__week = [...sec.querySelectorAll(".meters .mn")].map(e => [e.textContent, e.nextSibling.nextSibling.textContent]);'],
+    ['на «Мышцах» — те же числа в столбце этой недели', go('muscles') + settle
+      + expect('(no => window.__week.every(([n, v]) => !!document.querySelector("button.hc[aria-label=\\"" + n + ", неделя " + no + ": " + v + "\\"]")))(/Неделя (\\d+)/.exec(document.getElementById("week-badge").textContent)[1])', 'у каждой мышцы — то же число, что в таблице по неделям за эту неделю')],
+    ['назад на «Обзор» — выбор тот же', go('overview') + settle
+      + expect('document.getElementById("ov-week").getAttribute("aria-pressed") === "true"', 'открыта «Эта неделя»')],
+    ['среднее снова', click('#ov-fact') + settle + 'const sec = [...document.querySelectorAll(\"#view h2\")].find(e => e.textContent === \"Нагрузка по мышцам\").closest(\"section\");'
+      + expect('document.getElementById("ov-fact").getAttribute("aria-pressed") === "true" && sec.querySelector(".sec-h .sub").textContent.startsWith("Подходов в неделю, среднее за недели ")', 'снова среднее за полные недели')]
   ] },
 
   /* только в приложении: «Нагрузка на теле» на «Мышцах» — «Среднее» и «Эта неделя» вместо «По факту» и «По программе» (просьба владельца, 2 декабря 2026; bodyweek.ts).

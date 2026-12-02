@@ -1,14 +1,13 @@
 /* Блок «Топ упражнения» на «Обзоре» (просьба владельца, 2 декабря 2026; что в нём стоит — fav.ts). В эталоне этого нет.
-   Карточки показывают то же, что «Прогресс» и прежние «Базовые»: расчёта здесь нет */
-import { C, h, icon, pill } from './dom.ts';
+   Карточки показывают то же, что «Прогресс»: расчёта здесь нет */
+import { $, C, h, icon } from './dom.ts';
 import { S } from './state.ts';
 import { saveCfg } from './storage.ts';
 import { D, go, render } from './render.ts';
 import { spark } from './charts.ts';
-import { statusPill } from './marks.ts';
 import { SOON } from './later.ts';
+import { movedAway } from './smooth.ts';
 import { FAV_MAX, favIds, favPool, progIds } from './fav.ts';
-import { byPct } from '../core/rules.ts';
 import type { ExStat } from '../core/index.ts';
 import type { Kid } from './types.ts';
 
@@ -18,19 +17,28 @@ async function keep(ids: string[]) {
   render(true);
 }
 
-/** Карточка упражнения с записями: у базового в силовой роли — как прежние «Базовые» (что дальше), у остальных — как на «Прогрессе» (статус) */
+/** Сколько места оставить над карточкой упражнения на «Прогрессе», px */
+const GAP = 12;
+/** Открыть упражнение на «Прогрессе» и сразу прокрутить к его карточке (просьба владельца, 2 декабря 2026: «перебрасывает на ту позицию экрана,
+    где находится блок с этим упражнением»). Переход на вкладку перерисовывает экран с начала страницы (render.ts) — прокрутка идёт после неё,
+    в том же кадре, поэтому верх «Прогресса» на глаз не мелькает. История — короткая, как после нажатия на карточку на самом «Прогрессе» */
+function openEx(id: string) {
+  S.ui.exSel = id; S.ui.hist = false;
+  addEventListener('hashchange', () => requestAnimationFrame(() => {
+    const el = $('ex-detail');
+    if (S.view !== 'progress' || !el) return;
+    window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - GAP));
+    movedAway();
+  }), { once: true });
+  go('progress');
+}
+
+/** Карточка упражнения с записями: название, лучший подход последней тренировки, расчётный максимум и мини-график. Без даты и нижней строки —
+    статуса, «не в программе» и у базового в силовой роли «дальше …» (просьба владельца, 2 декабря 2026: «только лучший результат и разовый максимум,
+    а дату и нижний текст убери»); статус и что дальше — на «Прогрессе», куда ведёт карточка */
 function body(s: ExStat): Kid[] {
-  const nm = h('span', { class: 'nm' }, C.exName(D.cfg, s.id));   // без пометки «сила по запасу» у названия и процента у даты (просьба владельца, 2 декабря 2026)
-  if (byPct(D.cfg, s.id)) {
-    const p = C.planCycle(D.W, D.cfg, s.id, null);
-    return [nm,
-      h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date))), spark(s.ss.map(x => x.metric))),
-      h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + (p.scheme === 'dp' && p.range ? p.range[0] + '–' + p.range[1] : p.reps)), p.scheme === 'top' ? ' тяжёлый, лёгкие ' + C.fmt(p.back) + ' × ' + p.backReps : '', p.repeat ? ' (повтор недели)' : '')];
-  }
-  const st = s.active ? statusPill(s) : null;
-  return [nm,
-    h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.best.w) + ' × ' + s.last.best.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date))), spark(s.ss.map(x => x.metric), s.active ? null : 'var(--deemph)')),
-    h('div', { class: 'ln' }, h('span', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг'), st ? pill(st[0], st[1]) : h('span', { class: 'tag' }, 'не в программе'))];
+  return [h('span', { class: 'nm' }, C.exName(D.cfg, s.id)),
+    h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.best.w) + ' × ' + s.last.best.r), h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг')), spark(s.ss.map(x => x.metric), s.active ? null : 'var(--deemph)'))];
 }
 
 /** Блок «Топ упражнения»; null — показывать нечего: ничего не выбрано и выбрать не из чего */
@@ -45,7 +53,7 @@ export function vFav() {
     const s = stats.find(x => x.id === id), name = C.exName(D.cfg, id);
     const kids: Kid[] = s ? body(s) : [h('span', { class: 'nm' }, name), h('div', { class: 'sub' }, 'Вес, расчётный максимум и график ' + SOON)];
     if (edit) return h('div', { class: 'ex-card fav-on' }, h('button', { type: 'button', class: 'fav-x', id: 'fav-off-' + id, 'aria-label': 'Убрать «' + name + '» из топа', title: 'Убрать', onclick: () => keep(ids.filter(x => x !== id)) }, icon('x')), kids);
-    return s ? h('button', { class: 'ex-card', onclick: () => { S.ui.exSel = id; go('progress'); } }, kids) : h('div', { class: 'ex-card soon' }, kids);
+    return s ? h('button', { class: 'ex-card', onclick: () => openEx(id) }, kids) : h('div', { class: 'ex-card soon' }, kids);
   };
   const opt = (id: string) => h('option', { value: id, text: C.exName(D.cfg, id) });
   const add = (i: number) => h('label', { class: 'ex-card fav-add' }, h('span', { class: 'fav-plus', 'aria-hidden': 'true' }, icon('plus')), h('span', { class: 'nm' }, 'Добавь любимое упражнение'),

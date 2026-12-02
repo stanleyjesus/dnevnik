@@ -16,6 +16,7 @@ import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
 import { SOON, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
 import { vFav } from './favbox.ts';   // (в эталоне нет) «Топ упражнения» вместо «Базовых» (просьба владельца, 2 декабря 2026)
+import { bySeg, weekNote, weekVals } from './bodyweek.ts';   // (в эталоне нет) «Среднее» и «Эта неделя» в «Нагрузке по мышцам» (просьба владельца, 2 декабря 2026)
 import type { Adapted, Cfg, Insight, Item } from '../core/index.ts';
 import type { Kid } from './types.ts';
 
@@ -159,8 +160,8 @@ export function vOverview() {
     const A = C.adapt(D.W, D.cfg, D.slot, D.date), sel = C.applyAdapt(A, A.off0), n = sel.used.length, more = A.props.length + A.adds.length - n;
     nextCard = h('div', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, 'Следующая тренировка'), h('h2', null, dayTitle(D.date))),
       S.canWrite ? h('a', { class: 'btn primary', href: '#workout' }, 'Открыть план') : null),
-      h('p', { class: 'sub', style: 'margin-bottom:6px' }, sel.items.length ? setWord(planSets(sel.items)) + ', ' + durText(sel.items) + (appRules() ? ' с отдыхом по упражнению' : ' при отдыхе ' + C.fmtRest(D.cfg.rest)) + '. ' : '', A.base.prog ? 'Первый раз по программе «' + D.cfg.program!.name + '»: веса взяты из последних тренировок каждого упражнения. ' : '', n ? (A.base.prog ? 'В план' : 'План по твоим правилам, в него') + ' уже внесены поправки дневника: ' + n + '.' + (appRules() ? '' : more ? ' Ещё ' + more + ' можно включить перед стартом.' : ' Перед стартом можно снять любую.') : (A.base.prog ? '' : 'План по твоим правилам от прошлой тренировки этого дня.') + (more ? ' Дневник предлагает поправки: ' + more + ', включить их можно перед стартом.' : ' Поправок дневник не предлагает.')),
-      planRows(sel.items, D.slot, D.date, A, sel.used), planLegend(n > 0));
+      appRules() ? null : h('p', { class: 'sub', style: 'margin-bottom:6px' }, sel.items.length ? setWord(planSets(sel.items)) + ', ' + durText(sel.items) + (appRules() ? ' с отдыхом по упражнению' : ' при отдыхе ' + C.fmtRest(D.cfg.rest)) + '. ' : '', A.base.prog ? 'Первый раз по программе «' + D.cfg.program!.name + '»: веса взяты из последних тренировок каждого упражнения. ' : '', n ? (A.base.prog ? 'В план' : 'План по твоим правилам, в него') + ' уже внесены поправки дневника: ' + n + '.' + (appRules() ? '' : more ? ' Ещё ' + more + ' можно включить перед стартом.' : ' Перед стартом можно снять любую.') : (A.base.prog ? '' : 'План по твоим правилам от прошлой тренировки этого дня.') + (more ? ' Дневник предлагает поправки: ' + more + ', включить их можно перед стартом.' : ' Поправок дневник не предлагает.')),
+      planRows(sel.items, D.slot, D.date, A, sel.used), planLegend(n > 0));   // (в эталоне нет) с днями «День N» над планом нет строки «N подходов, ≈ … поправки дневника: N» (просьба владельца, 2 декабря 2026)
   }
   const top = D.ins.filter(i => i.sev === 'crit' || i.sev === 'warn').slice(0, 4);
   const att = h('div', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', null, 'Требует внимания'), h('a', { class: 'btn ghost sm', href: '#coach' }, 'Все советы: ' + D.ins.length)),
@@ -169,7 +170,7 @@ export function vOverview() {
   out.push(appRules() ? nextCard : h('div', { class: 'grid2' }, nextCard, att));   // (в эталоне нет) с днями «День N» блока «Требует внимания» нет: вкладки «Советы» нет, поправки — в плане тренировки
 
   /* wave lifts. (в эталоне нет) с днями «День N» их место заняли «Топ упражнения» над следующей тренировкой (просьба владельца, 2 декабря 2026; favbox.ts):
-     там же и карточка базового в силовой роли — что дальше у top set + backoff и у двойной прогрессии при крупном шаге */
+     там же и базовые в силовой роли — карточкой с лучшим подходом и расчётным максимумом (что дальше — в плане тренировки) */
   const cyc = D.stats.filter(s => byPct(D.cfg, s.id) && s.active);
   if (cyc.length && !appRules()) {
     out.push(h('section', null, h('div', { class: 'sec-h' }, h('h2', null, 'Базовые'), h('span', { class: 'sub' }, 'волна ' + Object.entries(D.cfg.cycle.pct).sort((a: any, b: any) => b[0] - a[0]).map(e => e[1] + '% × ' + e[0]).join(' → ') + ', максимум +' + C.fmt(D.cfg.cycle.inc, 1) + '% в неделю' + (cyc.some(s => C.goalOf(D.cfg, s.id) === 'auto') ? ' · сила по запасу: 4 × 4, вес по запасу' : ''))),
@@ -185,16 +186,21 @@ export function vOverview() {
   /* muscles */
   if (D.wi.ref.length) {
     const z = D.cfg.zones, rows = [];
+    /* (в эталоне нет) с днями «День N» — «Среднее» и «Эта неделя», как у фигуры на «Мышцах» (просьба владельца, 2 декабря 2026; bodyweek.ts):
+       «Эта неделя» — подходы законченных тренировок текущей недели, те же числа, что в столбце этой недели таблицы по неделям, на той же шкале зон */
+    const by = appRules() && S.ui.loadBy === 'week' ? 'week' : 'fact', vals = by === 'week' ? weekVals() : D.avg;
     /* (в эталоне нет) с днями «День N» мышцы вне расчёта без нагрузки (икры, пресс, разгибатели спины, «Не тренировать») не показываются: программа их не тренирует (просьба владельца, 1 декабря 2026);
        с подходами — от упражнения, где мышца помогает, или своего — строка остаётся со значком «вне расчёта» */
-    const shown = C.MUSCLES.filter(m => !(appRules() && D.cfg.ignore[m.id] && !(D.avg[m.id] > 0)));
+    const shown = C.MUSCLES.filter(m => !(appRules() && D.cfg.ignore[m.id] && !(vals[m.id] > 0)));
     let g = null;
     for (const m of shown) {
       if (m.g !== g) { g = m.g; rows.push(h('div', { class: 'grp eyebrow' }, g)); }
-      const off = !!D.cfg.ignore[m.id] && D.avg[m.id] < z.opt;
-      rows.push(h('span', { class: 'mn' }, m.n), meter(D.avg[m.id], z), h('span', { class: 'mv' }, C.fmt(D.avg[m.id], 1)), appRules() ? zoneMark(D.avg[m.id], z, off) : off ? h('span', { class: 'pill' }, 'вне расчёта') : zonePill(D.avg[m.id], z));   // (в эталоне нет) с днями «День N» — значок зоны без подписи, легенды нет (marks.ts)
+      const off = !!D.cfg.ignore[m.id] && vals[m.id] < z.opt;
+      rows.push(h('span', { class: 'mn' }, m.n), meter(vals[m.id], z), h('span', { class: 'mv' }, C.fmt(vals[m.id], 1)), appRules() ? zoneMark(vals[m.id], z, off) : off ? h('span', { class: 'pill' }, 'вне расчёта') : zonePill(vals[m.id], z));   // (в эталоне нет) с днями «День N» — значок зоны без подписи, легенды нет (marks.ts)
     }
-    out.push(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Нагрузка по мышцам'), h('p', { class: 'sub' }, 'Подходов в неделю, ' + refTxt + '. Подсвеченный участок шкалы — рабочая зона ' + z.opt + '–' + z.high + ', риска — минимум ' + z.min + '.')), h('a', { class: 'btn ghost sm', href: '#muscles' }, 'По неделям')),
+    const weeks = h('a', { class: 'btn ghost sm', href: '#muscles' }, 'По неделям');   // (в эталоне нет) с днями «День N» — в одной строке с «Среднее / Эта неделя»
+    out.push(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Нагрузка по мышцам'), h('p', { class: 'sub' }, (by === 'week' ? weekNote(true) + ' ' : 'Подходов в неделю, ' + refTxt + '. ') + 'Подсвеченный участок шкалы — рабочая зона ' + z.opt + '–' + z.high + ', риска — минимум ' + z.min + '.')), appRules() ? null : weeks),
+      appRules() ? h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, bySeg('ov', 'Что показать в нагрузке по мышцам', by, v => { S.ui.loadBy = v; }), weeks) : null,
       h('div', { class: appRules() ? 'meters marks' : 'meters' }, rows)));   // (в эталоне нет) с днями «День N» легенды значков под списком нет (просьба владельца, 2 декабря 2026)
   } else if (appRules() && !weekDays()) out.push(soonMuscles());     // (в эталоне нет) первой полной недели ещё нет: блок на месте, числа — после неё (later.ts)
   return out;
