@@ -38,6 +38,9 @@
   gear-add-barbell=pec_fly
   gear-step-dumbbell=2
   gear-add-dumbbell=pec_fly
+  gear-step-g_small=2.5
+  gear-bar-g_small=8
+  gear-add-g_small=pec_fly
   gear-step-none=2.5
   gear-to-pec_fly=
   gear-to-bayesian_curl=
@@ -296,6 +299,47 @@
         button#gear-btn-dumbbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
+      details#gear-g_small.pday.gear-box
+       summary
+        b Мелкая штанга
+        span.cnt " 0"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-g_small.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Мелкая штанга")
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Гриф, кг
+         input#gear-bar-g_small.num.sm(type="text" inputmode="decimal" aria-label="Вес грифа: Мелкая штанга")
+       div.chips(style="justify-content:flex-start;margin:8px 0")
+        span.sub Упражнений пока нет.
+       div.row(style="flex-wrap:nowrap")
+        select#gear-add-g_small.grow(style="min-width:0" aria-label="Упражнение для снаряда: Мелкая штанга")
+         option(value="pec_fly") Бабочка
+         option(value="bayesian_curl") Бицепс Bayesian curl
+         option(value="bench") Жим лежа
+         option(value="leg_press") Жим ногами
+         option(value="pullup") Подтягивания
+         option(value="abs") Пресс
+         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе (тренажёр)
+         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
+         option(value="barbell_curl") Бицепс со штангой стоя (штанга)
+         option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
+         option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
+         option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
+         option(value="incline_db") Жим гантелей под углом 45 (гантель)
+         option(value="wrist_cable_l") Кисть на блоке левая (блок)
+         option(value="wrist_cable_r") Кисть на блоке правая (блок)
+         option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
+         option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
+         option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
+         option(value="hammer") Молотки с гантелями (гантель)
+         option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
+         option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
+         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
+         option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
+        button#gear-btn-g_small.btn.sm
+         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+         | Добавить
       details#gear-none.pday.gear-box.gear-loose
        summary
         b Без снаряда
@@ -313,6 +357,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
         span.chip
          | Бицепс Bayesian curl
          select#gear-to-bayesian_curl.chip-sel(aria-label="Снаряд для: Бицепс Bayesian curl")
@@ -321,6 +366,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
         span.chip
          | Жим лежа
          select#gear-to-bench.chip-sel(aria-label="Снаряд для: Жим лежа")
@@ -329,6 +375,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
         span.chip
          | Жим ногами
          select#gear-to-leg_press.chip-sel(aria-label="Снаряд для: Жим ногами")
@@ -337,6 +384,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
         span.chip
          | Подтягивания
          select#gear-to-pullup.chip-sel(aria-label="Снаряд для: Подтягивания")
@@ -345,6 +393,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
         span.chip
          | Пресс
          select#gear-to-abs.chip-sel(aria-label="Снаряд для: Пресс")
@@ -353,6 +402,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
     div#known(style="margin-bottom:14px")
      div.eyebrow(style="margin-bottom:4px") Известные веса
      p.note(style="margin-bottom:10px") Для упражнений, которых ещё нет в журнале: рабочий вес или разовый максимум, хватит одного. С них стартует первая тренировка.
@@ -490,7 +540,7 @@
 +     input#pr-copy(type="checkbox" checked="")
 +     | скопировать упражнения из открытого
 +    button#pr-add.btn
-@@ 7 -348 +12
+@@ 7 -395 +12
 +     | Добавить
 +  section#data-card.card
 +   div.sec-h

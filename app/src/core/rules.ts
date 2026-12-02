@@ -8,7 +8,7 @@ import { addDays, dnum } from './dates.ts';
 import { pct } from './format.ts';
 import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
-import { STARTER, exKey, starterOf } from './starter.ts';
+import { STARTER, STARTER_GEAR, exKey, starterOf } from './starter.ts';
 import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD } from './strength.ts';
 import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec, Workout } from './types.ts';
 
@@ -316,8 +316,45 @@ export function plateauOf(ss: Session[], date: string, rir: number, days = PLATE
   if (now.some(x => heavy[day(x)] > 0 && inRange(x) > heavy[day(x)] + 1e-6)) return null;
   return { tag: b1.metric < b0.metric * (1 - PLATEAU.fall) ? 'Откат' : 'Плато', best: b0.metric >= b1.metric ? b0 : b1 };
 }
-/** Вес подхода двойной прогрессии от расчётного максимума: середина диапазона с запасом по методике, вниз до шага снаряда */
-export const fromMax = (tm: number, range: Range, rir: number, step: number) => { const v = Math.floor(tm / (1 + (Math.round((range[0] + range[1]) / 2) + rir) / 30) / step + 1e-6) * step; return v > 0 ? +v.toFixed(3) : null; };
+/** Вес подхода двойной прогрессии от расчётного максимума: середина диапазона с запасом по методике, вниз до шага снаряда (bar — гриф: вниз до «гриф + шаг × n») */
+export const fromMax = (tm: number, range: Range, rir: number, step: number, bar = 0) => { const x = tm / (1 + (Math.round((range[0] + range[1]) / 2) + rir) / 30), v = bar > 0 ? onBar(x, step, bar, -1) : Math.floor(x / step + 1e-6) * step; return v > 0 ? +v.toFixed(3) : null; };
+/* Вес пустого грифа (просьба владельца, 2 декабря 2026: у бицепса со штангой гриф 8 кг, шаг 2.5 — итоговый вес не кратен 2.5). Снаряд «Мелкая штанга»
+   (g_small) — короткий гриф для бицепса со штангой и французского жима: у него, кроме шага, есть вес грифа, по умолчанию 8 кг. Вес на таком снаряде —
+   гриф плюс блины, то есть только «гриф + шаг × n» (8, 10.5, 13, 15.5 при шаге 2.5), и не легче грифа. Это точность веса, а не методика: правила
+   считают вес как раньше, меняется только, к какому весу он округляется: вниз, к ближнему или вверх — как у того же правила без грифа. Вес, записанный
+   до грифа не на сетке (12.5), план ставит к ближнему весу на сетке (13). Только с днями «День N»; у снарядов без грифа — от нуля, как было.
+   Шаг — прибавка ко всему весу штанги: 2.5 кг — по 1.25 кг с каждой стороны */
+/** Снаряд с весом грифа: id и что получает профиль, где его ещё нет */
+export const SMALL_BAR = { id: 'g_small', n: STARTER_GEAR.g_small.n, step: STARTER_GEAR.g_small.step, bar: STARTER_GEAR.g_small.bar! };
+/** «Мелкая штанга» в настройке по сохранённому (raw — её запись в gear или ничего): с днями «День N» она есть в каждом профиле, название и место — встроенные */
+export const smallGear = (raw: { step?: number; bar?: number } | null | undefined) => {
+  const st = +(raw || {}).step!, b = +(raw || {}).bar!;
+  return { n: SMALL_BAR.n, step: st > 0 ? st : SMALL_BAR.step, bar: b > 0 ? b : SMALL_BAR.bar };
+};
+/** Гриф снаряда упражнения id, кг; у лёгкого дня — гриф его базового; снаряд без грифа и таблица дней эталона — 0 */
+export function barOf(cfg: Cfg, id: string): number {
+  if (!appRules()) return 0;
+  const e = cfg.ex[id];
+  if (!e) return 0;
+  if (e.mode === 'light') return e.of && e.of !== id ? barOf(cfg, e.of) : 0;
+  const g = e.gear && cfg.gear ? cfg.gear[e.gear] : null;
+  return g && +g.bar! > 0 ? +g.bar! : 0;
+}
+/** Вес x на снаряде с грифом bar: вниз (how −1), к ближнему (0, посередине — вниз) или вверх (1) до «гриф + шаг × n», не легче грифа */
+export function onBar(x: number, step: number, bar: number, how: -1 | 0 | 1): number {
+  if (!(step > 0)) return +Math.max(bar, x).toFixed(3);
+  const k = (x - bar) / step, n = how < 0 ? Math.floor(k + 1e-6) : how > 0 ? Math.ceil(k - 1e-6) : Math.round(k - 1e-6);
+  return +Math.max(bar, bar + n * step).toFixed(3);
+}
+/** Самый лёгкий вес на снаряде: гриф, а без него — шаг */
+export const barLow = (step: number, bar: number) => bar > 0 ? bar : step;
+/** Вес плана w упражнения id — к ближнему весу на снаряде с грифом; без грифа и без веса — как есть */
+export function barFix(cfg: Cfg, id: string, w: number | null | undefined): number | null {
+  if (w == null) return null;
+  const bar = barOf(cfg, id), e = cfg.ex[id];
+  if (!(bar > 0) || !(w > 0)) return w;
+  return onBar(w, +e.step! || +e.round! || SMALL_BAR.step, bar, 0);
+}
 /* Порядок упражнений в дне (решение владельца, 24 ноября 2026, вопрос сборки 13; разбор — docs/03, раздел 15.3). С днями «День N» сборка
    расставляет каждый день черновика; в «Вручную» порядок атлета, сборка его не трогает:
    1. Первым — то, что важнее для цели: движение цели «Гибрида» и «Силы: …» (тяжёлый или лёгкий день), затем базовое дня, затем лёгкие дни силового
@@ -413,12 +450,12 @@ export const heavyOf = (cfg: Cfg, id: string) => isoLift(cfg, id) ? ISO : DAY_H;
     на сколько повторов выше обычных они растут (reps), больше какой доли веса за раз не прибавляется (max: 10%, верх совета ACSM) */
 export const HEAVY = { fast: 4, per: 0.025, big: 0.05, reps: 2, max: 0.1 };
 /** Следующий тяжёлый день: lw — вес прошлого раза, q — шаг, lr — его повторы, r0 — обычные повторы дня (4, у изоляции 6), verdict — по запасу, rz — запас последнего подхода */
-export function heavyStep(lw: number, q: number, lr: number, r0: number, verdict: string, rz: number | null) {
+export function heavyStep(lw: number, q: number, lr: number, r0: number, verdict: string, rz: number | null, bar = 0) {
   const big = lw > 0 && q / lw > HEAVY.big + 1e-9, fix = (v: number) => +v.toFixed(3);
   if (verdict === 'hold') return { w: lw, reps: lr, verdict, steps: 0 };
   if (verdict === 'down') {
     if (big && lr > r0) return { w: lw, reps: lr - 1, verdict: 'back', steps: 0 };
-    return { w: fix(Math.min(lw - q, Math.round(lw * (1 - AUTO_DOWN / 100) / q) * q)), reps: r0, verdict, steps: -1 };
+    return { w: fix(Math.min(lw - q, bar > 0 ? onBar(lw * (1 - AUTO_DOWN / 100), q, bar, 0) : Math.round(lw * (1 - AUTO_DOWN / 100) / q) * q)), reps: r0, verdict, steps: -1 };   // bar — гриф (SMALL_BAR)
   }
   const k = rz != null && rz >= HEAVY.fast && q > 0 ? Math.min(Math.round((rz - AUTO_AIM) * HEAVY.per * lw / q), Math.floor(HEAVY.max * lw / q + 1e-9)) : 0;
   if (k >= 2 || (k >= 1 && big)) return { w: fix(lw + k * q), reps: r0, verdict: 'up', steps: k };
@@ -492,14 +529,14 @@ export const freshFor = (m: MuscleMap | undefined, warm: Set<string>) => Object.
     Abad и соавт., 2011: 50% × 8 и 70% × 3 от максимума); [Т] лесенка и повторы: каждый следующий подход тяжелее и короче, чтобы не устать до рабочих */
 export const WARM_STEPS: Record<number, [number, number][]> = { 1: [[70, 5]], 2: [[50, 6], [80, 3]], 4: [[40, 6], [60, 4], [75, 2], [90, 1]] };
 export interface WarmSet { pct: number; r: number; w: number | null }
-/** Разминочные подходы перед рабочим весом w: вес вниз до шага снаряда, подходы с тем же весом или не легче рабочего не повторяются.
+/** Разминочные подходы перед рабочим весом w: вес вниз до шага снаряда (у снаряда с грифом — до «гриф + шаг × n», не легче грифа), подходы с тем же весом или не легче рабочего не повторяются.
     Без рабочего веса или когда в вес входит тело — w: null (доля рабочего веса или «полегче») */
 export function warmPlan(cfg: Cfg, id: string, n: number, w: number | null | undefined, step: number): WarmSet[] {
   const L = n <= 0 ? [] : WARM_STEPS[n] || WARM_STEPS[n >= 4 ? 4 : n >= 2 ? 2 : 1];
   if (!w || w <= 0 || withBody(cfg, id)) return L.map(([pct, r]) => ({ pct, r, w: null }));
-  const out: WarmSet[] = [];
+  const out: WarmSet[] = [], bar = barOf(cfg, id);                   // гриф: разминка не легче пустого грифа и на «гриф + шаг × n» (SMALL_BAR)
   for (const [pct, r] of L) {
-    const x = step > 0 ? Math.floor(w * pct / 100 / step + 1e-9) * step : Math.floor(w * pct / 100);
+    const x = bar > 0 ? onBar(w * pct / 100, step, bar, -1) : step > 0 ? Math.floor(w * pct / 100 / step + 1e-9) * step : Math.floor(w * pct / 100);
     const v = Math.round(x * 1000) / 1000;
     if (v > 0 && v < w && !out.some(o => o.w === v)) out.push({ pct, r, w: v });
   }
@@ -998,18 +1035,18 @@ export const splitLinks = (cfg: Cfg, slots: { id: string }[], mass: boolean): [s
 /** Вес по ходу тренировки: на сколько повторов выше нижней границы целится подход после тяжёлого (buf); на сколько повторов выше верха подход лёгкий (high) */
 export const LIVE = { buf: 1, high: 2 };
 /** Что подход говорит следующим: вес, кратный шагу, и направление (−1 легче, 1 тяжелее); null — подход в диапазоне или его нечем считать */
-export function liveOf(s: SetRec, range: Range, aim: number, step: number): { w: number; dir: number } | null {
+export function liveOf(s: SetRec, range: Range, aim: number, step: number, bar = 0): { w: number; dir: number } | null {
   if (s.r == null || !(s.r > 0) || !(s.w! > 0) || !(step > 0)) return null;
   const [lo, hi] = range, q = s.q != null ? s.q : aim, pr = s.r + q - aim, m = e1(s.w!, s.r + q);
-  const at = (reps: number) => Math.floor(m / (1 + (reps + aim) / 30) / step + 1e-6) * step;
-  if (pr <= lo) { const w = +Math.min(s.w! - step, at(lo + LIVE.buf)).toFixed(3); return w > 0 ? { w, dir: -1 } : null; }
+  const at = (reps: number) => { const x = m / (1 + (reps + aim) / 30); return bar > 0 ? onBar(x, step, bar, -1) : Math.floor(x / step + 1e-6) * step; };   // bar — гриф: вниз до «гриф + шаг × n» (SMALL_BAR)
+  if (pr <= lo) { const w = +Math.min(s.w! - step, at(lo + LIVE.buf)).toFixed(3); return w > 0 && w >= bar - 1e-9 ? { w, dir: -1 } : null; }
   if (pr >= hi + LIVE.high) return { w: +Math.max(s.w! + step, at(Math.round((lo + hi) / 2))).toFixed(3), dir: 1 };
   return null;
 }
 /** Веса подходов по ходу тренировки. base — вес подхода без поправки (из плана; null — вес подхода выше), own — вес вписал атлет: его не трогаем.
     Записанный подход (с повторами) остаётся как есть. why — поправка, которая изменила вес хотя бы одного подхода после неё: номер подхода,
     который её дал (i), новый вес (w) и направление (dir); нет такой — null */
-export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number) {
+export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number, bar = 0) {
   let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
   const w: (number | null)[] = [];
   sets.forEach((s, j) => {
@@ -1020,7 +1057,7 @@ export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[]
       w.push(v);
       if (push && v !== b && (!why || why.i !== push.i)) why = { i: push.i, w: v!, dir: push.dir };
     }
-    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step); if (t) push = { i: j, w: t.w, dir: t.dir }; }
+    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) push = { i: j, w: t.w, dir: t.dir }; }
   });
   return { w, why };
 }
@@ -1046,17 +1083,17 @@ export function cycRir(s: SetRec, reps: number, aim: number): number | null {
   return (s.q != null ? s.q : aim) + (s.r - reps);
 }
 /** Вес следующих подходов после подхода s дня силовой роли: тяжелее, легче или null — тот же. down — только легче (поддержание) */
-export function cycleMove(s: SetRec, reps: number, aim: number, step: number, down?: boolean): number | null {
+export function cycleMove(s: SetRec, reps: number, aim: number, step: number, down?: boolean, bar = 0): number | null {
   const z = cycRir(s, reps, aim);
   if (z == null || !(s.w! > 0) || !(step > 0)) return null;
   const t = e1(s.w!, s.r! < reps ? s.r! : s.r! + (s.q != null ? s.q : aim)) / (1 + (reps + aim) / 30), fix = (v: number) => +v.toFixed(3);
-  if (z >= aim + CYC.up && !down) return fix(Math.max(s.w! + step, Math.floor(t / step + 1e-6) * step));
-  if (z <= aim - CYC.down) return fix(Math.max(step, Math.min(s.w! - step, Math.ceil(t / step - 1e-6) * step)));
+  if (z >= aim + CYC.up && !down) return fix(Math.max(s.w! + step, bar > 0 ? onBar(t, step, bar, -1) : Math.floor(t / step + 1e-6) * step));
+  if (z <= aim - CYC.down) { const v = fix(Math.max(barLow(step, bar), Math.min(s.w! - step, bar > 0 ? onBar(t, step, bar, 1) : Math.ceil(t / step - 1e-6) * step))); return bar > 0 && v >= s.w! ? null : v; }   // bar — гриф (SMALL_BAR): на пустом грифе легче некуда
   return null;
 }
 /** Веса подходов дня силовой роли по ходу тренировки: base — вес подхода из плана. Записанный подход (с повторами) остаётся как есть, следующие
     без повторов идут за последним подходом, который сдвинул вес. why — этот подход (i), новый вес (w) и куда (dir: 1 — тяжелее, −1 — легче); нет — null */
-export function cycleSets(sets: SetRec[], base: (number | null)[], reps: number, aim: number, step: number, down?: boolean) {
+export function cycleSets(sets: SetRec[], base: (number | null)[], reps: number, aim: number, step: number, down?: boolean, bar = 0) {
   let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
   const w: (number | null)[] = [];
   sets.forEach((s, j) => {
@@ -1066,7 +1103,7 @@ export function cycleSets(sets: SetRec[], base: (number | null)[], reps: number,
       w.push(v);
       if (push && v !== b && (!why || why.i !== push.i)) why = push;
     }
-    if (s.r != null && w[j] != null) { const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, aim, step, down); if (u != null) push = { i: j, w: u, dir: u > w[j]! ? 1 : -1 }; }
+    if (s.r != null && w[j] != null) { const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, aim, step, down, bar); if (u != null) push = { i: j, w: u, dir: u > w[j]! ? 1 : -1 }; }
   });
   return { w, why };
 }
@@ -1074,17 +1111,17 @@ export function cycleSets(sets: SetRec[], base: (number | null)[], reps: number,
     тяжёлого дня (прибавка повторами при большом шаге, heavyStep; null — лёгкий день: только вес), skip — упражнение не сделано.
     verdict — вверх, тот же, вниз (у тяжёлого дня ещё «повторы» и «назад», heavyStep); rz — запас последнего подхода с поправкой на повторы,
     marked — запас отмечен или повторов меньше заданных; null — нет ни одного подхода с весом */
-export function cycleNext(sets: SetRec[], reps: number, aim: number, step: number, r0: number | null, skip?: boolean) {
+export function cycleNext(sets: SetRec[], reps: number, aim: number, step: number, r0: number | null, skip?: boolean, bar = 0) {
   const ws = sets.filter(s => !s.warm && !s.skip && s.w! > 0), done = ws.filter(s => s.r != null), first = ws[0], end = done[done.length - 1];
   if (!first) return null;
   const z = skip || !end ? 0 : cycRir(end, reps, aim)!, marked = !!end && (end.q != null || end.r! < reps), lw = end ? end.w! : first.w!;
   const verdict = z >= 2 ? 'up' : z === 1 ? 'hold' : 'down', fix = (v: number) => +v.toFixed(3);
   const out = (H: { w: number; reps: number; verdict: string; steps: number }) => Object.assign({}, H, { rz: z, marked, top: lw });
   if (verdict === 'down') {
-    const H = heavyStep(first.w!, step, reps, r0 == null ? reps : r0, 'down', z);
-    return out(H.verdict === 'back' ? H : Object.assign({}, H, { w: fix(Math.max(step, Math.min(H.w, lw))) }));
+    const H = heavyStep(first.w!, step, reps, r0 == null ? reps : r0, 'down', z, bar);
+    return out(H.verdict === 'back' ? H : Object.assign({}, H, { w: fix(Math.max(barLow(step, bar), Math.min(H.w, lw))) }));
   }
-  if (r0 != null) return out(heavyStep(lw, step, reps, r0, verdict, z));
+  if (r0 != null) return out(heavyStep(lw, step, reps, r0, verdict, z, bar));
   const k = verdict === 'hold' ? 0 : Math.max(1, z >= HEAVY.fast ? Math.min(Math.round((z - AUTO_AIM) * HEAVY.per * lw / step), Math.floor(HEAVY.max * lw / step + 1e-9)) : 1);
   return out({ w: fix(lw + k * step), reps, verdict, steps: k });
 }
@@ -1092,18 +1129,18 @@ export function cycleNext(sets: SetRec[], reps: number, aim: number, step: numbe
     вес следующего раза (r0 — как у cycleNext) или null (поддержание), down — по ходу только легче. up / down — после подхода i вес следующих w;
     mark — в последнем записанном подходе запас не отмечен; end — все подходы записаны, next — вес следующего раза тем же правилом, что план;
     null — сказать нечего */
-export function cycleLive(sets: SetRec[], reps: number, aim: number, step: number, next: { r0: number | null } | null, down?: boolean) {
+export function cycleLive(sets: SetRec[], reps: number, aim: number, step: number, next: { r0: number | null } | null, down?: boolean, bar = 0) {
   const ws = sets.filter(s => !s.warm && !s.skip), done = ws.filter(s => s.r != null);
   if (!done.length) return null;
   if (done.length === ws.length) {
-    const N = next && step > 0 ? cycleNext(ws, reps, aim, step, next.r0) : null;
+    const N = next && step > 0 ? cycleNext(ws, reps, aim, step, next.r0, false, bar) : null;
     return N ? { kind: 'end' as const, i: ws.length - 1, q: N.rz, w: N.w, next: N } : null;
   }
   let u = -1, uw = 0, k = -1;
   ws.forEach((s, j) => {
     if (s.r == null) return;
     k = j;
-    const v = cycleMove(s, reps, aim, step, down);
+    const v = cycleMove(s, reps, aim, step, down, bar);
     if (v != null && ws.slice(j + 1).some(x => x.r == null)) { u = j; uw = v; }
   });
   if (u >= 0) return { kind: uw > ws[u].w! ? 'up' as const : 'down' as const, i: u, q: cycRir(ws[u], reps, aim), w: uw as number | null, next: null };
@@ -1160,18 +1197,18 @@ export function dpRange(step: number, M: number, lo: number): Range {
 }
 /** Вес лёгких подходов по тяжёлому подходу s (повторов нет — вес плана при запасе 1): по Эпли на 6 повторов с запасом 2, к ближнему шагу, не тяжелее
     тяжёлого; не все повторы — запас 0, не отмечен — 1. body — вес тела у подтягиваний: легче него не бывает, тогда повторов по Эпли до запаса 2, от 3 до 6 */
-export function backOf(s: SetRec, step: number, body?: number | null): { w: number; reps: number } | null {
+export function backOf(s: SetRec, step: number, body?: number | null, bar = 0): { w: number; reps: number } | null {
   if (!(s.w! > 0) || !(step > 0)) return null;
-  const r = s.r != null ? s.r : TOP.reps, q = s.r == null ? TOP.aim : r < TOP.reps ? 0 : s.q != null ? s.q : TOP.aim, m = e1(s.w!, r + q);
-  const w = +Math.min(s.w!, Math.max(step, Math.round(m / (1 + (TOP.back + TOP.backAim) / 30) / step) * step)).toFixed(3);
+  const r = s.r != null ? s.r : TOP.reps, q = s.r == null ? TOP.aim : r < TOP.reps ? 0 : s.q != null ? s.q : TOP.aim, m = e1(s.w!, r + q), x = m / (1 + (TOP.back + TOP.backAim) / 30);
+  const w = +Math.min(s.w!, Math.max(barLow(step, bar), bar > 0 ? onBar(x, step, bar, 0) : Math.round(x / step) * step)).toFixed(3);   // bar — гриф (SMALL_BAR)
   if (body! > 0 && w < body! - 1e-9) return { w: body!, reps: Math.max(TOP.body[0], Math.min(TOP.body[1], Math.floor(30 * (m / body! - 1) - TOP.backAim + 1e-9))) };
   return { w, reps: TOP.back };
 }
 /** Веса подходов top set + backoff по ходу тренировки: base — вес плана подхода, fixed — его вес вписал атлет (сам или в подходе выше), body — вес тела.
     Тяжёлый подход (первый) и записанные не меняются; лёгкие без повторов — от тяжёлого (backOf), дальше за лёгким подходом, который сдвинул вес
     (cycleMove), не легче тела. reps — повторы лёгких; why — лёгкий подход, который сдвинул вес следующих (i), новый вес (w) и куда (dir) */
-export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[], step: number, body?: number | null) {
-  const B = sets[0] ? backOf(sets[0], step, body) : null, reps = B ? B.reps : TOP.back;
+export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[], step: number, body?: number | null, bar = 0) {
+  const B = sets[0] ? backOf(sets[0], step, body, bar) : null, reps = B ? B.reps : TOP.back;
   let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
   const w: (number | null)[] = [];
   sets.forEach((s, j) => {
@@ -1182,7 +1219,7 @@ export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[
       if (push && v !== b && (!why || why.i !== push.i)) why = push;
     }
     if (j && s.r != null && w[j] != null) {
-      const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, TOP.backAim, step), v = u != null && body! > 0 ? Math.max(body!, u) : u;
+      const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, TOP.backAim, step, false, bar), v = u != null && body! > 0 ? Math.max(body!, u) : u;
       if (v != null && v !== w[j]) push = { i: j, w: v, dir: v > w[j]! ? 1 : -1 };
     }
   });
@@ -1191,18 +1228,18 @@ export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[
 /** Строка под подходами top set + backoff: back — записан тяжёлый подход, лёгкие — w × reps (q — его запас с поправкой на повторы, marked — отмечен ли);
     up / down — лёгкий подход i сдвинул вес следующих на w; mark — в последнем записанном лёгком запас не отмечен; end — всё записано, next — вес
     тяжёлого подхода на следующий раз тем же правилом, что план; null — сказать нечего */
-export function topLive(sets: SetRec[], step: number, body?: number | null) {
+export function topLive(sets: SetRec[], step: number, body?: number | null, bar = 0) {
   const t = sets[0];
   if (!t || t.r == null || !(step > 0)) return null;
   if (!sets.slice(1).some(s => s.r == null && !s.skip)) {
-    const N = cycleNext([t], TOP.reps, TOP.aim, step, TOP.reps);
+    const N = cycleNext([t], TOP.reps, TOP.aim, step, TOP.reps, false, bar);
     return N ? { kind: 'end' as const, i: 0, q: N.rz as number | null, w: N.w as number | null, reps: TOP.reps, marked: N.marked, next: N } : null;
   }
-  const B = backOf(t, step, body), reps = B ? B.reps : TOP.back;
+  const B = backOf(t, step, body, bar), reps = B ? B.reps : TOP.back;
   let k = -1;
   sets.forEach((s, j) => { if (j && s.r != null) k = j; });
   if (k > 0 && sets[k].w != null) {   // последний записанный лёгкий: что он решил для следующих — та же таблица по ходу, что в topSets (вес на экране уже поправлен)
-    const u = cycleMove(sets[k], reps, TOP.backAim, step), v = u != null && body! > 0 ? Math.max(body!, u) : u;
+    const u = cycleMove(sets[k], reps, TOP.backAim, step, false, bar), v = u != null && body! > 0 ? Math.max(body!, u) : u;
     if (v != null && v !== sets[k].w) return { kind: v > sets[k].w! ? 'up' as const : 'down' as const, i: k, q: cycRir(sets[k], reps, TOP.backAim), w: v as number | null, reps, marked: sets[k].q != null, next: null };
   }
   if (k > 0) return sets[k].q == null && sets[k].r! >= reps ? { kind: 'mark' as const, i: k, q: null, w: null as number | null, reps, marked: false, next: null } : null;
@@ -1222,16 +1259,16 @@ export function bodyFloor(workouts: Workout[], cfg: Cfg, id: string): number | n
     у подтягиваний (bodyFloor). Добавляет scheme и switched (схема сменилась с прошлой записи); у top set — вес тяжёлого подхода (w), лёгких (back)
     и их повторы (backReps); у двойной прогрессии — диапазон (range) и вес на его середину (w); tm — максимум, от которого считается переход (у top set дальше — вес тяжёлого / 86%) */
 export function schemePlan<C extends { reps: number; pct: number; sets: number; w: number | null; tm: number | null }>(c: C, cfg: Cfg, id: string, last: Session | null, q: number, body: number | null) {
-  const prev = schemeWas(last ? last.item : null), M = last ? last.e1 : c.tm, s = schemeOf(cfg, id, M, q, prev), A = heavyOf(cfg, id);
-  const share = (k: number) => M! > 0 ? +(Math.round(M! * k / 100 / q) * q).toFixed(3) : null, switched = !!prev && prev !== s;
+  const prev = schemeWas(last ? last.item : null), M = last ? last.e1 : c.tm, s = schemeOf(cfg, id, M, q, prev), A = heavyOf(cfg, id), bar = barOf(cfg, id);
+  const share = (k: number) => M! > 0 ? bar > 0 ? onBar(M! * k / 100, q, bar, 0) : +(Math.round(M! * k / 100 / q) * q).toFixed(3) : null, switched = !!prev && prev !== s;   // bar — гриф (SMALL_BAR)
   const out = { scheme: s, switched, range: null as Range | null, back: null as number | null, backReps: null as number | null };
   if (s === 'dp') {
     const R = dpRange(q, M!, A.reps);
-    return Object.assign({}, c, out, { range: R, reps: R[0], sets: A.sets, w: M! > 0 ? fromMax(M!, R, rirOf(cfg, id), q) : null, tm: M, verdict: switched ? 'start' : 'dp' });
+    return Object.assign({}, c, out, { range: R, reps: R[0], sets: A.sets, w: M! > 0 ? fromMax(M!, R, rirOf(cfg, id), q, bar) : null, tm: M, verdict: switched ? 'start' : 'dp' });
   }
   if (s === 'top') {
-    const t = prev === 'top' ? last!.item.sets.filter(k => !k.warm).slice(0, 1) : [], N = t.length ? cycleNext(t, TOP.reps, TOP.aim, q, TOP.reps) : null;
-    const w = N ? N.w : share(TOP.pct), B = w ? backOf({ w, r: null }, q, body) : null;
+    const t = prev === 'top' ? last!.item.sets.filter(k => !k.warm).slice(0, 1) : [], N = t.length ? cycleNext(t, TOP.reps, TOP.aim, q, TOP.reps, false, bar) : null;
+    const w = N ? N.w : share(TOP.pct), B = w ? backOf({ w, r: null }, q, body, bar) : null;
     return Object.assign({}, c, out, { reps: TOP.reps, pct: TOP.pct, sets: A.sets, w, tm: N && w ? w / (TOP.pct / 100) : M, back: B ? B.w : w, backReps: B ? B.reps : TOP.back,
       verdict: N ? N.verdict : 'start', rz: N && N.marked ? N.rz : null, steps: N ? N.steps : 0, closed: !!N && N.verdict !== 'down', repeat: false, hard: false });
   }

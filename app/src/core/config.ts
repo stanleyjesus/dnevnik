@@ -2,7 +2,7 @@
    Перенесено из reference/src/core.js: тела функций без изменений. */
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
-import { OFF_APP, appCfg, appEx, appRules, avoidList, avoidOf, careList, maintList, pairList } from './rules.ts';
+import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, maintList, pairList, smallGear } from './rules.ts';
 import type { Cfg, ExDef } from './types.ts';
 
 /* ---------- config ---------- */
@@ -20,6 +20,7 @@ export function mergeCfg(raw: any): Cfg {
   c.gear = {};
   { const rg = raw.gear || {};
     for (const g of GEAR) { const v = +((rg[g.id] || {}).step); c.gear[g.id] = { n: g.n, step: v > 0 ? v : g.step }; }
+    if (appRules()) c.gear[SMALL_BAR.id] = smallGear(rg[SMALL_BAR.id]);   // (в эталоне нет) «Мелкая штанга» с весом грифа — в каждом профиле, после встроенных (просьба владельца, 2 декабря 2026; rules.ts, SMALL_BAR)
     for (const [id, g] of Object.entries<any>(rg)) if (!c.gear[id] && id !== NO_GEAR && g && String(g.n || '').trim()) c.gear[id] = { n: String(g.n).trim(), step: +g.step > 0 ? +g.step : 2.5, own: true };
     c.gear[NO_GEAR] = { n: 'Без снаряда', step: +((rg[NO_GEAR] || {}).step) > 0 ? +rg[NO_GEAR].step : 2.5 }; }
   /* steps written by older versions are not read any more: the step is the equipment's. A light day rounds as its lift does, so it goes second */

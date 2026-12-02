@@ -1606,6 +1606,26 @@ export const SCENARIOS = [
     ['профиль после перезагрузки', go('profiles') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')]
   ] },
 
+  /* только в приложении: «Мелкая штанга» с весом грифа (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR) — веса на ней только «гриф + шаг × n».
+     Бицепс со штангой атлета лежит на обычной штанге: справочник профиля сам не меняется, атлет перекладывает упражнение сам */
+  { name: 'упражнения: мелкая штанга с грифом', data: 'seed', app: true, steps: [
+    ['«Мелкая штанга» — после встроенных снарядов, на ней пока ничего', go('setup') + settle
+      + 'const G = ' + gearBoxes + '.map(d => d.id);' + expect('G.indexOf("gear-g_small") === G.indexOf("gear-dumbbell") + 1', '«Мелкая штанга» сразу после «Гантели»')
+      + expect('document.querySelector("#gear-g_small .cnt").textContent.trim() === "0"', 'упражнений на ней нет: бицепс со штангой атлета — на обычной штанге')],
+    ['раскрыть: шаг 2.5 и гриф 8', click('#gear-g_small > summary') + settle
+      + expect('document.getElementById("gear-step-g_small").value === "2.5" && document.getElementById("gear-bar-g_small").value === "8" && !document.getElementById("gear-bar-barbell")', 'поля «Шаг, кг» и «Гриф, кг»; у обычной штанги грифа нет')],
+    ['переложить бицепс со штангой на мелкую штангу', pick('#gear-add-g_small', 'barbell_curl') + click('#gear-btn-g_small') + settle
+      + expect('document.querySelector("#gear-g_small .cnt").textContent.trim() === "1"', 'на «Мелкой штанге» одно упражнение')
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('c.ex.barbell_curl.gear === "g_small"', 'в настройке бицепс со штангой — на «Мелкой штанге»')],
+    ['план дня 2: веса бицепса и разминки — гриф и блины', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + 'const card = [...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Бицепс со штангой стоя"), ws = card ? [...card.querySelectorAll("input[id^=\\"w-\\"], input[id^=\\"ww-\\"]")].map(i => +i.value).filter(v => v > 0) : [];'
+      + expect('ws.length > 0 && ws.every(v => v >= 8 && Math.abs((v - 8) / 2.5 - Math.round((v - 8) / 2.5)) < 1e-9)', 'все веса — 8 + 2.5 × n, не легче грифа')],
+    ['гриф 10 кг', go('setup') + settle + click('#gear-g_small > summary') + settle + type('#gear-bar-g_small', '10') + settle
+      + expect(toastIs('Гриф сохранён: мелкая штанга — 10 кг'), 'сообщение «Гриф сохранён»')
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('c.gear.g_small.bar === 10 && document.getElementById("gear-step-g_small").value === "2.5"', 'в настройке гриф 10, шаг прежний')],
+    ['гриф не может быть пустым', type('#gear-bar-g_small', '0') + settle + expect(toastIs('Вес грифа должен быть больше нуля') + ' && document.getElementById("gear-bar-g_small").value === "10"', 'сообщение, в поле прежний гриф')]
+  ] },
+
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */
   { name: 'новый профиль без копии упражнений', app: true, steps: [
     ['профили', go('profiles')],

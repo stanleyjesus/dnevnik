@@ -61,8 +61,8 @@ export interface ExDef {
 }
 /** Упражнение, прочитанное из названия */
 export interface ExGuess { pat: string; m: MuscleMap; uni?: boolean }
-/** Снаряд: название и шаг веса; own — заведён атлетом */
-export interface GearDef { n: string; step: number; own?: boolean }
+/** Снаряд: название и шаг веса; own — заведён атлетом; bar — вес пустого грифа, кг (у «Мелкой штанги», с днями «День N»: веса — гриф + шаг × n) */
+export interface GearDef { n: string; step: number; own?: boolean; bar?: number }
 /** Зоны недельного объёма: мало до min, рабочая зона от opt до high */
 export interface Zones { min: number; opt: number; high: number }
 /** Обычная волна: прибавка к расчётному максимуму в % за неделю, число подходов, проценты */

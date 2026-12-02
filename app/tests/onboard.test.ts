@@ -24,10 +24,10 @@ test('семьи: только штанга и гантели из встрое�
   for (const [fam, ks] of Object.entries(KIN)) {
     const ids = Object.keys(ks);
     assert.equal(ks[ids[0]], 1, fam + ': первое в семье — доля 1');
-    assert.equal(STARTER[ids[0]].gear, 'barbell', fam + ': первое в семье — со штангой');
+    assert.ok(['barbell', 'g_small'].includes(STARTER[ids[0]].gear!), fam + ': первое в семье — со штангой');   // «Мелкая штанга» — тоже штанга (2 декабря 2026)
     for (const id of ids) {
       assert.ok(STARTER[id], fam + ': ' + id + ' нет во встроенном справочнике');
-      assert.ok(['barbell', 'dumbbell'].includes(STARTER[id].gear!), fam + ': ' + STARTER[id].n + ' — не штанга и не гантели');
+      assert.ok(['barbell', 'g_small', 'dumbbell'].includes(STARTER[id].gear!), fam + ': ' + STARTER[id].n + ' — не штанга и не гантели');
       assert.ok(ks[id] > 0 && ks[id] <= 1, fam + ': ' + id + ' — доля от 0 до 1');
       assert.ok(STARTER[id].gear !== 'dumbbell' || ks[id] <= 0.5, fam + ': ' + id + ' — гантель считается на одну руку');
     }

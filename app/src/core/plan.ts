@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { appRange, appRules, BACK_EX, backEx, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, lightFor, logMax, rirOf, schemePlan, withBody } from './rules.ts';
+import { appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
 import type { SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -45,7 +45,8 @@ export function suggestSet(prev: SetRec | null | undefined, range: Range, step: 
 }
 export const roundTo = (v: number, q: number) => Math.round(v / q) * q;
 export function planCycle(workouts: Workout[], cfg: Cfg, exId: string, before?: string | null) {
-  const wv = waveOf(cfg, exId), order = wv.order, first = order[0], ex = cfg.ex[exId] || {} as ExDef, q = +ex.round! || 2.5;
+  const wv = waveOf(cfg, exId), order = wv.order, first = order[0], ex = cfg.ex[exId] || {} as ExDef, q = +ex.round! || 2.5, bar = barOf(cfg, exId);
+  const rq = (v: number) => bar > 0 ? onBar(v, q, bar, 0) : +roundTo(v, q).toFixed(3);   // (в эталоне нет) снаряд с грифом — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
   const all = sessions(workouts.filter(w => !w.open && (!before || w.date < before)), cfg, exId), ss = all.filter(s => s.item.cyc);
   /* (в эталоне нет) с днями «День N» схема тяжёлого дня — по шагу веса к максимуму: top set + backoff, прямые подходы или двойная прогрессия (rules.ts, schemePlan; 2 декабря 2026) */
   if (appRules() && wv.auto) return schemePlan(cycleOf(), cfg, exId, all.length ? all[all.length - 1] : null, q, bodyFloor(workouts.filter(w => !before || w.date < before), cfg, exId));
@@ -55,7 +56,7 @@ export function planCycle(workouts: Workout[], cfg: Cfg, exId: string, before?: 
   const fromLog = appRules() && all.length && !all[all.length - 1].item.cyc ? logMax(all[all.length - 1].item, rirOf(cfg, exId)) : null;
   if (!ss.length || fromLog) {                                      // no sessions yet: from the maximum the athlete named, if any
     const tm = fromLog || knownMax(cfg, exId), p0 = wv.pct[first];
-    return { reps: first, pct: p0, sets: wv.sets(first), w: tm ? +roundTo(tm * p0 / 100, q).toFixed(3) : null, tm, prev: null, repeat: false, strong: wv.strong, hold: wv.hold, keep: wv.keep, known: !!tm, auto: wv.auto, verdict: wv.auto ? 'start' : undefined };
+    return { reps: first, pct: p0, sets: wv.sets(first), w: tm ? rq(tm * p0 / 100) : null, tm, prev: null, repeat: false, strong: wv.strong, hold: wv.hold, keep: wv.keep, known: !!tm, auto: wv.auto, verdict: wv.auto ? 'start' : undefined };
   }
   const last = ss[ss.length - 1], lr = last.item.cyc!.reps;
   const planned = last.item.sets.filter(s => !s.warm);
@@ -68,7 +69,7 @@ export function planCycle(workouts: Workout[], cfg: Cfg, exId: string, before?: 
     /* one weight, four by four: the last set says what the next week is */
     const lw = last.top.w, end = planned[planned.length - 1], rz = end && end.q != null ? end.q : null;
     const verdict = !done || hard ? 'down' : rz === 1 ? 'hold' : 'up';
-    const N = appRules() ? cycleNext(planned, lr, AUTO.aim, q, A.reps, last.item.skip) : null;   // (в эталоне нет) с днями «День N» решает последний подход: его вес и запас (rules.ts, cycleNext; 2 декабря 2026)
+    const N = appRules() ? cycleNext(planned, lr, AUTO.aim, q, A.reps, last.item.skip, bar) : null;   // (в эталоне нет) с днями «День N» решает последний подход: его вес и запас (rules.ts, cycleNext; 2 декабря 2026)
     if (N) return { reps: N.reps, pct: A.pct, sets: A.sets, w: N.w, tm: N.w / (A.pct / 100), prev: last, repeat: false, hard: false, strong: false, hold: false, keep: true, auto: true, verdict: N.verdict, rz: N.marked ? N.rz : null, closed: done, steps: N.steps };   // (в эталоне нет) выводы аудита 6 (rules.ts, heavyStep)
     const w = +(verdict === 'up' ? lw! + q : verdict === 'hold' ? lw! : Math.min(lw! - q, roundTo(lw! * (1 - AUTO.down / 100), q))).toFixed(3);
     return { reps: A.reps, pct: A.pct, sets: A.sets, w, tm: w / (A.pct / 100), prev: last, repeat: false, hard: false, strong: false, hold: false, keep: true, auto: true, verdict, rz, closed: done };
@@ -83,7 +84,7 @@ export function planCycle(workouts: Workout[], cfg: Cfg, exId: string, before?: 
     tm = last.tm! * (grows && !hard ? 1 + wv.inc / 100 : 1);
   }
   const p = wv.pct[reps];
-  return { reps, pct: p, sets: wv.sets(reps), w: repeat && inWave ? last.top.w : +roundTo(tm! * p / 100, q).toFixed(3), tm, prev: last, repeat: repeat && inWave, hard, strong: wv.strong, hold: wv.hold, keep: wv.keep, switched: !inWave, auto: wv.auto, verdict: wv.auto ? 'start' : undefined };
+  return { reps, pct: p, sets: wv.sets(reps), w: repeat && inWave ? last.top.w : rq(tm! * p / 100), tm, prev: last, repeat: repeat && inWave, hard, strong: wv.strong, hold: wv.hold, keep: wv.keep, switched: !inWave, auto: wv.auto, verdict: wv.auto ? 'start' : undefined };
   }
 }
 export function planLight(workouts: Workout[], cfg: Cfg, exId: string, before?: string | null) {
@@ -93,18 +94,19 @@ export function planLight(workouts: Workout[], cfg: Cfg, exId: string, before?: 
   if (!appRules() || withBody(cfg, par!)) {                          // never below the lightest weight ever logged in the lift (body weight in pull-ups); (в эталоне нет) с днями «День N» — только там, где в вес входит тело
     for (const x of workouts) for (const it of x.items) if (it.ex === par) for (const k of work(it)) if (k.w! > 0 && (min == null || k.w! < min)) min = k.w;
   }
-  const share = (t: number, pct: number) => { const v = +roundTo(t * pct / 100, q).toFixed(3); return min != null && v < min ? min : v; };
+  const bar = barOf(cfg, exId);                                     // (в эталоне нет) снаряд с грифом — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
+  const share = (t: number, pct: number) => { const v = bar > 0 ? onBar(t * pct / 100, q, bar, 0) : +roundTo(t * pct / 100, q).toFixed(3); return min != null && v < min ? min : v; };
   let w = tm ? share(tm, LIGHT.pct) : null, steps = 0, verdict: string | null = null, rz: number | null = null, marked = false;
   if (appRules()) {                                                  // (в эталоне нет) лёгкий и средний день — от своего последнего подхода той же таблицей, что тяжёлый (rules.ts, cycleNext; 2 декабря 2026)
     const all = sessions(workouts.filter(x => !x.open && (!before || x.date < before)), cfg, exId), ss = all.filter(s => s.item.cyc), last = all.length && !all[all.length - 1].item.cyc ? null : ss[ss.length - 1];   // после двойной прогрессии при крупном шаге — снова доля максимума (rules.ts, schemeOf)
-    const N = last ? cycleNext(last.item.sets, last.item.cyc!.reps, Math.max(0, estRir(last.item.cyc!.pct, last.item.cyc!.reps)), q, null, last.item.skip) : null;
+    const N = last ? cycleNext(last.item.sets, last.item.cyc!.reps, Math.max(0, estRir(last.item.cyc!.pct, last.item.cyc!.reps)), q, null, last.item.skip, bar) : null;
     if (N) {
       const cap = c && c.w ? +(c.w - q).toFixed(3) : null;
       verdict = N.verdict; rz = N.rz; marked = N.marked; steps = N.steps;
       w = N.w;
       if (cap != null && w > cap + 1e-9) { w = cap; if (verdict === 'up') steps = Math.max(0, Math.round((cap - N.top) / q)); }   // легче тяжёлого дня; уступка тяжёлому дню — не решение запаса
       if (min != null && w < min) w = min;
-      w = Math.max(q, +w.toFixed(3));
+      w = Math.max(barLow(q, bar), +w.toFixed(3));
     }
   }
   return { pct: LIGHT.pct, reps: LIGHT.reps, sets: LIGHT.sets, w, tm, of: par, steps, verdict, rz, marked };
@@ -122,10 +124,10 @@ export function knownMax(cfg: Cfg, exId: string, own?: boolean): number | null {
    else the weight for the middle of the range with the method's reserve, rounded down to the step */
 export function startWeight(workouts: Workout[], cfg: Cfg, exId: string, range: Range) {
   const e = cfg.ex[exId] || {} as ExDef, lo = range[0], hi = range[1];
-  if (+e.work! > 0 && !(+e.workR! > 0 && (+e.workR! < lo || +e.workR! > hi))) return +e.work!;
+  if (+e.work! > 0 && !(+e.workR! > 0 && (+e.workR! < lo || +e.workR! > hi))) return barFix(cfg, exId, +e.work!);   // (в эталоне нет) снаряд с грифом — названный вес к ближнему на «гриф + шаг × n» (rules.ts, SMALL_BAR)
   const mx = knownMax(cfg, exId);
   if (!mx) return null;
-  const step = stepOf(workouts, cfg, exId), v = Math.floor(mx / (1 + (Math.round((lo + hi) / 2) + rirOf(cfg, exId)) / 30) / step + 1e-6) * step;
+  const step = stepOf(workouts, cfg, exId), bar = barOf(cfg, exId), x = mx / (1 + (Math.round((lo + hi) / 2) + rirOf(cfg, exId)) / 30), v = bar > 0 ? onBar(x, step, bar, -1) : Math.floor(x / step + 1e-6) * step;
   return v > 0 ? +v.toFixed(3) : null;
 }
 /* what the first plan of an exercise without sessions starts from: { w, tm, pct, reps, src } or null (there is a journal, or nothing is named) */
@@ -139,7 +141,7 @@ export function startOf(workouts: Workout[], cfg: Cfg, exId: string): { w: numbe
   if (isLight(cfg, exId)) { const c = planLight(done, cfg, exId, null); return c.w ? Object.assign({ w: c.w, tm: c.tm, pct: c.pct, reps: c.reps, src }, of) : null; }
   if (byPct(cfg, exId)) { const c = planCycle(done, cfg, exId, null); return c.w ? Object.assign({ w: c.w, tm: c.tm, pct: c.pct, reps: c.reps, src }, of) : null; }
   const w = startWeight(done, cfg, exId, rangeOf(done, cfg, exId));
-  return w ? Object.assign({ w, src: +e.work! > 0 && w === +e.work! ? 'work' : src }, of) : null;
+  return w ? Object.assign({ w, src: +e.work! > 0 && w === barFix(cfg, exId, +e.work!) ? 'work' : src }, of) : null;
 }
 /* hints for one exercise in a workout being planned or edited */
 export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string | null, before?: string | null) {
@@ -157,8 +159,9 @@ export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string
   /* (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX): 12–15 повторов, вес прошлого раза — без веса, пока атлет сам его не вписал */
   if (backEx(cfg, exId)) { const R: Range = [BACK_EX.lo, BACK_EX.hi]; return { step, range: R, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => ({ w: s.w == null ? 0 : s.w, rule: 'hold', target: R.slice() })), start: 0 as number | null }; }
   /* (в эталоне нет) прошлый раз упражнение шло по проценту, а теперь — по двойной прогрессии: каждый подход начинается с веса от расчётного максимума прошлого раза */
-  const tm = dp ? (p && p.it.cyc ? dp.tm : null) : appRules() && p && p.it.cyc && !byPct(cfg, exId) ? logMax(p.it, rirOf(cfg, exId)) : null, w0 = tm ? fromMax(tm, range, rirOf(cfg, exId), step) : null;
-  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => tm ? { w: w0, rule: 'new', target: range.slice() } : suggestSet(s, range, step)), start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
+  const bar = barOf(cfg, exId), onIt = <T extends { w: number | null }>(x: T): T => bar > 0 && x.w != null ? Object.assign(x, { w: barFix(cfg, exId, x.w) }) : x;   // (в эталоне нет) снаряд с грифом: вес прошлого раза не на сетке — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
+  const tm = dp ? (p && p.it.cyc ? dp.tm : null) : appRules() && p && p.it.cyc && !byPct(cfg, exId) ? logMax(p.it, rirOf(cfg, exId)) : null, w0 = tm ? fromMax(tm, range, rirOf(cfg, exId), step, bar) : null;
+  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => tm ? { w: w0, rule: 'new', target: range.slice() } : onIt(suggestSet(s, range, step))), start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step, bar) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
 }
 export function nextSlot(workouts: Workout[], today?: string | null) {
   const done = workouts.filter(w => !w.open && w.slot);
