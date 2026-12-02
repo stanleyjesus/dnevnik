@@ -8,9 +8,11 @@
    в SLOT — все четыре, чтобы прежняя запись «дня 3» читалась и при двух днях. Поле dow в этом режиме — не день недели, а место дня
    в неделе: по нему сборка ставит лёгкий день «подальше от тяжёлого». Кроме таблицы дней здесь два правила, которых в эталоне нет:
    dayStale — какая запись дня шаблоном не служит, и awayDays — что стоит в днях вне недели; оба держит tests/days.test.ts.
-   И ещё planView — тренировка, как её видит шаблон дня, когда упражнение в ней заменили на тренировке (tests/wkswap.test.ts). */
+   И ещё planView — тренировка, как её видит шаблон дня, когда упражнение в ней заменили на тренировке (tests/wkswap.test.ts),
+   и nextDay — какой день дневник предлагает следующим: дни идут по порядку, атлет их не выбирает (tests/order.test.ts). */
 import { SLOT, SLOTS } from './catalog.ts';
 import { isCycle, isLight } from './config.ts';
+import { work } from './sets.ts';
 import type { Cfg, Item, ProgEntry, Slot, Workout } from './types.ts';
 
 /** Идентификаторы дней по порядку: день 1, 2, 3 и 4. Первые три — как в записях артефакта */
@@ -80,4 +82,24 @@ export function awayDays(workouts: Workout[], cfg: Cfg) {
     if (items.length) out.push({ id, items });
   }
   return out;
+}
+/** День, который дневник предлагает следующим (просьба владельца, 2 декабря 2026). Атлет день не выбирает: дни идут по порядку и по кругу —
+    за днём последней пройденной тренировки следующий день недели, после последнего — снова «День 1»; пока ничего не пройдено — «День 1».
+    Пройдена — законченная тренировка хотя бы с одним рабочим подходом: тренировка, где всё «не делал», день не продвигает. Последняя — по дате,
+    как в журнале. Новая программа (её поле day1 — дата, с которой она идёт) начинается с «Дня 1»: тренировки до этой даты не в счёт; программы,
+    принятые раньше, поля не знают — счёт по всем тренировкам. Дни, пустые в принятой программе, пропускаются; без программы — все дни недели.
+    Тренировок прежнего дневника (old) здесь нет: их в план не берут (ui/state.ts, derive). Только с днями «День N»: с таблицей дней эталона — nextSlot */
+export function nextDay(workouts: Workout[], cfg: Cfg) {
+  const P = cfg.program, from = P && P.day1 || '', n = SLOTS.length;
+  const full = (id: string) => !P || !P.slots || (Array.isArray(P.slots[id]) && P.slots[id].length > 0);
+  const days = SLOTS.some(s => full(s.id)) ? SLOTS.filter(s => full(s.id)) : SLOTS.slice();
+  let last: Workout | null = null;
+  for (const w of workouts) {
+    if (w.open || w.old || !w.slot || w.date < from || !w.items.some(it => work(it).length)) continue;
+    if (!last || w.date > last.date || (w.date === last.date && w.id > last.id)) last = w;
+  }
+  if (!last) return days[0].id;
+  const i = SLOTS.findIndex(s => s.id === last!.slot);                // день вне недели (−1) — дальше «День 1»
+  for (let k = 1; k <= n; k++) { const s = SLOTS[(i + k + n) % n]; if (days.includes(s)) return s.id; }
+  return days[0].id;
 }

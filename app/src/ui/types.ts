@@ -58,7 +58,7 @@ export interface HandNote { m: string; t: string }
 /** Черновик новой программы: результат сборки и ручные правки поверх него */
 export type Built = ReturnType<typeof Core.buildProgram> & { hand?: HandNote[] };
 /** План новой тренировки, пока она не начата: день, дата, снятые поправки, вариант плана */
-export interface PlanUi { slot: string; date: string; off?: Record<string, boolean>; variant?: 'adj' | 'base' }
+export interface PlanUi { slot: string; date: string; off?: Record<string, boolean>; variant?: 'adj' | 'base'; pin?: boolean }   // pin — день открыла проверка (__dnevnikDay в workout.ts, только при разработке): атлет день не выбирает
 /** Вкладка «Программа»: как собрать, лимит недели, черновик и ключ условий, при которых он собран */
 export interface ProgUi {
   focus: string; others: 'hold' | 'grow' | 'plain'; budget: number; draft: Built | null; key: string; edited?: boolean; name?: string | null; swapAt?: string | null; whyOpen?: boolean;

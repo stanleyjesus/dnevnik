@@ -126,6 +126,7 @@ export function putProgram(raw: RawCfg, pr: Built, name: string | null) {
   if (old) delete old.prev;
   const keep = pr.manual && old;                                   // edited by hand: the priority and the defaults of the programme stay
   raw.program = { name: (name || pr.name).slice(0, 60), focus: keep ? old.focus || '' : pr.focus || '', others: keep ? old.others || '' : pr.others || '', since, made: D.today, slots, prev: old ? { goals: prev, program: old } : { goals: prev } };
+  if (appRules()) raw.program.day1 = since;                       // (в эталоне нет) новая программа начинается с «Дня 1»: дни идут по порядку, атлет их не выбирает (просьба владельца, 2 декабря 2026; core/days.ts, nextDay)
   const prio = keep ? old.prio || '' : pr.prio || '', budget = keep ? +old.budget! || 0 : +pr.budget! || 0;
   if (prio) raw.program.prio = prio;
   if (budget) raw.program.budget = budget;

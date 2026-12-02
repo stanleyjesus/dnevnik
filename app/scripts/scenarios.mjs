@@ -1177,7 +1177,9 @@ export const SCENARIOS = [
       + expect('Object.keys(' + cfgMain + '.program.slots).join() === "mon,wed" && ' + cfgMain + '.days === 2 && ' + cfgMain + '.program.focus === "bench"', 'в программе два дня, гибрид вокруг жима лежа')
       + expect('JSON.stringify(' + cfgMain + '.program.drop) === \'["pullup"]\'', 'после «Вернуть прежнюю» выбор снова по правилу: гибрид пожертвовал подтягиваниями')
       + expect('JSON.stringify(JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/"))) === sessionStorage.getItem("w0")', 'прежние записи не изменились')],
-    ['тренировка: дней два', go('workout') + settle + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent).join() === "День 1,День 2"', 'в планировщике два дня')],
+    /* день атлет не выбирает: новая программа начинается с «Дня 1» (просьба владельца, 2 декабря 2026; core/days.ts, nextDay) */
+    ['тренировка: дней два', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'выбора дня нет: новая программа начинается с «Дня 1»')
+      + expect(cfgMain + '.program.day1 === __t.day(0)', 'программа помнит, с какой даты её дни идут с первого')],
     ...session('день 2', 'День 2', 1, 2),
     ['журнал: новая запись — день 2, прежние — со своими днями', go('journal') + settle + journal(25) + 'const tags = [...document.querySelectorAll(".wo")].map(w => (w.querySelector(".wo-h .tag") || { textContent: "" }).textContent), fresh = [...document.querySelector("details.week").querySelectorAll(".wo")].pop();'
       + expect('fresh.querySelector(".wo-h .tag").textContent === "день 2" && tags.includes("день 3") && tags.includes("день 1") && tags.every(t => /^день [1-4]$/.test(t))', 'у новой записи «день 2», у прежних — «день 1», «день 2» и «день 3»; дней недели в метках нет')
@@ -1206,7 +1208,7 @@ export const SCENARIOS = [
       + 'const P4 = ' + cfgMain + '.program.slots;' + expect('P4.d4.some(e => e.ex === "cable_crunch") && !["mon", "wed", "fri"].some(d => P4[d].some(e => e.ex === "cable_crunch"))', '«Скручивания на блоке» — только в четвёртом дне программы')],
     ['три дня: четвёртый день вне недели', click('#pd-3') + settle + expect('!!(__t.at("tab"), document).getElementById("pd-away") && (__t.at("tab"), document).getElementById("pd-away").textContent.startsWith("День 4 сейчас не в неделе: ")', 'подсказка о четвёртом дне')],
     ['снова четыре дня', go('program') + settle + click('#pd-4') + settle + expect(cfgMain + '.days === 4 && !(__t.at("tab"), document).getElementById("pd-away")', 'четыре дня, подсказки нет')],
-    ['тренировка: дней четыре', go('workout') + settle + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent).join() === "День 1,День 2,День 3,День 4"', 'в планировщике четыре дня')],
+    ['тренировка: дней четыре', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'выбора дня нет: программа на четыре дня начинается с «Дня 1»')],
     /* в четвёртом дне базового нет (их три), поэтому тренировка — только подсобка */
     ['день 4: план', go('workout') + settle + press('День 4') + settle + typeDay('#np-date', 2)],
     ['день 4: старт', press('Начать тренировку') + settle + expect('!document.querySelector(".cyc-sets, .cyc-rows") && document.querySelectorAll("input[id^=\'r-\']").length > 0', 'в четвёртом дне нет базового по процентам, есть подсобка')],
@@ -1592,6 +1594,30 @@ export const SCENARIOS = [
   ] },
 
   /* программа второго профиля: приоритет «ягодицы» при лимите 60, известные веса, первая тренировка */
+  /* День тренировки по порядку (просьба владельца, 2 декабря 2026; core/days.ts, nextDay): атлет день не выбирает — за днём последней пройденной тренировки
+     следующий, по кругу; тренировка, где всё «не делал», день не продвигает; новая программа начинается с «Дня 1». В примерном журнале последний — «День 1» */
+  { name: 'тренировка: день по порядку', data: 'seed', app: true, steps: [
+    ['обзор: следующая — день 2', go('overview') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 2"', 'в следующей тренировке — «День 2»: последним был «День 1»')],
+    ['тренировка: день 2, выбора дня нет', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 2"', 'выбора «День программы» нет, в плане — «День 2»')],
+    ['день 2: старт', press('Начать тренировку') + settle + 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')],
+    ['день 2: подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['день 2: завершить', FINISH],
+    ['дальше — день 3', go('workout') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 3"', 'после «Дня 2» — «День 3»')],
+    ['день 3: ничего не сделал', press('Начать тренировку') + settle + 'if (document.getElementById("memo-ok")) ' + click('#memo-ok') + settle + FINISH],
+    ['день 3 снова: всё «не делал» — день не пройден', go('workout') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 3"', 'тренировка без единого подхода день не продвигает')],
+    ['день 3: старт', press('Начать тренировку') + settle + 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')],
+    ['день 3: подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['день 3: завершить', FINISH],
+    ['после последнего дня — снова день 1', go('overview') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'на «Обзоре» — «День 1»')
+      + go('workout') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'на «Тренировке» — тоже')],
+    ['день 1: старт', press('Начать тренировку') + settle + 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')],
+    ['день 1: подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['день 1: завершить', FINISH + settle + go('workout') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 2"', 'дальше — «День 2»')],
+    ['новая программа — снова с дня 1', go('program') + settle + mode('even') + settle + click('#prog-accept') + settle + accepted
+      + expect(cfgMain + '.program.day1 === __t.day(2) && ' + cfgMain + '.program.day1 === ' + cfgMain + '.program.since', 'дни новой программы идут с первого с того же дня, с какого она действует: назавтра после последней тренировки')
+      + go('workout') + settle + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'после новой программы — «День 1», а не «День 2»')]
+  ] },
+
   { name: 'программа второго профиля', steps: [
     ['второй профиль', pick('#prof', 'p2')],
     ['программа', go('program')],

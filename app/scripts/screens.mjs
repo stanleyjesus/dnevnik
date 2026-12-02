@@ -263,6 +263,9 @@ function inPage(base, isRef, seed, known, pack) {
     press(text, n = 0, scope = '#view') {
       if (!isRef && !window.__dnevnikWeek && DAY_ALIAS[text]) text = DAY_ALIAS[text];
       const b = all(scope + ' button, ' + scope + ' a, ' + scope + ' summary').filter(x => x.textContent.trim() === text)[n];
+      /* с днями «День N» день на «Тренировке» не выбирается — дневник предлагает дни по порядку (просьба владельца, 2 декабря 2026);
+         шаг «нажать День N» там открывает план этого дня через страницу (__dnevnik.day в importer.ts, только при разработке) */
+      if (!b && !isRef && !window.__dnevnikWeek && location.hash === '#workout' && /^День [1-4]$/.test(text) && !document.getElementById('save-state')) return window.__dnevnik.day(+text.slice(5));
       if (!b) throw new Error('нет кнопки «' + text + '» [' + n + '] на экране ' + (location.hash || '#overview'));
       b.click();
     },
