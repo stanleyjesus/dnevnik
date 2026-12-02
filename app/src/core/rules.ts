@@ -10,7 +10,7 @@ import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, exKey, starterOf } from './starter.ts';
 import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD } from './strength.ts';
-import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec } from './types.ts';
+import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec, Workout } from './types.ts';
 
 /** Цель запаса и спад тяжёлого дня — как у силы по запасу первой версии (goals.ts, AUTO.aim и AUTO.down) */
 const AUTO_AIM = 2, AUTO_DOWN = 5;
@@ -513,8 +513,9 @@ export function restTag(cfg: Cfg, id: string) {
   const r = restOf(cfg, id);
   return (cfg.ex[id] || {} as ExDef).uni ? 'отдых ' + restWords(r / 2) + ' между сторонами' : 'отдых ' + restWords(r);
 }
-/** Запас по методике для упражнения: у многосуставных со свободным весом не меньше двух, у остальных — запас профиля */
-export const rirOf = (cfg: Cfg, id: string) => backEx(cfg, id) ? BACK_EX.rir : freeLift(cfg, id) ? Math.max(cfg.rir, FREE_RIR) : cfg.rir;   // (в эталоне нет) гиперэкстензия для поясницы — запас 3 (1 декабря 2026)
+/** Запас по методике для упражнения: у многосуставных со свободным весом не меньше двух, у остальных — запас профиля; у лёгкого дня — как у его базового
+    (двойная прогрессия лёгкого дня при крупном шаге, 2 декабря 2026: у подходов с процентом запас считается по проценту, и это значение им не нужно) */
+export const rirOf = (cfg: Cfg, id: string): number => { const e = cfg.ex[id]; if (appRules() && e && e.mode === 'light' && e.of && cfg.ex[e.of]) return rirOf(cfg, e.of); return backEx(cfg, id) ? BACK_EX.rir : freeLift(cfg, id) ? Math.max(cfg.rir, FREE_RIR) : cfg.rir; };   // (в эталоне нет) гиперэкстензия для поясницы — запас 3 (1 декабря 2026)
 /** Запас словами для заметки сборки о нескольких упражнениях */
 export function rirText(cfg: Cfg, ids: string[]) {
   const r = [...new Set(ids.map(id => rirOf(cfg, id)))];
@@ -1108,4 +1109,130 @@ export function cycleLive(sets: SetRec[], reps: number, aim: number, step: numbe
   if (u >= 0) return { kind: uw > ws[u].w! ? 'up' as const : 'down' as const, i: u, q: cycRir(ws[u], reps, aim), w: uw as number | null, next: null };
   if (ws[k].q == null && ws[k].r! >= reps) return { kind: 'mark' as const, i: k, q: null, w: null as number | null, next: null };
   return null;
+}
+/* Схема тяжёлого дня по шагу веса и top set + backoff (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»,
+   решения владельца по всем 11 вопросам — «как рекомендовано»; docs/03, раздел 25.3). Только с днями «День N» и только тяжёлый день силовой роли
+   (сила по запасу); поддержание — как было. Схему выбирает отношение шага веса к максимуму по подходам (Эпли от повторов плюс запас лучшего подхода
+   последней записи; записей нет — названный максимум):
+   - шаг не больше 2.5% максимума — у жима лежа, приседаний и становой top set + backoff: тяжёлый подход 1 × 4 с запасом 1 (в первый раз 86% максимума),
+     потом 2 × 6 с запасом 2 — их вес по Эпли от сегодняшнего тяжёлого подхода, к ближнему шагу (≈ −8%), не тяжелее его. До тяжёлого подхода у лёгких —
+     вес при запасе 1, между лёгкими — таблица «по ходу» (cycleMove). Вес тяжёлого подхода на следующий раз — по его запасу той же таблицей (cycleNext):
+     цель — запас 1, поэтому 2 и больше — выше, 1 и не отмечен — тот же, 0 или не все повторы — ниже. Подтягивания — top set + backoff всегда, а лёгкие
+     подходы не легче тела: если по расчёту легче — с весом тела, повторов столько, сколько по Эпли выходит до запаса 2, от 3 до 6. Почему 2.5%: между
+     тяжёлым и лёгкими около 8% — это хотя бы 3 шага, а поправка по ходу — один шаг;
+   - от 2.5% до 5% — прямые подходы 3 × 4 (раздел 25.2);
+   - больше 5% — двойная прогрессия, каждый подход отдельно: тяжёлый день 3 × 4–6, лёгкий 3 × 8–10 (у становой 6–8; у изоляции 6–8 и 10–12), на повтор
+     шире за каждые 3% шага сверх 7%. Один повтор в этих весах — около 3% по Эпли: шаг 5% — почти два повтора, и 3 × 4 одним весом прибавку шага не держит.
+   Назад к прежней схеме — только когда максимум ниже порога больше чем на 5%, чтобы схема не прыгала каждую неделю. После перехода вес — доля того же
+   максимума: тяжёлый подход 86%, прямые подходы 83% (у изоляции 79%), двойная прогрессия — по Эпли на середину диапазона с запасом.
+   Повторы заданы, а вес каждого подхода подстраивается под запас (Graham и Cleather, 2021; Helms и соавт., 2018) [И]. Тяжёлый подход по RPE и подходы
+   легче после него — рабочая схема пауэрлифтеров (Helms и соавт., 2018; Androulakis-Korakakis и соавт., 2021), но с прямыми подходами её на больших
+   движениях прямо не сравнивали; на сгибаниях на бицепс подходы легче после первого дали те же мышцы и силу, что один вес (IJSPP, 2018), пирамида —
+   то же, что один вес (Angleri и соавт., 2017) [И]. Пороги 2.5% и 5%, 1 × 4 + 2 × 6, 86% и «не легче тела» — тренерские правила [Т] */
+/** Top set + backoff: тяжёлый подход (pct — доля максимума в первый раз, reps, aim — запас), лёгкие (back — повторы, backAim — запас); пороги шага
+    к максимуму: at — top set, не больше; dp — двойная прогрессия, больше; keep — назад к прежней схеме, только когда максимум ниже порога на эту долю;
+    lifts — движения с top set (id встроенного справочника), always — с ним при любом шаге; body — повторы лёгких с весом тела, от и до */
+export const TOP = { pct: 86, reps: 4, aim: 1, back: 6, backAim: 2, at: 0.025, dp: 0.05, keep: 0.05, lifts: ['bench', 'squat', 'deadlift', 'pullup'], always: ['pullup'], body: [3, 6] as Range };
+/** Схема тяжёлого дня: прямые подходы, top set + backoff, двойная прогрессия */
+export type Scheme = 'straight' | 'top' | 'dp';
+/** Что план тяжёлого дня знает о схеме (schemePlan) */
+export interface SchemeOut { scheme: Scheme; switched: boolean; range: Range | null; back: number | null; backReps: number | null }
+/** Запись тяжёлого дня — top set + backoff: первый подход тяжёлый, остальные лёгкие (86% × 4 — этой пары больше нигде нет) */
+export const isTop = (it: Item | null | undefined) => appRules() && !!it && !!it.cyc && it.cyc.pct === TOP.pct && it.cyc.reps === TOP.reps;
+const liftIn = (cfg: Cfg, id: string, L: string[]) => L.some(t => targetOf(cfg, t) === id);
+/** Схема прошлой записи упражнения: по проценту — прямые подходы или top set, иначе двойная прогрессия; записи нет — null */
+export const schemeWas = (it: Item | null | undefined): Scheme | null => !it ? null : !it.cyc ? 'dp' : isTop(it) ? 'top' : 'straight';
+/** Схема тяжёлого дня упражнения id: M — максимум по подходам, step — шаг веса, prev — схема прошлой записи (назад к ней — с запасом keep) */
+export function schemeOf(cfg: Cfg, id: string, M: number | null, step: number, prev: Scheme | null): Scheme {
+  if (!appRules()) return 'straight';
+  const iso = isoLift(cfg, id);
+  if (!iso && liftIn(cfg, id, TOP.always)) return 'top';
+  if (!(M! > 0) || !(step > 0)) return prev || 'straight';
+  const r = step / M!, k = 1 - TOP.keep;
+  if (r > (prev && prev !== 'dp' ? TOP.dp / k : TOP.dp) + 1e-9) return 'dp';
+  if (!iso && liftIn(cfg, id, TOP.lifts) && r <= (prev === 'top' ? TOP.at / k : TOP.at) + 1e-9) return 'top';
+  return 'straight';
+}
+/** Диапазон двойной прогрессии при крупном шаге: от lo (повторы дня), шириной 2 повтора, шире на повтор за каждые 3% шага к максимуму сверх 7% */
+export function dpRange(step: number, M: number, lo: number): Range {
+  const p = M > 0 ? step / M * 100 : 0;
+  return [lo, lo + Math.min(6, 2 + (p > 7 ? Math.ceil((p - 7) / 3 - 1e-9) : 0))];
+}
+/** Вес лёгких подходов по тяжёлому подходу s (повторов нет — вес плана при запасе 1): по Эпли на 6 повторов с запасом 2, к ближнему шагу, не тяжелее
+    тяжёлого; не все повторы — запас 0, не отмечен — 1. body — вес тела у подтягиваний: легче него не бывает, тогда повторов по Эпли до запаса 2, от 3 до 6 */
+export function backOf(s: SetRec, step: number, body?: number | null): { w: number; reps: number } | null {
+  if (!(s.w! > 0) || !(step > 0)) return null;
+  const r = s.r != null ? s.r : TOP.reps, q = s.r == null ? TOP.aim : r < TOP.reps ? 0 : s.q != null ? s.q : TOP.aim, m = e1(s.w!, r + q);
+  const w = +Math.min(s.w!, Math.max(step, Math.round(m / (1 + (TOP.back + TOP.backAim) / 30) / step) * step)).toFixed(3);
+  if (body! > 0 && w < body! - 1e-9) return { w: body!, reps: Math.max(TOP.body[0], Math.min(TOP.body[1], Math.floor(30 * (m / body! - 1) - TOP.backAim + 1e-9))) };
+  return { w, reps: TOP.back };
+}
+/** Веса подходов top set + backoff по ходу тренировки: base — вес плана подхода, fixed — его вес вписал атлет (сам или в подходе выше), body — вес тела.
+    Тяжёлый подход (первый) и записанные не меняются; лёгкие без повторов — от тяжёлого (backOf), дальше за лёгким подходом, который сдвинул вес
+    (cycleMove), не легче тела. reps — повторы лёгких; why — лёгкий подход, который сдвинул вес следующих (i), новый вес (w) и куда (dir) */
+export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[], step: number, body?: number | null) {
+  const B = sets[0] ? backOf(sets[0], step, body) : null, reps = B ? B.reps : TOP.back;
+  let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
+  const w: (number | null)[] = [];
+  sets.forEach((s, j) => {
+    if (!j || s.r != null) w.push(s.w == null ? null : s.w);
+    else {
+      const b = fixed[j] || !B ? base[j] : B.w, v = push ? push.w : b;
+      w.push(v);
+      if (push && v !== b && (!why || why.i !== push.i)) why = push;
+    }
+    if (j && s.r != null && w[j] != null) {
+      const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, TOP.backAim, step), v = u != null && body! > 0 ? Math.max(body!, u) : u;
+      if (v != null && v !== w[j]) push = { i: j, w: v, dir: v > w[j]! ? 1 : -1 };
+    }
+  });
+  return { w, reps, why: why as { i: number; w: number; dir: number } | null };
+}
+/** Строка под подходами top set + backoff: back — записан тяжёлый подход, лёгкие — w × reps (q — его запас с поправкой на повторы, marked — отмечен ли);
+    up / down — лёгкий подход i сдвинул вес следующих на w; mark — в последнем записанном лёгком запас не отмечен; end — всё записано, next — вес
+    тяжёлого подхода на следующий раз тем же правилом, что план; null — сказать нечего */
+export function topLive(sets: SetRec[], step: number, body?: number | null) {
+  const t = sets[0];
+  if (!t || t.r == null || !(step > 0)) return null;
+  if (!sets.slice(1).some(s => s.r == null && !s.skip)) {
+    const N = cycleNext([t], TOP.reps, TOP.aim, step, TOP.reps);
+    return N ? { kind: 'end' as const, i: 0, q: N.rz as number | null, w: N.w as number | null, reps: TOP.reps, marked: N.marked, next: N } : null;
+  }
+  const B = backOf(t, step, body), reps = B ? B.reps : TOP.back, R = topSets(sets, sets.map(s => s.w == null ? null : s.w), sets.map(() => true), step, body);
+  let k = -1;
+  sets.forEach((s, j) => { if (j && s.r != null) k = j; });
+  if (R.why && R.why.i === k) return { kind: R.why.dir > 0 ? 'up' as const : 'down' as const, i: k, q: cycRir(sets[k], reps, TOP.backAim), w: R.why.w as number | null, reps, marked: sets[k].q != null, next: null };
+  if (k > 0) return sets[k].q == null && sets[k].r! >= reps ? { kind: 'mark' as const, i: k, q: null, w: null as number | null, reps, marked: false, next: null } : null;
+  return B ? { kind: 'back' as const, i: 0, q: cycRir(t, TOP.reps, TOP.aim), w: B.w as number | null, reps, marked: t.q != null || t.r < TOP.reps, next: null } : null;
+}
+/** Вес тела атлета — последняя запись веса тела; его ставит экран (state.ts), без записей — 0 */
+export const BODY = { kg: 0 };
+/** Легче чего не бывают подходы упражнения, где в вес входит тело (withBody): вес тела, а пока его нет — самый лёгкий вес в журнале; у остальных — null */
+export function bodyFloor(workouts: Workout[], cfg: Cfg, id: string): number | null {
+  if (!appRules() || !withBody(cfg, id)) return null;
+  if (BODY.kg > 0) return BODY.kg;
+  let min: number | null = null;
+  for (const x of workouts) for (const it of x.items) if (it.ex === id) for (const k of work(it)) if (k.w! > 0 && (min == null || k.w! < min)) min = k.w!;
+  return min;
+}
+/** План тяжёлого дня по схеме (plan.ts, planCycle): c — план прямыми подходами, last — последняя запись упражнения, q — шаг веса, body — вес тела
+    у подтягиваний (bodyFloor). Добавляет scheme и switched (схема сменилась с прошлой записи); у top set — вес тяжёлого подхода (w), лёгких (back)
+    и их повторы (backReps); у двойной прогрессии — диапазон (range) и вес на его середину (w); tm — максимум, от которого считается переход */
+export function schemePlan<C extends { reps: number; pct: number; sets: number; w: number | null; tm: number | null }>(c: C, cfg: Cfg, id: string, last: Session | null, q: number, body: number | null) {
+  const prev = schemeWas(last ? last.item : null), M = last ? last.e1 : c.tm, s = schemeOf(cfg, id, M, q, prev), A = heavyOf(cfg, id);
+  const share = (k: number) => M! > 0 ? +(Math.round(M! * k / 100 / q) * q).toFixed(3) : null, switched = !!prev && prev !== s;
+  const out = { scheme: s, switched, range: null as Range | null, back: null as number | null, backReps: null as number | null };
+  if (s === 'dp') {
+    const R = dpRange(q, M!, A.reps);
+    return Object.assign({}, c, out, { range: R, reps: R[0], sets: A.sets, w: M! > 0 ? fromMax(M!, R, rirOf(cfg, id), q) : null, tm: M, verdict: switched ? 'start' : 'dp' });
+  }
+  if (s === 'top') {
+    const t = prev === 'top' ? last!.item.sets.filter(k => !k.warm).slice(0, 1) : [], N = t.length ? cycleNext(t, TOP.reps, TOP.aim, q, TOP.reps) : null;
+    const w = N ? N.w : share(TOP.pct), B = w ? backOf({ w, r: null }, q, body) : null;
+    return Object.assign({}, c, out, { reps: TOP.reps, pct: TOP.pct, sets: A.sets, w, tm: w ? w / (TOP.pct / 100) : M, back: B ? B.w : w, backReps: B ? B.reps : TOP.back,
+      verdict: N ? N.verdict : 'start', rz: N && N.marked ? N.rz : null, steps: N ? N.steps : 0, closed: !!N && N.verdict !== 'down', repeat: false, hard: false });
+  }
+  if (prev !== 'top') return Object.assign({}, c, out);
+  const w = share(A.pct);
+  return Object.assign({}, c, out, { reps: A.reps, pct: A.pct, sets: A.sets, w, tm: w ? w / (A.pct / 100) : M, verdict: 'start', rz: null, steps: 0, repeat: false, hard: false });
 }
