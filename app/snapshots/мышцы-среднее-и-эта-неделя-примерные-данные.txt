@@ -423,11 +423,11 @@
 +     span.pill вне расчёта
 +    div.sub Мышца вне расчёта: дневник сам подходы ей не выделяет и не считает её пробелом.
 
-=== 3. эта неделя: сделанное, без оценки по зонам
+=== 3. эта неделя: сделанное, цветами зон
 экран: правки к шагу 1
 @@ 6 -1 +1
 -     p.note Подходов в неделю: среднее за недели 7, 8, 9.
-+     p.note Подходов за эту неделю: 1 тренировка из 3. Цвета зон — после всех тренировок недели.
++     p.note Подходов за эту неделю: 1 тренировка из 3.
 @@ 8 -2 +2
 -     button#bm-fact(aria-pressed="true") Среднее
 -     button#bm-week(aria-pressed="false") Эта неделя
@@ -435,10 +435,10 @@
 +     button#bm-week(aria-pressed="true") Эта неделя
 @@ 13 -1 +1
 -      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#bc6a1a19b8
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#8600c65b42
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#dd1ad3d29b
 @@ 16 -1 +1
 -      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#51aa4ea6f0
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8089410f9a
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#6b94da09c4
 @@ 21 -1 +5
 -   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 +   div.why
@@ -450,13 +450,16 @@
 === 4. эта неделя: грудь — из каких упражнений
 экран: правки к шагу 3
 @@ 13 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#8600c65b42
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#d4b9a8ab04
-@@ 23 -3 +6
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#dd1ad3d29b
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#ea8aca8952
+@@ 23 -3 +9
 -     b#bm-sel Пресс: 0 подходов за эту неделю
 -     span.pill вне расчёта
 -    p.sub(style="margin-top:4px") На этой неделе мышца ещё не работала.
 +     b#bm-sel Грудь: 4 подхода за эту неделю (сила 4)
++     span.pill.warn
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++      | ниже рабочей зоны
 +    div.plan-list(style="margin-top:6px")
 +     div.plan-row
 +      span.n Жим лежа
@@ -466,10 +469,13 @@
 === 5. эта неделя: мышца, которая ещё не работала
 экран: правки к шагу 4
 @@ 13 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#d4b9a8ab04
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#518a14be92
-@@ 23 -6 +2
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#ea8aca8952
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#8332dcd07a
+@@ 23 -9 +5
 +     b#bm-sel Квадрицепс: 0 подходов за эту неделю
++     span.pill.crit
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
++      | нет нагрузки
 +    p.sub(style="margin-top:4px") На этой неделе мышца ещё не работала.
 
 === 6. день 2: план
@@ -541,9 +547,9 @@
        | Бицепс со штангой стоя
        span.tag.accent(style="margin-left:6px") Проверка запаса
       div.chips
-       span.chip 30
-       span.chip 27.5
-       span.chip 27.5
+       span.chip 30.5
+       span.chip 28
+       span.chip 28
      div.plan-row
       span.n Кисть на блоке правая
       div.chips
@@ -643,13 +649,13 @@
   w-3-4=30
   r-3-4=
   q-3-4=
-  w-4-0=30
+  w-4-0=30.5
   r-4-0=
   q-4-0=
-  w-4-1=27.5
+  w-4-1=28
   r-4-1=
   q-4-1=
-  w-4-2=27.5
+  w-4-2=28
   r-4-2=
   q-4-2=
   w-5-0=15
@@ -683,9 +689,9 @@
   wk-note=
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5}}}}
-  + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?"},{"ex":"leg_press","rng":"6-10","sets":"192.5x? 192.5x? 192.5x? 192.5x?"},{"ex":"incline_db","rng":"6-10","sets":"24x? 24x? 22x? 22x?"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x? 30x? 30x? 30x? 30x?"},{"ex":"barbell_curl","rng":"8-12","sets":"30x? 27.5x? 27.5x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_cable_r","rng":"8-15","sets":"15x? 15x? 15x?"},{"ex":"wrist_cable_l","rng":"8-16","sets":"12.5x? 12.5x? 12.5x?"},{"ex":"x_rear","rng":"8-12","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941607000}
+  + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?"},{"ex":"leg_press","rng":"6-10","sets":"192.5x? 192.5x? 192.5x? 192.5x?"},{"ex":"incline_db","rng":"6-10","sets":"24x? 24x? 22x? 22x?"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x? 30x? 30x? 30x? 30x?"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x? 28x? 28x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_cable_r","rng":"8-15","sets":"15x? 15x? 15x?"},{"ex":"wrist_cable_l","rng":"8-16","sets":"12.5x? 12.5x? 12.5x?"},{"ex":"x_rear","rng":"8-12","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941607000}
 черновик:
-  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":null},{"w":50,"r":null},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":null},{"w":24,"r":null},{"w":22,"r":null},{"w":22,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30,"r":null},{"w":27.5,"r":null},{"w":27.5,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":null},{"w":15,"r":null},{"w":15,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":null},{"w":12.5,"r":null},{"w":12.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941607000}
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":null},{"w":50,"r":null},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":null},{"w":24,"r":null},{"w":22,"r":null},{"w":22,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30.5,"r":null},{"w":28,"r":null},{"w":28,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":null},{"w":15,"r":null},{"w":15,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":null},{"w":12.5,"r":null},{"w":12.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941607000}
   + td-timer {"key":"me/2025-11-12@1762941607000","k":"warm","end":1762942057000,"len":450}
 экран: целиком
   div.wrap.stack
@@ -1300,7 +1306,7 @@
 - r-7-2=
 + r-7-2=10
 черновик:
-  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":10},{"w":192.5,"r":10},{"w":192.5,"r":10},{"w":192.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":10},{"w":24,"r":10},{"w":22,"r":10},{"w":22,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30,"r":10},{"w":27.5,"r":10},{"w":27.5,"r":10}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":10},{"w":15,"r":10},{"w":15,"r":10}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":10},{"w":12.5,"r":10},{"w":12.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null}],"began":1762941607000}
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":10},{"w":192.5,"r":10},{"w":192.5,"r":10},{"w":192.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":10},{"w":24,"r":10},{"w":22,"r":10},{"w":22,"r":10}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10},{"w":30,"r":10}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30.5,"r":10},{"w":28,"r":10},{"w":28,"r":10}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":10},{"w":15,"r":10},{"w":15,"r":10}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":10},{"w":12.5,"r":10},{"w":12.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null}],"began":1762941607000}
   + td-timer {"key":"me/2025-11-12@1762941607000","k":"rest","end":1762941728000,"len":120,"at":"0:2"}
 экран: правки к шагу 7
 @@ 5 -9 +1
@@ -1372,7 +1378,7 @@
   fav-add-2=
 сообщение: "Тренировка сохранена"
 записи:
-  + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10"},{"ex":"leg_press","rng":"6-10","sets":"192.5x10 192.5x10 192.5x10 192.5x10"},{"ex":"incline_db","rng":"6-10","sets":"24x10 24x10 22x10 22x10"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x10 30x10 30x10 30x10 30x10"},{"ex":"barbell_curl","rng":"8-12","sets":"30x10 27.5x10 27.5x10","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_cable_r","rng":"8-15","sets":"15x10 15x10 15x10"},{"ex":"wrist_cable_l","rng":"8-16","sets":"12.5x10 12.5x10 12.5x10"},{"ex":"x_rear","rng":"8-12","sets":"0x10 0x10 0x10"}]}
+  + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10"},{"ex":"leg_press","rng":"6-10","sets":"192.5x10 192.5x10 192.5x10 192.5x10"},{"ex":"incline_db","rng":"6-10","sets":"24x10 24x10 22x10 22x10"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x10 30x10 30x10 30x10 30x10"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x10 28x10 28x10","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_cable_r","rng":"8-15","sets":"15x10 15x10 15x10"},{"ex":"wrist_cable_l","rng":"8-16","sets":"12.5x10 12.5x10 12.5x10"},{"ex":"x_rear","rng":"8-12","sets":"0x10 0x10 0x10"}]}
 черновик:
   - td-draft
   - td-timer
@@ -1688,53 +1694,53 @@
 сообщение: ""
 экран: правки к шагу 4
 @@ 6 -1 +1
--     p.note Подходов за эту неделю: 1 тренировка из 3. Цвета зон — после всех тренировок недели.
-+     p.note Подходов за эту неделю: 2 тренировки из 3. Цвета зон — после всех тренировок недели.
+-     p.note Подходов за эту неделю: 1 тренировка из 3.
++     p.note Подходов за эту неделю: 2 тренировки из 3.
 @@ 13 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#d4b9a8ab04
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#07ee05aded
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#ea8aca8952
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#9d395966db
 @@ 16 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8089410f9a
-+      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#22dab520d9
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#6b94da09c4
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8b9cc2ab5d
 @@ 23 -1 +1
 -     b#bm-sel Грудь: 4 подхода за эту неделю (сила 4)
 +     b#bm-sel Квадрицепс: 7 подходов за эту неделю
-@@ 26 -1 +1
+@@ 29 -1 +1
 -      span.n Жим лежа
 +      span.n Жим ногами
-@@ 29 -0 +4
+@@ 32 -0 +4
 +     div.plan-row
 +      span.n Разгибания ног в тренажере
 +      span.sub "3 подхода, основная мышца = "
 +      b 3
-@@ 66 -1 +1
+@@ 69 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 4") 4
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 8") 8
-@@ 82 -1 +1
+@@ 85 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 4") 4
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 6.5") 6.5
-@@ 98 -1 +1
+@@ 101 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 2") 2
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 8.5") 8.5
-@@ 114 -1 +1
+@@ 117 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 2") 2
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 4") 4
-@@ 145 -1 +1
+@@ 148 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
-@@ 179 -1 +1
+@@ 182 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 5") 5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 10.5") 10.5
-@@ 195 -1 +1
+@@ 198 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 5") 5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 7") 7
-@@ 211 -1 +1
+@@ 214 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 3.5") 3.5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 10.5") 10.5
-@@ 295 -1 +1
+@@ 298 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 7") 7
-@@ 326 -1 +1
+@@ 329 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
 
@@ -2451,128 +2457,131 @@
 -    span.mv 1.3
 +    span.mv 1.7
 
-=== 15. все тренировки недели — цвета зон
+=== 15. все тренировки недели
 адрес: "#muscles"
 шапка: как в шаге 1
 поля: —
 сообщение: ""
 экран: правки к шагу 10
 @@ 6 -1 +1
--     p.note Подходов за эту неделю: 2 тренировки из 3. Цвета зон — после всех тренировок недели.
+-     p.note Подходов за эту неделю: 2 тренировки из 3.
 +     p.note Подходов за эту неделю: все 3 тренировки.
 @@ 13 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#07ee05aded
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#9d395966db
 +      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#97277184b6
 @@ 16 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#22dab520d9
+-      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8b9cc2ab5d
 +      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#cfcb248173
-@@ 23 -1 +4
+@@ 23 -4 +4
 -     b#bm-sel Квадрицепс: 7 подходов за эту неделю
+-     span.pill.warn
+-      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+-      | ниже рабочей зоны
 +     b#bm-sel Квадрицепс: 10 подходов за эту неделю
 +     span.pill.good
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
 +      | рабочая зона
-@@ 26 -0 +4
+@@ 29 -0 +4
 +      span.n Разгибания ног в тренажере
 +      span.sub "6 подходов, основная мышца = "
 +      b 6
 +     div.plan-row
-@@ 29 -4 +0
+@@ 32 -4 +0
 -     div.plan-row
 -      span.n Разгибания ног в тренажере
 -      span.sub "3 подхода, основная мышца = "
 -      b 3
-@@ 70 -1 +1
+@@ 73 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 8") 8
 +             button.hc.z-opt(aria-pressed="false" aria-label="Грудь, неделя 10: 12") 12
-@@ 86 -1 +1
+@@ 89 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 6.5") 6.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Широчайшие, неделя 10: 10.5") 10.5
-@@ 88 -2 +2
+@@ 91 -2 +2
 -             b 8.7
 -             span#mavg-lats.msplit (сила 2.7)
 +             b 8.8
 +             span#mavg-lats.msplit (сила 1.3)
-@@ 102 -1 +1
+@@ 105 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 8.5") 8.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Верх спины, неделя 10: 10.5") 10.5
-@@ 104 -2 +2
+@@ 107 -2 +2
 -             b 7.3
 -             span#mavg-upper_back.msplit (сила 1.3)
 +             b 8.2
 +             span#mavg-upper_back.msplit (сила 0.7)
-@@ 118 -1 +1
+@@ 121 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Передние дельты, неделя 10: 6") 6
-@@ 134 -1 +1
+@@ 137 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Средние дельты, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Средние дельты, неделя 10: 4") 4
-@@ 149 -1 +1
+@@ 152 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
 +             button.hc.z-base(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
-@@ 151 -1 +1
+@@ 154 -1 +1
 -             b 2
 +             b 3.2
-@@ 183 -1 +1
+@@ 186 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 10.5") 10.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Бицепс, неделя 10: 15.5") 15.5
-@@ 185 -2 +2
+@@ 188 -2 +2
 -             b 13
 -             span#mavg-biceps.msplit (сила 1.3)
 +             b 13.2
 +             span#mavg-biceps.msplit (сила 0.7)
-@@ 199 -1 +1
+@@ 202 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 7") 7
 +             button.hc.z-opt(aria-pressed="false" aria-label="Трицепс, неделя 10: 11") 11
-@@ 201 -1 +1
+@@ 204 -1 +1
 -             b 8.8
 +             b 10.2
-@@ 204 -2 +2
+@@ 207 -2 +2
 -             span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
 -              svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
 +             span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-@@ 215 -1 +1
+@@ 218 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 10.5") 10.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Предплечья, неделя 10: 17") 17
-@@ 217 -2 +2
+@@ 220 -2 +2
 -             b 14.2
 -             span#mavg-forearms.msplit (сила 1.3)
 +             b 14.3
 +             span#mavg-forearms.msplit (сила 0.7)
-@@ 250 -1 +1
+@@ 253 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Пресс, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Пресс, неделя 10: 0") 0
-@@ 265 -1 +1
+@@ 268 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Разгибатели спины, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Разгибатели спины, неделя 10: 0") 0
-@@ 299 -1 +1
+@@ 302 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 7") 7
 +             button.hc.z-opt(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 10") 10
-@@ 301 -2 +2
+@@ 304 -2 +2
 -             b 8.7
 -             span#mavg-quads.msplit (сила 2.7)
 +             b 9.3
 +             span#mavg-quads.msplit (сила 2)
-@@ 315 -1 +1
+@@ 318 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс бедра, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Бицепс бедра, неделя 10: 8") 8
-@@ 317 -1 +1
+@@ 320 -1 +1
 -             b 7
 +             b 7.3
-@@ 330 -1 +1
+@@ 333 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
 +             button.hc.z-low(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
-@@ 332 -2 +2
+@@ 335 -2 +2
 -             b 1.3
 -             span#mavg-glutes.msplit (сила 1.3)
 +             b 1.7
 +             span#mavg-glutes.msplit (сила 1)
-@@ 346 -1 +1
+@@ 349 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Икры, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Икры, неделя 10: 0") 0
 
-=== 16. закончена: у мышцы — оценка
+=== 16. неделя сделана: у груди — упражнения трёх тренировок
 экран: правки к шагу 15
 @@ 13 -1 +1
 -      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#97277184b6
