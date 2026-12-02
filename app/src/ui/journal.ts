@@ -36,7 +36,7 @@ export function vJournal() {
 export function workoutCard(w: Workout, prs: Set<string>) {
   const del = S.ui.confirm === 'del:' + w.id;
   const card = h('div', { class: w.old ? 'wo old' : 'wo' }, h('div', { class: 'wo-h' },   // (в эталоне нет) тренировка прежнего дневника — другим фоном и с пометкой (просьба владельца, 28 ноября 2026)
-    h('div', { class: 'row' }, h('b', { text: dayTitle(w.date) }), !w.old && w.slot && C.SLOT[w.slot] && (!weekDays() || C.SLOT[w.slot].dow !== C.dow(w.date)) ? h('span', { class: 'tag' }, (weekDays() ? 'день: ' : '') + C.SLOT[w.slot].n.toLowerCase()) : null, w.open ? h('span', { class: 'tag accent' }, 'идёт') : null, w.old ? h('span', { class: 'tag old' }, 'прежний дневник') : null),
+    h('div', { class: 'row' }, h('b', { text: dayTitle(w.date) }), !w.old && w.slot && C.SLOT[w.slot] && (!weekDays() || C.SLOT[w.slot].dow !== C.dow(w.date)) ? h('span', { class: 'tag' }, (weekDays() ? 'день: ' : '') + C.SLOT[w.slot].n.toLowerCase()) : null, w.open ? h('span', { class: 'tag accent' }, 'идёт') : null, w.old ? h('span', { class: 'tag old' }, 'прежний дневник') : null, w.dl && appRules() ? h('span', { class: 'tag' }, 'разгрузка') : null),
     S.canWrite ? (del ? h('div', { class: 'row' }, h('span', { class: 'sub' }, 'Удалить запись?'), h('button', { class: 'btn sm danger', onclick: () => deleteWorkout(w.id) }, 'Удалить'), h('button', { class: 'btn sm', onclick: () => { S.ui.confirm = null; render(true); } }, 'Нет'))
       : h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: () => editWorkout(w) }, w.open ? 'Продолжить' : 'Изменить'), h('button', { class: 'btn ghost sm danger', onclick: () => { S.ui.confirm = 'del:' + w.id; render(true); } }, 'Удалить'))) : null));
   for (const it of w.items) {

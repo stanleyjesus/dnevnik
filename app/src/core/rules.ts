@@ -4,13 +4,13 @@
    Держат tests/rules.test.ts и, для методики под цель и порядка в дне, tests/method.test.ts. */
 import { MUSCLES } from './catalog.ts';
 import { DAYS, dayNo } from './days.ts';
-import { dnum } from './dates.ts';
+import { addDays, dnum } from './dates.ts';
 import { pct } from './format.ts';
 import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, exKey, starterOf } from './starter.ts';
 import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD } from './strength.ts';
-import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec } from './types.ts';
+import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec, Workout } from './types.ts';
 
 /** Цель запаса и спад тяжёлого дня — как у силы по запасу первой версии (goals.ts, AUTO.aim и AUTO.down) */
 const AUTO_AIM = 2, AUTO_DOWN = 5;
@@ -1028,4 +1028,27 @@ export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[]
     if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step); if (t) push = { i: j, w: t.w, dir: t.dir }; }
   });
   return { w, why };
+}
+
+/* Разгрузка неделей (решение владельца, 2 декабря 2026, вариант «Починить»; docs/03, раздел 31). Признаки общей усталости — как в первой версии
+   (adapt.ts): у половины упражнений двойной прогрессии, а их не меньше шести, последняя тренировка слабее прошлой тренировки того же дня больше
+   чем на 2%. С днями «День N» по этим признакам начинается неделя разгрузки: 7 дней (days) от первой разгрузочной тренировки в каждом дне
+   половина подходов на весах прошлого раза, запас на повтор больше (rir), лёгкий день — половина подходов тем же весом. Тренировка этой недели
+   помечена dl. План после неё берёт подходы, веса и прошлый раз из тренировки до неё (plan.ts: lastSessionItem, plan), в прогресс, рекорды,
+   статус, «Плато» и признаки усталости она не идёт (stats.ts, sessions), поэтому подходы возвращаются, а разгрузка не режет их второй раз.
+   Новая неделя — не раньше чем через 28 дней от начала прошлой (every). Разгрузка — неделя меньшего объёма и усилия при том же весе: так её
+   описывают консенсус тренеров (Bell и соавт., 2023) и опрос 246 атлетов силовых видов (Rogerson и соавт., 2024: раз в 5–6 недель, 6–7 дней,
+   меньше подходов, больше запас). Неделя без тренировок посреди 9 недель силу ног прибавила меньше (Coleman и соавт., 2024), поэтому
+   тренировки не отменяются. Пользы разгрузки исследования не доказали; половина подходов, запас +1, 7 и 28 дней — тренерские правила [Т] */
+export const DELOAD = { days: 7, every: 28, rir: 1 };
+/** Тренировка недели разгрузки — с днями «День N»; с таблицей дней эталона пометка не читается */
+export const isDl = (w: { dl?: boolean }) => appRules() && !!w.dl;
+/** Неделя разгрузки на дату по законченным тренировкам до неё: идёт ли (on: первый и последний день) и можно ли начать новую (can) */
+export function dlState(workouts: Workout[], date: string): { on: { start: string; end: string } | null; can: boolean } {
+  if (!appRules()) return { on: null, can: true };
+  const ds = workouts.filter(w => w.dl && !w.open && w.date < date).map(w => w.date).sort();
+  let start: string | null = null;
+  for (const d of ds) if (!start || dnum(d) - dnum(start) >= DELOAD.days) start = d;
+  const on = start && dnum(date) - dnum(start) < DELOAD.days ? { start, end: addDays(start, DELOAD.days - 1) } : null;
+  return { on, can: !start || dnum(date) - dnum(start) >= DELOAD.every };
 }

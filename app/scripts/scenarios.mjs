@@ -1421,6 +1421,34 @@ export const SCENARIOS = [
       + expect('!' + savedW + '.some(w => w.date === __t.day(0) && (w.items || []).some(it => /x[\\d?-]+w/.test(it.sets || "")))', 'в записи тренировки разминочных подходов нет: только на экране')]
   ] },
 
+  /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): две тяжёлые тренировки подряд —
+     по 5 повторов во всём; у половины упражнений последняя тренировка слабее прошлой того же дня, и следующий план — неделя разгрузки: плашка над
+     планом, у упражнений «Разгрузка» и половина подходов, в идущей тренировке запас на повтор больше, в журнале пометка. Через неделю — прежние подходы */
+  { name: 'тренировка: неделя разгрузки', data: 'seed', app: true, steps: [
+    ...[['День 2', 0], ['День 3', 2]].flatMap(([day, d]) => [
+      [day.toLowerCase() + ': всё тяжело', go('workout') + settle + press(day) + settle + typeDay('#np-date', d) + settle
+        + expect('!document.getElementById("dl-banner")', 'разгрузки ещё нет') + press('Начать тренировку') + settle + click('#memo-ok') + settle
+        + 'for (const e of document.querySelectorAll("input[id^=\\"w-\\"]")) if (!e.value) __t.type("#" + e.id, 0, 20);' + typeAll('input[id^="r-"]', 5)],
+      [day.toLowerCase() + ': завершить', FINISH + settle + expect('!' + savedW + '.some(w => w.dl)', 'обычная тренировка без пометки')]
+    ]),
+    ['день 1: неделя разгрузки', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 5) + settle
+      + expect('document.getElementById("dl-banner").textContent.startsWith("Похоже на накопленную усталость. ") && document.getElementById("dl-banner").textContent.includes("поэтому по 23 ноября — неделя разгрузки: в каждом дне половина подходов на том же весе, запас на повтор больше")', 'плашка: почему разгрузка и до какого дня')
+      + expect('[...document.querySelectorAll("#view .plan-row")].every(r => r.querySelector(".tag.accent").textContent === "Разгрузка")', 'у каждого упражнения — «Разгрузка»')
+      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 2', 'жим лежа — два подхода вместо четырёх')],
+    ['старт: запас на повтор больше', press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(exCard('Жим лежа') + '.querySelector(".goal").textContent === "Цель: 2 × 6–10 повторов, запас 2: неделя разгрузки"', 'строка цели — с запасом на повтор больше: 2 вместо 1')
+      + expect('document.getElementById("q-0-0").placeholder === "2"', 'серым в поле запаса — тоже 2')],
+    ['завершить', typeAll('input[id^="r-"]', 8) + settle + FINISH + settle
+      + expect(savedW + '.find(w => w.date === __t.day(5)).dl === true', 'тренировка недели разгрузки помечена')],
+    ['журнал: пометка «разгрузка»', go('journal') + settle
+      + expect('[...document.querySelectorAll("#view .wo")].filter(c => [...c.querySelectorAll(".wo-h .tag")].some(t => t.textContent === "разгрузка")).length === 1', 'пометка у одной тренировки')],
+    ['день 2 той же недели — разгрузка идёт', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle
+      + expect('document.getElementById("dl-banner").textContent.startsWith("Неделя разгрузки по 23 ноября. В каждом дне половина подходов")', 'плашка: до какого дня')],
+    ['после недели — прежние подходы', press('День 1') + settle + typeDay('#np-date', 12) + settle
+      + expect('!document.getElementById("dl-banner") && ![...document.querySelectorAll("#view .plan-row .tag")].some(t => t.textContent === "Разгрузка")', 'разгрузки нет')
+      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 4', 'жим лежа — снова четыре подхода')]
+  ] },
+
   /* программа второго профиля: приоритет «ягодицы» при лимите 60, известные веса, первая тренировка */
   { name: 'программа второго профиля', steps: [
     ['второй профиль', pick('#prof', 'p2')],

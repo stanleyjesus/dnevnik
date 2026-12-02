@@ -5,9 +5,12 @@
    Что было в подходе до поправки, помнится, пока открыта страница: исправил повторы — веса пересчитываются от прежних */
 import { $, C, h } from './dom.ts';
 import { D } from './render.ts';
+import { S } from './state.ts';
 import { backEx, liveSets, rirOf } from '../core/rules.ts';
 import type { Item, SetRec } from '../core/index.ts';
 
+/** Идёт тренировка недели разгрузки: вес тот же, по ходу тренировки он не меняется (решение владельца, 2 декабря 2026; core/rules.ts, DELOAD) */
+const dlOn = () => !!S.draft && !!S.draft.dl;
 /** Подходы, вес которых атлет вписал сам; вес подхода до поправки дневника */
 const own = new WeakSet<SetRec>(), was = new WeakMap<SetRec, number | null>();
 /** Атлет сам вписал вес подхода: дневник его больше не меняет */
@@ -20,12 +23,12 @@ const say = (it: Item, why: { i: number; w: number; dir: number } | null) => {
 };
 /** Строка причины под подходами: при отрисовке карточки — по тому, что уже записано */
 export function liveLine(it: Item, idx: number, step: number) {
-  const t = it.range && !backEx(D.cfg, it.ex) ? say(it, calc(it, step).why) : '';   // гиперэкстензия для поясницы — вес не меняется (1 декабря 2026)
+  const t = it.range && !backEx(D.cfg, it.ex) && !dlOn() ? say(it, calc(it, step).why) : '';   // гиперэкстензия для поясницы — вес не меняется (1 декабря 2026); неделя разгрузки — тоже
   return h('p', { class: 'sub live', id: 'live-' + idx, hidden: !t }, t);
 }
 /** Подход записан или исправлен: веса следующих подходов и строка причины — без перерисовки страницы, чтобы поле ввода не теряло фокус */
 export function liveApply(it: Item, idx: number, step: number) {
-  if (!it.range || backEx(D.cfg, it.ex)) return;
+  if (!it.range || backEx(D.cfg, it.ex) || dlOn()) return;
   const r = calc(it, step);
   it.sets.forEach((s, j) => {
     if (s.r != null || own.has(s) || s.w === r.w[j]) return;
