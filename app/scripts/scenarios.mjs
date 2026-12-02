@@ -88,8 +88,8 @@ const TRIAD_DAYS = 'r.length === 3 && ["Приседания со штангой
   + ' && r.every(d => d[1].split(" — ")[0] !== d[0].replace(/(новое|сила по запасу|тяжёлый день)+$/, ""))';
 /* движение, которого ещё нет в журнале, — без веса: атлет вводит его сам (здесь 60 кг) */
 const NEW_W = 'for (const e of document.querySelectorAll("input[id^=\\"cw-\\"]")) if (!e.value) __t.type("#" + e.id, 0, 60);';
-/* памятка поверх начатой тренировки — те же три карточки, что в онбординге: карточек «Время пошло» и «Подбери вес» нет (просьба владельца, 2 декабря 2026) */
-const MEMO3 = 'document.querySelectorAll("#memo-sheet .memo-i").length === 3 && [...document.querySelectorAll("#memo-sheet .memo-i b")].map(b => b.textContent).join() === "Растягивай мышцу,Опускай под контролем,Считай запас"';
+/* памятка поверх начатой тренировки — те же три карточки, что в онбординге: карточек «Время пошло» и «Подбери вес» нет, у карточек — заголовок и одна строка текста, без серой подписи (просьбы владельца, 2 декабря 2026) */
+const MEMO3 = 'document.querySelectorAll("#memo-sheet .memo-i").length === 3 && [...document.querySelectorAll("#memo-sheet .memo-i b")].map(b => b.textContent).join() === "Растягивай мышцу,Опускай под контролем,Считай запас" && [...document.querySelectorAll("#memo-sheet .memo-i")].every(e => e.querySelectorAll("p").length === 1)';
 /* карточка дня силовой роли в идущей тренировке (просьба владельца, 28 ноября 2026, пункт 10): одна строка схемы и запаса — без списка схемы, числа подходов
    и расчётного максимума; в памятке «Подбери вес» нет и тогда, когда у упражнения тренировки нет веса (движение, которого ещё нет в журнале) */
 const ROLE_CARD = expect('!document.querySelector("#view select[id^=\\"cs-\\"], #view input[id^=\\"cn-\\"]") && !document.getElementById("view").textContent.includes("расчётный максимум")'
@@ -897,7 +897,7 @@ export const SCENARIOS = [
       + expect('document.querySelectorAll("#onb-days > .pslot .pday").length === 2 && ' + DOT + '(0) && ' + OPEN + '(0)', 'дни — та же карусель, открыт день 1')
       + expect('!!document.querySelector("#onb-body-map svg") && document.querySelector("#onb-body-map .eyebrow").textContent.startsWith("Нагрузка мышц за неделю: ")', 'фигура с нагрузкой мышц за неделю')
       + expect('document.getElementById("onb-accept").textContent === "Принять программу" && !document.getElementById("onb-next") && !("program" in ' + cfgMain + ')', 'на этом шаге — «Принять программу», программы в хранилище ещё нет')],
-    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelectorAll("#onb .memo .memo-i p").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки, у каждой — заголовок и текст, без серой подписи')
       + expect('!document.getElementById("onb-back") && document.getElementById("onb-end").textContent === "В дневник" && !document.getElementById("onb-skip")', 'программа принята: «Назад» и «Пропустить» нет, сверху — «В дневник»')
       + 'const c = ' + cfgMain + ', mon = c.program.slots.mon.map(e => e.ex);' + expect('c.program.focus === "bench" && mon.includes("pullup") && !mon.includes("lat_pulldown")', 'программа вокруг жима лежа в хранилище, подтягивания в дне 1')],
     ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout" && !(' + tabsOff + ')', 'вкладка «Тренировка», вкладки на месте')
@@ -1000,7 +1000,7 @@ export const SCENARIOS = [
     ['жим лежа: рабочий вес', type('#kw-work-bench', 80) + type('#kw-workR-bench', 8) + settle + outIs('db_bench', 'старт: ≈ 32 кг на 6–10 повторов — оценка по «Жим лежа»')],
     ['готово', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6')
       + expect('!!document.getElementById("onb-accept") && document.getElementById("onb-skip").textContent === "Пропустить" && !("program" in ' + cfgMain + ')', 'на шаге «Программа готова» — «Принять программу»; до неё мастер можно пропустить')],
-    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(6, 6), 'шаг 6 из 6') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(6, 6), 'шаг 6 из 6') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelectorAll("#onb .memo .memo-i p").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки, у каждой — заголовок и текст, без серой подписи')
       + expect(cfgMain + '.program.slots.mon[0].ex === "db_bench"', 'программа в хранилище')],
     ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')],
     ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка") && !(' + tabsOff + ')', 'обычный обзор с вкладками')
