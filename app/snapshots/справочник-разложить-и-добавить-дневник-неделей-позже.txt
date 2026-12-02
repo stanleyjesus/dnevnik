@@ -183,6 +183,9 @@
   gear-add-barbell=pec_fly
   gear-step-dumbbell=2
   gear-add-dumbbell=pec_fly
+  gear-step-g_small=2.5
+  gear-bar-g_small=8
+  gear-add-g_small=pec_fly
   gear-n-belt=Пояс с отягощением
   gear-step-belt=1
   gear-add-belt=pec_fly
@@ -505,6 +508,57 @@
         button#gear-btn-dumbbell.btn.sm
          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
          | Добавить
+      details#gear-g_small.pday.gear-box
+       summary
+        b Мелкая штанга
+        span.cnt " 0"
+       div.row.gear-tools
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Шаг, кг
+         input#gear-step-g_small.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Мелкая штанга")
+        label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
+         | Гриф, кг
+         input#gear-bar-g_small.num.sm(type="text" inputmode="decimal" aria-label="Вес грифа: Мелкая штанга")
+       div.chips(style="justify-content:flex-start;margin:8px 0")
+        span.sub Упражнений пока нет.
+       div.row(style="flex-wrap:nowrap")
+        select#gear-add-g_small.grow(style="min-width:0" aria-label="Упражнение для снаряда: Мелкая штанга")
+         option(value="pec_fly") Бабочка
+         option(value="bayesian_curl") Бицепс Bayesian curl
+         option(value="back_ext") Гиперэкстензия
+         option(value="bench") Жим лежа
+         option(value="leg_press") Жим ногами
+         option(value="abs") Пресс
+         option(value="rdl") Румынская тяга
+         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе (тренажёр)
+         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
+         option(value="barbell_curl") Бицепс со штангой стоя (штанга)
+         option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
+         option(value="lunge") Выпады с гантелями (гантель)
+         option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
+         option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
+         option(value="chest_press") Жим в тренажере на грудь (тренажёр)
+         option(value="db_bench") Жим гантелей лежа (гантель)
+         option(value="incline_db") Жим гантелей под углом 45 (гантель)
+         option(value="db_ohp") Жим гантелей сидя (гантель)
+         option(value="wrist_cable_l") Кисть на блоке левая (блок)
+         option(value="wrist_cable_r") Кисть на блоке правая (блок)
+         option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
+         option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
+         option(value="lat_raise") Махи гантелями в стороны (гантель)
+         option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
+         option(value="hammer") Молотки с гантелями (гантель)
+         option(value="abduction") Отведение ног в тренажере (тренажёр)
+         option(value="pullup") Подтягивания (пояс с отягощением)
+         option(value="squat") Приседания со штангой (штанга)
+         option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
+         option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
+         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
+         option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
+         option(value="hip_thrust") Ягодичный мост со штангой (штанга)
+        button#gear-btn-g_small.btn.sm
+         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+         | Добавить
       details#gear-belt.pday.gear-box
        summary
         b Пояс с отягощением
@@ -575,6 +629,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Бицепс Bayesian curl
@@ -584,6 +639,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Гиперэкстензия
@@ -593,6 +649,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Жим лежа
@@ -602,6 +659,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Жим ногами
@@ -611,6 +669,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Пресс
@@ -620,6 +679,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
         span.chip
          | Румынская тяга
@@ -629,6 +689,7 @@
           option(value="cable") Блок
           option(value="barbell") Штанга
           option(value="dumbbell") Гантель
+          option(value="g_small") Мелкая штанга
           option(value="belt") Пояс с отягощением
     div#known(style="margin-bottom:14px")
      div.eyebrow(style="margin-bottom:4px") Известные веса
@@ -780,7 +841,7 @@
 @@ 2 -1 +1
 - gear-add-machine=pec_fly
 + gear-add-machine=barbell_curl
-@@ 13 -7 +0
+@@ 16 -7 +0
 сообщение: "Разложено по снарядам: 7"
 записи:
   + config/main {"cycle":{"inc":2,"pct":{"3":87,"4":82,"5":77},"sets":4},"ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","gear":"machine"},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","gear":"barbell"},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","gear":"cable"},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","gear":"barbell"},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","gear":"machine"},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","gear":"machine"},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","gear":"barbell"},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true}},"gear":{"belt":{"n":"Пояс с отягощением","step":1}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","start":"2025-09-08","zones":{"high":20,"min":4,"opt":10}}
@@ -872,23 +933,36 @@
 +        option(value="abs") Пресс (тренажёр)
 @@ 274 -0 +1
 +        option(value="rdl") Румынская тяга (штанга)
-@@ 299 -7 +1
+@@ 296 -7 +1
 +        option(value="pec_fly") Бабочка (тренажёр)
-@@ 309 -0 +1
+@@ 306 -0 +1
 +        option(value="bayesian_curl") Бицепс Bayesian curl (блок)
-@@ 311 -0 +1
+@@ 308 -0 +1
 +        option(value="back_ext") Гиперэкстензия (штанга)
-@@ 317 -0 +2
+@@ 314 -0 +2
 +        option(value="bench") Жим лежа (штанга)
 +        option(value="leg_press") Жим ногами (тренажёр)
-@@ 325 -0 +1
+@@ 323 -0 +1
 +        option(value="abs") Пресс (тренажёр)
-@@ 327 -0 +1
+@@ 325 -0 +1
 +        option(value="rdl") Румынская тяга (штанга)
-@@ 337 -1 +1
+@@ 350 -7 +1
++        option(value="pec_fly") Бабочка (тренажёр)
+@@ 360 -0 +1
++        option(value="bayesian_curl") Бицепс Bayesian curl (блок)
+@@ 362 -0 +1
++        option(value="back_ext") Гиперэкстензия (штанга)
+@@ 368 -0 +2
++        option(value="bench") Жим лежа (штанга)
++        option(value="leg_press") Жим ногами (тренажёр)
+@@ 376 -0 +1
++        option(value="abs") Пресс (тренажёр)
+@@ 378 -0 +1
++        option(value="rdl") Румынская тяга (штанга)
+@@ 388 -1 +1
 -       span#gear-loose-n.cnt " 7"
 +       span#gear-loose-n.cnt " 0"
-@@ 342 -64 +1
+@@ 393 -71 +1
 +      p.sub(style="margin:8px 0 2px") Все упражнения разложены по снарядам.
 
 === 4. план после раскладки тот же
@@ -902,19 +976,19 @@
 адрес: "#setup"
 шапка: как в шаге 2
 поля: правки к шагу 3
-@@ 13 -0 +3
+@@ 16 -0 +3
 + kw-work-bulgarian=
 + kw-workR-bulgarian=
 + kw-max-bulgarian=
-@@ 16 -0 +3
+@@ 19 -0 +3
 + kw-work-hack_squat=
 + kw-workR-hack_squat=
 + kw-max-hack_squat=
-@@ 19 -0 +3
+@@ 22 -0 +3
 + kw-work-arnold=
 + kw-workR-arnold=
 + kw-max-arnold=
-@@ 22 -0 +9
+@@ 25 -0 +9
 + kw-work-incline_press_machine=
 + kw-workR-incline_press_machine=
 + kw-max-incline_press_machine=
@@ -924,7 +998,7 @@
 + kw-work-smith_incline=
 + kw-workR-smith_incline=
 + kw-max-smith_incline=
-@@ 28 -0 +21
+@@ 31 -0 +21
 + kw-work-close_grip_bench=
 + kw-workR-close_grip_bench=
 + kw-max-close_grip_bench=
@@ -946,11 +1020,11 @@
 + kw-work-rear_delt_db=
 + kw-workR-rear_delt_db=
 + kw-max-rear_delt_db=
-@@ 31 -0 +3
+@@ 34 -0 +3
 + kw-work-x_rear=
 + kw-workR-x_rear=
 + kw-max-x_rear=
-@@ 34 -0 +18
+@@ 37 -0 +18
 + kw-work-cable_abduction=
 + kw-workR-cable_abduction=
 + kw-max-cable_abduction=
@@ -969,7 +1043,7 @@
 + kw-work-smith_squat=
 + kw-workR-smith_squat=
 + kw-max-smith_squat=
-@@ 37 -0 +9
+@@ 40 -0 +9
 + kw-work-pullover_cable=
 + kw-workR-pullover_cable=
 + kw-max-pullover_cable=
@@ -979,7 +1053,7 @@
 + kw-work-db_fly=
 + kw-workR-db_fly=
 + kw-max-db_fly=
-@@ 40 -0 +66
+@@ 43 -0 +66
 + kw-work-db_rdl=
 + kw-workR-db_rdl=
 + kw-max-db_rdl=
@@ -1048,7 +1122,7 @@
 + kw-max-smith_hip_thrust=
 сообщение: "Добавлено упражнений: 45"
 записи:
-  + config/main {"cycle":{"inc":2,"pct":{"3":87,"4":82,"5":77},"sets":4},"ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","gear":"machine"},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","gear":"barbell"},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","gear":"cable"},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","gear":"barbell"},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","gear":"machine"},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","gear":"machine"},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","gear":"barbell"},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"machine"},"incline_bench":{"n":"Жим штанги под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"barbell"},"incline_press_machine":{"n":"Жим в тренажере на грудь под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"machine"},"smith_incline":{"n":"Жим в тренажере Смита под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"machine"},"close_grip_bench":{"n":"Жим лежа узким хватом","pat":"h_push","m":{"triceps":1,"chest":0.5,"delt_front":0.5},"gear":"barbell"},"cable_fly":{"n":"Сведение рук в кроссовере","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"cable"},"db_fly":{"n":"Разводка гантелей лежа","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"dumbbell"},"cable_fly_low":{"n":"Сведение рук на блоке снизу вверх","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"cable"},"pulldown_cable":{"n":"Тяга верхнего блока","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"gear":"cable"},"pulldown_neutral":{"n":"Тяга верхнего блока параллельным хватом","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"gear":"cable"},"pullover_cable":{"n":"Пуловер на верхнем блоке","pat":"iso","m":{"lats":1},"lo":10,"hi":15,"gear":"cable"},"pullover_db":{"n":"Пуловер с гантелью лежа","pat":"iso","m":{"lats":1},"lo":10,"hi":15,"gear":"dumbbell"},"seated_row":{"n":"Тяга нижнего блока к поясу","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"cable"},"barbell_row":{"n":"Тяга штанги в наклоне","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"barbell"},"db_row":{"n":"Тяга гантели в наклоне","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"dumbbell"},"chest_row_db":{"n":"Тяга гантелей лежа на наклонной скамье","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"dumbbell"},"shrug":{"n":"Шраги с гантелями","pat":"iso","m":{"upper_back":1},"gear":"dumbbell"},"ohp":{"n":"Жим штанги стоя","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"barbell"},"shoulder_press_machine":{"n":"Жим в тренажере на плечи","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"machine"},"arnold":{"n":"Жим Арнольда с гантелями","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"dumbbell"},"cable_lat_raise":{"n":"Махи в стороны на блоке","pat":"iso","m":{"delt_mid":1},"lo":10,"hi":20,"gear":"cable"},"face_pull":{"n":"Тяга к лицу на блоке","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"cable"},"rear_delt_db":{"n":"Махи гантелями в наклоне","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"dumbbell"},"db_curl":{"n":"Сгибания рук с гантелями","pat":"iso","m":{"biceps":1},"gear":"dumbbell"},"cable_curl":{"n":"Сгибания рук на блоке","pat":"iso","m":{"biceps":1},"gear":"cable"},"incline_curl":{"n":"Сгибания рук с гантелями на наклонной скамье","pat":"iso","m":{"biceps":1},"gear":"dumbbell"},"preacher_curl":{"n":"Сгибания рук на скамье Скотта","pat":"iso","m":{"biceps":1},"gear":"barbell"},"skullcrusher":{"n":"Французский жим лежа","pat":"iso","m":{"triceps":1},"gear":"barbell"},"tri_overhead_db":{"n":"Трицепс из-за головы с гантелью","pat":"iso","m":{"triceps":1},"gear":"dumbbell"},"wrist_curl":{"n":"Сгибания кистей со штангой","pat":"iso","m":{"forearms":1},"gear":"barbell"},"hack_squat":{"n":"Гакк-приседания","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"machine"},"smith_squat":{"n":"Приседания в тренажере Смита","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"machine"},"goblet_squat":{"n":"Кубковые приседания с гантелью","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"dumbbell"},"step_up":{"n":"Зашагивания на скамью с гантелями","pat":"knee","m":{"quads":1,"glutes":1},"gear":"dumbbell"},"bulgarian":{"n":"Болгарские выпады с гантелями","pat":"knee","m":{"quads":1,"glutes":1},"gear":"dumbbell"},"deadlift":{"n":"Становая тяга","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1},"gear":"barbell"},"db_rdl":{"n":"Румынская тяга с гантелями","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1},"gear":"dumbbell"},"glute_bridge_machine":{"n":"Ягодичный мост в тренажере","pat":"hinge","m":{"glutes":1,"hams":0.5},"gear":"machine"},"smith_hip_thrust":{"n":"Ягодичный мост в тренажере Смита","pat":"hinge","m":{"glutes":1,"hams":0.5},"gear":"machine"},"cable_kickback":{"n":"Отведение ноги назад на блоке","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"cable"},"kickback_machine":{"n":"Отведение ноги назад в тренажере","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"machine"},"cable_abduction":{"n":"Отведение ноги в сторону на блоке","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"cable"},"calf_standing":{"n":"Подъем на носки стоя","pat":"iso","m":{"calves":1},"lo":10,"hi":15,"gear":"machine"},"calf_seated":{"n":"Подъем на носки сидя","pat":"iso","m":{"calves":1},"lo":10,"hi":15,"gear":"machine"},"cable_crunch":{"n":"Скручивания на блоке","pat":"iso","m":{"abs":1},"lo":10,"hi":15,"gear":"cable"}},"gear":{"belt":{"n":"Пояс с отягощением","step":1}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","start":"2025-09-08","zones":{"high":20,"min":4,"opt":10}}
+  + config/main {"cycle":{"inc":2,"pct":{"3":87,"4":82,"5":77},"sets":4},"ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","gear":"machine"},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","gear":"barbell"},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","gear":"cable"},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","gear":"barbell"},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","gear":"machine"},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","gear":"machine"},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","gear":"barbell"},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"machine"},"incline_bench":{"n":"Жим штанги под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"barbell"},"incline_press_machine":{"n":"Жим в тренажере на грудь под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"machine"},"smith_incline":{"n":"Жим в тренажере Смита под углом","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"gear":"machine"},"close_grip_bench":{"n":"Жим лежа узким хватом","pat":"h_push","m":{"triceps":1,"chest":0.5,"delt_front":0.5},"gear":"barbell"},"cable_fly":{"n":"Сведение рук в кроссовере","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"cable"},"db_fly":{"n":"Разводка гантелей лежа","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"dumbbell"},"cable_fly_low":{"n":"Сведение рук на блоке снизу вверх","pat":"iso","m":{"chest":1,"delt_front":0.5},"gear":"cable"},"pulldown_cable":{"n":"Тяга верхнего блока","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"gear":"cable"},"pulldown_neutral":{"n":"Тяга верхнего блока параллельным хватом","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"gear":"cable"},"pullover_cable":{"n":"Пуловер на верхнем блоке","pat":"iso","m":{"lats":1},"lo":10,"hi":15,"gear":"cable"},"pullover_db":{"n":"Пуловер с гантелью лежа","pat":"iso","m":{"lats":1},"lo":10,"hi":15,"gear":"dumbbell"},"seated_row":{"n":"Тяга нижнего блока к поясу","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"cable"},"barbell_row":{"n":"Тяга штанги в наклоне","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"barbell"},"db_row":{"n":"Тяга гантели в наклоне","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"dumbbell"},"chest_row_db":{"n":"Тяга гантелей лежа на наклонной скамье","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"gear":"dumbbell"},"shrug":{"n":"Шраги с гантелями","pat":"iso","m":{"upper_back":1},"gear":"dumbbell"},"ohp":{"n":"Жим штанги стоя","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"barbell"},"shoulder_press_machine":{"n":"Жим в тренажере на плечи","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"machine"},"arnold":{"n":"Жим Арнольда с гантелями","pat":"v_push","m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"gear":"dumbbell"},"cable_lat_raise":{"n":"Махи в стороны на блоке","pat":"iso","m":{"delt_mid":1},"lo":10,"hi":20,"gear":"cable"},"face_pull":{"n":"Тяга к лицу на блоке","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"cable"},"rear_delt_db":{"n":"Махи гантелями в наклоне","pat":"iso","m":{"delt_rear":1,"upper_back":0.5},"gear":"dumbbell"},"db_curl":{"n":"Сгибания рук с гантелями","pat":"iso","m":{"biceps":1},"gear":"dumbbell"},"cable_curl":{"n":"Сгибания рук на блоке","pat":"iso","m":{"biceps":1},"gear":"cable"},"incline_curl":{"n":"Сгибания рук с гантелями на наклонной скамье","pat":"iso","m":{"biceps":1},"gear":"dumbbell"},"preacher_curl":{"n":"Сгибания рук на скамье Скотта","pat":"iso","m":{"biceps":1},"gear":"barbell"},"skullcrusher":{"n":"Французский жим лежа","pat":"iso","m":{"triceps":1},"gear":"g_small"},"tri_overhead_db":{"n":"Трицепс из-за головы с гантелью","pat":"iso","m":{"triceps":1},"gear":"dumbbell"},"wrist_curl":{"n":"Сгибания кистей со штангой","pat":"iso","m":{"forearms":1},"gear":"barbell"},"hack_squat":{"n":"Гакк-приседания","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"machine"},"smith_squat":{"n":"Приседания в тренажере Смита","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"machine"},"goblet_squat":{"n":"Кубковые приседания с гантелью","pat":"knee","m":{"quads":1,"glutes":0.5},"gear":"dumbbell"},"step_up":{"n":"Зашагивания на скамью с гантелями","pat":"knee","m":{"quads":1,"glutes":1},"gear":"dumbbell"},"bulgarian":{"n":"Болгарские выпады с гантелями","pat":"knee","m":{"quads":1,"glutes":1},"gear":"dumbbell"},"deadlift":{"n":"Становая тяга","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1},"gear":"barbell"},"db_rdl":{"n":"Румынская тяга с гантелями","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1},"gear":"dumbbell"},"glute_bridge_machine":{"n":"Ягодичный мост в тренажере","pat":"hinge","m":{"glutes":1,"hams":0.5},"gear":"machine"},"smith_hip_thrust":{"n":"Ягодичный мост в тренажере Смита","pat":"hinge","m":{"glutes":1,"hams":0.5},"gear":"machine"},"cable_kickback":{"n":"Отведение ноги назад на блоке","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"cable"},"kickback_machine":{"n":"Отведение ноги назад в тренажере","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"machine"},"cable_abduction":{"n":"Отведение ноги в сторону на блоке","pat":"iso","m":{"glutes":1},"lo":10,"hi":15,"gear":"cable"},"calf_standing":{"n":"Подъем на носки стоя","pat":"iso","m":{"calves":1},"lo":10,"hi":15,"gear":"machine"},"calf_seated":{"n":"Подъем на носки сидя","pat":"iso","m":{"calves":1},"lo":10,"hi":15,"gear":"machine"},"cable_crunch":{"n":"Скручивания на блоке","pat":"iso","m":{"abs":1},"lo":10,"hi":15,"gear":"cable"}},"gear":{"belt":{"n":"Пояс с отягощением","step":1},"g_small":{"n":"Мелкая штанга","step":2.5,"bar":8}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","start":"2025-09-08","zones":{"high":20,"min":4,"opt":10}}
 экран: правки к шагу 3
 @@ 8 -4 +0
 -   div#starter-tools.row(style="margin-bottom:14px")
@@ -1149,7 +1223,7 @@
 +        option(value="face_pull") Тяга к лицу на блоке (блок)
 +        option(value="seated_row") Тяга нижнего блока к поясу (блок)
 +        option(value="barbell_row") Тяга штанги в наклоне (штанга)
-+        option(value="skullcrusher") Французский жим лежа (штанга)
++        option(value="skullcrusher") Французский жим лежа (мелкая штанга)
 +        option(value="shrug") Шраги с гантелями (гантель)
 @@ 100 -1 +1
 -       span.cnt " 5"
@@ -1247,13 +1321,13 @@
 +        option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье (гантель)
 +        option(value="db_row") Тяга гантели в наклоне (гантель)
 +        option(value="barbell_row") Тяга штанги в наклоне (штанга)
-+        option(value="skullcrusher") Французский жим лежа (штанга)
++        option(value="skullcrusher") Французский жим лежа (мелкая штанга)
 +        option(value="shrug") Шраги с гантелями (гантель)
 +        option(value="glute_bridge_machine") Ягодичный мост в тренажере (тренажёр)
 +        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита (тренажёр)
 @@ 162 -1 +1
 -       span.cnt " 7"
-+       span.cnt " 15"
++       span.cnt " 14"
 @@ 185 -0 +12
 +        | Жим лежа узким хватом
 +        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим лежа узким хватом")
@@ -1267,7 +1341,7 @@
 +        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим штанги стоя")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
 +       span.chip
-@@ 193 -0 +20
+@@ 193 -0 +16
 +        | Сгибания кистей со штангой
 +        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Сгибания кистей со штангой")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -1282,10 +1356,6 @@
 +       span.chip
 +        | Тяга штанги в наклоне
 +        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Тяга штанги в наклоне")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Французский жим лежа
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Французский жим лежа")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
 +       span.chip
 @@ 202 -0 +1
@@ -1328,13 +1398,14 @@
 +        option(value="cable_crunch") Скручивания на блоке (блок)
 @@ 223 -0 +1
 +        option(value="tri_overhead_db") Трицепс из-за головы с гантелью (гантель)
-@@ 224 -0 +9
+@@ 224 -0 +10
 +        option(value="pulldown_cable") Тяга верхнего блока (блок)
 +        option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом (блок)
 +        option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье (гантель)
 +        option(value="db_row") Тяга гантели в наклоне (гантель)
 +        option(value="face_pull") Тяга к лицу на блоке (блок)
 +        option(value="seated_row") Тяга нижнего блока к поясу (блок)
++        option(value="skullcrusher") Французский жим лежа (мелкая штанга)
 +        option(value="shrug") Шраги с гантелями (гантель)
 +        option(value="glute_bridge_machine") Ягодичный мост в тренажере (тренажёр)
 +        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита (тренажёр)
@@ -1442,44 +1513,54 @@
 +        option(value="face_pull") Тяга к лицу на блоке (блок)
 +        option(value="seated_row") Тяга нижнего блока к поясу (блок)
 +        option(value="barbell_row") Тяга штанги в наклоне (штанга)
-+        option(value="skullcrusher") Французский жим лежа (штанга)
++        option(value="skullcrusher") Французский жим лежа (мелкая штанга)
 +        option(value="glute_bridge_machine") Ягодичный мост в тренажере (тренажёр)
 +        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита (тренажёр)
-@@ 324 -0 +1
+@@ 304 -1 +1
+-       span.cnt " 0"
++       span.cnt " 1"
+@@ 313 -1 +4
+-       span.sub Упражнений пока нет.
++       span.chip
++        | Французский жим лежа
++        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Французский жим лежа")
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 321 -0 +1
 +        option(value="bulgarian") Болгарские выпады с гантелями (гантель)
-@@ 326 -0 +1
+@@ 323 -0 +1
 +        option(value="hack_squat") Гакк-приседания (тренажёр)
-@@ 329 -0 +1
+@@ 326 -0 +1
 +        option(value="arnold") Жим Арнольда с гантелями (гантель)
-@@ 330 -0 +3
+@@ 327 -0 +3
 +        option(value="incline_press_machine") Жим в тренажере на грудь под углом (тренажёр)
 +        option(value="shoulder_press_machine") Жим в тренажере на плечи (тренажёр)
 +        option(value="smith_incline") Жим в тренажере Смита под углом (тренажёр)
-@@ 334 -0 +1
+@@ 331 -0 +1
 +        option(value="close_grip_bench") Жим лежа узким хватом (штанга)
-@@ 335 -0 +3
+@@ 332 -0 +3
 +        option(value="incline_bench") Жим штанги под углом (штанга)
 +        option(value="ohp") Жим штанги стоя (штанга)
 +        option(value="step_up") Зашагивания на скамью с гантелями (гантель)
-@@ 339 -0 +3
+@@ 336 -0 +3
 +        option(value="goblet_squat") Кубковые приседания с гантелью (гантель)
 +        option(value="cable_lat_raise") Махи в стороны на блоке (блок)
 +        option(value="rear_delt_db") Махи гантелями в наклоне (гантель)
-@@ 342 -0 +1
+@@ 339 -0 +1
 +        option(value="x_rear") Обратная бабочка (тренажёр)
-@@ 343 -0 +5
+@@ 340 -0 +3
 +        option(value="cable_abduction") Отведение ноги в сторону на блоке (блок)
 +        option(value="kickback_machine") Отведение ноги назад в тренажере (тренажёр)
 +        option(value="cable_kickback") Отведение ноги назад на блоке (блок)
+@@ 341 -0 +2
 +        option(value="calf_seated") Подъем на носки сидя (тренажёр)
 +        option(value="calf_standing") Подъем на носки стоя (тренажёр)
-@@ 344 -0 +1
+@@ 342 -0 +1
 +        option(value="smith_squat") Приседания в тренажере Смита (тренажёр)
-@@ 345 -0 +3
+@@ 343 -0 +3
 +        option(value="pullover_cable") Пуловер на верхнем блоке (блок)
 +        option(value="pullover_db") Пуловер с гантелью лежа (гантель)
 +        option(value="db_fly") Разводка гантелей лежа (гантель)
-@@ 347 -0 +9
+@@ 345 -0 +9
 +        option(value="db_rdl") Румынская тяга с гантелями (гантель)
 +        option(value="cable_fly") Сведение рук в кроссовере (блок)
 +        option(value="cable_fly_low") Сведение рук на блоке снизу вверх (блок)
@@ -1489,11 +1570,11 @@
 +        option(value="db_curl") Сгибания рук с гантелями (гантель)
 +        option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье (гантель)
 +        option(value="cable_crunch") Скручивания на блоке (блок)
-@@ 348 -0 +1
+@@ 346 -0 +1
 +        option(value="deadlift") Становая тяга (штанга)
-@@ 349 -0 +1
+@@ 347 -0 +1
 +        option(value="tri_overhead_db") Трицепс из-за головы с гантелью (гантель)
-@@ 350 -0 +11
+@@ 348 -0 +10
 +        option(value="pulldown_cable") Тяга верхнего блока (блок)
 +        option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом (блок)
 +        option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье (гантель)
@@ -1501,35 +1582,94 @@
 +        option(value="face_pull") Тяга к лицу на блоке (блок)
 +        option(value="seated_row") Тяга нижнего блока к поясу (блок)
 +        option(value="barbell_row") Тяга штанги в наклоне (штанга)
-+        option(value="skullcrusher") Французский жим лежа (штанга)
 +        option(value="shrug") Шраги с гантелями (гантель)
 +        option(value="glute_bridge_machine") Ягодичный мост в тренажере (тренажёр)
 +        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита (тренажёр)
-@@ 367 -1 +1
+@@ 375 -0 +1
++        option(value="bulgarian") Болгарские выпады с гантелями (гантель)
+@@ 377 -0 +1
++        option(value="hack_squat") Гакк-приседания (тренажёр)
+@@ 380 -0 +1
++        option(value="arnold") Жим Арнольда с гантелями (гантель)
+@@ 381 -0 +3
++        option(value="incline_press_machine") Жим в тренажере на грудь под углом (тренажёр)
++        option(value="shoulder_press_machine") Жим в тренажере на плечи (тренажёр)
++        option(value="smith_incline") Жим в тренажере Смита под углом (тренажёр)
+@@ 385 -0 +1
++        option(value="close_grip_bench") Жим лежа узким хватом (штанга)
+@@ 386 -0 +3
++        option(value="incline_bench") Жим штанги под углом (штанга)
++        option(value="ohp") Жим штанги стоя (штанга)
++        option(value="step_up") Зашагивания на скамью с гантелями (гантель)
+@@ 390 -0 +3
++        option(value="goblet_squat") Кубковые приседания с гантелью (гантель)
++        option(value="cable_lat_raise") Махи в стороны на блоке (блок)
++        option(value="rear_delt_db") Махи гантелями в наклоне (гантель)
+@@ 393 -0 +1
++        option(value="x_rear") Обратная бабочка (тренажёр)
+@@ 394 -0 +5
++        option(value="cable_abduction") Отведение ноги в сторону на блоке (блок)
++        option(value="kickback_machine") Отведение ноги назад в тренажере (тренажёр)
++        option(value="cable_kickback") Отведение ноги назад на блоке (блок)
++        option(value="calf_seated") Подъем на носки сидя (тренажёр)
++        option(value="calf_standing") Подъем на носки стоя (тренажёр)
+@@ 395 -0 +1
++        option(value="smith_squat") Приседания в тренажере Смита (тренажёр)
+@@ 396 -0 +3
++        option(value="pullover_cable") Пуловер на верхнем блоке (блок)
++        option(value="pullover_db") Пуловер с гантелью лежа (гантель)
++        option(value="db_fly") Разводка гантелей лежа (гантель)
+@@ 398 -0 +9
++        option(value="db_rdl") Румынская тяга с гантелями (гантель)
++        option(value="cable_fly") Сведение рук в кроссовере (блок)
++        option(value="cable_fly_low") Сведение рук на блоке снизу вверх (блок)
++        option(value="wrist_curl") Сгибания кистей со штангой (штанга)
++        option(value="cable_curl") Сгибания рук на блоке (блок)
++        option(value="preacher_curl") Сгибания рук на скамье Скотта (штанга)
++        option(value="db_curl") Сгибания рук с гантелями (гантель)
++        option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье (гантель)
++        option(value="cable_crunch") Скручивания на блоке (блок)
+@@ 399 -0 +1
++        option(value="deadlift") Становая тяга (штанга)
+@@ 400 -0 +1
++        option(value="tri_overhead_db") Трицепс из-за головы с гантелью (гантель)
+@@ 401 -0 +11
++        option(value="pulldown_cable") Тяга верхнего блока (блок)
++        option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом (блок)
++        option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье (гантель)
++        option(value="db_row") Тяга гантели в наклоне (гантель)
++        option(value="face_pull") Тяга к лицу на блоке (блок)
++        option(value="seated_row") Тяга нижнего блока к поясу (блок)
++        option(value="barbell_row") Тяга штанги в наклоне (штанга)
++        option(value="skullcrusher") Французский жим лежа (мелкая штанга)
++        option(value="shrug") Шраги с гантелями (гантель)
++        option(value="glute_bridge_machine") Ягодичный мост в тренажере (тренажёр)
++        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита (тренажёр)
+@@ 418 -1 +1
 -     summary.sub(style="cursor:pointer") Остальные упражнения: 10
 +     summary.sub(style="cursor:pointer") Остальные упражнения: 55
-@@ 370 -0 +6
+@@ 421 -0 +6
 +       div.kw-n Болгарские выпады с гантелями
 +       input#kw-work-bulgarian.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Болгарские выпады с гантелями")
 +       input#kw-workR-bulgarian.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Болгарские выпады с гантелями")
 +       input#kw-max-bulgarian.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Болгарские выпады с гантелями")
 +       div#kw-out-bulgarian.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 376 -0 +6
+@@ 427 -0 +6
 +       div.kw-n Гакк-приседания
 +       input#kw-work-hack_squat.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Гакк-приседания")
 +       input#kw-workR-hack_squat.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Гакк-приседания")
 +       input#kw-max-hack_squat.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Гакк-приседания")
 +       div#kw-out-hack_squat.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 382 -0 +6
+@@ 433 -0 +6
 +       div.kw-n Жим Арнольда с гантелями
 +       input#kw-work-arnold.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим Арнольда с гантелями")
 +       input#kw-workR-arnold.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Жим Арнольда с гантелями")
 +       input#kw-max-arnold.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Жим Арнольда с гантелями")
 +       div#kw-out-arnold.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 388 -0 +18
+@@ 439 -0 +18
 +       div.kw-n Жим в тренажере на грудь под углом
 +       input#kw-work-incline_press_machine.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим в тренажере на грудь под углом")
 +       input#kw-workR-incline_press_machine.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Жим в тренажере на грудь под углом")
@@ -1548,7 +1688,7 @@
 +       input#kw-max-smith_incline.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Жим в тренажере Смита под углом")
 +       div#kw-out-smith_incline.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 400 -0 +42
+@@ 451 -0 +42
 +       div.kw-n Жим лежа узким хватом
 +       input#kw-work-close_grip_bench.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Жим лежа узким хватом")
 +       input#kw-workR-close_grip_bench.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Жим лежа узким хватом")
@@ -1591,14 +1731,14 @@
 +       input#kw-max-rear_delt_db.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Махи гантелями в наклоне")
 +       div#kw-out-rear_delt_db.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 406 -0 +6
+@@ 457 -0 +6
 +       div.kw-n Обратная бабочка
 +       input#kw-work-x_rear.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Обратная бабочка")
 +       input#kw-workR-x_rear.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Обратная бабочка")
 +       input#kw-max-x_rear.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Обратная бабочка")
 +       div#kw-out-x_rear.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 412 -0 +36
+@@ 463 -0 +36
 +       div.kw-n Отведение ноги в сторону на блоке
 +       input#kw-work-cable_abduction.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Отведение ноги в сторону на блоке")
 +       input#kw-workR-cable_abduction.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Отведение ноги в сторону на блоке")
@@ -1635,7 +1775,7 @@
 +       input#kw-max-smith_squat.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Приседания в тренажере Смита")
 +       div#kw-out-smith_squat.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 418 -0 +18
+@@ 469 -0 +18
 +       div.kw-n Пуловер на верхнем блоке
 +       input#kw-work-pullover_cable.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Пуловер на верхнем блоке")
 +       input#kw-workR-pullover_cable.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Пуловер на верхнем блоке")
@@ -1654,7 +1794,7 @@
 +       input#kw-max-db_fly.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Разводка гантелей лежа")
 +       div#kw-out-db_fly.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-@@ 423 -0 +132
+@@ 474 -0 +132
 +      div.kw-row
 +       div.kw-n Румынская тяга с гантелями
 +       input#kw-work-db_rdl.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Румынская тяга с гантелями")
@@ -2462,7 +2602,7 @@
 +     input#pr-copy(type="checkbox" checked="")
 +     | скопировать упражнения из открытого
 +    button#pr-add.btn
-@@ 7 -1126 +12
+@@ 7 -1221 +12
 +     | Добавить
 +  section#data-card.card
 +   div.sec-h
