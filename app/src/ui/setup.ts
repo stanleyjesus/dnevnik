@@ -41,6 +41,15 @@ export function gearBlock() {
   /* without its kind an exercise goes where its name points, else to «без снаряда» */
   const delKind = async (g: string) => { await saveCfg(r => { delete r.gear![g]; for (const e of Object.values(r.ex)) if (e.gear === g) delete e.gear; }); fresh(); toast('Снаряд убран'); render(true); };
   const stepInput = (g: string) => h('label', { class: 'row', style: 'gap:6px;font-size:13px;flex-wrap:nowrap' }, 'Шаг, кг', h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'gear-step-' + g, 'aria-label': 'Шаг веса: ' + nm(g), value: C.fmt(cfg.gear[g].step, 3), disabled: ro, onchange: e => setStep(g, e.target.value) }));
+  /* (в эталоне нет) вес пустого грифа — у «Мелкой штанги» с днями «День N»: веса на ней — гриф + шаг × n (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR) */
+  const setBar = async (g: string, val: string) => {
+    const v = toNum(val);
+    if (!(v! > 0)) { toast('Вес грифа должен быть больше нуля'); render(true); return; }
+    if (v === cfg.gear[g].bar) return;
+    if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { bar: v }); })) toast('Гриф сохранён: ' + nm(g).toLowerCase() + ' — ' + C.fmt(v) + ' кг');
+    fresh(); render(true);
+  };
+  const barInput = (g: string) => cfg.gear[g].bar == null ? null : h('label', { class: 'row', style: 'gap:6px;font-size:13px;flex-wrap:nowrap' }, 'Гриф, кг', h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'gear-bar-' + g, 'aria-label': 'Вес грифа: ' + nm(g), value: C.fmt(cfg.gear[g].bar!, 3), disabled: ro, onchange: e => setBar(g, e.target.value) }));
   const box = (g: string) => {
     const k = cfg.gear[g], mine = ids.filter(id => at(id) === g);
     const rest = ids.filter(id => at(id) !== g).sort((a, b) => (at(a) === NONE ? 0 : 1) - (at(b) === NONE ? 0 : 1));       // not sorted yet go first
@@ -52,7 +61,7 @@ export function gearBlock() {
       h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + nm(at(id)).toLowerCase() + ')') }))),
       h('button', { class: 'btn sm', id: 'gear-btn-' + g, onclick: () => move($('gear-add-' + g)!.value, g) }, icon('plus'), 'Добавить'));
     /* (в эталоне нет) с днями «День N» снаряд — раскрывающаяся группа: в строке название и число упражнений, внутри шаг, упражнения и «Добавить» */
-    if (fold) return foldBox(g, k.n, mine.length, h('div', { class: 'row gear-tools' }, k.own ? name : null, stepInput(g), drop), chips, add);
+    if (fold) return foldBox(g, k.n, mine.length, h('div', { class: 'row gear-tools' }, k.own ? name : null, stepInput(g), barInput(g), drop), chips, add);
     return h('div', { class: 'pday', id: 'gear-' + g },
       h('div', { class: 'pday-h', style: 'align-items:center' }, name, h('div', { class: 'row', style: 'gap:4px;flex-wrap:nowrap' }, stepInput(g), drop)),
       chips, add);

@@ -36,7 +36,9 @@ test('каждое упражнение лежит на снаряде: «без
     assert.equal(Core.isCycle(cfg, id) ? cfg.ex[id].round : cfg.ex[id].step, cfg.gear[g].step, id + ': шаг не от снаряда');
   }
   assert.deepEqual(plain(cfg.gear.g_pullup), { n: 'Подтягивания', step: 1, own: true });
-  assert.deepEqual(Core.gearList(cfg).map(g => g.id), ['machine', 'cable', 'barbell', 'dumbbell', 'g_pullup']);
+  /* «Мелкая штанга» — бицепс со штангой и французский жим (просьба владельца, 2 декабря 2026); с таблицей дней эталона вес грифа не читается */
+  assert.deepEqual(plain(cfg.gear.g_small), { n: 'Мелкая штанга', step: 2.5, own: true });
+  assert.deepEqual(Core.gearList(cfg).map(g => g.id), ['machine', 'cable', 'barbell', 'dumbbell', 'g_pullup', 'g_small']);
 });
 
 test('базовые основного набора — по волне, остальные — двойная прогрессия', () => {
@@ -67,7 +69,7 @@ test('справочники примерных данных входят в о�
     sameMap(s.m, e.m);
     assert.equal(s.pat, e.pat, id + ': тип движения');
     assert.equal(!!s.uni, !!e.uni, id + ': стороны');
-    if (placed && e.gear) assert.equal(s.gear, e.gear, title + ': ' + e.n + ' — другой снаряд');
+    if (placed && e.gear) assert.equal(s.gear === 'g_small' ? 'barbell' : s.gear, e.gear, title + ': ' + e.n + ' — другой снаряд');   // встроенный список кладёт бицепс со штангой на «Мелкую штангу» (2 декабря 2026), у атлета примерных данных — обычная штанга
     seen++;
   }
   assert.ok(seen >= 123);
@@ -85,7 +87,7 @@ test('свой справочник профиля не трогается; пу
   assert.deepEqual(empty.ex, {}, 'исходная настройка изменена');
   assert.equal(got.start, '2025-11-10');
   assert.deepEqual(Object.keys(got.ex), ids);
-  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_x: { n: 'Гиря', step: 4 }, dumbbell: { step: 1 } });
+  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 }, g_x: { n: 'Гиря', step: 4 }, dumbbell: { step: 1 } });
   assert.deepEqual(Object.keys(withStarter(null).ex!), ids);
   /* копия, а не сам список: правка профиля его не меняет */
   got.ex.bench.n = 'другое'; got.ex.bench.m.chest = 0.5; got.gear.g_pullup.step = 5;
@@ -129,12 +131,13 @@ test('копия первой версии: справочник дополня�
     assert.deepEqual(x, y, id + ': своё упражнение изменилось');
   }
   for (const id of f.added) assert.deepEqual(got.ex[id], STARTER[id], id);
-  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 } });
+  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } });   // «Мелкая штанга» — для французского жима из встроенного списка
   /* после загрузки — как у нового профиля: 78 упражнений, «без снаряда» пусто, подтягивания с шагом 1 кг */
   const cfg = Core.mergeCfg(got);
   assert.equal(Object.keys(cfg.ex).length, 78);
   assert.deepEqual(Object.keys(cfg.ex).filter(id => Core.gearOf(cfg, id) === Core.NO_GEAR), []);
-  for (const id of ids) assert.equal(Core.gearOf(cfg, id), STARTER[id].gear, id + ': снаряд');
+  /* бицепс со штангой у атлета лежит на штанге по названию — это его место, «Мелкая штанга» его не забирает (2 декабря 2026) */
+  for (const id of ids) assert.equal(Core.gearOf(cfg, id), id === 'barbell_curl' ? 'barbell' : STARTER[id].gear, id + ': снаряд');
   assert.equal(cfg.ex.pullup.round, 1);
   /* второй раз дополнять нечего: та же настройка, тот же объект */
   const again = fillStarter(got);
@@ -162,7 +165,7 @@ test('дополнение встроенным не трогает выбор �
   assert.deepEqual(got.ex.x_1, raw.ex.x_1); assert.deepEqual(got.ex.x_2, raw.ex.x_2);
   assert.ok(!f.added.includes('bench') && !f.added.includes('leg_press') && !f.added.includes('pec_fly'));
   assert.equal(f.added.length, 75);
-  assert.deepEqual(got.gear, { g_sled: { n: 'Платформа', step: 10 }, g_pullup: { n: 'Подтягивания', step: 1 } });
+  assert.deepEqual(got.gear, { g_sled: { n: 'Платформа', step: 10 }, g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } });
 });
 
 for (const b of BACKENDS) test('пустое хранилище (' + b.name + '): профиль считается со встроенным списком, в хранилище ничего не пишется', async () => {

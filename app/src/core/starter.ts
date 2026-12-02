@@ -8,13 +8,15 @@
    28 ноября 2026 (просьба владельца, пункты 7–9): жим в тренажёре на грудь назван «сидя» — под углом это другое упражнение,
    и добавлено 15 упражнений: варианты для разнообразия по дням недели (docs/03, раздел 23), растянутые варианты
    и прямая работа на ягодицы. Упражнения в тренажёре Смита лежат на снаряде «Тренажёр».
+   2 декабря 2026 (просьба владельца): бицепс со штангой и французский жим лежат на снаряде «Мелкая штанга» — гриф 8 кг.
    Базовые (жим лежа, жим ногами, подтягивания) идут по волне, остальные — двойная прогрессия. */
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, gearGuess } from './gear.ts';
 import type { ExDef, MuscleMap } from './types.ts';
 
-/** Снаряд сверх четырёх обычных, который нужен списку: подтягивания считаются с шагом 1 кг (решение владельца) */
-export const STARTER_GEAR: Record<string, { n: string; step: number }> = { g_pullup: { n: 'Подтягивания', step: 1 } };
+/** Снаряды сверх четырёх обычных, которые нужны списку: подтягивания считаются с шагом 1 кг (решение владельца); «Мелкая штанга» — короткий гриф
+    для бицепса со штангой и французского жима, гриф 8 кг, веса — гриф + шаг × n (просьба владельца, 2 декабря 2026; rules.ts, SMALL_BAR) */
+export const STARTER_GEAR: Record<string, { n: string; step: number; bar?: number }> = { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } };
 
 const PRESS: MuscleMap = { chest: 1, delt_front: 0.5, triceps: 0.5 }, OHP: MuscleMap = { delt_front: 1, delt_mid: 0.5, triceps: 0.5 };
 const PULL: MuscleMap = { lats: 1, upper_back: 0.5, biceps: 0.5 }, ROW: MuscleMap = { upper_back: 1, lats: 0.5, delt_rear: 0.5, biceps: 0.5 };
@@ -39,7 +41,7 @@ export const STARTER: Record<string, ExDef> = {
   lat_raise_db: { n: 'Махи с гантелями на плечи', pat: 'iso', m: { delt_mid: 1 }, gear: 'dumbbell' },
   lat_raise_machine: { n: 'Средние дельты в тренажере', pat: 'iso', m: { delt_mid: 1 }, gear: 'machine' },
   x_rear: { n: 'Обратная бабочка', pat: 'iso', m: REAR, gear: 'machine' },
-  barbell_curl: { n: 'Бицепс со штангой стоя', pat: 'iso', m: { biceps: 1 }, gear: 'barbell' },
+  barbell_curl: { n: 'Бицепс со штангой стоя', pat: 'iso', m: { biceps: 1 }, gear: 'g_small' },
   bayesian_curl: { n: 'Бицепс Bayesian curl', pat: 'iso', m: { biceps: 1 }, gear: 'cable' },
   hammer: { n: 'Молотки с гантелями', pat: 'iso', m: { biceps: 1, forearms: 0.5 }, gear: 'dumbbell' },
   tri_pushdown: { n: 'Трицепс с косичкой на блоке', pat: 'iso', m: { triceps: 1 }, gear: 'cable' },
@@ -85,7 +87,7 @@ export const STARTER: Record<string, ExDef> = {
   cable_curl: { n: 'Сгибания рук на блоке', pat: 'iso', m: { biceps: 1 }, gear: 'cable' },
   incline_curl: { n: 'Сгибания рук с гантелями на наклонной скамье', pat: 'iso', m: { biceps: 1 }, gear: 'dumbbell' },
   preacher_curl: { n: 'Сгибания рук на скамье Скотта', pat: 'iso', m: { biceps: 1 }, gear: 'barbell' },
-  skullcrusher: { n: 'Французский жим лежа', pat: 'iso', m: { triceps: 1 }, gear: 'barbell' },
+  skullcrusher: { n: 'Французский жим лежа', pat: 'iso', m: { triceps: 1 }, gear: 'g_small' },
   tri_overhead_db: { n: 'Трицепс из-за головы с гантелью', pat: 'iso', m: { triceps: 1 }, gear: 'dumbbell' },
   wrist_curl: { n: 'Сгибания кистей со штангой', pat: 'iso', m: { forearms: 1 }, gear: 'barbell' },
   hack_squat: { n: 'Гакк-приседания', pat: 'knee', m: SQUAT, gear: 'machine' },
@@ -127,7 +129,7 @@ export function starterMissing(ex: Record<string, { n?: string }> | null | undef
   const own = ex || {}, names = new Set(Object.values(own).map(e => exKey(e && e.n)));
   return Object.keys(STARTER).filter(id => !own[id] && !names.has(exKey(STARTER[id].n)));
 }
-type RawGear = Record<string, { n?: string; step?: number }>;
+type RawGear = Record<string, { n?: string; step?: number; bar?: number }>;
 /** Свой снаряд встроенного списка (подтягивания) заводится в настройке, когда на него кладут упражнение */
 export function needGear(raw: { gear?: RawGear }, g: string) {
   if (STARTER_GEAR[g] && !(raw.gear && raw.gear[g])) { raw.gear = raw.gear || {}; raw.gear[g] = clone(STARTER_GEAR[g]); }

@@ -6,7 +6,7 @@
 import { $, C, h } from './dom.ts';
 import { D } from './render.ts';
 import { S } from './state.ts';
-import { backEx, cycleLive, cycleSets, liveSets, rirOf, TOP, topLive, topSets } from '../core/rules.ts';
+import { backEx, barOf, cycleLive, cycleSets, liveSets, rirOf, TOP, topLive, topSets } from '../core/rules.ts';
 import type { Item, SetRec } from '../core/index.ts';
 
 /** Идёт тренировка недели разгрузки: вес тот же, по ходу тренировки он не меняется (решение владельца, 2 декабря 2026; core/rules.ts, DELOAD) */
@@ -15,7 +15,7 @@ const dlOn = () => !!S.draft && !!S.draft.dl;
 const own = new WeakSet<SetRec>(), was = new WeakMap<SetRec, number | null>();
 /** Атлет сам вписал вес подхода: дневник его больше не меняет */
 export const ownWeight = (st: SetRec) => { own.add(st); was.delete(st); };
-const calc = (it: Item, step: number) => liveSets(it.sets, it.sets.map(s => { if (!was.has(s)) was.set(s, s.w == null ? null : s.w); return was.get(s)!; }), it.sets.map(s => own.has(s)), it.range!, rirOf(D.cfg, it.ex), step);
+const calc = (it: Item, step: number) => liveSets(it.sets, it.sets.map(s => { if (!was.has(s)) was.set(s, s.w == null ? null : s.w); return was.get(s)!; }), it.sets.map(s => own.has(s)), it.range!, rirOf(D.cfg, it.ex), step, barOf(D.cfg, it.ex));   // гриф снаряда — вес на «гриф + шаг × n» (core/rules.ts, SMALL_BAR)
 const say = (it: Item, why: { i: number; w: number; dir: number } | null) => {
   if (!why) return '';
   const s = it.sets[why.i];
@@ -53,7 +53,7 @@ const plan = new WeakMap<SetRec, number | null>();
 /** Что вышло в подходе, словами: «запас 4», «отказ», «3 из 4 повторов», «6 повторов» (запас не отмечен) */
 const what = (s: SetRec, n: number) => s.r! < n ? s.r + ' из ' + n + ' ' + C.plural(n, ['повтора', 'повторов', 'повторов']) : s.q === 0 ? 'отказ' : s.q != null ? 'запас ' + s.q : s.r + ' ' + C.plural(s.r!, ['повтор', 'повтора', 'повторов']);
 function cycSay(it: Item, aim: number, step: number, next: Next, down: boolean) {
-  const n = it.cyc!.reps, x = cycleLive(it.sets, n, aim, step, next, down), ws = it.sets.filter(s => !s.warm && !s.skip);
+  const n = it.cyc!.reps, x = cycleLive(it.sets, n, aim, step, next, down, barOf(D.cfg, it.ex)), ws = it.sets.filter(s => !s.warm && !s.skip);
   if (!x) return '';
   if (x.kind === 'mark') return 'Отметь запас в подходе ' + (x.i + 1) + ': от него вес следующего подхода';
   if (x.kind === 'up' || x.kind === 'down') return (x.kind === 'down' ? 'Дальше легче' : 'Дальше тяжелее') + ', ' + C.fmt(x.w!) + ' кг: в подходе ' + (x.i + 1) + ' — ' + what(ws[x.i], n);
@@ -73,7 +73,7 @@ export function cycLive(it: Item, aim: number, step: number, next: Next, down = 
   const el = h('p', { class: 'sub live', id: 'cyc-live-' + it.ex }, '');
   const apply = () => {
     if (dlOn()) { el.hidden = true; return; }                         // неделя разгрузки: вес по ходу и на следующий раз от этих подходов не меняется (core/rules.ts, DELOAD)
-    const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step, down);
+    const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step, down, barOf(D.cfg, it.ex));
     it.sets.forEach((s, j) => {
       if (s.r != null || own.has(s) || s.w === r.w[j]) return;
       s.w = r.w[j];
@@ -97,7 +97,7 @@ const typed = new WeakSet<SetRec>();
 /** Что вышло в тяжёлом подходе, словами */
 const heavyWhat = (s: SetRec) => 'в тяжёлом ' + (s.r! < TOP.reps ? s.r + ' из ' + TOP.reps + ' повторов' : s.q === 0 ? 'отказ' : s.q != null ? 'запас ' + s.q : 'запас не отмечен');
 function topSay(it: Item, step: number, body: number | null) {
-  const x = topLive(it.sets, step, body);
+  const x = topLive(it.sets, step, body, barOf(D.cfg, it.ex));
   if (!x) return '';
   const t = it.sets[0];
   if (x.kind === 'back') return 'Лёгкие — ' + C.fmt(x.w!) + ' кг × ' + x.reps + (x.marked ? ': ' + heavyWhat(t) : '. Отметь запас в тяжёлом подходе: от него вес лёгких');
@@ -114,7 +114,7 @@ export function topRows(it: Item, step: number, body: number | null) {
   const el = h('p', { class: 'sub live', id: 'cyc-live-' + it.ex }, '');
   const apply = () => {
     if (dlOn()) { el.hidden = true; return; }                         // неделя разгрузки: вес тот же (core/rules.ts, DELOAD)
-    const r = topSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.sets.map(s => typed.has(s)), step, body);
+    const r = topSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.sets.map(s => typed.has(s)), step, body, barOf(D.cfg, it.ex));
     it.sets.forEach((s, j) => {
       const p = j ? $('cr-' + it.ex + '-' + j) : null;
       if (p) p.setAttribute('placeholder', String(r.reps));

@@ -358,6 +358,17 @@ function vWeights(): View {
     o.steps[g] = true; S.ui.plan = null;
     render(true);
   };
+  /* вес пустого грифа «Мелкой штанги» (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR): по умолчанию 8 кг — стоит в поле, его можно поправить */
+  const setBar = async (g: string, val: string) => {
+    const v = toNum(val);
+    if (!(v! > 0)) { toast('Вес грифа должен быть больше нуля'); render(true); return; }
+    if (!(await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { bar: v }); }))) return;
+    S.ui.plan = null; render(true);
+  };
+  const barRow = (g: string) => cfg.gear[g].bar == null ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
+    h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),
+    h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bar-' + g, placeholder: 'кг', 'aria-label': 'Вес грифа, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].bar!, 3), onchange: e => setBar(g, e.target.value) }),
+    h('span', { class: 'sub', style: 'min-width:96px' }, 'кг'));
   const set = async (id: string, k: 'work' | 'workR' | 'max', el: El) => {
     const txt = el.value.trim(), v = toNum(txt);
     if (txt && !(v! > 0)) { toast('Нужно число больше нуля'); el.value = ''; return; }
@@ -427,10 +438,10 @@ function vWeights(): View {
   return [frame('Веса', null, [
     h('div', { class: 'onb-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Шаг веса'),
     h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Прибавка веса на снаряде в твоём зале.'),
-    h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.map(g => h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
+    h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.flatMap(g => [h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
       h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n),
       h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-step-' + g, placeholder: 'кг', 'aria-label': 'Шаг веса, кг: ' + cfg.gear[g].n, value: o.steps[g] ? C.fmt(cfg.gear[g].step, 3) : '', onchange: e => setStep(g, e.target.value) }),
-      o.steps[g] ? h('span', { class: 'sub', style: 'min-width:96px' }, 'кг') : h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-step-usual-' + g, style: 'min-width:96px', onclick: () => setStep(g, String(usual(g))) }, 'обычно ' + C.fmt(usual(g))))))),
+      o.steps[g] ? h('span', { class: 'sub', style: 'min-width:96px' }, 'кг') : h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-step-usual-' + g, style: 'min-width:96px', onclick: () => setStep(g, String(usual(g))) }, 'обычно ' + C.fmt(usual(g)))), barRow(g)]))),
     bodyBox,
     h('div', { class: 'onb-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Веса упражнений'),
     h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Что знаешь: рабочий вес с повторами или разовый максимум.'),

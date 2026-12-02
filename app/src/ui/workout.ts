@@ -8,7 +8,7 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, backEx, backOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, rirOf, TOP } from '../core/rules.ts';
+import { appRules, backEx, backOf, barOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, planEta } from './pace.ts';
@@ -256,7 +256,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
   const A = appRules() ? heavyOf(D.cfg, it.ex) : C.AUTO;              // (в эталоне нет) с днями «День N» — тяжёлый день 3 × 4, у изоляции 3 × 6 («Новая схема», 24 ноября 2026)
   const auto = !light && wv.auto && it.cyc!.pct === A.pct && (it.cyc!.reps === A.reps || (appRules() && it.cyc!.reps > A.reps && it.cyc!.reps <= A.reps + HEAVY.reps));   // (в эталоне нет) тяжёлый день с прибавкой повторами (вывод 6 аудита, 25 ноября 2026)
   /* (в эталоне нет) top set + backoff: первый подход тяжёлый, остальные легче — их вес и повторы от тяжёлого (rules.ts, TOP; 2 декабря 2026) */
-  const top = isTop(it), step = +(D.cfg.ex[it.ex] || {}).round! || +((D.cfg.ex[par!] || {}).round!) || 2.5, body = top ? bodyFloor(D.W, D.cfg, it.ex) : null, tb = top && it.sets[0] ? backOf(it.sets[0], step, body) : null;
+  const top = isTop(it), step = +(D.cfg.ex[it.ex] || {}).round! || +((D.cfg.ex[par!] || {}).round!) || 2.5, body = top ? bodyFloor(D.W, D.cfg, it.ex) : null, tb = top && it.sets[0] ? backOf(it.sets[0], step, body, barOf(D.cfg, it.ex)) : null;
   /* «сила по запасу»: what the last session decided, in the words of its rule */
   const lp = light && appRules() ? C.planLight(D.W, D.cfg, it.ex, d.date) : null;   // (в эталоне нет) лёгкий день — от своего последнего подхода (вывод 7 аудита; 2 декабря 2026)
   const steps = +(pc.steps || 0), was = pc.rz == null ? 'в прошлый раз все подходы закрыты, запас не отмечен' : 'в прошлый раз запас ' + pc.rz + ' в последнем подходе';

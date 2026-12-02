@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, bodyFloor, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -119,10 +119,10 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       if (!c.prev) return;
       const ss = sessions(past, cfg, it.ex).filter(x => x.item.cyc);
       const failed = (x: Session) => { const p = x.item.sets.filter(k => !k.warm); return p.some(k => k.r == null || k.r < x.item.cyc!.reps); };
-      const flat = (w: number) => +roundTo(w, rq).toFixed(3);
+      const bq = barOf(cfg, it.ex), flat = (w: number) => bq > 0 ? onBar(w, rq, bq, 0) : +roundTo(w, rq).toFixed(3);   // (в эталоне нет) снаряд с грифом — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
       if (deload && appRules() && c.scheme === 'top' && isTop(c.prev.item)) {
         /* (в эталоне нет) top set + backoff в неделю разгрузки — тяжёлый подход весом прошлого раза и один лёгкий (rules.ts, TOP; 2 декабря 2026) */
-        const w = c.prev.top.w!, b = backOf({ w, r: null }, rq, bodyFloor(past, cfg, it.ex));
+        const w = c.prev.top.w!, b = backOf({ w, r: null }, rq, bodyFloor(past, cfg, it.ex), bq);
         push('Разгрузка', ['1 × ' + TOP.reps + ' по ' + fmt(w) + ' кг и 1 × ' + (b ? b.reps : TOP.back) + ' легче вместо ' + c.sets + ' подходов: половина подходов, вес тот же'], [{ w, tg: [TOP.reps, TOP.reps] }, { w: b ? b.w : w, tg: [b ? b.reps : TOP.back, b ? b.reps : TOP.back] }], { pct: c.pct, reps: c.reps });
       } else if (deload) {
         const pp = appRules() && c.switched && c.prev.item.cyc ? c.prev.item.cyc : { pct: c.pct, reps: c.reps };   // (в эталоне нет) схема тяжёлого дня сменилась — в неделю разгрузки подходы прошлой схемы (rules.ts, schemePlan)
@@ -326,6 +326,8 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     const long = () => shown(estMinutes(cfg, applyAdapt({ base, props, adds, off0, deload, dlw: dlw || undefined, worse: worse.length, of: dps.length }, off0).items)) > T;
     while (more.length && long()) off0[more.pop()!] = true;
   }
+  /* (в эталоне нет) снаряд с грифом: поправка от веса прошлого раза не на сетке — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR; 2 декабря 2026) */
+  if (appRules()) { for (const p of props) for (const x of p.sets) x.w = barFix(cfg, p.ex, x.w); for (const d of adds) if (d.w != null) d.w = barFix(cfg, d.exId, d.w); }
   return { base, props, adds, off0, deload, dlw: dlw || undefined, worse: worse.length, of: dps.length };   // (в эталоне нет) dlw — неделя разгрузки; без неё поля нет, как у эталона
 }
 /* the plan with the chosen proposals applied; `off` holds the keys the athlete unticked */
