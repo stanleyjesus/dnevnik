@@ -1759,9 +1759,7 @@
          button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
           svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
-        span.goal
-         | Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
-         span.why : проверка запаса
+        span.goal Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
        div.sets.timed
         div.set.head.bare
          span
@@ -1789,7 +1787,7 @@
          input#w-7-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
          span.x ×
          input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
-         input#q-7-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
+         input#q-7-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="0")
          span#rt-7-2.rest-c(hidden="")
        p#live-7.sub.live(hidden="")
        div.row.wk-next
@@ -2079,16 +2077,16 @@
 @@ 456 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 506 -1 +1
+@@ 504 -1 +1
 -       button#wk-next-7.btn(type="button") Следующее упражнение
 +       button#wk-next-7.btn.primary(type="button") Следующее упражнение
-@@ 561 -1 +1
+@@ 559 -1 +1
 -       button#wk-next-8.btn(type="button") К завершению
 +       button#wk-next-8.btn.primary(type="button") К завершению
-@@ 570 -1 +1
+@@ 568 -1 +1
 -       span#eta по плану ≈ 2 ч 15 мин · осталось ≈ 2 ч 10 мин
 +       span#eta по плану ≈ 2 ч 15 мин · все подходы записаны
-@@ 572 -1 +1
+@@ 570 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -2106,7 +2104,7 @@
   fav-add-0=
 сообщение: "Тренировка сохранена"
 записи:
-  + workouts/2025-11-13 {"date":"2025-11-13","slot":"wed","items":[{"ex":"bench_light","cyc":"75/8","tm":109.2,"sets":"82.5x8@2 82.5x8@2 82.5x8@2"},{"ex":"leg_press","cyc":"83/4","tm":224.14,"sets":"185x4@2 185x4@2 185x4@2"},{"ex":"incline_db","rng":"6-10","sets":"24x10 24x10 22x10 22x10"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x10 30x10 30x10 30x10 30x10"},{"ex":"x_rdl","rng":"6-10","sets":"0x10 0x10 0x10 0x10 0x10"},{"ex":"x_ohp","rng":"6-10","sets":"0x10 0x10 0x10 0x10"},{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10 42.5x10"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x10 28x10 28x10","note":"Проверка запаса: последний подход — до отказа"},{"ex":"x_rear","rng":"8-12","sets":"0x10 0x10 0x10 0x10"}]}
+  + workouts/2025-11-13 {"date":"2025-11-13","slot":"wed","items":[{"ex":"bench_light","cyc":"75/8","tm":109.2,"sets":"82.5x8@2 82.5x8@2 82.5x8@2"},{"ex":"leg_press","cyc":"83/4","tm":224.14,"sets":"185x4@2 185x4@2 185x4@2"},{"ex":"incline_db","rng":"6-10","sets":"24x10 24x10 22x10 22x10"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x10 30x10 30x10 30x10 30x10"},{"ex":"x_rdl","rng":"6-10","sets":"0x10 0x10 0x10 0x10 0x10"},{"ex":"x_ohp","rng":"6-10","sets":"0x10 0x10 0x10 0x10"},{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10 42.5x10"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x10 28x10 28x10@0","note":"Проверка запаса: последний подход — до отказа"},{"ex":"x_rear","rng":"8-12","sets":"0x10 0x10 0x10 0x10"}]}
 черновик:
   - td-draft
   - td-timer
@@ -2552,7 +2550,9 @@
        div.chips
         span.chip 30.5 × 10
         span.chip 28 × 10
-        span.chip 28 × 10
+        span.chip(title="в запасе повторов: 0")
+         | 28 × 10
+         small r0
       details.wo-row.wo-fold
        summary.wo-sum
         span.n Обратная бабочка
@@ -4646,7 +4646,7 @@
 +      b 40 × 11
 +      | " "
 +      span.fb
-@@ 65 -955 +238
+@@ 65 -957 +238
 +        | верх диапазона: дальше +2.5 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 3")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -4885,7 +4885,7 @@
 +      b 20 × 12
 +      | " "
 +      span.fb
-@@ 1022 -56 +53
+@@ 1024 -56 +53
 +        | ниже диапазона: дальше вес ниже
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 4")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -4939,7 +4939,7 @@
 +      b 12.5 × 7
 +      | " "
 +      span.fb
-@@ 1080 -90 +95
+@@ 1082 -90 +95
 +        | верх диапазона: дальше +2.5 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 1")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -5035,7 +5035,7 @@
 +      b 50 × 10
 +      | " "
 +      span.fb
-@@ 1172 -59 +20
+@@ 1174 -59 +20
 +        | верх диапазона: дальше +2.5 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 1")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -5056,7 +5056,7 @@
 +      b 47.5 × 12
 +      | " "
 +      span.fb
-@@ 1233 -9 +20
+@@ 1235 -9 +20
 +        | верх диапазона: дальше +2.5 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 2")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -5077,7 +5077,7 @@
 +      b 45 × 7
 +      | " "
 +      span.fb
-@@ 1244 -8 +75
+@@ 1246 -8 +75
 +        | верх диапазона: дальше +2.5 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 3")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -5153,7 +5153,7 @@
 +      b 10 × 15
 +      | " "
 +      span.fb
-@@ 1254 -750 +171
+@@ 1256 -750 +171
 +        | верх диапазона: дальше +2 кг
 +     button.icon-btn(title="Убрать подход" aria-label="Убрать подход 2")
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
@@ -7274,8 +7274,14 @@
 -      span.chip.up 50 ↑
 -      span.chip.down 42.5 ↓
 +      span.chip 50
-@@ 59 -7 +1
+@@ 59 -1 +1
+-     span.n Бицепс со штангой стоя
 +     span.n Скручивания на блоке
+@@ 61 -6 +0
+@@ 75 -3 +0
+-    span
+-     span.chip.adj 40
+-     | " поправка дневника"
 
 === 34. день 4: старт
 шапка: как в шаге 15
@@ -7341,9 +7347,9 @@
 @@ 56 -6 +0
 @@ 73 -51 +0
 записи:
-  + workouts/2025-11-14 {"date":"2025-11-14","slot":"d4","items":[{"ex":"incline_db","rng":"6-10","sets":"26x? 26x? 24x? 24x?"},{"ex":"x_rdl","rng":"6-10","sets":"2.5x? 2.5x? 2.5x? 2.5x? 2.5x?"},{"ex":"x_ohp","rng":"6-10","sets":"2.5x? 2.5x? 2.5x? 2.5x? 2.5x?"},{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"cable_crunch","rng":"10-15","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941634000}
+  + workouts/2025-11-14 {"date":"2025-11-14","slot":"d4","items":[{"ex":"incline_db","rng":"6-10","sets":"26x? 26x? 24x? 24x?"},{"ex":"x_rdl","rng":"6-10","sets":"2.5x? 2.5x? 2.5x? 2.5x? 2.5x?"},{"ex":"x_ohp","rng":"6-10","sets":"2.5x? 2.5x? 2.5x? 2.5x? 2.5x?"},{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?"},{"ex":"cable_crunch","rng":"10-15","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941634000}
 черновик:
-  + td-draft {"id":"2025-11-14","date":"2025-11-14","slot":"d4","note":"","open":true,"items":[{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":26,"r":null},{"w":26,"r":null},{"w":24,"r":null},{"w":24,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rdl","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_ohp","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":null},{"w":50,"r":null},{"w":42.5,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"cable_crunch","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941634000}
+  + td-draft {"id":"2025-11-14","date":"2025-11-14","slot":"d4","note":"","open":true,"items":[{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":26,"r":null},{"w":26,"r":null},{"w":24,"r":null},{"w":24,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rdl","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_ohp","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null},{"w":2.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":null},{"w":50,"r":null},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"cable_crunch","cyc":null,"range":[10,15],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941634000}
   + td-timer {"key":"me/2025-11-14@1762941634000","k":"warm","end":1762942084000,"len":450}
 экран: правки к шагу 15
 @@ 5 -1 +1
@@ -7503,11 +7509,11 @@
 @@ 217 -1 +1
 -        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 222 -2 +2
+@@ 221 -3 +1
+-       span.goal
 -        | Цель: 5 × 6–10 повторов, каждый подход — до запаса 2
 -        span.why : со свободным весом отказ опасен
-+        | Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
-+        span.why : проверка запаса
++       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
 @@ 230 -1 +1
 -        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
@@ -7558,29 +7564,29 @@
 -    span.plab(aria-hidden="true") 5. Румынская тяга
 +       button#wk-next-4.btn(type="button") К завершению
 +    span.plab(aria-hidden="true") 5. Скручивания на блоке
-@@ 355 -211 +0
-@@ 570 -1 +1
+@@ 355 -209 +0
+@@ 568 -1 +1
 -       span#eta по плану ≈ 2 ч 15 мин · осталось ≈ 2 ч 10 мин
 +       span#eta по плану ≈ 1 ч 10 мин · осталось ≈ 1 ч 5 мин
-@@ 579 -1 +0
+@@ 577 -1 +0
 -           option(value="lat_pulldown") Вертикальная тяга в тренажере
-@@ 583 -1 +0
+@@ 581 -1 +0
 -           option(value="bench_light") Жим лежа — лёгкий день
-@@ 586 -0 +1
+@@ 584 -0 +1
 +           option(value="lat_raise_db") Махи с гантелями на плечи
-@@ 588 -0 +1
+@@ 586 -0 +1
 +           option(value="pullup") Подтягивания
-@@ 591 -0 +1
+@@ 589 -0 +1
 +           option(value="cable_crunch") Скручивания на блоке
-@@ 592 -0 +1
+@@ 590 -0 +1
 +           option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-@@ 597 -0 +5
+@@ 595 -0 +5
 +           option(value="bulgarian") Болгарские выпады с гантелями
 +           option(value="lat_pulldown") Вертикальная тяга в тренажере
 +           option(value="lunge") Выпады с гантелями
 +           option(value="hack_squat") Гакк-приседания
 +           option(value="back_ext") Гиперэкстензия
-@@ 598 -0 +12
+@@ 596 -0 +12
 +           option(value="arnold") Жим Арнольда с гантелями
 +           option(value="incline_press_machine") Жим в тренажере на грудь под углом
 +           option(value="chest_press") Жим в тренажере на грудь сидя
@@ -7593,7 +7599,7 @@
 +           option(value="incline_bench") Жим штанги под углом
 +           option(value="ohp") Жим штанги стоя
 +           option(value="step_up") Зашагивания на скамью с гантелями
-@@ 602 -2 +10
+@@ 600 -2 +10
 -           option(value="lat_raise_db") Махи с гантелями на плечи
 -           option(value="pullup") Подтягивания
 +           option(value="goblet_squat") Кубковые приседания с гантелью
@@ -7606,7 +7612,7 @@
 +           option(value="cable_kickback") Отведение ноги назад на блоке
 +           option(value="calf_seated") Подъем на носки сидя
 +           option(value="calf_standing") Подъем на носки стоя
-@@ 605 -1 +14
+@@ 603 -1 +14
 -           option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
 +           option(value="smith_squat") Приседания в тренажере Смита
 +           option(value="squat") Приседания со штангой
@@ -7622,7 +7628,7 @@
 +           option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
 +           option(value="deadlift") Становая тяга
 +           option(value="tri_overhead_db") Трицепс из-за головы с гантелью
-@@ 607 -0 +12
+@@ 605 -0 +12
 +           option(value="pulldown_cable") Тяга верхнего блока
 +           option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
 +           option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
@@ -7699,7 +7705,7 @@
 - r-4-2=
 + r-4-2=10
 черновик:
-  + td-draft {"id":"2025-11-14","date":"2025-11-14","slot":"d4","note":"","open":true,"items":[{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":26,"r":10},{"w":26,"r":10},{"w":24,"r":10},{"w":24,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rdl","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_ohp","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"cable_crunch","cyc":null,"range":[10,15],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null}],"began":1762941634000}
+  + td-draft {"id":"2025-11-14","date":"2025-11-14","slot":"d4","note":"","open":true,"items":[{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":26,"r":10},{"w":26,"r":10},{"w":24,"r":10},{"w":24,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_rdl","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"x_ohp","cyc":null,"range":[6,10],"sets":[{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10},{"w":2.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"cable_crunch","cyc":null,"range":[10,15],"sets":[{"w":null,"r":10},{"w":null,"r":10},{"w":null,"r":10}],"note":"","skip":false,"rir":null}],"began":1762941634000}
   + td-timer {"key":"me/2025-11-14@1762941634000","k":"rest","end":1762941755000,"len":120,"at":"0:3"}
 экран: правки к шагу 34
 @@ 5 -9 +1
@@ -7733,16 +7739,16 @@
 @@ 201 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 257 -1 +1
+@@ 255 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 312 -1 +1
+@@ 310 -1 +1
 -       button#wk-next-4.btn(type="button") К завершению
 +       button#wk-next-4.btn.primary(type="button") К завершению
-@@ 321 -1 +1
+@@ 319 -1 +1
 -       span#eta по плану ≈ 1 ч 10 мин · осталось ≈ 1 ч 5 мин
 +       span#eta по плану ≈ 1 ч 10 мин · все подходы записаны
-@@ 323 -1 +1
+@@ 321 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -7755,7 +7761,7 @@
   fav-add-2=
 сообщение: "Тренировка сохранена"
 записи:
-  + workouts/2025-11-14 {"date":"2025-11-14","slot":"d4","items":[{"ex":"incline_db","rng":"6-10","sets":"26x10 26x10 24x10 24x10"},{"ex":"x_rdl","rng":"6-10","sets":"2.5x10 2.5x10 2.5x10 2.5x10 2.5x10"},{"ex":"x_ohp","rng":"6-10","sets":"2.5x10 2.5x10 2.5x10 2.5x10 2.5x10"},{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10","note":"Проверка запаса: последний подход — до отказа"},{"ex":"cable_crunch","rng":"10-15","sets":"0x10 0x10 0x10"}]}
+  + workouts/2025-11-14 {"date":"2025-11-14","slot":"d4","items":[{"ex":"incline_db","rng":"6-10","sets":"26x10 26x10 24x10 24x10"},{"ex":"x_rdl","rng":"6-10","sets":"2.5x10 2.5x10 2.5x10 2.5x10 2.5x10"},{"ex":"x_ohp","rng":"6-10","sets":"2.5x10 2.5x10 2.5x10 2.5x10 2.5x10"},{"ex":"leg_ext","rng":"8-12","sets":"50x10 50x10 42.5x10"},{"ex":"cable_crunch","rng":"10-15","sets":"0x10 0x10 0x10"}]}
 черновик:
   - td-draft
   - td-timer
@@ -8003,7 +8009,7 @@
 @@ 5 -1 +1
 -    span.sub 10 ноя – 16 ноя · 2 тренировки · 57 рабочих подходов
 +    span.sub 10 ноя – 16 ноя · 3 тренировки · 77 рабочих подходов
-@@ 184 -0 +55
+@@ 186 -0 +53
 +       span.chip 0 × 10
 +       span.chip 0 × 10
 +       span.chip 0 × 10
@@ -8046,9 +8052,7 @@
 +       span.chip 2.5 × 10
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n
-+        | Разгибания ног в тренажере
-+        span.muted " · Проверка запаса: последний подход — до отказа"
++       span.n Разгибания ног в тренажере
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip 50 × 10
