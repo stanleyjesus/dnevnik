@@ -8,7 +8,7 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, backEx, cutAsk, HEAVY, heavyOf, LIGHT_RIR, lightWhy, restTag, rirOf } from '../core/rules.ts';
+import { appRules, backEx, cutAsk, HEAVY, heavyOf, lightWhy, restTag, rirOf } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, planEta } from './pace.ts';
@@ -255,20 +255,20 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
   const A = appRules() ? heavyOf(D.cfg, it.ex) : C.AUTO;              // (в эталоне нет) с днями «День N» — тяжёлый день 3 × 4, у изоляции 3 × 6 («Новая схема», 24 ноября 2026)
   const auto = !light && wv.auto && it.cyc!.pct === A.pct && (it.cyc!.reps === A.reps || (appRules() && it.cyc!.reps > A.reps && it.cyc!.reps <= A.reps + HEAVY.reps));   // (в эталоне нет) тяжёлый день с прибавкой повторами (вывод 6 аудита, 25 ноября 2026)
   /* «сила по запасу»: what the last session decided, in the words of its rule */
-  const lm = light && appRules() ? +(C.planLight(D.W, D.cfg, it.ex, d.date).move || 0) : 0;   // (в эталоне нет) лёгкий день слушает запас (вывод 7 аудита)
+  const lp = light && appRules() ? C.planLight(D.W, D.cfg, it.ex, d.date) : null;   // (в эталоне нет) лёгкий день — от своего последнего подхода (вывод 7 аудита; 2 декабря 2026)
   const steps = +(pc.steps || 0), was = pc.rz == null ? 'в прошлый раз все подходы закрыты, запас не отмечен' : 'в прошлый раз запас ' + pc.rz + ' в последнем подходе';
-  const short = appRules() && pc.prev && pc.first === false ? 'в прошлый раз уже первый подход короче ' + pc.prev.item.cyc!.reps : pc.closed || appRules() ? 'в прошлый раз подход шёл в отказ' : 'в прошлый раз подходы не закрыты';   // (в эталоне нет) с днями «День N» вниз — когда уже первый подход короче или был отказ (rules.ts, heavyVerdict; 1 декабря 2026)
+  const short = appRules() ? 'в прошлый раз последний подход — отказ или не все повторы' : pc.closed ? 'в прошлый раз подход шёл в отказ' : 'в прошлый раз подходы не закрыты';   // (в эталоне нет) с днями «День N» решает последний подход (rules.ts, cycleNext; 2 декабря 2026)
   const said = !auto || !pc.prev || pc.verdict === 'start' ? null
     : appRules() && pc.verdict === 'reps' ? pill('good', was + ': плюс повтор тем же весом — шаг веса велик для этого упражнения')   // (в эталоне нет) вывод 6 аудита, 25 ноября 2026
     : appRules() && pc.verdict === 'back' ? pill('warn', short + ': на повтор меньше тем же весом')
     : appRules() && pc.verdict === 'up' && pc.rz == null ? pill('info', was + ': плюс шаг. Отметь запас в последнем подходе — по нему дневник решает, сколько прибавить')
     : pc.verdict === 'up' ? pill('good', was + ': плюс ' + (steps > 1 ? steps + ' ' + C.plural(steps, ['шаг', 'шага', 'шагов']) : 'шаг'))
-    : pc.verdict === 'hold' ? pill('info', appRules() && !pc.closed ? 'в прошлый раз не все подходы по ' + pc.prev.item.cyc!.reps + ': вес тот же' : 'в прошлый раз запас 1 в последнем подходе: вес тот же')   // (в эталоне нет) подход — до запаса: следующие короче — вес тот же (1 декабря 2026)
+    : pc.verdict === 'hold' ? pill('info', 'в прошлый раз запас 1 в последнем подходе: вес тот же')
     : pill('warn', short + ': вес −' + C.AUTO.down + '%');
   /* (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 28 ноября 2026, пункт 10): одна строка схемы и запаса — без списка схемы,
      числа подходов, расчётного максимума и абзаца о запасе; план выставляет дневник, руками в идущей тренировке его не правят */
   const aim = auto ? C.AUTO.aim : Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps));
-  const bare = appRules() && !!d.open, plan = 'Цель: ' + it.sets.length + ' × до ' + it.cyc!.reps + ' ' + C.plural(it.cyc!.reps, ['повтора', 'повторов', 'повторов']) + ', каждый подход — до запаса ' + aim;   // «Цель:» — как у двойной прогрессии (просьба владельца, 29 ноября 2026); то же правило, что у неё: вес один, подход — до запаса, повторов не больше заданных (выбор владельца 1 декабря 2026, docs/03, раздел 25.2)
+  const bare = appRules() && !!d.open, plan = 'Цель: ' + it.sets.length + ' × ' + it.cyc!.reps + ' ' + C.plural(it.cyc!.reps, ['повтор', 'повтора', 'повторов']) + ', не больше · отметь запас';   // «Цель:» — как у двойной прогрессии (просьба владельца, 29 ноября 2026); повторы по плану, запас — замер (просьба владельца 2 декабря 2026, docs/03, раздел 25.2)
   card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
     bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : ' · лёгкий день') : wv.hold ? ' · поддержание' : ''))
@@ -278,7 +278,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     light && !bare ? h('span', null, !appRules() ? 'лёгкий день: техника и скорость, до отказа далеко' : (D.cfg.ex[it.ex] || {}).mid ? 'средний день: между тяжёлым и лёгким' : 'лёгкий день: вес меньше, повторов больше, чем в тяжёлом') : null,   // (в эталоне нет) «Новая схема»: запас и в лёгком дне около 2
     S.canWrite ? goalSelect(it) : null,
     (appRules() && !!d.open) ? null : pc.prev ? h('span', null, 'прошлый раз ' + C.fmtDate(pc.prev.date) + ': ' + C.fmt(pc.prev.top.w) + ' × ' + pc.prev.item.cyc!.reps) : null,   // (в эталоне нет) в идущей тренировке с днями «День N» — без прошлого раза (просьба владельца, 26 ноября 2026)
-    (appRules() && !!d.open) ? null : said || (lm ? pill(lm > 0 ? 'good' : 'warn', lightWhy(lm)) : null) || (pc.repeat ? pill('warn', 'в прошлый раз подходы не закрыты: неделя повторяется') : pc.hard ? pill('warn', 'в прошлый раз был подход в отказ: максимум не повышен') : null)));
+    (appRules() && !!d.open) ? null : said || (lp && lp.verdict ? pill(lp.verdict === 'up' ? 'good' : lp.verdict === 'down' ? 'warn' : 'info', lightWhy(lp.verdict, lp.rz, lp.marked, lp.steps)) : null) || (pc.repeat ? pill('warn', 'в прошлый раз подходы не закрыты: неделя повторяется') : pc.hard ? pill('warn', 'в прошлый раз был подход в отказ: максимум не повышен') : null)));
   /* (в эталоне нет) идущая тренировка с днями «День N»: подходы строками, как у двойной прогрессии, — у подходов бывает разный вес: подход с большим
      запасом делает следующие тяжелее (просьба владельца, 1 декабря 2026). Под подходами одна строка: подход ушёл ближе к отказу, чем задано, —
      следующий остановить раньше; подход заметно легче — следующие тяжелее; после последнего подхода тяжёлого дня — вес следующего раза (выбор владельца,
@@ -286,7 +286,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
      и без своего веса идут за ним */
   if (bare) {
     const ex = D.cfg.ex[it.ex] || {}, q = +ex.round! || +((D.cfg.ex[ex.of!] || {}).round!) || 2.5;
-    const cl = cycLive(it, aim, auto || light ? q : 0, auto ? { r0: A.reps } : null);
+    const cl = cycLive(it, aim, q, auto ? { r0: A.reps } : light ? { r0: null } : null, !auto && !light);   // поддержание — по ходу только легче, вес следующего раза не считается
     const idx = d.items.indexOf(it);
     const sets = h('div', { class: 'sets cyc-rows' });
     sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас')));
@@ -295,8 +295,8 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
       h('span', { class: 'i' }, i + 1),
       h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) { it.tm = null; warmPaint(d, it, idx); } cl.own(i, v); touch(); } }),
       h('span', { class: 'x' }, '×'),
-      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: 'до ' + it.cyc!.reps, value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы из строки цели (просьба владельца, 1 декабря 2026)
-      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: String(aim), value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));   // серым — запас из строки цели, в каждом подходе (просьба владельца, 1 декабря 2026)
+      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: String(it.cyc!.reps), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы по плану (просьба владельца, 2 декабря 2026)
+      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '0–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026)
     card.appendChild(sets);
     card.appendChild(cl.el);
     return;
@@ -309,7 +309,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     repsRow.appendChild(h('button', { class: 'btn sm', onclick: () => { it.sets.forEach(s => { s.r = it.cyc!.reps; }); touch(); paintSets(); } }, 'Все по ' + it.cyc!.reps));
     repsRow.appendChild(h('span', { class: 'sub' }, auto ? 'Запас: сколько повторов оставалось до отказа. Отметь хотя бы в последнем подходе — он решает вес на следующей неделе: ' + C.AUTO.aim + ' и больше — плюс шаг, 1 — тот же, 0 — минус ' + C.AUTO.down + '%'
       : 'Запас по подходам: сколько повторов оставалось до отказа. По расчёту здесь около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))
-        + (light && appRules() ? '. Отметь в последнем подходе: ' + LIGHT_RIR.easy + ' и больше два раза подряд — вес на шаг выше, 0 — на шаг ниже' : '')));   // (в эталоне нет) вывод 7 аудита
+        + (light && appRules() ? '. Отметь в последнем подходе: 2 и больше — вес на шаг выше, 1 — тот же, 0 — ниже' : '')));   // (в эталоне нет) вывод 7 аудита; 2 декабря 2026
     it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); touch(); } })));
   };
   card.appendChild(h('div', { class: 'cyc' },

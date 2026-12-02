@@ -61,7 +61,7 @@ const ifAny = (sel, code) => 'if (__t.count(' + J(sel) + ')) { ' + code + ' }';
    strict — шаг «если есть»: нет подходов по проценту — шаг пропущен */
 const allReps = (strict = false) => 'if (__t.count(".cyc-sets button")) __t.clickAll(".cyc-sets button"); else { const cs = [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".cyc-rows"));'
   + (strict ? ' if (!cs.length) throw new Error("нет подходов по проценту");' : '')
-  + ' for (const c of cs) { const n = /до (\\d+) повтор/.exec(c.querySelector(".ex-meta .goal").textContent)[1]; for (const e of c.querySelectorAll("input[id^=\\"cr-\\"]")) __t.type("#" + e.id, 0, n); } }';
+  + ' for (const c of cs) { const n = /(\\d+) повтор/.exec(c.querySelector(".ex-meta .goal").textContent)[1]; for (const e of c.querySelectorAll("input[id^=\\"cr-\\"]")) __t.type("#" + e.id, 0, n); } }';
 /* кнопка замены у упражнения в дне программы: ссылка «заменить» или кнопка «Заменить», но не пункт списка под ней */
 const SWAP = '#view button[id^="sw-"]:not([id$="-to"])';
 /* новая программа на «Программе» — последняя карточка; пометки строк, которых у программы, которую собрал дневник, нет.
@@ -90,9 +90,9 @@ const NEW_W = 'for (const e of document.querySelectorAll("input[id^=\\"cw-\\"]")
 /* карточка дня силовой роли в идущей тренировке (просьба владельца, 28 ноября 2026, пункт 10): одна строка схемы и запаса — без списка схемы, числа подходов
    и расчётного максимума; в памятке карточка «Подбери вес» — когда у упражнения тренировки нет веса (движение, которого ещё нет в журнале) */
 const ROLE_CARD = expect('!document.querySelector("#view select[id^=\\"cs-\\"], #view input[id^=\\"cn-\\"]") && !document.getElementById("view").textContent.includes("расчётный максимум")'
-  + ' && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".cyc, .cyc-rows")).every(c => /^Цель: \\d+ × до \\d+ повтор(а|ов), каждый подход — до запаса 2( · (лёгкий день|средний день|поддержание))?$/.test(c.querySelector(".ex-meta > span:not(.tag)").textContent)'
-  + ' && (q => q.length > 1 && q.every(e => !e.value && e.placeholder === "2"))([...c.querySelectorAll("input[id^=\\"cq-\\"]")]))',
-  'у дня силовой роли — одна строка цели: «до N повторов», «каждый подход — до запаса 2» и какой день, без схемы, числа подходов и расчётного максимума; в поле запаса серым — 2 в каждом подходе')
+  + ' && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".cyc, .cyc-rows")).every(c => /^Цель: \\d+ × \\d+ повтор(а|ов)?, не больше · отметь запас( · (лёгкий день|средний день|поддержание))?$/.test(c.querySelector(".ex-meta > span:not(.tag)").textContent)'
+  + ' && (q => q.length > 1 && q.every(e => !e.value && e.placeholder === "0–4"))([...c.querySelectorAll("input[id^=\\"cq-\\"]")]))',
+  'у дня силовой роли — одна строка цели: «N повторов, не больше · отметь запас» и какой день, без схемы, числа подходов и расчётного максимума; в поле запаса серым — «0–4» в каждом подходе')
   + expect('document.querySelectorAll("#memo-sheet .memo-i").length === ([...document.querySelectorAll("#view .ex")].some(c => c.querySelector(".cyc, .cyc-rows") ? !c.querySelector("input[id^=\\"cw-\\"]").value : ![...c.querySelectorAll("input[id^=\\"w-\\"]")].some(e => e.value)) ? 5 : 4)',
     'карточка «Подбери вес» в памятке — только когда у упражнения нет веса');
 
@@ -1283,40 +1283,40 @@ export const SCENARIOS = [
     ['после перезагрузки веса на месте', RELOAD]
   ] },
 
-  /* что задано в силовом дне (вопросы и выбор владельца «Вес тот же, запас 2», 1 декабря 2026; docs/03, раздел 25.2): то же правило, что у двойной
-     прогрессии — каждый подход до запаса 2, повторов не больше заданных; дошёл до запаса раньше — повторов меньше, вес тот же. В строке цели —
-     «до N повторов, каждый подход — до запаса 2», в памятке — то же; подходы строками, как у двойной прогрессии (у подходов бывает разный вес): вписал
-     вес сам — следующие идут за ним. Подход заметно легче (запас 4) — следующие тяжелее, новый вес виден в их строках. Под подходами одна строка: подход ушёл ближе к отказу, чем задано, — следующий остановить раньше; вес стал тяжелее —
-     почему; после последнего подхода тяжёлого дня — вес следующего раза: первый подход на все повторы, следующие короче — тот же; уже первый
-     короче — вниз. «Сила: жим лежа»: тяжёлый день жима — первое упражнение дня 1, 3 × 4, шаг 2.5 */
+  /* что задано в силовом дне (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»; docs/03, раздел 25.2): повторы по плану,
+     не больше, запас — какой вышел. В строке цели — «3 × 4 повтора, не больше · отметь запас», в поле повторов серым — 4, в поле запаса — «0–4», в памятке —
+     то же; подходы строками (у подходов бывает разный вес): вписал вес сам — следующие идут за ним. По ходу: запас 4 — следующие тяжелее, 2 и 3 — тот же,
+     1 — легче, запас не отмечен — строка просит отметить. После последнего подхода — вес следующего раза: решает последний подход — не все повторы — ниже,
+     запас 2 — выше от его веса. «Сила: жим лежа»: тяжёлый день жима — первое упражнение дня 1, 3 × 4, шаг 2.5 */
   { name: 'тренировка: что задано в силовом дне', data: 'seed', app: true, steps: [
     ['сила: жим лежа', 'sessionStorage.clear();' + go('program') + settle + mode('s:bench') + settle + click('#prog-accept') + settle
       + expect('document.getElementById("toast").textContent.startsWith("Программа принята")', 'программа принята')],
     ['план дня 1', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 0)],
-    ['старт: в памятке — каждый подход до запаса', press('Начать тренировку') + settle
-      + expect('[...document.querySelectorAll("#memo-sheet .memo-i")].some(e => e.querySelector("b").textContent === "Считай запас" && e.textContent.includes("Каждый подход — до запаса из цели: дошёл до него — остановись, даже если повторов меньше, чем в цели"))', 'карточка «Считай запас»: подход — до запаса из цели')
+    ['старт: в памятке — повторы по плану', press('Начать тренировку') + settle
+      + expect('[...document.querySelectorAll("#memo-sheet .memo-i")].some(e => e.querySelector("b").textContent === "Считай запас" && e.textContent.includes("В силовом дне — повторы по плану, не больше, запас какой вышел"))', 'карточка «Считай запас»: в силовом дне повторы по плану, запас — какой вышел')
       + click('#memo-ok') + settle + 'const c = document.getElementById("cw-bench-0").closest(".ex");'
-      + expect('c.querySelector(".ex-meta .goal").textContent === "Цель: 3 × до 4 повторов, каждый подход — до запаса 2" && c.querySelectorAll(".cyc-rows .set.bare:not(.head):not(.warm)").length === 3 && [...c.querySelectorAll(".cyc-rows .set.bare:not(.head):not(.warm)")].every((r, i) => r.querySelector("#cw-bench-" + i) && r.querySelector("#cr-bench-" + i).placeholder === "до 4" && r.querySelector("#cq-bench-" + i).placeholder === "2") && !c.querySelector(".cyc-sets, .cyc button") && document.getElementById("cyc-live-bench").hidden', 'строка цели — «до 4 повторов, каждый подход — до запаса 2»; подходы строками, как у двойной прогрессии: вес, повторы и запас в каждой, серым — «до 4» и запас 2, без «Все по 4»; строки под подходами пока нет')
+      + expect('c.querySelector(".ex-meta .goal").textContent === "Цель: 3 × 4 повтора, не больше · отметь запас" && c.querySelectorAll(".cyc-rows .set.bare:not(.head):not(.warm)").length === 3 && [...c.querySelectorAll(".cyc-rows .set.bare:not(.head):not(.warm)")].every((r, i) => r.querySelector("#cw-bench-" + i) && r.querySelector("#cr-bench-" + i).placeholder === "4" && r.querySelector("#cq-bench-" + i).placeholder === "0–4") && !c.querySelector(".cyc-sets, .cyc button") && document.getElementById("cyc-live-bench").hidden', 'строка цели — «3 × 4 повтора, не больше · отметь запас»; подходы строками: вес, повторы и запас в каждой, серым — 4 и «0–4», без «Все по 4»; строки под подходами пока нет')
       + 'sessionStorage.setItem("wb", document.getElementById("cw-bench-0").value);'],
     ['вес первого подхода вписал сам: следующие за ним', 'const w = +sessionStorage.getItem("wb");' + '__t.type("#cw-bench-0", 0, w + 2.5);' + settle
       + expect('[1, 2].every(i => document.getElementById("cw-bench-" + i).value === String(+sessionStorage.getItem("wb") + 2.5))', 'вписал вес первого подхода — подходы без повторов и своего веса идут за ним')
       + '__t.type("#cw-bench-0", 0, sessionStorage.getItem("wb"));' + settle
       + expect('[0, 1, 2].every(i => document.getElementById("cw-bench-" + i).value === sessionStorage.getItem("wb"))', 'вернул вес плана — и следующие снова с ним')],
     ['подход 1 с запасом 4: дальше тяжелее', type('#cr-bench-0', 4) + type('#cq-bench-0', 4) + settle + 'const w = +sessionStorage.getItem("wb"), u = Math.max(w + 2.5, Math.floor(w * (1 + 8 / 30) / 1.2 / 2.5 + 1e-6) * 2.5);'
-      + expect('document.getElementById("cyc-live-bench").textContent === "Запас 4 в подходе 1: вес лёгкий, дальше " + u + " кг" && document.getElementById("cw-bench-0").value === String(w) && [1, 2].every(i => document.getElementById("cw-bench-" + i).value === String(u))', 'подход заметно легче: следующие тяжелее по Эпли, до шага — новый вес виден в их строках')],
-    ['исправил: запас 2 — по плану', type('#cq-bench-0', 2) + settle + expect('document.getElementById("cyc-live-bench").hidden && [1, 2].every(i => document.getElementById("cw-bench-" + i).value === sessionStorage.getItem("wb"))', 'по плану — сказать нечего, вес следующих — снова вес плана')],
-    ['подход 2 с запасом 1: следующий — раньше', type('#cr-bench-1', 4) + type('#cq-bench-1', 1) + settle
-      + expect('document.getElementById("cyc-live-bench").textContent === "Запас 1 в подходе 2: следующий останови на запасе 2, даже если повторов выйдет меньше" && document.getElementById("cw-bench-2").value === sessionStorage.getItem("wb")', 'строка — остановить раньше; вес следующего подхода тот же')],
-    ['исправил: 3 с запасом 2 — норма', type('#cr-bench-1', 3) + type('#cq-bench-1', 2) + settle + expect('document.getElementById("cyc-live-bench").hidden', 'остановился на запасе 2 раньше четырёх — сказать нечего')],
-    ['подход 3: 2 с запасом 2 — вес тот же', type('#cr-bench-2', 2) + type('#cq-bench-2', 2) + settle
-      + expect('document.getElementById("cyc-live-bench").textContent === "В следующий раз вес тот же: когда все подходы будут по 4, вес вырастет"', 'первый на все повторы, следующие короче — вес следующего раза тот же')],
-    ['подход 1 короче: легче', type('#cr-bench-0', 3) + settle + 'const w = +sessionStorage.getItem("wb");'
-      + expect('document.getElementById("cyc-live-bench").textContent === "В следующий раз — " + Math.min(w - 2.5, Math.round(w * 0.95 / 2.5) * 2.5) + " кг: уже первый подход короче 4"', 'уже первый короче — минус 5%, до шага')],
+      + expect('document.getElementById("cyc-live-bench").textContent === "Дальше тяжелее, " + u + " кг: в подходе 1 — запас 4" && document.getElementById("cw-bench-0").value === String(w) && [1, 2].every(i => document.getElementById("cw-bench-" + i).value === String(u))', 'подход заметно легче: следующие тяжелее по Эпли, до шага — новый вес виден в их строках')],
+    ['исправил: запас 3 — вес тот же', type('#cq-bench-0', 3) + settle + expect('document.getElementById("cyc-live-bench").hidden && [1, 2].every(i => document.getElementById("cw-bench-" + i).value === sessionStorage.getItem("wb"))', 'запас 3 — сказать нечего, вес следующих — снова вес плана')],
+    ['стёр запас: отметь', type('#cq-bench-0', '') + settle + expect('document.getElementById("cyc-live-bench").textContent === "Отметь запас в подходе 1: от него вес следующего подхода" && [1, 2].every(i => document.getElementById("cw-bench-" + i).value === sessionStorage.getItem("wb"))', 'запас не отмечен — строка просит отметить, вес тот же')],
+    ['подход 1 с запасом 2, подход 2 с запасом 1: дальше легче', type('#cq-bench-0', 2) + type('#cr-bench-1', 4) + type('#cq-bench-1', 1) + settle
+      + 'const w = +sessionStorage.getItem("wb"), d = Math.max(2.5, Math.min(w - 2.5, Math.ceil(w * (1 + 5 / 30) / 1.2 / 2.5 - 1e-6) * 2.5)); sessionStorage.setItem("wd", d);'
+      + expect('document.getElementById("cyc-live-bench").textContent === "Дальше легче, " + d + " кг: в подходе 2 — запас 1" && document.getElementById("cw-bench-1").value === String(w) && document.getElementById("cw-bench-2").value === String(d)', 'запас 1 — следующий легче по Эпли, до шага')],
+    ['подход 3: три из четырёх — в следующий раз ниже', type('#cr-bench-2', 3) + settle + 'const w = +sessionStorage.getItem("wb"), d = +sessionStorage.getItem("wd");'
+      + expect('document.getElementById("cyc-live-bench").textContent === "В следующий раз — " + Math.min(w - 2.5, Math.round(w * 0.95 / 2.5) * 2.5, d) + " кг: в последнем подходе 3 из 4 повторов"', 'не все повторы в последнем — минус 5% от веса плана, не тяжелее последнего подхода')],
+    ['исправил: 4 с запасом 2 — выше', type('#cr-bench-2', 4) + type('#cq-bench-2', 2) + settle
+      + expect('document.getElementById("cyc-live-bench").textContent === "В следующий раз — " + (+sessionStorage.getItem("wd") + 2.5) + " кг: в последнем подходе запас 2"', 'решает последний подход: запас 2 — плюс шаг от его веса')],
     ['автосохранение', wait(AUTOSAVE)],
     ['после перезагрузки то же', RELOAD],
-    ['строка на месте', expect('document.getElementById("cyc-live-bench").textContent.endsWith(" кг: уже первый подход короче 4")', 'после перезагрузки строка та же')],
-    ['завершить: вес один', FINISH + 'const w = +sessionStorage.getItem("wb"), b = ' + savedW + '.find(w => w.date === __t.day(0)).items.find(i => i.ex === "bench");'
-      + expect('String(b.sets) === w + "x3@2 " + w + "x3@2 " + w + "x2@2"', 'в записи: все подходы одним весом, повторов сколько вышло')]
+    ['строка на месте', expect('document.getElementById("cyc-live-bench").textContent.endsWith(" кг: в последнем подходе запас 2")', 'после перезагрузки строка та же')],
+    ['завершить: вес по подходам', FINISH + 'const w = +sessionStorage.getItem("wb"), d = +sessionStorage.getItem("wd"), b = ' + savedW + '.find(w => w.date === __t.day(0)).items.find(i => i.ex === "bench");'
+      + expect('String(b.sets) === w + "x4@2 " + w + "x4@1 " + d + "x4@2"', 'в записи: вес каждого подхода, повторы и запас')]
   ] },
 
   /* «Как делать» (просьба владельца, 29 ноября 2026; howto.ts): в идущей тренировке под названием упражнения, которое знает дневник, — кнопка «Как делать».

@@ -7,7 +7,7 @@ import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
 import { DAY_L, DL_LIGHT, ISO_LIGHT } from '../src/core/strength.ts';
-import { HEAVY, MANY_EX, RIR_CHECK, byPct, heavyStep, lightShift, rirOf, stretchOf } from '../src/core/rules.ts';
+import { HEAVY, MANY_EX, RIR_CHECK, byPct, heavyStep, rirOf, stretchOf } from '../src/core/rules.ts';
 import type { BuildOpts, ExDef, ItemDoc, ProgSlots, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; ignore?: Record<string, number>; rir?: number; program?: Record<string, unknown> };
@@ -113,27 +113,26 @@ test('тяжёлый день: запас от 4 — сразу нескольк
   });
 });
 
-test('лёгкий день слушает запас: два раза подряд 4 и больше — на шаг выше, 0 — на шаг ниже, не дальше двух шагов; вес, поправленный руками, сдвиг снимает', () => {
-  assert.deepEqual([lightShift([]), lightShift([{ off: 0, rz: 4, closed: true }]), lightShift([{ off: 0, rz: 4, closed: true }, { off: 0, rz: 5, closed: true }])].map(x => [x.steps, x.move]), [[0, 0], [0, 0], [1, 1]]);
-  assert.deepEqual([lightShift([{ off: 0, rz: 5, closed: true }, { off: 1, rz: 5, closed: true }]), lightShift([{ off: 1, rz: 0, closed: true }]), lightShift([{ off: 1, rz: 3, closed: false }]), lightShift([{ off: 2, rz: 6, closed: true }, { off: 2, rz: 6, closed: true }])].map(x => [x.steps, x.move]),
-    [[1, 0], [0, -1], [0, -1], [2, 0]], 'после шага вверх — снова два раза; не дальше двух шагов');
+test('лёгкий день слушает запас: первый раз — доля от максимума, дальше — от своего последнего подхода той же таблицей, что тяжёлый; легче тяжёлого дня', () => {
+  /* со 2 декабря 2026 (просьба владельца «по такой же аналогии»; rules.ts, cycleNext): запас 2 и больше — шаг (4 и больше — несколько), 1 — тот же,
+     0 или не все повторы — на 5% ниже первого подхода, не тяжелее последнего */
   const raw = seedRaw(), W = seedW();
   withDays(3, () => {
     const pr = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'bench' }, STRONG80)), acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-12'));
     const hs = daysWith(pr, 'bench')[0], ls = daysWith(pr, 'bench_light')[0];
     const W1 = Core.sortW(W.concat(one('2025-11-12', hs, { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
     const L0 = Core.planLight(W1, acc, 'bench_light', null), tm = +L0.tm!.toFixed(2);
-    assert.deepEqual([L0.w, L0.steps, L0.move], [90, 0, 0], '75% от 120.5 — 90 кг');
-    const light = (date: string, w: number, q: number, withTm = true) => one(date, ls, Object.assign({ ex: 'bench_light', cyc: '75/8', sets: [2, 2, q].map(x => w + 'x8@' + x).join(' ') }, withTm ? { tm } : {}));
-    const W2 = Core.sortW(W1.concat(light('2025-11-13', 90, 4), light('2025-11-14', 90, 5)));
-    const L1 = Core.planLight(W2, acc, 'bench_light', null);
-    assert.deepEqual([L1.w, L1.steps, L1.move], [92.5, 1, 1]);
-    const W3 = Core.sortW(W2.concat(light('2025-11-15', 92.5, 3)));
-    assert.deepEqual([Core.planLight(W3, acc, 'bench_light', null).w, Core.planLight(W3, acc, 'bench_light', null).move], [92.5, 0], 'сдвиг держится');
-    const W4 = Core.sortW(W3.concat(light('2025-11-16', 92.5, 0)));
-    assert.deepEqual([Core.planLight(W4, acc, 'bench_light', null).w, Core.planLight(W4, acc, 'bench_light', null).move], [90, -1]);
-    const W5 = Core.sortW(W2.concat(light('2025-11-15', 85, 3, false)));
-    assert.equal(Core.planLight(W5, acc, 'bench_light', null).w, 90, 'вес, поправленный руками, — снова доля от максимума');
+    assert.deepEqual([L0.w, L0.steps, L0.verdict], [90, 0, null], '75% от 120.5 — 90 кг');
+    const at = (sets: string) => { const L = Core.planLight(Core.sortW(W1.concat(one('2025-11-13', ls, { ex: 'bench_light', cyc: '75/8', tm, sets }))), acc, 'bench_light', null); return [L.w, L.verdict, L.steps]; };
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@2'), [92.5, 'up', 1]);
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@3'), [92.5, 'up', 1]);
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@1'), [90, 'hold', 0], 'запас 1 в последнем — тот же вес');
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@0'), [85, 'down', -1], 'отказ — на 5% ниже');
+    assert.deepEqual(at('90x8@2 90x8@2 90x7'), [85, 'down', -1], 'не все повторы — так же');
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@5'), [97.5, 'up', 3], 'запас 5 — три шага');
+    assert.deepEqual(at('90x8@2 92.5x8@1 90x8@2'), [92.5, 'up', 1], 'решает последний подход');
+    assert.deepEqual(at('97.5x8@6 97.5x8@6 97.5x8@6'), [100, 'up', 1], 'не тяжелее тяжёлого дня без шага: 102.5 − 2.5');
+    assert.deepEqual(at('90x8 90x8 90x8'), [92.5, 'up', 1], 'запас не отмечен — как расчётный');
   });
 });
 

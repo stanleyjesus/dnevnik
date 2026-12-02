@@ -41,43 +41,42 @@ export const needPick = (items: Item[]) => items.some(it => !it.skip && it.sets.
 /** Подсказка подбора веса у упражнения без веса */
 export const PICK = 'Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход';
 
-/* (в эталоне нет) День силовой роли — то же правило, что у двойной прогрессии: каждый подход — до запаса, повторов не больше заданных, вниз вес
-   по ходу не идёт (вопросы и выбор владельца, 1 декабря 2026; core/rules.ts, cycleLive и cycleSets; docs/03, раздел 25.2). Подход заметно легче
-   задуманного делает следующие тяжелее. Под подходами одна строка: подход ушёл ближе к отказу, чем задано, — следующий остановить раньше; вес стал
-   тяжелее — почему; после последнего подхода тяжёлого дня — каким будет вес в следующий раз. Веса и строка обновляются без перерисовки страницы,
-   чтобы поле ввода не теряло фокус; вес плана подхода помнится, пока открыта страница */
-type Heavy = { r0: number } | null;
+/* (в эталоне нет) День силовой роли: повторы по плану, не больше, запас — замер; от запаса вес следующих подходов идёт вверх или вниз
+   (просьба владельца, 2 декабря 2026; core/rules.ts, cycleLive и cycleSets; docs/03, раздел 25.2). Под подходами одна строка: вес следующих стал
+   тяжелее или легче — почему; запас не отмечен — отметить; после последнего подхода тяжёлого и лёгкого дня — каким будет вес в следующий раз.
+   Веса и строка обновляются без перерисовки страницы, чтобы поле ввода не теряло фокус; вес плана подхода помнится, пока открыта страница */
+type Next = { r0: number | null } | null;
 const plan = new WeakMap<SetRec, number | null>();
-function cycSay(it: Item, aim: number, step: number, heavy: Heavy) {
-  const n = it.cyc!.reps, x = cycleLive(it.sets, n, aim, step, heavy);
+/** Что вышло в подходе, словами: «запас 4», «отказ», «3 из 4 повторов», «6 повторов» (запас не отмечен) */
+const what = (s: SetRec, n: number) => s.r! < n ? s.r + ' из ' + n + ' ' + C.plural(n, ['повтора', 'повторов', 'повторов']) : s.q === 0 ? 'отказ' : s.q != null ? 'запас ' + s.q : s.r + ' ' + C.plural(s.r!, ['повтор', 'повтора', 'повторов']);
+function cycSay(it: Item, aim: number, step: number, next: Next, down: boolean) {
+  const n = it.cyc!.reps, x = cycleLive(it.sets, n, aim, step, next, down), ws = it.sets.filter(s => !s.warm && !s.skip);
   if (!x) return '';
-  if (x.kind === 'low') return (x.q === 0 ? 'В подходе ' + (x.i + 1) + ' отказ' : 'Запас ' + x.q + ' в подходе ' + (x.i + 1)) + ': следующий останови на запасе ' + aim + ', даже если повторов выйдет меньше';
-  if (x.kind === 'up') return (x.q != null ? 'Запас ' + x.q : 'Повторов ' + it.sets[x.i].r) + ' в подходе ' + (x.i + 1) + ': вес лёгкий, дальше ' + C.fmt(x.w!) + ' кг';
-  /* вес прибавлен по ходу — строка называет, с каким весом были подходы, которые решили */
-  const H = x.next!, w = C.fmt(H.w) + ' кг', at = x.raised ? ' с ' + C.fmt(x.top) + ' кг' : '';
-  const why = x.hard ? 'был подход до отказа' : (x.raised ? 'с ' + C.fmt(x.top) + ' кг ' : '') + 'уже первый подход короче ' + n;
-  const same = x.raised ? 'В следующий раз — ' + w + ': ' : 'В следующий раз вес тот же: ';
-  if (H.verdict === 'hold') return same + (x.closed ? 'в последнем подходе запас ' + x.rz : 'когда все подходы' + at + ' будут по ' + n + ', вес вырастет');
-  if (H.verdict === 'down') return 'В следующий раз — ' + w + ': ' + why;
-  if (H.verdict === 'back') return 'В следующий раз — ' + w + ' × ' + H.reps + ': ' + why;
+  if (x.kind === 'mark') return 'Отметь запас в подходе ' + (x.i + 1) + ': от него вес следующего подхода';
+  if (x.kind === 'up' || x.kind === 'down') return (x.kind === 'down' ? 'Дальше легче' : 'Дальше тяжелее') + ', ' + C.fmt(x.w!) + ' кг: в подходе ' + (x.i + 1) + ' — ' + what(ws[x.i], n);
+  const H = x.next!, w = C.fmt(H.w) + ' кг', last = 'в последнем подходе ' + what(ws[x.i], n);
   if (H.verdict === 'reps') return 'В следующий раз — ' + w + ' × ' + H.reps + ': шаг веса велик, сначала растут повторы';
-  if (x.rz == null) return 'В следующий раз — ' + w + '. Отметь запас в последнем подходе: по нему дневник выбирает вес';
-  return 'В следующий раз — ' + w + (H.steps > 1 ? ', плюс ' + H.steps + ' ' + C.plural(H.steps, ['шаг', 'шага', 'шагов']) : '') + ': все подходы' + at + ' по ' + n + ', в последнем запас ' + x.rz;
+  if (H.verdict === 'back') return 'В следующий раз — ' + w + ' × ' + H.reps + ': ' + last;
+  if (!H.marked) return 'В следующий раз — ' + w + '. Отметь запас в последнем подходе: по нему дневник выбирает вес';
+  if (H.verdict === 'hold') return 'В следующий раз вес тот же, ' + w + ': ' + last;
+  if (H.verdict === 'down') return 'В следующий раз — ' + w + ': ' + last;
+  return 'В следующий раз — ' + w + (H.steps > 1 ? ', плюс ' + H.steps + ' ' + C.plural(H.steps, ['шаг', 'шага', 'шагов']) : '') + ': ' + last;
 }
-/** Строка дня силовой роли под подходами: aim — запас дня, step — шаг веса (0 — вес по ходу не меняется: поддержание), heavy — тяжёлый день.
+/** Строка дня силовой роли под подходами: aim — расчётный запас, step — шаг веса, next — считать вес следующего раза (r0 — обычные повторы
+    тяжёлого дня, null — лёгкий день) или null (поддержание), down — по ходу только легче (поддержание).
     apply — подход записан или исправлен: веса следующих подходов (без перерисовки, поля `cw-<упражнение>-<подход>`) и строка;
     own — атлет вписал вес подхода: этот вес дневник больше не меняет, следующие подходы без повторов и без своего веса идут за ним */
-export function cycLive(it: Item, aim: number, step: number, heavy: Heavy) {
+export function cycLive(it: Item, aim: number, step: number, next: Next, down = false) {
   const el = h('p', { class: 'sub live', id: 'cyc-live-' + it.ex }, '');
   const apply = () => {
-    const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step);
+    const r = cycleSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.cyc!.reps, aim, step, down);
     it.sets.forEach((s, j) => {
       if (s.r != null || own.has(s) || s.w === r.w[j]) return;
       s.w = r.w[j];
       const f = $('cw-' + it.ex + '-' + j);
       if (f) f.value = s.w == null ? '' : C.fmt(s.w, 3);
     });
-    const t = cycSay(it, aim, step, heavy); el.textContent = t; el.hidden = !t;
+    const t = cycSay(it, aim, step, next, down); el.textContent = t; el.hidden = !t;
   };
   const mine = (i: number, v: number | null) => {
     it.sets.forEach((s, j) => { if (j === i) { own.add(s); plan.set(s, v); } else if (j > i && s.r == null && !own.has(s)) plan.set(s, v); });
