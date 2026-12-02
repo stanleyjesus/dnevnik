@@ -68,14 +68,14 @@ test('вернуть обратно: замена назад и выравнив
 }));
 
 test('с выбранным временем день не становится длиннее; чего вернуть нельзя — названо с причиной', () => withDays(3, () => {
-  const cfg = cfgOf(), opts = { time: 60 }, pr = Core.buildProgram([], cfg, opts);
+  const cfg = cfgOf(), opts = { time: 75 }, pr = Core.buildProgram([], cfg, opts);
   const r = swap(pr, cfg, dayOf(pr, 'squat'), 'squat', 'hip_thrust', opts), after = mins(pr.cfg, pr.slots);
-  after.forEach((v, k) => assert.ok(v <= Math.max(60, r.minMid[k]) + 0.01, 'день ' + (k + 1) + ': ' + v + ' мин'));
+  after.forEach((v, k) => assert.ok(v <= Math.max(75, r.minMid[k]) + 0.01, 'день ' + (k + 1) + ': ' + v + ' мин'));
   const now = vol(pr.cfg, pr.slots);
   assert.ok(sq(r.was, now) < sq(r.was, r.mid), 'отклонений меньше, чем сразу после замены');
   assert.deepEqual(r.b.lack.map(l => l.m), Object.keys(now).filter(m => now[m] - r.was[m] <= -SHIFT_MIN + 0.01), 'в «не хватает» — ровно мышцы, которым не вернули подход и больше');
-  assert.ok(r.b.lack.some(l => l.m === 'quads' && /не уложится в 1 ч/.test(l.why)), JSON.stringify(r.b.lack));
-  assert.match(balanceText(r.b), /\. Не хватает: квадрицепс −\d+ — тренировка не уложится в 1 ч$/);
+  assert.ok(r.b.lack.some(l => l.m === 'quads' && /не уложится в 1 ч 15 мин/.test(l.why)), JSON.stringify(r.b.lack));
+  assert.match(balanceText(r.b), /\. Не хватает: квадрицепс −\d+ — тренировка не уложится в 1 ч 15 мин$/);
 }));
 
 test('с днями подряд выравнивание не делает мышцу основной в двух соседних днях', () => withDays(3, () => {

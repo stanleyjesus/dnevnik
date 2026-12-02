@@ -60,7 +60,7 @@ export function workCar(d: Workout, cards: HTMLElement[], names: string[], end: 
   /* ушёл из строки подхода, где записаны повторы, а запас пустой (как по методике), — отдых тоже начинается (ячейка отдыха — rt-<упражнение>-<подход>) */
   car.addEventListener('focusout', e => {
     const row = (e.target as Element).closest('.set'), to = e.relatedTarget as Node | null, rc = row && row.querySelector('.rest-c');
-    if (!car.isConnected || !rc || (to && row!.contains(to))) return;
+    if (!car.isConnected || !rc || row!.classList.contains('warm') || (to && row!.contains(to))) return;   // у строки разминки отдых начинает галка (warmup.ts)
     timerEdit(d, rc.id.slice(3).replace('-', ':'));
   });
   return [bar, car];

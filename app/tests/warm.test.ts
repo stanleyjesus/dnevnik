@@ -7,7 +7,7 @@ import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
-import { WARM, WARM_STEPS, freshFor, warmPlan, warmSets } from '../src/core/rules.ts';
+import { WARM, WARM_STEPS, freshFor, warmPlan, warmSets, warmTime } from '../src/core/rules.ts';
 import type { Cfg, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
@@ -19,7 +19,7 @@ function dayWarm(cfg: Cfg, ids: string[]) {
 }
 
 test('разминка: сколько подходов — по типу упражнения и по тому, работала ли уже его мышца', () => withDays(3, () => {
-  assert.deepEqual([WARM, WARM_STEPS], [{ heavy: 4, light: 2, free: 2, first: 1, sec: 90 }, { 1: [[70, 5]], 2: [[50, 6], [80, 3]], 4: [[40, 6], [60, 4], [75, 2], [90, 1]] }]);
+  assert.deepEqual([WARM, WARM_STEPS], [{ heavy: 4, light: 2, free: 2, first: 1, sec: 90, rest: 60, last: 120 }, { 1: [[70, 5]], 2: [[50, 6], [80, 3]], 4: [[40, 6], [60, 4], [75, 2], [90, 1]] }]);
   const cfg = Core.mergeCfg(withStarter(null) as never), pr = Core.buildProgram([], cfg, { focus: 'bench', strength: true, budget: 80 });
   /* тяжёлый день — 4, лёгкий день — 2, даже когда мышца уже работала */
   assert.deepEqual([warmSets(pr.cfg, 'bench', false), warmSets(pr.cfg, 'bench_light', false)], [4, 2]);
@@ -30,9 +30,11 @@ test('разминка: сколько подходов — по типу упр
   const sample = Core.mergeCfg(readJson('data/config.json')), W = seedW(), date = Core.addDays(W[W.length - 1].date, 1);
   const items = Core.plan(W, sample, 'mon', date).items;
   assert.deepEqual([items.map(it => it.ex), dayWarm(sample, items.map(it => it.ex))], [['bench', 'lat_pulldown', 'leg_curl_seated', 'lat_raise_machine', 'tri_overhead', 'hammer'], [2, 1, 1, 1, 0, 0]]);
-  /* оценка времени: на каждый разминочный подход — 1 мин 30 с сверх минуты на подготовку упражнения */
+  /* оценка времени: на каждый разминочный подход — 1 мин 30 с сверх минуты на подготовку упражнения, после последнего отдых перед рабочими на минуту
+     дольше (выбор владельца, 2 декабря 2026: между разминочными подходами 1 мин, перед рабочими 2 мин) */
+  assert.deepEqual([0, 1, 2, 4].map(warmTime), [0, 150, 240, 420]);
   const one = (ids: string[]) => Core.estMinutes(sample, ids.map(ex => ({ ex, sets: [{ w: 20, r: null }] })));
-  assert.equal(Math.round((one(['lat_pulldown', 'leg_curl_seated']) - one(['lat_pulldown'])) * 60), 60 + 90 + 40 + 120, 'второе упражнение на свою мышцу — с одним разминочным подходом');
+  assert.equal(Math.round((one(['lat_pulldown', 'leg_curl_seated']) - one(['lat_pulldown'])) * 60), 60 + 90 + 60 + 40 + 120, 'второе упражнение на свою мышцу — с одним разминочным подходом и отдыхом 2 мин перед рабочими');
   assert.equal(Math.round((one(['lat_pulldown', 'hammer']) - one(['lat_pulldown'])) * 60), 60 + 40 + 120, 'бицепс уже работал в тяге — без разминки');
 }));
 

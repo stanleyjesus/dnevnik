@@ -155,10 +155,11 @@ const journal = n => expect('document.querySelectorAll(".wo").length === ' + n, 
 const exCard = name => '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent.startsWith(' + J(name) + '))';
 /* название упражнения i в идущей тренировке (карусель) */
 const planNames = '[...document.querySelectorAll("#view .plan-row .n")].map(e => e.firstChild.textContent)';   // названия упражнений в плане тренировки
-/* строки разминки в карточке упражнения (просьба владельца, 1 декабря 2026; ui/warmup.ts): «Р», вес по раскладке, в поле повторов серым — сколько сделать (reps — через запятую),
-   поля запаса нет, стоят над рабочими подходами */
-const warmIs = (name, reps) => '(c => { const r = [...c.querySelectorAll(".set.warm")]; return r.map(x => x.querySelector("input[id^=wr-]").placeholder).join() === ' + J(reps)
-  + ' && r.every(x => x.querySelector(".i").textContent === "Р" && /^[\\d.]+$/.test(x.querySelector("input[id^=ww-]").value) && !x.querySelector("input[id^=wr-]").value && x.querySelectorAll("input").length === 2)'
+/* строки разминки в карточке упражнения (просьба владельца, 1 декабря 2026; ui/warmup.ts): «Р», вес по раскладке, повторы заданы — числом (reps — через запятую),
+   с 2 декабря 2026 вместо поля повторов — число и кружок с галкой, поля запаса нет; стоят над рабочими подходами. fresh — ещё ничего не отмечено: галки сняты, ячейки отдыха пустые */
+const warmIs = (name, reps, fresh = true) => '(c => { const r = [...c.querySelectorAll(".set.warm")]; return r.map(x => x.querySelector(".warm-r").textContent).join() === ' + J(reps)
+  + ' && r.every(x => x.querySelector(".i").textContent === "Р" && /^[\\d.]+$/.test(x.querySelector("input[id^=ww-]").value) && x.querySelectorAll("input").length === 1 && !!x.querySelector(".warm-ok")'
+  + (fresh ? ' && x.querySelector(".warm-ok").getAttribute("aria-pressed") === "false" && x.querySelector(".rest-c").hidden' : '') + ')'
   + ' && c.querySelector(".sets > .set:not(.head)") === r[0] && !c.querySelector("p.warm"); })(' + exCard(name) + ')';
 const exCardName = i => 'document.querySelectorAll("#view .ex h3")[' + i + '].textContent';   // i — число или выражение на странице
 const savedW = 'JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/")).map(x => x[1])';
@@ -1474,10 +1475,10 @@ export const SCENARIOS = [
       + expect('document.getElementById("eta").textContent.startsWith("по плану " + window.__eta + " · ")', 'в тренировке «по плану» — то же время, что в шапке плана до старта')
       + expect(MEMO3, 'в памятке три карточки, без «Время пошло»: отсчёт разминки — в карточке часов')
       + click('#memo-ok') + settle
-      + expect('(e => !!e && !e.hidden && e.parentElement.classList.contains("wk-clock") && e.querySelector(".wk-tm-l").textContent === "Разминка" && document.getElementById("wk-tm-t").textContent === "7:30")(document.getElementById("wk-tm"))', 'в карточке часов — разминка 7 мин 30 с: общая 5 мин, минута на снаряд и разминочный подход разгибаний ног')
+      + expect('(e => !!e && !e.hidden && e.parentElement.classList.contains("wk-clock") && e.querySelector(".wk-tm-l").textContent === "Разминка" && document.getElementById("wk-tm-t").textContent === "8:30")(document.getElementById("wk-tm"))', 'в карточке часов — разминка 8 мин 30 с: общая 5 мин, минута на снаряд, разминочный подход разгибаний ног 1 мин 30 с и ещё минута отдыха перед рабочими (2 декабря 2026)')
       + expect('!!document.getElementById("wk-tm-add") && document.getElementById("wk-tm-stop").textContent === "Пропустить"', 'отсчёт можно продлить и пропустить')],
-    ['+30 с', click('#wk-tm-add') + settle + expect('document.getElementById("wk-tm-t").textContent === "7:59"', 'разминка продлена на 30 секунд')],
-    ['разминка прошла', ahead(9) + wait(1000) + settle
+    ['+30 с', click('#wk-tm-add') + settle + expect('document.getElementById("wk-tm-t").textContent === "8:59"', 'разминка продлена на 30 секунд')],
+    ['разминка прошла', ahead(10) + wait(1000) + settle
       + expect('document.getElementById("wk-tm").classList.contains("over") && document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка закончилась" && /^\\+1:0\\d$/.test(document.getElementById("wk-tm-t").textContent) && document.getElementById("wk-tm-stop").textContent === "Скрыть"', 'отсчёт дошёл до нуля: «Разминка закончилась» и сколько прошло сверх')],
     ['первый подход: повторы — отдыха ещё нет', '{ const e = document.getElementById("r-0-0"); e.focus(); e.value = "10"; e.dispatchEvent(new Event("input", { bubbles: true })); }' + settle
       + expect('document.getElementById("rt-0-0").hidden && document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка закончилась"', 'повторы записаны, запас ещё нет, атлет в строке — отсчёт отдыха не начат')],
@@ -1502,24 +1503,49 @@ export const SCENARIOS = [
   ] },
 
   /* только в приложении: разминка строками подходов (просьба владельца, 1 декабря 2026: «встроить как обычный подход»; выбор «Только на экране»): над рабочими
-     подходами — строки «Р» по раскладке разминки; вписанное в них помнится, пока идёт тренировка, и переживает перезагрузку, но в запись тренировки,
-     журнал и расчёты не попадает, отсчёт отдыха не запускает и упражнение сделанным не делает */
+     подходами — строки «Р» по раскладке разминки; вписанное и отмеченное в них помнится, пока идёт тренировка, и переживает перезагрузку, но в запись тренировки,
+     журнал и расчёты не попадает и упражнение сделанным не делает. С 2 декабря 2026 (просьбы владельца): повторы разминки заданы — число и кружок с галкой;
+     отмеченный подход начинает отдых в своей строке: между разминочными 1 мин, после последнего перед рабочими 2 мин (выбор владельца «Перед рабочими 2 мин»);
+     строки — только у упражнения, рабочий вес которого известен до тренировки: у нового упражнения без веса их нет, и вписанный вес их не добавляет */
   { name: 'тренировка: разминка строками подходов', data: 'seed', app: true, steps: [
+    ['своё упражнение без веса', go('setup') + settle + click('#ex-new') + settle + type('#nx-n', 'Сгибание ног на блоке стоя') + click('#nx-save') + settle
+      + expect('Object.values(' + cfgMain + '.ex).some(e => e.n === "Сгибание ног на блоке стоя")', 'в справочнике — новое упражнение: ни журнала, ни названного веса, ни оценки (блок не оценивается)')],
     ['день 2: старт', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
-      + expect(warmIs('Разгибания ног', '5') + ' && ' + warmIs('Жим ногами', '6,3'), 'над рабочими подходами — строки разминки: «Р», вес уже стоит, сколько повторов — серым, без поля запаса')],
-    ['разминочный подход записан', type('#wr-0-0', '5') + settle
-      + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка" && !document.getElementById("wk-dot-0").hasAttribute("data-done")', 'отсчёт разминки идёт дальше, отдых не начался; упражнение не сделано')
-      + expect('Object.values(JSON.parse(localStorage.getItem("td-warm")).ex).some(x => x[0] && x[0].r === 5)', 'вписанное помнится в памяти браузера')],
+      + expect(warmIs('Разгибания ног', '5') + ' && ' + warmIs('Жим ногами', '6,3'), 'над рабочими подходами — строки разминки: «Р», вес уже стоит, повторы заданы числом, рядом кружок с галкой, поля повторов и запаса нет')
+      + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка" && !' + exCard('Сгибание ног на блоке стоя'), 'под часами — отсчёт разминки; нового упражнения в плане нет')],
+    ['разминочный подход сделан — отдых 2 мин в строке', click('#wo-0-0') + settle
+      + expect('(b => b.getAttribute("aria-pressed") === "true" && b.closest(".set").classList.contains("done"))(document.getElementById("wo-0-0"))', 'галка отмечена, строка — сделанная')
+      + expect('(e => !e.hidden && e.textContent === "2:00" && e.closest(".set").classList.contains("warm"))(document.getElementById("rt-0-w70")) && document.getElementById("wk-tm").hidden', 'у разгибаний ног разминочный подход один — после него отдых 2 мин перед рабочими, справа в его строке; отсчёт разминки под часами он сменил')
+      + expect('(t => t.k === "rest" && t.len === 120 && t.at === "0:w70")(JSON.parse(localStorage.getItem("td-timer")))', 'отсчёт помнится: 2 мин после разминочного подхода на 70%')
+      + expect('Object.values(JSON.parse(localStorage.getItem("td-warm")).ex).some(x => x[70] && x[70].ok) && !document.getElementById("wk-dot-0").hasAttribute("data-done")', 'отметка помнится в памяти браузера; упражнение не сделано')],
     ['свой вес разминки', type('#ww-0-0', '30') + settle + wait(3000) + settle
       + expect(savedW + '.some(w => w.date === __t.day(0) && w.open) && !' + savedW + '.some(w => w.date === __t.day(0) && (w.items || []).some(it => /x[\\d?-]+w/.test(it.sets || "")))', 'в черновике тренировки разминочных подходов нет')],
     ['перезагрузка посреди тренировки', RELOAD],
-    ['после перезагрузки', go('workout') + settle
-      + expect('document.getElementById("wr-0-0").value === "5" && document.getElementById("ww-0-0").value === "30"', 'вписанное в строку разминки на месте')],
+    ['после перезагрузки', go('workout') + settle + wait(1000) + settle
+      + expect('document.getElementById("ww-0-0").value === "30" && document.getElementById("wo-0-0").getAttribute("aria-pressed") === "true"', 'вписанное и отмеченное в строке разминки на месте')
+      + expect('/^1:5\\d$/.test(document.getElementById("rt-0-w70").textContent)', 'отдых после разминочного подхода идёт дальше')],
+    ['галку сняли — отсчёта нет', click('#wo-0-0') + settle
+      + expect('document.getElementById("wo-0-0").getAttribute("aria-pressed") === "false" && document.getElementById("rt-0-w70").hidden && !localStorage.getItem("td-timer")', 'подход снова не сделан — отдыха после него нет')],
+    ['жим ногами: первый разминочный подход — 1 мин', click('#wk-dot-1') + settle + click('#wo-1-0') + settle
+      + expect('document.getElementById("rt-1-w50").textContent === "1:00" && (t => t.len === 60 && t.at === "1:w50")(JSON.parse(localStorage.getItem("td-timer")))', 'между разминочными подходами — отдых 1 мин')],
+    ['второй разминочный подход — 2 мин перед рабочими', click('#wo-1-1') + settle
+      + expect('document.getElementById("rt-1-w80").textContent === "2:00" && document.getElementById("rt-1-w50").hidden', 'после последнего разминочного — 2 мин, в его строке; в строке прошлого отсчёта больше нет')],
     ['вес первого подхода жима ногами — разминка следом', type('#w-1-0', '200') + settle
-      + expect('document.getElementById("ww-1-0").value === "100" && document.getElementById("ww-1-1").value === "160"', 'строки разминки, где вес не вписан, — доли нового рабочего веса: 50% и 80% от 200')],
+      + expect('document.getElementById("ww-1-0").value === "100" && document.getElementById("ww-1-1").value === "160"', 'строки разминки — доли нового рабочего веса: 50% и 80% от 200')
+      + expect('["wo-1-0", "wo-1-1"].every(id => document.getElementById(id).getAttribute("aria-pressed") === "true") && !document.getElementById("rt-1-w80").hidden', 'отметки и отдых в строке — на месте')],
+    ['вес первого подхода стёрт — строк разминки нет', type('#w-1-0', '') + settle
+      + expect('!' + exCard('Жим ногами') + '.querySelector(".set.warm")', 'веса нет — и разминки нет')],
+    ['вес вписан снова — строки вернулись', type('#w-1-0', '200') + settle
+      + expect(warmIs('Жим ногами', '6,3', false) + ' && document.getElementById("wo-1-1").getAttribute("aria-pressed") === "true"', 'строки разминки снова над рабочими, отметки на месте')],
+    ['новое упражнение в тренировку — без разминки', click('.wk-dots button', -1) + settle + pick('#add-ex', 'Сгибание ног на блоке стоя') + press('Добавить упражнение') + settle
+      + expect('(c => !!c && !c.querySelector(".set.warm"))(' + exCard('Сгибание ног на блоке стоя') + ')', 'рабочий вес нужно найти на этой тренировке — строк разминки нет')],
+    ['вписал вес — разминки всё равно нет', 'for (const e of ' + exCard('Сгибание ног на блоке стоя') + '.querySelectorAll("input[id^=\\"w-\\"]")) { e.focus(); e.value = "30"; e.dispatchEvent(new Event("input", { bubbles: true })); e.blur(); }' + settle
+      + expect('!' + exCard('Сгибание ног на блоке стоя') + '.querySelector(".set.warm")', 'вес найден на этой тренировке — разминка появится со следующей')],
     ['завершить', typeAll('input[id^="r-"]', 10) + ifAny('input[id^="cr-"]', typeAll('input[id^="cr-"]', 5)) + settle + FINISH + settle
       + expect('!localStorage.getItem("td-warm")', 'тренировка закончена — вписанное в строки разминки забыто')
-      + expect('!' + savedW + '.some(w => w.date === __t.day(0) && (w.items || []).some(it => /x[\\d?-]+w/.test(it.sets || "")))', 'в записи тренировки разминочных подходов нет: только на экране')]
+      + expect('!' + savedW + '.some(w => w.date === __t.day(0) && (w.items || []).some(it => /x[\\d?-]+w/.test(it.sets || "")))', 'в записи тренировки разминочных подходов нет: только на экране')],
+    ['день 2 через неделю: у нового упражнения — разминка', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(warmIs('Сгибание ног на блоке стоя', '5'), 'рабочий вес известен из прошлой тренировки — над рабочими подходами строка разминки')]
   ] },
 
   /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): две тяжёлые тренировки подряд —
