@@ -4,6 +4,7 @@
 import { C } from './dom.ts';
 import { appRules, BODY } from '../core/rules.ts';
 import { paceOf, setPace } from '../core/pace.ts';
+import { nextDay } from '../core/days.ts';
 import type { AppState, ProgSet } from './types.ts';
 
 /* ---------- state ---------- */
@@ -35,7 +36,7 @@ export function derive() {
   BODY.kg = appRules() && S.body.length ? S.body[S.body.length - 1].kg : 0;   // (в эталоне нет) вес тела: лёгкие подходы подтягиваний в top set + backoff не легче него (core/rules.ts, bodyFloor; 2 декабря 2026)
   const prog = C.program(W, cfg) as ProgSet, stats = C.allStats(WA, cfg);
   if (olds.size) for (const s of stats) s.active = prog.has(s.id);     // «в программе» — по программе без тренировок прежнего дневника
-  const slot = C.nextSlot(W, today);
+  const slot = appRules() ? nextDay(W, cfg) : C.nextSlot(W, today);   // (в эталоне нет) с днями «День N» день не выбирается: дни идут по порядку, новая программа — с «Дня 1» (просьба владельца, 2 декабря 2026; core/days.ts)
   return {
     today, cfg, W, WA, olds, st, wi, vol, avg: av.avg, avgS: av.avgS, pat: av.pat, stats, statBy: Object.fromEntries(stats.map(s => [s.id, s])),
     ins: C.insights(st), idx: C.strengthIndex(WA, cfg), prog, slot, date: C.nextDate(slot, today, W),

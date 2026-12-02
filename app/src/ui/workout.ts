@@ -31,6 +31,7 @@ export function vWorkout() {
   if (S.draft) return workoutEditor();
   if (!S.canWrite) return [h('div', { class: 'card empty' }, 'Записывать тренировки может только владелец дневника.')];
   const ui = S.ui;
+  if (ui.plan && appRules() && !ui.plan.pin && ui.plan.slot !== D.slot) ui.plan = null;   // (в эталоне нет) с днями «День N» день — тот, что дневник предлагает по порядку (просьба владельца, 2 декабря 2026; core/days.ts, nextDay)
   if (!ui.plan) ui.plan = { slot: D.slot, date: D.date };
   const pl = ui.plan, A = C.adapt(D.W, D.cfg, pl.slot, pl.date), n = A.props.length + A.adds.length;
   if (!pl.off) pl.off = Object.assign({}, A.off0);
@@ -46,8 +47,9 @@ export function vWorkout() {
   return [h('div', { class: 'card' },
     h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, 'Новая тренировка'), h('h2', null, dayTitle(pl.date)))),   // (в эталоне нет) с днями «День N» примерное время тренировки — в шапке карточки дня плана (planRows; просьба владельца, 2 декабря 2026)
     h('div', { class: 'row', style: 'margin-bottom:12px' },
-      h('label', { class: 'f' }, h('span', null, 'Дата'), h('input', { type: 'date', id: 'np-date', value: pl.date, onchange: e => { if (e.target.value) { ui.plan = { slot: pl.slot, date: e.target.value }; render(true); } } })),
-      h('label', { class: 'f' }, h('span', null, 'День программы'), h('div', { class: 'seg', role: 'group', 'aria-label': 'День программы' }, C.SLOTS.map(s => h('button', { type: 'button', 'aria-pressed': String(pl.slot === s.id), onclick: () => { ui.plan = { slot: s.id, date: C.nextDate(s.id, D.today, D.W) }; render(true); } }, s.n)))),
+      h('label', { class: 'f' }, h('span', null, 'Дата'), h('input', { type: 'date', id: 'np-date', value: pl.date, onchange: e => { if (e.target.value) { ui.plan = { slot: pl.slot, date: e.target.value }; if (pl.pin) ui.plan.pin = true; render(true); } } })),
+      /* (в эталоне нет) с днями «День N» выбора дня нет: дневник предлагает дни по порядку — день виден в шапке карточки плана (просьба владельца, 2 декабря 2026) */
+      appRules() ? null : h('label', { class: 'f' }, h('span', null, 'День программы'), h('div', { class: 'seg', role: 'group', 'aria-label': 'День программы' }, C.SLOTS.map(s => h('button', { type: 'button', 'aria-pressed': String(pl.slot === s.id), onclick: () => { ui.plan = { slot: s.id, date: C.nextDate(s.id, D.today, D.W) }; render(true); } }, s.n)))),
       n && !appRules() ? h('label', { class: 'f' }, h('span', null, 'Вариант плана'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Вариант плана' },
         h('button', { type: 'button', 'aria-pressed': String(adj), onclick: () => { pl.variant = 'adj'; render(true); } }, 'С поправками дневника'),
         h('button', { type: 'button', 'aria-pressed': String(!adj), onclick: () => { pl.variant = 'base'; render(true); } }, 'Только по моим правилам'))) : null,

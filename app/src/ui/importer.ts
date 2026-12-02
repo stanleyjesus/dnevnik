@@ -13,7 +13,8 @@ import { addToHistory, BackupError, backupSummary, canMerge, exportBackup, merge
 import { appRules } from '../core/rules.ts';
 import { h } from './dom.ts';
 import { paths, S } from './state.ts';
-import { render } from './render.ts';
+import { D, render } from './render.ts';
+import { DAY_IDS } from '../core/days.ts';
 import { toast } from './toast.ts';
 import { openProfile } from './storage.ts';
 import { saveBackup } from './setup.ts';
@@ -180,5 +181,7 @@ export function importBox(): HTMLElement | null {
       h('button', { class: 'btn', disabled: !!cur.busy, onclick: close }, 'Отмена')));
 }
 
-/* для проверок при разработке: загрузить копию без окна выбора файла */
-if (__DEV__) (window as unknown as { __dnevnik: unknown }).__dnevnik = { loadBackupText, S };
+/* для проверок при разработке: загрузить копию без окна выбора файла; day(n) — открыть на «Тренировке» план «Дня n»: с днями «День N» атлет день не выбирает,
+   дневник предлагает их по порядку (просьба владельца, 2 декабря 2026), а сценариям нужны планы любого дня на любую дату (scripts/screens.mjs, press) */
+const day = (n: number) => { const slot = DAY_IDS[n - 1]; S.ui.plan = { slot, date: C.nextDate(slot, D.today, D.W), pin: true }; render(true); };
+if (__DEV__) (window as unknown as { __dnevnik: unknown }).__dnevnik = { loadBackupText, S, day };
