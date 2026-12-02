@@ -7,7 +7,7 @@ import { isLight } from './config.ts';
 import { bestSet, e1, effReps, topSet, work } from './sets.ts';
 import { progPending } from './goals.ts';
 import { DAYS, dayStale, planView } from './days.ts';
-import { appRules, logMax, maxSet, rirOf, setMax } from './rules.ts';
+import { appRules, isDl, logMax, maxSet, rirOf, setMax } from './rules.ts';
 import type { Cfg, Session, Stalled, WeekInfo, Workout } from './types.ts';
 
 /* sets that have not moved for four sessions of the same day while the sets before them did not grow either.
@@ -34,7 +34,7 @@ export function sortW(workouts: Workout[]) { return workouts.slice().sort((a, b)
 export function sessions(workouts: Workout[], cfg: Cfg, exId: string): Session[] {
   const out: Session[] = [];
   for (const w of workouts) for (const it of w.items) {
-    if (it.ex !== exId) continue;
+    if (it.ex !== exId || isDl(w)) continue;                          // (в эталоне нет) тренировка недели разгрузки нарочно легче: в прогресс, рекорды, статус и признаки усталости не идёт (rules.ts, DELOAD)
     const sets = work(it);
     if (!sets.length) continue;
     const app = appRules(), top = topSet(sets), rr = rirOf(cfg, exId), best = app ? maxSet(it, sets, rr) : bestSet(sets);   // (в эталоне нет) запас по упражнению (вывод 10 аудита)
@@ -49,7 +49,9 @@ export function sessions(workouts: Workout[], cfg: Cfg, exId: string): Session[]
 /* exercises of the current programme: whatever the latest finished workout of each day contains */
 export function program(workouts: Workout[], cfg: Cfg) {
   const last: Record<string, Workout> = {};
-  for (const w of workouts) if (!w.open && w.slot && w.items.some(it => work(it).length)) last[w.slot] = w;
+  const dl: Record<string, Workout> = {};                            // (в эталоне нет) тренировка недели разгрузки — днём, только когда другой нет (rules.ts, DELOAD)
+  for (const w of workouts) if (!w.open && w.slot && w.items.some(it => work(it).length)) (isDl(w) ? dl : last)[w.slot] = w;
+  for (const id in dl) if (!last[id]) last[id] = dl[id];
   const ids: Set<string> = new Set();
   /* дни «День N»: в программе — только дни выбранной недели; день, которого в ней нет, и запись дня вне принятой программы не считаются */
   for (const [slot, w] of Object.entries(last)) if ((DAYS.week || SLOTS.some(sl => sl.id === slot)) && !dayStale(cfg, slot, w) && !progPending(cfg, slot, w)) for (const it of planView(w).items) ids.add(it.ex);   // (в эталоне нет) замена на тренировке в программу сама не входит (days.ts, planView)
@@ -94,6 +96,7 @@ export function weeksInfo(workouts: Workout[], cfg: Cfg, today: string) {
 export function strengthIndex(workouts: Workout[], cfg: Cfg) {
   const per: Record<number, Record<string, number>> = {};
   for (const w of workouts) {
+    if (isDl(w)) continue;                                            // (в эталоне нет) неделя разгрузки в индекс силы не идёт: соседние недели сравниваются через неё
     const k = weekNo(w.date, cfg.start!);
     for (const it of w.items) {
       const sets = work(it);

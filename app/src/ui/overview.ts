@@ -90,8 +90,9 @@ export function paintEta() {
   const left = C.estMinutes(S.cfg, d.items, null, true);
   el.textContent = 'по плану ' + durText(d.items) + (d.open ? left > 0 ? ' · осталось ≈ ' + C.fmtDur(left) : ' · все подходы записаны' : '');
 }
-export function startWorkout(p: { slot: string, date: string, items: Item[] }) {
+export function startWorkout(p: { slot: string, date: string, items: Item[], dl?: boolean }) {
   S.draft = { id: uniqueId(p.date), date: p.date, slot: p.slot, note: '', open: true, items: C.clone(p.items) };
+  if (p.dl) S.draft.dl = true;                                       // (в эталоне нет) тренировка недели разгрузки (core/rules.ts, DELOAD)
   if (appRules()) S.draft.began = Date.now();                        // (в эталоне нет) время по факту — от этого нажатия до «Завершить» (core/pace.ts)
   S.draftSaved = null; S.dirty = true; S.ui.plan = null; S.ui.confirm = null;
   backupDraft(); saveDraft();

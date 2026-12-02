@@ -16,7 +16,7 @@ import { builtDay, carePills, dayGoal } from './builtday.ts';
 import { pairsRow } from './care.ts';
 import { weekDays } from './platform.ts';
 import { DAY_COUNTS, awayDays, daysOf, useDays } from '../core/days.ts';
-import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isoLift, prioGroups, stopOf, swappable } from '../core/rules.ts';
+import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isDl, isoLift, prioGroups, stopOf, swappable } from '../core/rules.ts';
 import { DAY_H } from '../core/strength.ts';
 import type { Cfg, Muscle, ProgEntry, ProgSlots, Slot, Swap, Workout } from '../core/index.ts';
 import type { Built, Marked, ProgEdit, ProgTally, VolRow } from './types.ts';
@@ -114,7 +114,7 @@ export function vProgram() {
   const wiz = appRules() && !weekDays();                             // (в эталоне нет) с днями «День N» блока «Новая программа» нет: кнопка открывает мастер (просьба владельца, 28 ноября 2026)
   const cur = C.currentSlots(D.W, cfg), curT = C.progTally(cfg, cur), empty = C.SLOTS.every(sl => !cur[sl.id].length);
   const lastOf: Record<string, Workout> = {};
-  for (const w of done) if (w.slot) lastOf[w.slot] = w;
+  for (const w of done) if (w.slot && !(isDl(w) && lastOf[w.slot])) lastOf[w.slot] = w;   // (в эталоне нет) тренировка недели разгрузки — днём, только когда другой нет, как в плане (core/plan.ts)
   const pending = C.SLOTS.filter(sl => C.progPending(cfg, sl.id, lastOf[sl.id]));
   const lifts = progLifts(cfg);                                      // базовые для «Силы» и «Гибрида» (draft.ts)
 
