@@ -59,17 +59,41 @@ export function loadBackupText(text: string, file: string, asIs?: boolean): void
       cur.now = backupSummary(b); cur.wait = false;
       if (appRules() && !asIs && canMerge(b)) cur.merge = mergeBackup(b, read);
       render(true);
+      showBox();                                                       // «Добавить в историю» длиннее замены: экран доезжает и до него
     }, () => { if (imp === cur) { cur.wait = false; render(true); } /* без этой строки подтверждение всё равно показано */ });
   } catch (e) { imp = { file, error: e instanceof BackupError ? e.message : 'Файл не удалось прочитать.' }; }
   render(true);
+  showBox();
 }
 
+/* Подтверждение встаёт под кнопками, которые открыли выбор файла: в мастере первого входа — под карточками, на «Профилях» — внизу страницы.
+   На телефоне оно оказывалось ниже края экрана, и после выбора файла казалось, что ничего не произошло (жалоба владельца, 2 декабря 2026):
+   экран доезжает до подтверждения, если его не видно целиком */
+function showBox(): void {
+  const box = document.getElementById('import-box');
+  if (!box || typeof box.scrollIntoView !== 'function') return;
+  let calm = false;
+  try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* без matchMedia — плавно */ }
+  box.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+}
+
+/* Поле выбора файла. Оно лежит в странице, пока окно выбора открыто: Safari на iPhone теряет поле, которого нет в странице, —
+   окно выбора открывается, а файл в приложение не приходит (жалоба владельца, 2 декабря 2026). Следующий выбор начинается с нового поля:
+   иначе тот же файл второй раз не выбрать */
+let picker: HTMLInputElement | null = null;
 /** Открывает выбор файла */
 export function pickBackup(): void {
-  const input = document.createElement('input');
+  if (picker) picker.remove();
+  const input = picker = document.createElement('input');
+  const done = () => { input.remove(); if (picker === input) picker = null; };
   input.type = 'file';
   input.accept = '.json,application/json';
-  input.onchange = () => { const f = input.files && input.files[0]; if (f) f.text().then(t => loadBackupText(t, f.name), () => loadBackupText('', f.name)); };
+  input.tabIndex = -1;
+  input.setAttribute('aria-hidden', 'true');
+  input.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  input.addEventListener('change', () => { const f = input.files && input.files[0]; done(); if (f) f.text().then(t => loadBackupText(t, f.name), () => loadBackupText('', f.name)); });
+  input.addEventListener('cancel', done);
+  document.body.appendChild(input);
   input.click();
 }
 

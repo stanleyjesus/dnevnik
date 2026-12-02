@@ -171,7 +171,7 @@ function inPage(base, isRef, seed, known, pack) {
      У эталона и у приложения с днями артефакта (общие сценарии сверки) мастера нет — там всё как раньше */
   const wiz = () => !isRef && !window.__dnevnikWeek && location.hash === '#program';
   const W = () => document.getElementById('onb');
-  const ORDER = { build: ['start', 'goal', 'care', 'prog', 'weights', 'done'], own: ['start', 'care', 'prog', 'weights', 'done'] };
+  const ORDER = { build: ['start', 'goal', 'care', 'prog', 'weights', 'done'], own: ['start', 'care', 'prog', 'weights', 'done'], paste: ['start', 'paste', 'care', 'prog', 'weights', 'done'] };   // программа текстом — в мастере новой программы (с 2 декабря 2026)
   /* довести мастер до шага step; path — 'build' (собрать) или 'own' (своя программа), без него — путь, по которому мастер уже идёт,
      если на нём такой шаг есть, иначе «собрать». Шаг 'tab' — выйти из мастера на вкладку, 'days' — шаг, где выбирается число дней */
   /* после нажатия прежний экран ещё мгновение лежит поверх нового (smooth.ts) и уходит через 200 мс; шаг мастера, пройденный помощником,

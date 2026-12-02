@@ -1006,29 +1006,32 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#view .tag")].some(e => e.textContent === "оценка")', 'в плане первой тренировки пометка «оценка»')]
   ] },
 
-  /* только в приложении: онбординг, программа текстом (решение владельца, 25 ноября 2026) — дни и упражнения из заметки, незнакомое выбирает атлет */
+  /* только в приложении: онбординг, программа текстом (решение владельца, 25 ноября 2026) — дни и упражнения из заметки, незнакомое выбирает атлет.
+     С 2 декабря 2026 в первом входе три пункта — собрать, своя, загрузить (просьба владельца): программа текстом — в мастере новой программы на «Программе» */
   { name: 'онбординг: программа текстом', data: 'empty', app: true, steps: [
-    ['программа текстом', go('overview') + settle + click('#onb-paste') + settle + expect(onbAt(2, 7), 'шаг 2 из 7: программа текстом') + expect('document.getElementById("onb-next").disabled', '«Дальше» выключена, пока текст не разобран')],
+    ['первый вход: три пункта', go('overview') + settle + expect(onbAt(1, 7) + ' && [...document.querySelectorAll("#onb .ex-card")].map(b => b.id + ":" + b.querySelector(".nm").textContent).join() === "onb-build:Собрать программу,onb-own:Своя программа,onb-import:Загрузить резервную копию"', 'в первом входе три пункта: собрать программу, своя программа, загрузить резервную копию')
+      + go('program') + settle + click('#prog-new') + settle + expect(onbAt(1, 6) + ' && !!document.getElementById("onb-paste") && !document.getElementById("onb-import")', 'мастер новой программы: есть «Вставить программу текстом», загрузки копии нет')],
+    ['программа текстом', click('#onb-paste') + settle + expect(onbAt(2, 6), 'шаг 2 из 6: программа текстом') + expect('document.getElementById("onb-next").disabled', '«Дальше» выключена, пока текст не разобран')],
     ['пусто: разбирать нечего', click('#onb-parse') + settle + expect('document.getElementById("toast").textContent.startsWith("Не нашёл упражнений")', 'сообщение «Не нашёл упражнений»')],
     ['вставить и разобрать', type('#onb-text', PASTED) + click('#onb-parse') + settle
       + expect('[...document.querySelectorAll("[id^=onb-pick-]")].map(e => e.id.slice(9) + "=" + e.value).join() === "0-0=bench,0-1=pulldown_cable,0-2=,1-0=squat,1-1=rdl"', 'узнаны жим лежа, тяга верхнего блока, приседания и румынская тяга; отжиманий на брусьях в справочнике нет (пуловер с гантелью в нём с 28 ноября 2026)')
       + expect('document.getElementById("onb-parsed").textContent.includes("Дней: 2.") && !document.getElementById("onb-next").disabled', 'два дня, «Дальше» включена')],
     ['отжимания на брусьях — новым упражнением', pick('#onb-pick-0-2', '+new') + settle + expect('!!document.getElementById("onb-gear-0-2")', 'у нового — выбор снаряда') + pick('#onb-gear-0-2', 'dumbbell')],
-    ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(3, 7) + ' && !!document.getElementById("care")', 'шаг 3 из 7: что беречь')],
+    ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(3, 6) + ' && !!document.getElementById("care")', 'шаг 3 из 6: что беречь')],
     ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\'', 'колено отмечено')],
-    ['дальше: дни программы', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7') + 'const r = ' + draftRows + ';'
+    ['дальше: дни программы', click('#onb-next') + settle + expect(onbAt(4, 6), 'шаг 4 из 6') + 'const r = ' + draftRows + ';'
       + expect('r.length === 2 && r[0].length === 3 && r[0][0].startsWith("Жим лежа") && r[0][2].startsWith("Отжимания на брусьях") && r[1][0].startsWith("Приседания со штангой")', 'два дня, как в тексте, отжимания на брусьях — в первом')
       + expect('[...document.querySelectorAll(".pday .prow .tag.crit")].map(t => t.textContent).join() === "Колено"', 'у приседаний — пилюля «Колено»')],
-    ['назад: разбор на месте', click('#onb-back') + settle + expect(onbAt(3, 7), 'шаг 3 из 7: что беречь') + click('#onb-back') + settle + expect(onbAt(2, 7) + ' && document.getElementById("onb-pick-0-2").value === "+new"', 'шаг 2, выбор сохранился')
-      + click('#onb-next') + settle + click('#onb-next') + settle + expect(onbAt(4, 7), 'снова шаг 4')],
-    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(5, 7), 'шаг 5 из 7: веса')
+    ['назад: разбор на месте', click('#onb-back') + settle + expect(onbAt(3, 6), 'шаг 3 из 6: что беречь') + click('#onb-back') + settle + expect(onbAt(2, 6) + ' && document.getElementById("onb-pick-0-2").value === "+new"', 'шаг 2, выбор сохранился')
+      + click('#onb-next') + settle + click('#onb-next') + settle + expect(onbAt(4, 6), 'снова шаг 4')],
+    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6: веса')
       + 'const c = ' + cfgMain + ', nx = Object.values(c.ex).find(e => e.n === "Отжимания на брусьях");' + expect('!nx && !("program" in c) && document.getElementById("onb").textContent.includes("Отжимания на брусьях")', 'новое упражнение — в шаге «Веса», а в справочник оно придёт с программой при «Принять»')
       + expect('c.days === 2 && c.ex.bench.work === 80 && c.ex.bench.workR === 6 && c.ex.squat.work === 100', 'в настройке: два дня, вес из текста у жима и приседаний, отжимания на брусьях — с гантелью')
       + expect('document.getElementById("kw-work-bench").value === "80"', 'вес жима из текста — в поле рабочего веса')],
-    ['шаг веса и дальше', clickAll('[id^="onb-step-usual-"]') + settle + click('#onb-next') + settle + expect(onbAt(6, 7), 'шаг 6 из 7')],
-    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(7, 7), 'шаг 7 из 7') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки')
+    ['шаг веса и дальше', expect('!document.querySelector("[id^=\\"onb-step-usual-\\"]")', 'в мастере новой программы шаг веса снарядов уже стоит в поле') + click('#onb-next') + settle + expect(onbAt(6, 6), 'шаг 6 из 6')],
+    ['принять программу', click('#onb-accept') + settle + accepted + expect('location.hash === "#program" && !document.getElementById("onb")', 'мастер закончен: вкладка «Программа»')
       + 'const c = ' + cfgMain + ', nx = Object.entries(c.ex).find(e => e[1].n === "Отжимания на брусьях");' + expect('nx && nx[1].gear === "dumbbell" && c.program.slots.mon.some(e => e.ex === nx[0])', 'новое упражнение со своим снарядом — в справочнике и в дне 1 программы')],
-    ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')]
+    ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка")', 'обычный обзор: мастер первого входа не открывается')]
   ] },
 
   { name: 'программа: цели нет в справочнике', data: 'empty', app: true, steps: [
@@ -1703,7 +1706,7 @@ export const SCENARIOS = [
 
   /* только в приложении: загрузка резервной копии с экрана */
   { name: 'загрузка копии', data: 'empty', app: true, steps: [
-    ['пустое приложение: есть кнопка загрузки', go('overview') + settle + expect('!!document.getElementById("onb-import")', 'в онбординге пустого дневника есть кнопка «Перенести записи из файла»')],
+    ['пустое приложение: есть кнопка загрузки', go('overview') + settle + expect('!!document.getElementById("onb-import")', 'в онбординге пустого дневника есть кнопка «Загрузить резервную копию»')],
     ['не тот файл', loadCopy('"это не копия"') + settle + expect(box + ' && ' + box + '.textContent.includes("Копия не загружена")', 'сообщение «Копия не загружена»')],
     ['понятно', press('Понятно') + settle + expect('!' + box, 'сообщение закрыто')],
     ['чужой файл', loadCopy('JSON.stringify({ format: "other", version: 1 })') + settle + expect(box + ' && ' + box + '.textContent.includes("Копия не загружена")', 'чужой файл не принят') + press('Понятно')],

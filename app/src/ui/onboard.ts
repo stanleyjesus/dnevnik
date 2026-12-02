@@ -197,12 +197,13 @@ const daysRow = () => h('div', { class: 'pf', id: 'pd' }, h('span', null, 'Дн�
 function vStart(): View {
   const opt = (id: string, title: string, text: string, act: () => void) => h('button', { type: 'button', class: 'ex-card', id, onclick: act }, h('span', { class: 'nm' }, title), h('span', { class: 'sub' }, text));
   const now = O!.kind === 'new';                                     // новая программа: записи уже есть, переноса из файла здесь нет — он на вкладке «Профили» → «Данные»
+  /* первый вход — три пункта: собрать, своя, загрузить (просьба владельца, 2 декабря 2026); программа текстом — только в мастере новой программы */
   return [frame(now ? 'Новая программа' : 'С чего начнём?', now ? 'Текущая действует, пока не примешь новую.' : 'Записи хранятся только на этом устройстве.', [
     h('div', { class: 'stack', style: 'gap:8px' },
       opt('onb-build', 'Собрать программу', 'Под твою цель и время.', () => { O!.path = 'build'; if (O!.focus === 'manual') O!.focus = 'even'; S.ui.prog = null; to('goal'); }),
-      opt('onb-own', now ? 'Своя программа' : 'У меня своя программа', now ? 'Свои упражнения по дням, начиная с текущих.' : 'Свои упражнения по дням.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('care'); }),
-      opt('onb-paste', 'Вставить программу текстом', 'Из заметок — дневник разложит сам.', () => { O!.path = 'paste'; O!.focus = 'manual'; to('paste'); }),
-      now ? null : opt('onb-import', 'Перенести записи из файла', 'Резервная копия с другого устройства.', pickBackup)),
+      opt('onb-own', 'Своя программа', now ? 'Свои упражнения по дням, начиная с текущих.' : 'Свои упражнения по дням.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('care'); }),
+      now ? opt('onb-paste', 'Вставить программу текстом', 'Из заметок — дневник разложит сам.', () => { O!.path = 'paste'; O!.focus = 'manual'; to('paste'); }) : null,
+      now ? null : opt('onb-import', 'Загрузить резервную копию', 'Записи с другого устройства.', pickBackup)),
     now ? null : importBox()], null, h('span'))];
 }
 
