@@ -8,12 +8,12 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, backEx, cutAsk, DELOAD, HEAVY, heavyOf, lightWhy, restTag, rirOf } from '../core/rules.ts';
+import { appRules, backEx, backOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField, planEta } from './pace.ts';
 import { warmClear, warmPaint, warmRows } from './warmup.ts';
-import { cycLive, liveApply, liveLine, ownWeight, PICK } from './live.ts';
+import { cycLive, liveApply, liveLine, ownWeight, PICK, topRows } from './live.ts';
 import { askSlow } from './slow.ts';
 import { dlBanner } from './deload.ts';   // (в эталоне нет) неделя разгрузки (решение владельца, 2 декабря 2026)
 import { askAfterWorkout } from './remind.ts';
@@ -255,6 +255,8 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
   const paintTm = () => { const w = it.sets[0] ? it.sets[0].w : null; tmEl.textContent = w ? C.fmt(it.tm || w / (it.cyc!.pct / 100), 1) + ' кг' : '–'; };
   const A = appRules() ? heavyOf(D.cfg, it.ex) : C.AUTO;              // (в эталоне нет) с днями «День N» — тяжёлый день 3 × 4, у изоляции 3 × 6 («Новая схема», 24 ноября 2026)
   const auto = !light && wv.auto && it.cyc!.pct === A.pct && (it.cyc!.reps === A.reps || (appRules() && it.cyc!.reps > A.reps && it.cyc!.reps <= A.reps + HEAVY.reps));   // (в эталоне нет) тяжёлый день с прибавкой повторами (вывод 6 аудита, 25 ноября 2026)
+  /* (в эталоне нет) top set + backoff: первый подход тяжёлый, остальные легче — их вес и повторы от тяжёлого (rules.ts, TOP; 2 декабря 2026) */
+  const top = isTop(it), step = +(D.cfg.ex[it.ex] || {}).round! || +((D.cfg.ex[par!] || {}).round!) || 2.5, body = top ? bodyFloor(D.W, D.cfg, it.ex) : null, tb = top && it.sets[0] ? backOf(it.sets[0], step, body) : null;
   /* «сила по запасу»: what the last session decided, in the words of its rule */
   const lp = light && appRules() ? C.planLight(D.W, D.cfg, it.ex, d.date) : null;   // (в эталоне нет) лёгкий день — от своего последнего подхода (вывод 7 аудита; 2 декабря 2026)
   const steps = +(pc.steps || 0), was = pc.rz == null ? 'в прошлый раз все подходы закрыты, запас не отмечен' : 'в прошлый раз запас ' + pc.rz + ' в последнем подходе';
@@ -272,7 +274,9 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
   const bare = appRules() && !!d.open, dl = bare && !!d.dl, plan = 'Цель: ' + it.sets.length + ' × ' + it.cyc!.reps + ' ' + C.plural(it.cyc!.reps, ['повтор', 'повтора', 'повторов']) + ', не больше · отметь запас';   // «Цель:» — как у двойной прогрессии (просьба владельца, 29 ноября 2026); повторы по плану, запас — замер (просьба владельца 2 декабря 2026, docs/03, раздел 25.2); dl — (в эталоне нет) неделя разгрузки: вес по ходу не меняется (core/rules.ts, DELOAD; live.ts)
   card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
     appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
-    bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : ' · лёгкий день') : wv.hold ? ' · поддержание' : '') + (dl ? ' · неделя разгрузки' : ''))
+    bare && top ? h('span', { class: 'goal' }, 'Цель: 1 × ' + TOP.reps + ' тяжёлый, потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче · повторов не больше, отметь запас' + (dl ? ' · неделя разгрузки' : ''))   // (в эталоне нет) top set + backoff (2 декабря 2026)
+    : bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : ' · лёгкий день') : wv.hold ? ' · поддержание' : '') + (dl ? ' · неделя разгрузки' : ''))
+    : top ? h('span', null, '1 × ' + TOP.reps + ' тяжёлый с запасом ' + TOP.aim + ', потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче с запасом ' + TOP.backAim)
     : auto ? h('span', null, A.sets + ' × ' + it.cyc!.reps + ' одним весом · цель — запас ' + C.AUTO.aim + ' в последнем подходе' + (appRules() ? ', отметь его' : '') + ' · расчётный максимум ', tmEl)
       : h('span', null, it.cyc!.pct + '% от расчётного максимума ' + (light && par ? 'в упражнении «' + C.exName(D.cfg, par) + '» ' : ''), tmEl),
     bare && w0 == null ? h('span', { class: 'pick' }, PICK) : null,   // (в эталоне нет) веса нет — как его подобрать (live.ts)
@@ -285,18 +289,18 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
      следующий остановить раньше; подход заметно легче — следующие тяжелее; после последнего подхода тяжёлого дня — вес следующего раза (выбор владельца,
      1 декабря 2026; live.ts). Шаг — как у плана; поддержание — одним весом. Вес, вписанный руками, дневник не меняет, а следующие подходы без повторов
      и без своего веса идут за ним */
-  if (bare) {
-    const ex = D.cfg.ex[it.ex] || {}, q = +ex.round! || +((D.cfg.ex[ex.of!] || {}).round!) || 2.5;
-    const cl = cycLive(it, aim, q, auto ? { r0: A.reps } : light ? { r0: null } : null, !auto && !light);   // поддержание — по ходу только легче, вес следующего раза не считается
+  if (bare || top) {
+    const q = step, still = { el: h('p', { class: 'sub live', hidden: true }, ''), apply: () => {}, own: (_i: number, _v: number | null) => {} };   // top set в законченной записи — строками, без веса по ходу
+    const cl = !bare ? still : top ? topRows(it, q, body) : cycLive(it, aim, q, auto ? { r0: A.reps } : light ? { r0: null } : null, !auto && !light);   // поддержание — по ходу только легче, вес следующего раза не считается
     const idx = d.items.indexOf(it);
     const sets = h('div', { class: 'sets cyc-rows' });
     sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас')));
-    warmRows(d, it, idx).forEach(r => sets.appendChild(r));   // разминка — строками «Р» над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
+    if (bare) warmRows(d, it, idx).forEach(r => sets.appendChild(r));   // разминка — строками «Р» над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
     it.sets.forEach((st, i) => sets.appendChild(h('div', { class: 'set bare' },
-      h('span', { class: 'i' }, i + 1),
+      top ? h('span', { class: 'i', title: i ? 'Лёгкий подход' : 'Тяжёлый подход' }, i ? 'Л' : 'Т') : h('span', { class: 'i' }, i + 1),
       h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) { it.tm = null; warmPaint(d, it, idx); } cl.own(i, v); touch(); } }),
       h('span', { class: 'x' }, '×'),
-      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: String(it.cyc!.reps), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы по плану (просьба владельца, 2 декабря 2026)
+      h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: String(top && i ? tb ? tb.reps : TOP.back : it.cyc!.reps), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы по плану (просьба владельца, 2 декабря 2026); у лёгких top set — их повторы
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '0–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026)
     card.appendChild(sets);
     card.appendChild(cl.el);

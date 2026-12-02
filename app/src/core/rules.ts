@@ -1198,10 +1198,13 @@ export function topLive(sets: SetRec[], step: number, body?: number | null) {
     const N = cycleNext([t], TOP.reps, TOP.aim, step, TOP.reps);
     return N ? { kind: 'end' as const, i: 0, q: N.rz as number | null, w: N.w as number | null, reps: TOP.reps, marked: N.marked, next: N } : null;
   }
-  const B = backOf(t, step, body), reps = B ? B.reps : TOP.back, R = topSets(sets, sets.map(s => s.w == null ? null : s.w), sets.map(() => true), step, body);
+  const B = backOf(t, step, body), reps = B ? B.reps : TOP.back;
   let k = -1;
   sets.forEach((s, j) => { if (j && s.r != null) k = j; });
-  if (R.why && R.why.i === k) return { kind: R.why.dir > 0 ? 'up' as const : 'down' as const, i: k, q: cycRir(sets[k], reps, TOP.backAim), w: R.why.w as number | null, reps, marked: sets[k].q != null, next: null };
+  if (k > 0 && sets[k].w != null) {   // последний записанный лёгкий: что он решил для следующих — та же таблица по ходу, что в topSets (вес на экране уже поправлен)
+    const u = cycleMove(sets[k], reps, TOP.backAim, step), v = u != null && body! > 0 ? Math.max(body!, u) : u;
+    if (v != null && v !== sets[k].w) return { kind: v > sets[k].w! ? 'up' as const : 'down' as const, i: k, q: cycRir(sets[k], reps, TOP.backAim), w: v as number | null, reps, marked: sets[k].q != null, next: null };
+  }
   if (k > 0) return sets[k].q == null && sets[k].r! >= reps ? { kind: 'mark' as const, i: k, q: null, w: null as number | null, reps, marked: false, next: null } : null;
   return B ? { kind: 'back' as const, i: 0, q: cycRir(t, TOP.reps, TOP.aim), w: B.w as number | null, reps, marked: t.q != null || t.r < TOP.reps, next: null } : null;
 }
@@ -1217,7 +1220,7 @@ export function bodyFloor(workouts: Workout[], cfg: Cfg, id: string): number | n
 }
 /** План тяжёлого дня по схеме (plan.ts, planCycle): c — план прямыми подходами, last — последняя запись упражнения, q — шаг веса, body — вес тела
     у подтягиваний (bodyFloor). Добавляет scheme и switched (схема сменилась с прошлой записи); у top set — вес тяжёлого подхода (w), лёгких (back)
-    и их повторы (backReps); у двойной прогрессии — диапазон (range) и вес на его середину (w); tm — максимум, от которого считается переход */
+    и их повторы (backReps); у двойной прогрессии — диапазон (range) и вес на его середину (w); tm — максимум, от которого считается переход (у top set дальше — вес тяжёлого / 86%) */
 export function schemePlan<C extends { reps: number; pct: number; sets: number; w: number | null; tm: number | null }>(c: C, cfg: Cfg, id: string, last: Session | null, q: number, body: number | null) {
   const prev = schemeWas(last ? last.item : null), M = last ? last.e1 : c.tm, s = schemeOf(cfg, id, M, q, prev), A = heavyOf(cfg, id);
   const share = (k: number) => M! > 0 ? +(Math.round(M! * k / 100 / q) * q).toFixed(3) : null, switched = !!prev && prev !== s;
@@ -1229,13 +1232,13 @@ export function schemePlan<C extends { reps: number; pct: number; sets: number; 
   if (s === 'top') {
     const t = prev === 'top' ? last!.item.sets.filter(k => !k.warm).slice(0, 1) : [], N = t.length ? cycleNext(t, TOP.reps, TOP.aim, q, TOP.reps) : null;
     const w = N ? N.w : share(TOP.pct), B = w ? backOf({ w, r: null }, q, body) : null;
-    return Object.assign({}, c, out, { reps: TOP.reps, pct: TOP.pct, sets: A.sets, w, tm: w ? w / (TOP.pct / 100) : M, back: B ? B.w : w, backReps: B ? B.reps : TOP.back,
+    return Object.assign({}, c, out, { reps: TOP.reps, pct: TOP.pct, sets: A.sets, w, tm: N && w ? w / (TOP.pct / 100) : M, back: B ? B.w : w, backReps: B ? B.reps : TOP.back,
       verdict: N ? N.verdict : 'start', rz: N && N.marked ? N.rz : null, steps: N ? N.steps : 0, closed: !!N && N.verdict !== 'down', repeat: false, hard: false });
   }
   if (prev !== 'top') return Object.assign({}, c, out);
   const w = share(A.pct);
-  return Object.assign({}, c, out, { reps: A.reps, pct: A.pct, sets: A.sets, w, tm: w ? w / (A.pct / 100) : M, verdict: 'start', rz: null, steps: 0, repeat: false, hard: false });
-
+  return Object.assign({}, c, out, { reps: A.reps, pct: A.pct, sets: A.sets, w, tm: M, verdict: 'start', rz: null, steps: 0, repeat: false, hard: false });
+}
 /* Разгрузка неделей (решение владельца, 2 декабря 2026, вариант «Починить»; docs/03, раздел 31). Признаки общей усталости — как в первой версии
    (adapt.ts): у половины упражнений двойной прогрессии, а их не меньше шести, последняя тренировка слабее прошлой тренировки того же дня больше
    чем на 2%. С днями «День N» по этим признакам начинается неделя разгрузки: 7 дней (days) от первой разгрузочной тренировки в каждом дне

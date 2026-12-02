@@ -10,7 +10,7 @@ import { meter, spark, zonePill } from './charts.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { onbAgain, onbOn, vOnboard } from './onboard.ts';
 import { weekDays } from './platform.ts';
-import { appRules, byPct, isoLift } from '../core/rules.ts';
+import { appRules, backOf, bodyFloor, byPct, isoLift, isTop } from '../core/rules.ts';
 import { zoneKey, zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
@@ -46,7 +46,10 @@ export function planRows(items: Item[], slot: string, date: string, A: Adapted |
     if (add) right = h('div', { class: 'chips' }, h('span', { class: 'chip adj' }, (appRules() ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]) + (it.sets[0] && it.sets[0].w != null ? ' по ' + C.fmt(it.sets[0].w) + ' кг' : '')));
     else if (it.cyc) {
       const w = it.sets[0] ? it.sets[0].w : null;
-      right = h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, it.sets.length + ' × ' + it.cyc.reps + (w != null ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'tag' }, it.cyc.pct + '%'), w != null ? named : null);
+      /* (в эталоне нет) top set + backoff: тяжёлый подход и лёгкие — двумя чипами (core/rules.ts, TOP; 2 декабря 2026) */
+      const tb = isTop(it) && it.sets.length > 1 ? backOf(it.sets[0], +(D.cfg.ex[it.ex] || {}).round! || 2.5, bodyFloor(D.W, D.cfg, it.ex)) : null, bw = tb ? it.sets[1].w : null;
+      right = tb ? h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, '1 × ' + it.cyc.reps + (w != null ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'chip' + (prop ? ' adj' : '') }, (it.sets.length - 1) + ' × ' + tb.reps + (bw != null ? ' по ' + C.fmt(bw) + ' кг' : '')), w != null ? named : null)
+        : h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, it.sets.length + ' × ' + it.cyc.reps + (w != null ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'tag' }, it.cyc.pct + '%'), w != null ? named : null);
     } else if (!prop && it.sets.length && it.sets.every(s => s.w == null)) {
       right = h('div', { class: 'chips' }, h('span', { class: 'chip' }, appRules() ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]), h('span', { class: 'tag' }, 'вес подбирается'));
     } else if (named && it.sets.length && it.sets.every(s => s.w === it.sets[0].w)) {
@@ -169,7 +172,7 @@ export function vOverview() {
         return h('button', { class: 'ex-card', onclick: () => { S.ui.exSel = s.id; go('progress'); } },
           h('span', { class: 'nm' }, C.exName(D.cfg, s.id), goalTag(D.cfg, s.id) ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, goalTag(D.cfg, s.id)) : null),
           h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date) + (s.last.item.cyc ? ' · ' + s.last.item.cyc.pct + '%' : ''))), spark(s.ss.map(x => x.metric))),
-          h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + p.reps), p.repeat ? ' (повтор недели)' : ''));
+          h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + (p.scheme === 'dp' && p.range ? p.range[0] + '–' + p.range[1] : p.reps)), p.scheme === 'top' ? ' тяжёлый, лёгкие ' + C.fmt(p.back) + ' × ' + p.backReps : '', p.repeat ? ' (повтор недели)' : ''));   // (в эталоне нет) top set + backoff и двойная прогрессия при крупном шаге (2 декабря 2026)
       }))));
   }
 

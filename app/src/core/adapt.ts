@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
+import { appRules, backEx, backOf, bodyFloor, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -107,6 +107,9 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       if (deload && appRules() && it.cyc && it.sets.length > 1) {
         const n = Math.ceil(it.sets.length / 2), w = it.sets[0].w;
         push('Разгрузка', [n + ' × ' + it.cyc.reps + ' вместо ' + it.sets.length + ' × ' + it.cyc.reps + ': половина подходов, вес тот же'], Array.from({ length: n }, () => ({ w, tg: [it.cyc!.reps, it.cyc!.reps] })));
+      } else if (deload && appRules() && it.range && it.sets.length > 1) {   // лёгкий день на двойной прогрессии при крупном шаге (2 декабря 2026)
+        const n = Math.ceil(it.sets.length / 2), R = it.range;
+        push('Разгрузка', [n + ' ' + plural(n, ['подход', 'подхода', 'подходов']) + ' вместо ' + it.sets.length + ', вес тот же, запас на повтор больше'], it.sets.slice(0, n).map(k => ({ w: k.w, tg: [R[0], R[1]] })), null, R);
       }
       return;
     }
@@ -117,9 +120,14 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       const ss = sessions(past, cfg, it.ex).filter(x => x.item.cyc);
       const failed = (x: Session) => { const p = x.item.sets.filter(k => !k.warm); return p.some(k => k.r == null || k.r < x.item.cyc!.reps); };
       const flat = (w: number) => +roundTo(w, rq).toFixed(3);
-      if (deload) {
-        const w = flat(c.prev.tm! * c.pct / 100), n = Math.max(1, Math.ceil(c.sets / 2));
-        push('Разгрузка', [n + ' × ' + c.reps + ' по ' + fmt(w) + ' кг вместо ' + c.sets + ' × ' + c.reps + ' по ' + fmt(c.w) + ': половина подходов, максимум без прибавки'], Array.from({ length: n }, () => ({ w, tg: [c.reps, c.reps] })), { pct: c.pct, reps: c.reps });
+      if (deload && appRules() && c.scheme === 'top' && isTop(c.prev.item)) {
+        /* (в эталоне нет) top set + backoff в неделю разгрузки — тяжёлый подход весом прошлого раза и один лёгкий (rules.ts, TOP; 2 декабря 2026) */
+        const w = c.prev.top.w!, b = backOf({ w, r: null }, rq, bodyFloor(past, cfg, it.ex));
+        push('Разгрузка', ['1 × ' + TOP.reps + ' по ' + fmt(w) + ' кг и 1 × ' + (b ? b.reps : TOP.back) + ' легче вместо ' + c.sets + ' подходов: половина подходов, вес тот же'], [{ w, tg: [TOP.reps, TOP.reps] }, { w: b ? b.w : w, tg: [b ? b.reps : TOP.back, b ? b.reps : TOP.back] }], { pct: c.pct, reps: c.reps });
+      } else if (deload) {
+        const pp = appRules() && c.switched && c.prev.item.cyc ? c.prev.item.cyc : { pct: c.pct, reps: c.reps };   // (в эталоне нет) схема тяжёлого дня сменилась — в неделю разгрузки подходы прошлой схемы (rules.ts, schemePlan)
+        const w = flat(c.prev.tm! * pp.pct / 100), n = Math.max(1, Math.ceil(c.sets / 2));
+        push('Разгрузка', [n + ' × ' + pp.reps + ' по ' + fmt(w) + ' кг вместо ' + c.sets + ' × ' + pp.reps + ' по ' + fmt(c.w) + ': половина подходов, максимум без прибавки'], Array.from({ length: n }, () => ({ w, tg: [pp.reps, pp.reps] })), { pct: pp.pct, reps: pp.reps });
       } else if (c.auto) {
         /* «сила по запасу» moves its own weight after every session: nothing to add here */
       } else if (ss.length >= 2 && failed(ss[ss.length - 1]) && failed(ss[ss.length - 2])) {
@@ -156,6 +164,9 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       push('После перерыва', [q(gap) + ' без этого упражнения: веса прошлого раза, без повышения'], prev.map(p => ({ w: p.w, tg: [Math.max(lo, Math.min(hi, p.r == null ? lo : p.r)), hi] })));
       return;
     }
+    /* (в эталоне нет) первая тренировка двойной прогрессии при крупном шаге после прямых подходов или top set: веса — от того же максимума (rules.ts, schemePlan;
+       2 декабря 2026), подходы прошлой схемы им не мерило — поправок по подходам нет */
+    if (appRules() && h.dp && h.sets.some(x => x.rule === 'new')) return;
     /* (в эталоне нет) с днями «День N» плато — по тренду четырёх недель и без каскада после сброса (plateauOf, решение владельца 26 ноября 2026) */
     let stuck: { kind: 'check' | 'add'; why: string; m?: string } | null = null;   // (в эталоне нет) что делать при плато — вместе с обычными поправками подходов
     const day = s && appRules() ? ofDay(s.ss, slot) : [];             // (в эталоне нет) тренировки этого дня: каждый день упражнения оценивается отдельно (rules.ts, ofDay)
@@ -190,7 +201,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     }
 
     const goal = goalOf(cfg, it.ex);
-    if (goal) {
+    if (goal && !(appRules() && byPct(cfg, it.ex))) {   // (в эталоне нет) тяжёлый день при крупном шаге — двойная прогрессия: диапазон задаёт схема дня (rules.ts, schemePlan; 2 декабря 2026)
       const R = goalRange(goal, prev.reduce((m, p) => Math.max(m, p.w || 0), 0), step);
       if (R[0] !== lo) {
         const shift = lo - R[0];

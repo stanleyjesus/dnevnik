@@ -30,6 +30,11 @@ import { howRow } from './howto.ts';   // (в эталоне нет) «Как д
 export const progSig = (slots: ProgSlots) => C.SLOTS.map(sl => (slots[sl.id] || []).map(e => e.ex + ':' + (e.n || '')).join(',')).join('|');
 export function progScheme(cfg: Cfg, e: ProgEntry) {
   const k = C.kindOf(cfg, e.ex), s = C.startOf(D.W, cfg, e.ex), from = s ? ' · старт ' + (s.src === 'est' ? '≈ ' : '') + C.fmt(s.w) + ' кг' : '';   // a weight named in the settings for an exercise new to the journal; (в эталоне нет) «≈» — оценка по похожему упражнению
+  /* (в эталоне нет) схема тяжёлого дня по шагу веса (2 декабря 2026; core/rules.ts, schemePlan): top set + backoff или двойная прогрессия при крупном шаге — и у лёгкого дня */
+  const of = (cfg.ex[e.ex] || {}).of, pc = !appRules() ? null : k === 'light' ? (of && byPct(cfg, of) ? C.planCycle(D.W, cfg, of, null) : null) : k === 'base' && byPct(cfg, e.ex) && !C.waveOf(cfg, e.ex).hold ? C.planCycle(D.W, cfg, e.ex, null) : null;
+  if (k === 'light' && pc && pc.scheme === 'dp') return C.lightOf(cfg, e.ex).sets + ' × ' + C.hints(D.W, cfg, e.ex).range.join('–') + ', по каждому подходу' + from;
+  if (k === 'base' && pc && pc.scheme === 'top') return '1 × ' + pc.reps + ' тяжёлый, потом ' + (pc.sets - 1) + ' × ' + pc.backReps + ' легче, вес по запасу' + from;
+  if (k === 'base' && pc && pc.scheme === 'dp') return pc.sets + ' × ' + pc.range!.join('–') + ', по каждому подходу' + from;
   if (k === 'light') { const L = C.lightOf(cfg, e.ex); return L.sets + ' × ' + L.reps + ' на ' + L.pct + '% от максимума' + from; }
   if (k === 'base' && appRules()) { const A = heavyOf(cfg, e.ex); return (!byPct(cfg, e.ex) ? BASE_SETS + ' × ' + C.rangeOf(D.W, cfg, e.ex).join('–') : C.waveOf(cfg, e.ex).hold ? HOLD.sets + ' × ' + HOLD.reps + ', вес прежний' : A.sets + ' × ' + A.reps + ' одним весом, вес по запасу') + from; }   // (в эталоне нет) методика под цель; тяжёлый день — 3 × 4, у изоляции в силовой роли — 3 × 6 («Новая схема», 24 ноября 2026)
   if (k === 'base') { const wv = C.waveOf(cfg, e.ex); return (wv.auto ? C.AUTO.sets + ' × ' + C.AUTO.reps + ' одним весом, вес по запасу' : 'волна ' + wv.order.map(r => wv.sets(r) + '×' + r).join(' → ')) + from; }

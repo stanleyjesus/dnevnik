@@ -103,13 +103,14 @@ test('тяжёлый день: запас от 4 — сразу нескольк
     [[30, 5, 'reps'], [30, 6, 'reps'], [32.5, 4, 'up']], 'бицепс 30 кг, шаг 8%: 3 × 4 → 3 × 5 → 3 × 6, потом шаг');
   assert.deepEqual(heavyStep(30, 2.5, 5, 4, 'down', 0), { w: 30, reps: 4, verdict: 'back', steps: 0 });
   assert.equal(HEAVY.max, 0.1);
-  /* в плане: жим лежа под «Силой», 3 × 4 по 100 кг, запас в последнем подходе 6 */
+  /* в плане: жим лежа под «Силой», 3 × 4 по 70 кг, запас в последнем подходе 6. Максимум 93.3 кг, шаг 2.5 кг — 2.7% от него: прямые подходы
+     (с 2 декабря 2026 при шаге меньше 2.5% — top set, topset.test.ts). По запасу — 3 шага, но не больше 10% веса — 2 */
   const raw = seedRaw(), W = seedW();
   withDays(3, () => {
     const pr = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'bench' }, STRONG80)), acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-12'));
-    const sl = daysWith(pr, 'bench')[0], W1 = Core.sortW(W.concat(one('2025-11-12', sl, { ex: 'bench', cyc: '83/4', sets: '100x4@1 100x4@2 100x4@6' })));
+    const sl = daysWith(pr, 'bench')[0], W1 = Core.sortW(W.concat(one('2025-11-12', sl, { ex: 'bench', cyc: '83/4', sets: '70x4@1 70x4@2 70x4@6' })));
     const c = Core.planCycle(W1, acc, 'bench', '2025-11-17');
-    assert.deepEqual([c.w, c.reps, c.verdict, c.steps], [110, 4, 'up', 4]);
+    assert.deepEqual([c.scheme, c.w, c.reps, c.verdict, c.steps], ['straight', 75, 4, 'up', 2]);
   });
 });
 

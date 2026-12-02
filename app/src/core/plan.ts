@@ -134,6 +134,8 @@ export function startOf(workouts: Workout[], cfg: Cfg, exId: string): { w: numbe
   const est = +own.max! > 0 || +own.work! > 0 ? null : kinMax(cfg, isLight(cfg, exId) ? e.of! : exId, x => knownMax(cfg, x, true));   // (в эталоне нет) ничего не названо — оценка по похожему упражнению
   if (lastSessionItem(done, isLight(cfg, exId) ? e.of! : exId, null, null) || !(+own.max! > 0 || +own.work! > 0 || est)) return null;
   const src = +own.max! > 0 ? 'max' : est ? 'est' : 'work', of: { of?: string } = est ? { of: est.of } : {};   // of — от какого упражнения оценка: есть только у оценки
+  /* (в эталоне нет) при шаге больше 5% максимума тяжёлый и лёгкий день — двойная прогрессия: старт без процента, на середину диапазона (rules.ts, schemePlan; 2 декабря 2026) */
+  if (appRules() && (isLight(cfg, exId) ? byPct(cfg, e.of!) && planCycle(done, cfg, e.of!, null).scheme === 'dp' : byPct(cfg, exId) && planCycle(done, cfg, exId, null).scheme === 'dp')) { const st = hints(done, cfg, exId).start; return st ? Object.assign({ w: st, src }, of) : null; }
   if (isLight(cfg, exId)) { const c = planLight(done, cfg, exId, null); return c.w ? Object.assign({ w: c.w, tm: c.tm, pct: c.pct, reps: c.reps, src }, of) : null; }
   if (byPct(cfg, exId)) { const c = planCycle(done, cfg, exId, null); return c.w ? Object.assign({ w: c.w, tm: c.tm, pct: c.pct, reps: c.reps, src }, of) : null; }
   const w = startWeight(done, cfg, exId, rangeOf(done, cfg, exId));
