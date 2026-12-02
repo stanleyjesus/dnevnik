@@ -259,27 +259,6 @@
      span.mv 1.3
      span.pill.mark.serious(role="img" title="мало" aria-label="мало")
       svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-    div.zkey
-     span
-      span.pill.mark.crit
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
-      | нет нагрузки
-     span
-      span.pill.mark.serious
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-      | мало: до 4
-     span
-      span.pill.mark.warn
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-      | ниже рабочей: 4–10
-     span
-      span.pill.mark.good
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-      | рабочая зона: 10–20
-     span
-      span.pill.mark.over
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#7b849e37b6
-      | выше зоны: больше 20
 
 === 2. открыть второй профиль
 шапка: правки к шагу 1
@@ -473,7 +452,7 @@
 + a(href="#muscles" aria-current="page") Мышцы
 экран: правки к шагу 1
 @@ 2 -87 +0
-@@ 92 -105 +16
+@@ 92 -103 +14
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю, которые даёт текущая программа: полных недель по факту пока нет.
 +   div.bodymap.flip
@@ -487,33 +466,6 @@
 +    button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
 +     span Вид спереди
-+   div.scale(style="margin:10px 0")
-+    span.sw
-+     i.hc.z-none
-@@ 200 -1 +2
--    span
-+    span.sw
-+     i.hc.z-low
-@@ 204 -1 +2
--    span
-+    span.sw
-+     i.hc.z-base
-@@ 208 -1 +2
--    span
-+    span.sw
-+     i.hc.z-opt
-@@ 212 -1 +2
--    span
-+    span.sw
-+     i.hc.z-high
-@@ 215 -1 +7
--     | выше зоны: больше 20
-+     | выше зоны
-+    span.sw
-+     i.hc.z-off
-+     span.pill.mark.off
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
-+     | вне расчёта
 +   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 
 === 7. coach у второго профиля
@@ -528,7 +480,7 @@
 + a(href="#muscles") Мышцы
 + a(href="#program" aria-current="page") Программа
 экран: правки к шагу 7
-@@ 5 -45 +113
+@@ 5 -14 +113
 +     div.eyebrow Действует сейчас
 +     h2 Пример: всё тело три раза в неделю
 +    span.sub 55 подходов в неделю
@@ -766,7 +718,7 @@
   kw-workR-tri_pushdown=
   kw-max-tri_pushdown=
 экран: правки к шагу 6
-@@ 4 -46 +546
+@@ 4 -15 +546
 +    h2 Упражнения
 +    button#ex-new.btn
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
@@ -1924,7 +1876,7 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-@@ 89 -127 +2
+@@ 89 -106 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
@@ -4243,26 +4195,38 @@
 адрес: "#muscles"
 шапка: как в шаге 6
 поля: —
-экран: правки к шагу 6
-@@ 13 -1 +1
--      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#192f1535fc
+экран: правки к шагу 8
+@@ 5 -5 +19
++     h2 Нагрузка на теле
++     p.note Подходов в неделю, которые даёт текущая программа: полных недель по факту пока нет.
++   div.bodymap.flip
++    div.flip-in
++     figure.bm-fig
++      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#f80ec55c06
++      figcaption Вид спереди
++     figure.bm-fig(inert="")
 +      svg(viewBox="0 0 300 416" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#0b1ce29da8
-@@ 50 -0 +243
++      figcaption Вид сзади
++    button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
++     svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
++     span Вид спереди
++   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 +  section.card
 +   div.sec-h
 +    div
 +     h2 Подходы на мышцу по неделям
 +   div
-+    div.pdots
+@@ 11 -4 +5
+-     button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
+-     button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
+-     button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
+-    div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
 +     button#mg-dot-0(type="button" aria-label="Верх" aria-current="true")
 +     button#mg-dot-1(type="button" aria-label="Руки" aria-current="false")
 +     button#mg-dot-2(type="button" aria-label="Корпус" aria-current="false")
 +     button#mg-dot-3(type="button" aria-label="Ноги" aria-current="false")
 +    div#mg-days.pcar(role="group" aria-roledescription="карусель" aria-label="Группы мышц" tabindex="0")
-+     div.pslot(data-off="0")
-+      div.pclip
-+       div.pday
-+        div.pday-h
+@@ 19 -27 +65
 +         b Верх
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:1")
@@ -4328,11 +4292,7 @@
 +             span.pill.mark.crit(role="img" title="нет нагрузки" aria-label="нет нагрузки")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
 +      span.plab(aria-hidden="true") Верх
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="1")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
+@@ 51 -27 +38
 +         b Руки
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:1")
@@ -4371,11 +4331,7 @@
 +             span.pill.mark.off(role="img" title="вне расчёта" aria-label="вне расчёта")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
 +      span.plab(aria-hidden="true") Руки
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="2")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
+@@ 83 -27 +29
 +         b Корпус
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:1")
@@ -4405,7 +4361,7 @@
 +             span.pill.mark.off(role="img" title="вне расчёта" aria-label="вне расчёта")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
 +      span.plab(aria-hidden="true") Корпус
-+      span.pnotch(aria-hidden="true")
+@@ 111 -7 +54
 +     div.pslot(data-off="2")
 +      div.pclip(inert="")
 +       div.pday
@@ -4458,37 +4414,6 @@
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
 +      span.plab(aria-hidden="true") Ноги
 +      span.pnotch(aria-hidden="true")
-+   div.scale(style="margin-top:12px")
-+    span.sw
-+     i.hc.z-none
-+     span.pill.mark.crit
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
-+     | нет нагрузки
-+    span.sw
-+     i.hc.z-low
-+     span.pill.mark.serious
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+     | мало: до 4
-+    span.sw
-+     i.hc.z-base
-+     span.pill.mark.warn
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+     | ниже рабочей: 4–10
-+    span.sw
-+     i.hc.z-opt
-+     span.pill.mark.good
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+     | рабочая зона: 10–20
-+    span.sw
-+     i.hc.z-high
-+     span.pill.mark.over
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#7b849e37b6
-+     | выше зоны: больше 20
-+    span.sw
-+     i.hc.z-cur
-+     span.pill.mark.off
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
-+     | неделя ещё идёт или мышца вне расчёта
 +   hr.rule
 +   p.sub Нажми на ячейку, чтобы увидеть, из каких упражнений сложилась цифра.
 
