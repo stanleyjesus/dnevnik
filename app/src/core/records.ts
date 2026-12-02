@@ -41,6 +41,7 @@ export function fromDoc(id: string, d?: Partial<WorkoutDoc> | null): Workout {
   if (+d.min! > 0) w.min = Math.round(+d.min!);                   // (в эталоне нет) сколько минут шла тренировка (pace.ts)
   if (w.open && +d.began! > 0) w.began = +d.began!;                // (в эталоне нет) когда нажато «Начать тренировку»: только у идущей
   if (d.old === true) w.old = true;                                 // (в эталоне нет) из прежнего дневника: в истории, но не в плане (data/backup.ts, mergeBackup)
+  if (d.dl === true) w.dl = true;                                   // (в эталоне нет) тренировка недели разгрузки (rules.ts, DELOAD)
   return w;
 }
 export function toDoc(w: Workout): WorkoutDoc {
@@ -58,6 +59,7 @@ export function toDoc(w: Workout): WorkoutDoc {
   if (w.min) d.min = w.min;                                         // (в эталоне нет) время по факту
   if (w.open && w.began) d.began = w.began;                         // (в эталоне нет) старт идущей тренировки
   if (w.old) d.old = true;                                          // (в эталоне нет) тренировка из прежнего дневника
+  if (w.dl) d.dl = true;                                            // (в эталоне нет) тренировка недели разгрузки
   return d;
 }
 export const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));

@@ -1,7 +1,7 @@
 /* Поправки дневника поверх правил атлета.
    Перенесено из reference/src/core.js: тела функций без изменений, кроме методики под цель с днями «День N» (rules.ts, решение владельца 24 ноября 2026). */
 import { MUSCLE, MUSCLES, SLOTS } from './catalog.ts';
-import { dnum, fmtDate } from './dates.ts';
+import { addDays, dnum, fmtDate } from './dates.ts';
 import { fmt, nSets, plural } from './format.ts';
 import { clone } from './records.ts';
 import { exName, isLight, kindOf } from './config.ts';
@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, byPct, dayRuns, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
+import { appRules, backEx, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -76,7 +76,11 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   const runOf = (s: ExStat) => appRules() ? ofDay(s.ss, s.last.slot) : s.ss;
   const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && !backEx(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
   const worse = dps.filter(s => { const r = runOf(s); return s.last.metric < r[r.length - 2].metric * 0.98; });
-  const deload = dps.length >= 6 && worse.length >= dps.length / 2;
+  /* (в эталоне нет) с днями «День N» разгрузка — неделей (решение владельца, 2 декабря 2026; rules.ts, DELOAD): идёт, пока не прошло 7 дней от первой
+     разгрузочной тренировки, а новая начинается по признакам усталости не раньше чем через 28 дней от начала прошлой */
+  const tired = dps.length >= 6 && worse.length >= dps.length / 2, dls = dlState(past, date);
+  const deload = appRules() ? !!dls.on || (dls.can && tired) : tired;
+  const dlw = appRules() && deload ? dls.on ? { start: dls.on.start, end: dls.on.end, first: false } : { start: date, end: addDays(date, DELOAD.days - 1), first: true } : null;
   const short: Record<string, number> = {}, over: Record<string, number> = {}, used: Record<string, boolean> = {};
   /* his limits: nothing is added past the weekly total or past the daily amount for one muscle */
   const caps = cfg.caps, weekCap = Math.min(caps.week, cfg.program && +cfg.program.budget! > 0 ? +cfg.program.budget! : Infinity);
@@ -92,12 +96,20 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
 
   base.items.forEach((it, idx) => {
     const ex = cfg.ex[it.ex] || { m: {} } as ExDef, s = exStats(past, cfg, it.ex, prog);
-    const gap = s ? dnum(date) - dnum(s.last.date) : 0;
+    const seenAt = appRules() ? past.reduce((d, w) => w.date > d && w.items.some(x => x.ex === it.ex && work(x).length) ? w.date : d, '') : '';   // (в эталоне нет) неделя разгрузки — не перерыв, хотя её тренировок в статистике упражнения нет (rules.ts, DELOAD)
+    const gap = s ? dnum(date) - dnum(seenAt > s.last.date ? seenAt : s.last.date) : 0;
     const push = (tag: string, notes: string[], sets: PropSet[], cyc?: Cyc | null, range?: Range | null) => props.push({ key: it.ex, ex: it.ex, idx, tag, notes, sets, cyc: cyc || null, range: range || null });
     const fix = fixes.find(f => f.ex === it.ex);
     if (fix) { props.push({ key: it.ex, ex: it.ex, idx, tag: SKIP.tag, notes: fix.notes, sets: [], cyc: null, range: null, drop: true, fix }); return; }   // (в эталоне нет) упражнение уходит из дня
 
-    if (isLight(cfg, it.ex)) return;                                  // the light day follows the lift's maximum, nothing to adjust
+    if (isLight(cfg, it.ex)) {                                         // the light day follows the lift's maximum, nothing to adjust
+      /* (в эталоне нет) с днями «День N» в неделю разгрузки и у лёгкого дня половина подходов, вес тот же (решение владельца, 2 декабря 2026; rules.ts, DELOAD) */
+      if (deload && appRules() && it.cyc && it.sets.length > 1) {
+        const n = Math.ceil(it.sets.length / 2), w = it.sets[0].w;
+        push('Разгрузка', [n + ' × ' + it.cyc.reps + ' вместо ' + it.sets.length + ' × ' + it.cyc.reps + ': половина подходов, вес тот же'], Array.from({ length: n }, () => ({ w, tg: [it.cyc!.reps, it.cyc!.reps] })));
+      }
+      return;
+    }
     if (backEx(cfg, it.ex)) return;                                   // (в эталоне нет) гиперэкстензия для поясницы: вес и подходы не меняются (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX)
     if (it.cyc) {
       const c = planCycle(workouts, cfg, it.ex, date), rq = +ex.round! || 2.5;
@@ -137,7 +149,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     if (!prev.length) return;
     if (deload) {
       const n = Math.max(1, Math.ceil(prev.length / 2));
-      push('Разгрузка', [n + ' ' + plural(n, ['подход', 'подхода', 'подходов']) + ' вместо ' + prev.length + ' на весах прошлого раза, по 2 повтора в запасе'], prev.slice(0, n).map(p => ({ w: p.w, tg: [lo, Math.max(lo, (p.r == null ? lo : p.r) - 2)] })));
+      push('Разгрузка', [n + ' ' + plural(n, ['подход', 'подхода', 'подходов']) + ' вместо ' + prev.length + ' на весах прошлого раза, ' + (appRules() ? 'запас на повтор больше' : 'по 2 повтора в запасе')], prev.slice(0, n).map(p => ({ w: p.w, tg: [lo, Math.max(lo, (p.r == null ? lo : p.r) - (appRules() ? DELOAD.rir : 2))] })));   // (в эталоне нет) с днями «День N» запас на повтор больше (rules.ts, DELOAD)
       return;
     }
     if (s && gap >= 14 && h.sets.some(x => x.rule === 'up')) {
@@ -300,10 +312,10 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   const T = appRules() && cfg.program && cfg.program.fit ? cfg.program.fit.time : 0;
   if (T) {
     const more = props.filter(p => !off0[p.key] && p.sets.length > base.items[p.idx].sets.length).map(p => p.key).concat(adds.filter(d => !off0[d.key]).map(d => d.key));
-    const long = () => shown(estMinutes(cfg, applyAdapt({ base, props, adds, off0, deload, worse: worse.length, of: dps.length }, off0).items)) > T;
+    const long = () => shown(estMinutes(cfg, applyAdapt({ base, props, adds, off0, deload, dlw: dlw || undefined, worse: worse.length, of: dps.length }, off0).items)) > T;
     while (more.length && long()) off0[more.pop()!] = true;
   }
-  return { base, props, adds, off0, deload, worse: worse.length, of: dps.length };
+  return { base, props, adds, off0, deload, dlw: dlw || undefined, worse: worse.length, of: dps.length };   // (в эталоне нет) dlw — неделя разгрузки; без неё поля нет, как у эталона
 }
 /* the plan with the chosen proposals applied; `off` holds the keys the athlete unticked */
 export function applyAdapt(a: Adapted, off?: Record<string, boolean> | null) {

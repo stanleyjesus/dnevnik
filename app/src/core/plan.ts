@@ -5,20 +5,22 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { appRange, appRules, BACK_EX, backEx, BASE_SETS, byPct, cycleNext, fromMax, HEAVY, heavyOf, kinMax, logMax, rirOf, withBody } from './rules.ts';
+import { appRange, appRules, BACK_EX, backEx, BASE_SETS, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, logMax, rirOf, withBody } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
 import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } from './types.ts';
 
 /* ---------- planning by the athlete's own rules ---------- */
 export function lastSessionItem(workouts: Workout[], exId: string, slot?: string | null, before?: string | null) {
-  let same: SessRef | null = null, any: SessRef | null = null;
+  let same: SessRef | null = null, any: SessRef | null = null, dlSame: SessRef | null = null, dlAny: SessRef | null = null;
   for (const w of workouts) {
     if (before && !(w.date < before)) continue;
     if (w.open) continue;
+    /* (в эталоне нет) тренировка недели разгрузки — прошлым разом, только когда другой нет: после неё план берёт подходы и веса тренировки до неё (rules.ts, DELOAD) */
+    if (isDl(w)) { for (const it of w.items) if (it.ex === exId && it.sets.length) { dlAny = { w, it }; if (w.slot === slot) dlSame = { w, it }; } continue; }
     for (const it of w.items) if (it.ex === exId && it.sets.length) { any = { w, it }; if (w.slot === slot) same = { w, it }; }
   }
-  return same || any;
+  return same || any || dlSame || dlAny;
 }
 export function inferStep(workouts: Workout[], exId: string) {
   const ws: number[] = [];
@@ -174,8 +176,9 @@ export function makeItem(workouts: Workout[], cfg: Cfg, exId: string, slot: stri
   return { ex: exId, cyc: null, range: h.range.slice(), sets, note: '', skip: false, rir: null };
 }
 export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) {
-  let tpl: Workout | null = null;
-  for (const w of workouts) if (!w.open && w.slot === slot && w.date < date && !dayStale(cfg, slot, w)) tpl = w;   // дни «День N»: см. dayStale
+  let tpl: Workout | null = null, dlTpl: Workout | null = null;
+  for (const w of workouts) if (!w.open && w.slot === slot && w.date < date && !dayStale(cfg, slot, w)) { if (isDl(w)) dlTpl = w; else tpl = w; }   // дни «День N»: см. dayStale
+  if (!tpl) tpl = dlTpl;                                            // (в эталоне нет) тренировка недели разгрузки — шаблоном, только когда другой нет (rules.ts, DELOAD)
   const prog = progPending(cfg, slot, tpl);
   const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => ({ ex: it.ex })) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
   const items = src.map(e => makeItem(workouts, cfg, e.ex, slot, date, prog ? e.n : 0));
