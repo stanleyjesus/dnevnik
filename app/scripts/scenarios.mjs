@@ -1480,8 +1480,11 @@ export const SCENARIOS = [
      Ноль на другой вкладке — сообщение; после последнего подхода тренировки отсчёта нет. Звука в проверке нет: его браузер включает только после нажатия человека */
   { name: 'тренировка: таймеры разминки и отдыха', data: 'seed', app: true, steps: [
     ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + settle
-      /* над планом нет строк «Основа — …» и «Время: …»: примерное время — в шапке плана, справа над датой (просьба владельца, 1 декабря 2026) */
-      + expect('(e => !!e && e.parentElement.classList.contains("np-head") && /^≈ \\d/.test(e.textContent))(document.getElementById("np-eta")) && !document.querySelector("#view").innerText.includes("Основа —") && !document.querySelector("#view").innerText.includes("Время:")', 'в шапке плана — примерное время тренировки, описания над планом нет')
+      /* над планом нет строк «Основа — …» и «Время: …» (просьба владельца, 1 декабря 2026); план — карточкой дня, как на «Программе»: примерное время — в её шапке
+         рядом с «День 2» и числом подходов, под названием упражнения — схема «N × от–до» и веса подходов (просьба владельца, 2 декабря 2026) */
+      + expect('(e => !!e && !!e.closest(".plan-day > .pday-h") && /^≈ \\d/.test(e.textContent))(document.getElementById("np-eta")) && !document.querySelector("#view").innerText.includes("Основа —") && !document.querySelector("#view").innerText.includes("Время:")', 'в шапке карточки дня — примерное время тренировки, описания над планом нет')
+      + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 2" && /^\\d+(\\.5)? подход\\S* · $/.test(document.querySelector("#view .plan-day > .pday-h .sub").firstChild.textContent) && !document.querySelector("#view .sec-h #np-eta")', 'шапка карточки: «День 2», подходы и время; над датой времени больше нет')
+      + expect('(r => !!r && /^\\d+ × \\d+–\\d+$/.test(r.querySelector(".psub .psch").textContent) && r.querySelectorAll(".psub .chip").length > 0)([...document.querySelectorAll("#view .plan-day .plan-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере"))', 'под названием упражнения — схема «N × от–до» и веса подходов')
       + 'window.__eta = document.getElementById("np-eta").textContent;'],
     ['старт: отсчёт разминки', press('Начать тренировку') + settle
       + expect('document.getElementById("eta").textContent.startsWith("по плану " + window.__eta + " · ")', 'в тренировке «по плану» — то же время, что в шапке плана до старта')

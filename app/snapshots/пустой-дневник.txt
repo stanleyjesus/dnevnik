@@ -111,27 +111,28 @@
 + a(href="#workout" aria-current="page") Тренировка
 поля: целиком
   np-date=2025-11-12
-экран: целиком
-  div.wrap.stack
-   div.card
-    div.sec-h
-     div.np-head
-      div.eyebrow Новая тренировка
-      h2 Среда, 12 ноября
-    div.row(style="margin-bottom:12px")
-     label.f
-      span Дата
-      input#np-date(type="date")
-     label.f
-      span День программы
-      div.seg(role="group" aria-label="День программы")
-       button(type="button" aria-pressed="true") День 1
-       button(type="button" aria-pressed="false") День 2
-       button(type="button" aria-pressed="false") День 3
-    div.plan-list
-     div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
-    div.row(style="margin-top:14px")
-     button.btn.primary Начать тренировку
+экран: правки к шагу 3
+@@ 2 -13 +1
++  div.card
+@@ 17 -16 +18
++     div.eyebrow Новая тренировка
++     h2 Среда, 12 ноября
++   div.row(style="margin-bottom:12px")
++    label.f
++     span Дата
++     input#np-date(type="date")
++    label.f
++     span День программы
++     div.seg(role="group" aria-label="День программы")
++      button(type="button" aria-pressed="true") День 1
++      button(type="button" aria-pressed="false") День 2
++      button(type="button" aria-pressed="false") День 3
++   div.pday.plan-day
++    div.pday-h
++     b День 1
++    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
++   div.row(style="margin-top:14px")
++    button.btn.primary Начать тренировку
 
 === 6. journal: открывается
 адрес: "#journal"
@@ -2796,7 +2797,7 @@
 сообщение: ""
 экран: правки к шагу 4
 @@ 2 -6 +0
-@@ 17 -0 +128
+@@ 17 -0 +150
 +  section#fav
 +   div.sec-h
 +    h2 Топ упражнения
@@ -2875,44 +2876,66 @@
 +      h2 Среда, 12 ноября
 +     a.btn.primary(href="#workout") Открыть план
 +    p.sub(style="margin-bottom:6px") По программе «Пауэрбилдинг: жим лежа»: 21 подход, ≈ 1 ч 40 мин с отдыхом по упражнению. День и дату можно сменить в плане.
-+    div.plan-list
++    div.pday.plan-day
++     div.pday-h
++      b День 1
++      span.sub
++       | "21 подход · "
++       span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 40 мин
 +     div.plan-row
 +      span.n Жим лежа
-+      div.chips
-+       span.chip 3 × 4
-+       span.chip.soon Вес подберём
++      div.psub
++       div.chips
++        span.chip 3 × 4
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Горизонтальная тяга в тренажере
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 6–10
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Приседания со штангой
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 6–10
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Жим гантелей сидя
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 6–10
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Румынская тяга
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 6–10
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Подтягивания
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 6–10
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Махи гантелями в стороны
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 10–20
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Обратная бабочка
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 2 × 8–12
++       div.chips
++        span.chip.soon Вес подберём
 +     div.plan-row
 +      span.n Бицепс бедра сидя в тренажере
-+      div.chips
-+       span.chip.soon Вес подберём
++      div.psub
++       span.psch 4 × 8–12
++       div.chips
++        span.chip.soon Вес подберём
 +   div.card
 +    div.sec-h
 +     h2 С чего начать
@@ -3246,49 +3269,65 @@
 поля: как в шаге 5
 сообщение: ""
 экран: правки к шагу 5
-@@ 6 -0 +3
-+     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-+      | ≈ 1 ч 40 мин
-@@ 18 -1 +44
+@@ 20 -1 +64
 -    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
++     span.sub
++      | "21 подход · "
++      span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 40 мин
 +    div.plan-row
 +     span.n Жим лежа
-+     div.chips
-+      span.chip 3 × 4
-+      span.chip.soon Вес подберём
++     div.psub
++      div.chips
++       span.chip 3 × 4
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Горизонтальная тяга в тренажере
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Приседания со штангой
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Жим гантелей сидя
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Румынская тяга
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Подтягивания
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Махи гантелями в стороны
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 10–20
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Обратная бабочка
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Бицепс бедра сидя в тренажере
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 4 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +   div.legend-line
 +    span
 +     span.chip.up 40 ↑
@@ -4082,53 +4121,76 @@
 +       div.big 0 × 4
 +       div.sub Расчётный максимум 0 кг
 +      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
-@@ 81 -58 +53
+@@ 81 -80 +76
 +  div.card
 +   div.sec-h
 +    div
 +     div.eyebrow Следующая тренировка
 +     h2 Четверг, 13 ноября
 +    a.btn.primary(href="#workout") Открыть план
-+   div.plan-list
++   div.pday.plan-day
++    div.pday-h
++     b День 2
++     span.sub
++      | "24 подхода · "
++      span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 30 мин
 +    div.plan-row
 +     span.n Жим в тренажере на грудь под углом
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 4 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Горизонтальная тяга Т-бар
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Выпады с гантелями
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Жим штанги стоя
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 3 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Вертикальная тяга в тренажере
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 6–10
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Махи с гантелями на плечи
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Тяга к лицу на блоке
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 3 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +    div.plan-row
 +     span.n Бицепс бедра сидя в тренажере
-+     div.chips
-+      span.chip 20
-+      span.chip 20
-+      span.chip 20
-+      span.chip 20
++     div.psub
++      span.psch 4 × 8–13
++      div.chips
++       span.chip 20
++       span.chip 20
++       span.chip 20
++       span.chip 20
 +    div.plan-row
 +     span.n Трицепс из за головы на блоке с косичкой
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 2 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +   div.legend-line
 +    span
 +     span.chip.up 40 ↑
@@ -4142,86 +4204,86 @@
 шапка: как в шаге 6
 поля: —
 сообщение: ""
-экран: целиком
-  div.wrap.stack
-   details.week(open="")
-    summary
-     h2 Неделя 1
-     span.sub 10 ноя – 16 ноя · 1 тренировка · 21 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 12 ноября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 3 × 4 по 0
-        span.tag 83%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Приседания со штангой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей сидя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Румынская тяга
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Махи гантелями в стороны
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Обратная бабочка
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 10
-        span.chip 20 × 10
-        span.chip 20 × 10
-        span.chip 20 × 10
+экран: правки к шагу 23
+@@ 2 -24 +17
++  details.week(open="")
++   summary
++    h2 Неделя 1
++    span.sub 10 ноя – 16 ноя · 1 тренировка · 21 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 12 ноября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.wo-more(aria-hidden="true")
+@@ 27 -6 +6
++       span.chip 3 × 4 по 0
++       span.tag 83%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
+@@ 34 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Приседания со штангой
++       span.wo-more(aria-hidden="true")
+@@ 40 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей сидя
++       span.wo-more(aria-hidden="true")
+@@ 46 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Румынская тяга
++       span.wo-more(aria-hidden="true")
+@@ 52 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.wo-more(aria-hidden="true")
+@@ 58 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Махи гантелями в стороны
++       span.wo-more(aria-hidden="true")
+@@ 64 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Обратная бабочка
++       span.wo-more(aria-hidden="true")
+@@ 70 -5 +6
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
+@@ 76 -10 +4
++       span.chip 20 × 10
++       span.chip 20 × 10
++       span.chip 20 × 10
++       span.chip 20 × 10
 
 === 28. overview после первой тренировки: открывается
 адрес: "#overview"
@@ -4236,14 +4298,9 @@
   np-date=2025-11-13
 экран: правки к шагу 28
 @@ 2 -90 +0
-@@ 94 -2 +5
--    div
+@@ 95 -1 +1
 -     div.eyebrow Следующая тренировка
-+    div.np-head
 +     div.eyebrow Новая тренировка
-+     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-+      | ≈ 1 ч 30 мин
 @@ 97 -1 +10
 -    a.btn.primary(href="#workout") Открыть план
 +   div.row(style="margin-bottom:12px")
@@ -4256,7 +4313,7 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-@@ 145 -7 +2
+@@ 168 -7 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
@@ -4428,7 +4485,7 @@
 +       svg(viewBox="0 0 24 24" aria-hidden="true") …#13581edb1f
 +       | мало данных
 +  section.card
-@@ 95 -57 +10
+@@ 95 -80 +10
 +     h2 Вес тела
 +     p.sub Для набора мышц ориентир — плюс 0.25–0.5% веса в неделю.
 +   div.row(style="margin-bottom:12px")

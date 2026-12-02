@@ -619,6 +619,10 @@ tr.old td { background: var(--sunken); }   /* то же в истории упр
 .howto-src { margin-top: 10px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .howto-fig img { filter: invert(1); } }
 :root[data-theme="dark"] .howto-fig img { filter: invert(1); }
-.np-head { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; } .np-head .eyebrow { margin-bottom: 0; } .np-head h2 { grid-column: 1 / -1; margin-top: 4px; }   /* шапка плана с днями «День N»: «Новая тренировка» и время в одной строке, дата под ними (просьба владельца, 1 декабря 2026) */
-.np-eta { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }   /* примерное время тренировки рядом с заголовком плана (просьба владельца, 1 декабря 2026; pace.ts) */
-.np-eta svg { width: 16px; height: 16px; flex: none; color: var(--accent-ink, var(--accent)); }
+.plan-day .plan-row { display: block; padding: 10px 0; }   /* план тренировки карточкой дня, как на «Программе»: название, под ним схема и веса (просьба владельца, 2 декабря 2026) */
+.plan-day .pday-h + .plan-row { border-top: 0; }
+.plan-day .plan-row .n { display: block; font-size: 14px; overflow-wrap: anywhere; }   /* название — как у дня на «Программе» (.prow .pn) */
+.plan-day .psub { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.plan-day .psub .chips { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }   /* веса, не уместившиеся в строку, переносятся под первый вес, а не под схему */
+.plan-day .psch { flex: none; color: var(--ink-2); font-size: 14px; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-day + .legend-line { margin-top: 12px; }

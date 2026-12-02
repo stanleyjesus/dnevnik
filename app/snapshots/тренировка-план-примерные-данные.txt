@@ -69,11 +69,8 @@
   div.wrap.stack
    div.card
     div.sec-h
-     div.np-head
+     div
       div.eyebrow Новая тренировка
-      span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-       | ≈ 1 ч 35 мин
       h2 Среда, 12 ноября
     div.row(style="margin-bottom:12px")
      label.f
@@ -85,58 +82,78 @@
        button(type="button" aria-pressed="false") День 1
        button(type="button" aria-pressed="true") День 2
        button(type="button" aria-pressed="false") День 3
-    div.plan-list
+    div.pday.plan-day
+     div.pday-h
+      b День 2
+      span.sub
+       | "25 подходов · "
+       span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
      div.plan-row
       span.n Разгибания ног в тренажере
-      div.chips
-       span.chip 50
-       span.chip.up 50 ↑
-       span.chip.down 42.5 ↓
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 50
+        span.chip.up 50 ↑
+        span.chip.down 42.5 ↓
      div.plan-row
       span.n Жим ногами
-      div.chips
-       span.chip.adj 192.5
-       span.chip.adj 192.5
-       span.chip.adj 192.5
-       span.chip.adj 192.5
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
      div.plan-row
       span.n Жим гантелей под углом 45
-      div.chips
-       span.chip 24
-       span.chip.up 24 ↑
-       span.chip 22
-       span.chip.up 22 ↑
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip 24
+        span.chip.up 24 ↑
+        span.chip 22
+        span.chip.up 22 ↑
      div.plan-row
       span.n Горизонтальная тяга Т-бар
-      div.chips
-       span.chip.up 32.5 ↑
-       span.chip 30
-       span.chip.up 30 ↑
-       span.chip.up 30 ↑
-       span.chip.adj 30
+      div.psub
+       span.psch 5 × 6–10
+       div.chips
+        span.chip.up 32.5 ↑
+        span.chip 30
+        span.chip.up 30 ↑
+        span.chip.up 30 ↑
+        span.chip.adj 30
      div.plan-row
       span.n Бицепс со штангой стоя
-      div.chips
-       span.chip 30.5
-       span.chip 28
-       span.chip 28
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 30.5
+        span.chip 28
+        span.chip 28
      div.plan-row
       span.n Кисть на блоке правая
-      div.chips
-       span.chip 15
-       span.chip.up 15 ↑
-       span.chip.up 15 ↑
+      div.psub
+       span.psch 3 × 8–15
+       div.chips
+        span.chip 15
+        span.chip.up 15 ↑
+        span.chip.up 15 ↑
      div.plan-row
       span.n Кисть на блоке левая
-      div.chips
-       span.chip 12.5
-       span.chip 12.5
-       span.chip 12.5
+      div.psub
+       span.psch 3 × 8–16
+       div.chips
+        span.chip 12.5
+        span.chip 12.5
+        span.chip 12.5
      div.plan-row
       span.n Обратная бабочка
-      div.chips
-       span.chip.adj 3 подхода
-       span.chip.soon Вес подберём
+      div.psub
+       div.chips
+        span.chip.adj 3 × 8–12
+        span.chip.soon Вес подберём
     div.legend-line
      span
       span.chip.up 40 ↑
@@ -151,160 +168,201 @@
      button.btn.primary Начать тренировку
 
 === 2. день: пятница
-экран: правки к шагу 1
-@@ 18 -2 +2
--      button(type="button" aria-pressed="true") День 2
--      button(type="button" aria-pressed="false") День 3
-+      button(type="button" aria-pressed="false") День 2
-+      button(type="button" aria-pressed="true") День 3
-@@ 22 -1 +1
--     span.n Разгибания ног в тренажере
-+     span.n Подтягивания
-@@ 24 -3 +4
--      span.chip 50
--      span.chip.up 50 ↑
--      span.chip.down 42.5 ↓
-+      span.chip.adj 90
-+      span.chip.adj 90
-+      span.chip.adj 90
-+      span.chip.adj 90
-@@ 28 -1 +1
--     span.n Жим ногами
-+     span.n Бабочка
-@@ 30 -4 +4
--      span.chip.adj 192.5
--      span.chip.adj 192.5
--      span.chip.adj 192.5
--      span.chip.adj 192.5
-+      span.chip.up 47.5 ↑
-+      span.chip 42.5
-+      span.chip.up 42.5 ↑
-+      span.chip 40
-@@ 35 -1 +1
--     span.n Жим гантелей под углом 45
-+     span.n Бицепс бедра на тренажере лежа на животе
-@@ 37 -8 +2
-+      span.chip.adj 30
-+      span.chip.adj 27.5
-@@ 46 -2 +0
--      span.chip.up 30 ↑
--      span.chip.up 30 ↑
-@@ 50 -1 +1
--     span.n Бицепс со штангой стоя
-+     span.n Трицепс с косичкой на блоке
-@@ 52 -3 +4
--      span.chip 30.5
--      span.chip 28
--      span.chip 28
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip.down 20 ↓
-@@ 56 -1 +1
--     span.n Кисть на блоке правая
-+     span.n Бицепс Bayesian curl
-@@ 58 -3 +3
--      span.chip 15
--      span.chip.up 15 ↑
--      span.chip.up 15 ↑
-+      span.chip.adj 10
-+      span.chip 10
-+      span.chip 10
-@@ 62 -1 +1
--     span.n Кисть на блоке левая
-+     span.n Разгибания ног в тренажере
-@@ 64 -3 +3
--      span.chip 12.5
--      span.chip 12.5
--      span.chip 12.5
-+      span.chip.up 52.5 ↑
-+      span.chip.up 50 ↑
-+      span.chip.up 47.5 ↑
-@@ 68 -1 +1
--     span.n Обратная бабочка
-+     span.n Кисть с гантелью правая рука
-@@ 70 -2 +9
--      span.chip.adj 3 подхода
--      span.chip.soon Вес подберём
-+      span.chip 12
-+      span.chip.up 12 ↑
-+      span.chip 10
-+    div.plan-row
-+     span.n Кисть с гантелью левая рука
-+     div.chips
-+      span.chip 10
-+      span.chip 10
-+      span.chip 10
+экран: целиком
+  div.wrap.stack
+   div.card
+    div.sec-h
+     div
+      div.eyebrow Новая тренировка
+      h2 Среда, 12 ноября
+    div.row(style="margin-bottom:12px")
+     label.f
+      span Дата
+      input#np-date(type="date")
+     label.f
+      span День программы
+      div.seg(role="group" aria-label="День программы")
+       button(type="button" aria-pressed="false") День 1
+       button(type="button" aria-pressed="false") День 2
+       button(type="button" aria-pressed="true") День 3
+    div.pday.plan-day
+     div.pday-h
+      b День 3
+      span.sub
+       | "25 подходов · "
+       span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
+     div.plan-row
+      span.n Подтягивания
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip.adj 90
+        span.chip.adj 90
+        span.chip.adj 90
+        span.chip.adj 90
+     div.plan-row
+      span.n Бабочка
+      div.psub
+       span.psch 4 × 8–12
+       div.chips
+        span.chip.up 47.5 ↑
+        span.chip 42.5
+        span.chip.up 42.5 ↑
+        span.chip 40
+     div.plan-row
+      span.n Бицепс бедра на тренажере лежа на животе
+      div.psub
+       span.psch 4 × 8–12
+       div.chips
+        span.chip.adj 30
+        span.chip.adj 27.5
+        span.chip 30
+        span.chip.adj 30
+     div.plan-row
+      span.n Трицепс с косичкой на блоке
+      div.psub
+       span.psch 4 × 8–12
+       div.chips
+        span.chip 22.5
+        span.chip 22.5
+        span.chip 22.5
+        span.chip.down 20 ↓
+     div.plan-row
+      span.n Бицепс Bayesian curl
+      div.psub
+       span.psch 3 × 8–18
+       div.chips
+        span.chip.adj 10
+        span.chip 10
+        span.chip 10
+     div.plan-row
+      span.n Разгибания ног в тренажере
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip.up 52.5 ↑
+        span.chip.up 50 ↑
+        span.chip.up 47.5 ↑
+     div.plan-row
+      span.n Кисть с гантелью правая рука
+      div.psub
+       span.psch 3 × 8–15
+       div.chips
+        span.chip 12
+        span.chip.up 12 ↑
+        span.chip 10
+     div.plan-row
+      span.n Кисть с гантелью левая рука
+      div.psub
+       span.psch 3 × 8–16
+       div.chips
+        span.chip 10
+        span.chip 10
+        span.chip 10
+    div.legend-line
+     span
+      span.chip.up 40 ↑
+      | " прошлый раз взят верх диапазона, вес повышен"
+     span
+      span.chip.down 40 ↓
+      | " было ниже диапазона"
+     span
+      span.chip.adj 40
+      | " поправка дневника"
+    div.row(style="margin-top:14px")
+     button.btn.primary Начать тренировку
 
 === 3. день: понедельник
 экран: правки к шагу 1
-@@ 17 -2 +2
+@@ 14 -2 +2
 -      button(type="button" aria-pressed="false") День 1
 -      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="true") День 1
 +      button(type="button" aria-pressed="false") День 2
-@@ 22 -1 +1
+@@ 19 -1 +1
+-     b День 2
++     b День 1
+@@ 21 -1 +1
+-      | "25 подходов · "
++      | "27 подходов · "
+@@ 24 -1 +1
 -     span.n Разгибания ног в тренажере
 +     span.n Жим лежа
-@@ 24 -3 +4
--      span.chip 50
--      span.chip.up 50 ↑
--      span.chip.down 42.5 ↓
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-+      span.chip.adj 92.5
-@@ 28 -1 +1
--     span.n Жим ногами
-+     span.n Вертикальная тяга в тренажере
-@@ 30 -4 +4
--      span.chip.adj 192.5
--      span.chip.adj 192.5
--      span.chip.adj 192.5
--      span.chip.adj 192.5
-+      span.chip.adj 60
-+      span.chip.adj 57.5
-+      span.chip.up 55 ↑
-+      span.chip.adj 55
-@@ 35 -1 +1
+@@ 26 -8 +0
+@@ 36 -4 +4
+-       span.chip.adj 192.5
+-       span.chip.adj 192.5
+-       span.chip.adj 192.5
+-       span.chip.adj 192.5
++       span.chip.adj 92.5
++       span.chip.adj 92.5
++       span.chip.adj 92.5
++       span.chip.adj 92.5
+@@ 41 -1 +1
 -     span.n Жим гантелей под углом 45
-+     span.n Бицепс бедра сидя в тренажере
-@@ 37 -4 +5
--      span.chip 24
--      span.chip.up 24 ↑
--      span.chip 22
--      span.chip.up 22 ↑
-+      span.chip 37.5
-+      span.chip 37.5
-+      span.chip 35
-+      span.chip 35
-+      span.chip.adj 35
-@@ 42 -1 +1
--     span.n Горизонтальная тяга Т-бар
-+     span.n Средние дельты в тренажере
-@@ 44 -5 +5
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip.up 22.5 ↑
-+      span.chip 20
-+      span.chip.adj 20
++     span.n Вертикальная тяга в тренажере
+@@ 45 -4 +4
+-       span.chip 24
+-       span.chip.up 24 ↑
+-       span.chip 22
+-       span.chip.up 22 ↑
++       span.chip.adj 60
++       span.chip.adj 57.5
++       span.chip.up 55 ↑
++       span.chip.adj 55
 @@ 50 -1 +1
+-     span.n Горизонтальная тяга Т-бар
++     span.n Бицепс бедра сидя в тренажере
+@@ 52 -1 +1
+-      span.psch 5 × 6–10
++      span.psch 5 × 8–12
+@@ 54 -5 +5
++       span.chip 37.5
++       span.chip 37.5
++       span.chip 35
++       span.chip 35
++       span.chip.adj 35
+@@ 60 -1 +1
 -     span.n Бицепс со штангой стоя
-+     span.n Трицепс из за головы на блоке с косичкой
-@@ 52 -3 +3
--      span.chip 30.5
--      span.chip 28
--      span.chip 28
-+      span.chip 20
-+      span.chip 20
-+      span.chip 17.5
-@@ 56 -1 +1
++     span.n Средние дельты в тренажере
+@@ 62 -1 +1
+-      span.psch 3 × 8–12
++      span.psch 5 × 8–12
+@@ 64 -3 +5
+-       span.chip 30.5
+-       span.chip 28
+-       span.chip 28
++       span.chip 22.5
++       span.chip 22.5
++       span.chip.up 22.5 ↑
++       span.chip 20
++       span.chip.adj 20
+@@ 68 -1 +1
 -     span.n Кисть на блоке правая
++     span.n Трицепс из за головы на блоке с косичкой
+@@ 70 -1 +1
+-      span.psch 3 × 8–15
++      span.psch 3 × 8–13
+@@ 72 -3 +3
+-       span.chip 15
+-       span.chip.up 15 ↑
+-       span.chip.up 15 ↑
++       span.chip 20
++       span.chip 20
++       span.chip 17.5
+@@ 76 -1 +1
+-     span.n Кисть на блоке левая
 +     span.n Молотки с гантелями
-@@ 58 -9 +3
-+      span.chip 16
-+      span.chip.down 14 ↓
-+      span.chip 14
+@@ 78 -1 +1
+-      span.psch 3 × 8–16
++      span.psch 3 × 8–13
+@@ 80 -3 +3
+-       span.chip 12.5
+-       span.chip 12.5
+-       span.chip 12.5
++       span.chip 16
++       span.chip.down 14 ↓
++       span.chip 14
 
 === 4. день: среда
 экран: как в шаге 1
@@ -313,7 +371,7 @@
 поля: целиком
   np-date=2025-11-13
 экран: правки к шагу 4
-@@ 9 -1 +1
+@@ 6 -1 +1
 -     h2 Среда, 12 ноября
 +     h2 Четверг, 13 ноября
 
@@ -1253,12 +1311,12 @@
 +       option(value="row_machine") Горизонтальная тяга в тренажере
 +       option(value="lat_raise_db") Махи с гантелями на плечи
 +       option(value="abs") Пресс
-@@ 4 -5 +2
-+    div
+@@ 5 -1 +1
+-     div.eyebrow Новая тренировка
 +     div.eyebrow Следующая тренировка
-@@ 10 -10 +1
+@@ 7 -10 +1
 +    a.btn.primary(href="#workout") Открыть план
-@@ 82 -2 +110
+@@ 99 -2 +110
 -   div.row(style="margin-top:14px")
 -    button.btn.primary Начать тренировку
 +  section.card
