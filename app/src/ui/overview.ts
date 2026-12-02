@@ -16,7 +16,8 @@ import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
 import { SOON, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
 import { vFav } from './favbox.ts';   // (в эталоне нет) «Топ упражнения» вместо «Базовых» (просьба владельца, 2 декабря 2026)
-import { bySeg, weekNote, weekVals } from './bodyweek.ts';   // (в эталоне нет) «Среднее» и «Эта неделя» в «Нагрузке по мышцам» (просьба владельца, 2 декабря 2026)
+import { bySeg, weekNote, weekVals } from './bodyweek.ts';
+import { planEta } from './pace.ts';   // (в эталоне нет) примерное время в шапке карточки дня плана (просьба владельца, 2 декабря 2026)   // (в эталоне нет) «Среднее» и «Эта неделя» в «Нагрузке по мышцам» (просьба владельца, 2 декабря 2026)
 import type { Adapted, Cfg, Insight, Item } from '../core/index.ts';
 import type { Kid } from './types.ts';
 
@@ -65,10 +66,11 @@ export function planRows(items: Item[], slot: string, date: string, A: Adapted |
         return h('span', { class: 'chip ' + (g.rule === 'up' ? 'up' : g.rule === 'down' ? 'down' : '') }, C.fmt(s.w), g.rule === 'up' ? ' ↑' : g.rule === 'down' ? ' ↓' : g.rule === 'hold' && !two ? h('small', null, g.target[0] + '+') : null);
       }));
     }
-    /* (в эталоне нет) с днями «День N» план — карточкой дня, как на «Программе»: название, под ним схема «4 × 8–12» и веса подходов (примерка, 2 декабря 2026) */
+    /* (в эталоне нет) с днями «День N» план — карточкой дня, как на «Программе» (просьба владельца, 2 декабря 2026): название, под ним схема «4 × 8–12» и веса подходов;
+       у силового дня схема — в самих чипах («1 × 4 по 87.5 кг»), у добавленного дневником — в пунктирном чипе */
     if (two) {
       const sch = !add && !it.cyc && it.range ? h('span', { class: 'psch' }, it.sets.length + ' × ' + it.range[0] + '–' + it.range[1]) : null;
-      rows.push(h('div', { class: 'prow' }, h('div', { class: 'grow' }, h('div', { class: 'pn' }, add ? add.name : C.exName(D.cfg, it.ex)), h('div', { class: 'psub' }, sch, right))));
+      rows.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, add ? add.name : C.exName(D.cfg, it.ex)), h('div', { class: 'psub' }, sch, right)));
       return;
     }
     rows.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, add ? add.name : C.exName(D.cfg, it.ex), !two && !prop && goalTag(D.cfg, it.ex) ? h('span', { class: 'tag', style: 'margin-left:6px' }, goalTag(D.cfg, it.ex)) : null, two ? null : prop ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, prop.tag) : add ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, 'новое') : null), right));
@@ -76,14 +78,15 @@ export function planRows(items: Item[], slot: string, date: string, A: Adapted |
   /* (в эталоне нет) убранное поправкой «Не делал два раза» — строкой: куда ушли подходы; почему — в идущей тренировке, «Дневник убрал из плана» */
   for (const p of gone) {
     const tag = h('span', { class: 'tag' }, p.fix && p.fix.kind === 'move' ? 'в ' + C.SLOT[p.fix.to!].n : p.fix && p.fix.kind === 'spread' ? 'подходы — другим' : 'убрано');
-    rows.splice(Math.min(p.idx, rows.length), 0, two ? h('div', { class: 'prow' }, h('div', { class: 'grow' }, h('div', { class: 'pn muted' }, C.exName(D.cfg, p.ex)), h('div', { class: 'psub' }, h('div', { class: 'chips' }, tag))))
-      : h('div', { class: 'plan-row' }, h('span', { class: 'n muted' }, C.exName(D.cfg, p.ex)), h('div', { class: 'chips' }, tag)));
+    rows.splice(Math.min(p.idx, rows.length), 0, h('div', { class: 'plan-row' }, h('span', { class: 'n muted' }, C.exName(D.cfg, p.ex)), two ? h('div', { class: 'psub' }, h('div', { class: 'chips' }, tag)) : h('div', { class: 'chips' }, tag)));
   }
   if (!rows.length) rows.push(h('div', { class: 'empty', text: two ? 'Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.' : 'Для этого дня ещё нет прошлой тренировки. Начни с пустого листа и добавь упражнения.' }));   // (в эталоне нет) с днями «День N» кнопки «Начать с пустого листа» нет
-  /* (в эталоне нет) с днями «День N» — шапка дня, как у карточки дня на «Программе»: «День N» и сколько подходов и времени (примерка, 2 декабря 2026) */
+  /* (в эталоне нет) с днями «День N» — шапка дня, как у карточки дня на «Программе»: «День N», подходы и примерное время (просьба владельца, 2 декабря 2026);
+     время на «Тренировке» стояло чипом над датой (1 декабря 2026) — теперь оно здесь, на обоих экранах */
   if (two) {
     const n = Math.round(planSets(items) * 2) / 2;
-    return h('div', { class: 'pday plan-day' }, h('div', { class: 'pday-h' }, h('b', null, C.SLOT[slot] ? C.SLOT[slot].n : ''), items.length ? h('span', { class: 'sub' }, C.fmt(n, 1) + ' ' + (Number.isInteger(n) ? C.plural(n, ['подход', 'подхода', 'подходов']) : 'подхода') + ' · ' + durText(items)) : null), rows);
+    return h('div', { class: 'pday plan-day' }, h('div', { class: 'pday-h' }, h('b', null, C.SLOT[slot] ? C.SLOT[slot].n : ''),
+      items.length ? h('span', { class: 'sub' }, C.fmt(n, 1) + ' ' + (Number.isInteger(n) ? C.plural(n, ['подход', 'подхода', 'подходов']) : 'подхода') + ' · ', planEta(durText(items))) : null), rows);
   }
   return h('div', { class: 'plan-list' }, rows);
 }
