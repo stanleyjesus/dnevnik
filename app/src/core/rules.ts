@@ -566,22 +566,16 @@ export const GLUTE_WORK: { id: string; n: string; is: (e: { n?: string; pat?: st
 export const GLUTE_PEN = 1000;
 /** Цена поиску за то же упражнение ещё в одном дне, когда в справочнике есть другое на те же основные мышцы */
 export const VARY_PEN = 2;
-/* Лёгкий и средний день слушают запас (решение владельца, 25 ноября 2026, вывод 7 аудита; docs/03, раздел 16). Вес дня — доля от расчётного максимума
-   плюс сдвиг в шагах, который живёт в журнале: сдвиг прошлого раза — его вес против доли от максимума, записанного с ним (вес, поправленный руками, сдвиг снимает).
-   Запас в последнем подходе 4 и больше два раза подряд при том же сдвиге — на шаг выше; 0 или подходы не закрыты — на шаг ниже; иначе сдвиг тот же.
-   Не дальше двух шагов от доли и всегда легче тяжёлого дня. Около 2 в запасе — цель дня (Helms и соавт., 2018: вес по запасу) [И]; пороги 4 и 0 — правило дневника [Т] */
-/** Лёгкий день: с какого запаса вес растёт (easy, два раза подряд), насколько далеко от доли максимума он уходит (far, шагов) */
-export const LIGHT_RIR = { easy: 4, far: 2 };
-/** Что решил запас прошлого раза в лёгком дне, словами: move — шаг вверх (1) или вниз (−1) */
-export const lightWhy = (move: number) => move > 0 ? 'запас дважды подряд ' + LIGHT_RIR.easy + ' и больше: вес на шаг выше' : 'в прошлый раз запаса не было или подходы не закрыты: вес на шаг ниже';
-/** Сдвиг лёгкого дня: hist — прошлые разы этого дня, от старых к новым: сдвиг в шагах (off), запас последнего подхода (rz), все подходы закрыты (closed) */
-export function lightShift(hist: { off: number; rz: number | null; closed: boolean }[]) {
-  const n = hist.length, last = hist[n - 1], prev = hist[n - 2];
-  if (!last) return { steps: 0, move: 0 };
-  const k0 = last.off, easy = (x: { rz: number | null }) => x.rz != null && x.rz >= LIGHT_RIR.easy;
-  const want = !last.closed || last.rz === 0 ? -1 : prev && prev.off === k0 && easy(last) && easy(prev) ? 1 : 0;
-  const steps = Math.max(-LIGHT_RIR.far, Math.min(LIGHT_RIR.far, k0 + want));
-  return { steps, move: steps - k0 };
+/* Лёгкий и средний день слушают запас (вывод 7 аудита, 25 ноября 2026; со 2 декабря 2026 — «по такой же аналогии», просьба владельца; docs/03, раздел 25.2).
+   Первый раз — доля от расчётного максимума, дальше — от своего последнего подхода той же таблицей, что тяжёлый день (cycleNext без прибавки повторами):
+   запас 2 и больше — шаг (4 и больше — несколько), 1 — тот же вес, 0 или не все повторы — ниже. Всегда легче тяжёлого дня хотя бы на шаг.
+   Около 2 в запасе — цель дня (Helms и соавт., 2018: вес по запасу) [И]; пороги — правило дневника [Т] */
+/** Что решил последний подход лёгкого дня, словами: verdict — вверх, тот же, вниз; rz — запас последнего подхода, marked — отмечен ли, steps — шагов вверх */
+export function lightWhy(verdict: string, rz: number | null, marked: boolean, steps: number) {
+  const was = marked ? 'в прошлый раз запас ' + rz + ' в последнем подходе' : 'в прошлый раз запас не отмечен';
+  if (verdict === 'up') return was + ': плюс ' + (steps > 1 ? steps + ' ' + (steps < 5 ? 'шага' : 'шагов') : 'шаг');
+  if (verdict === 'hold') return was + ': вес тот же';
+  return 'в прошлый раз последний подход — отказ или не все повторы: вес ниже';
 }
 /** В вес входит тело: подтягивания, отжимания, брусья — по названию упражнения или его снаряда. Лёгкий день такого базового не легче
     самого лёгкого веса в журнале (легче тела не бывает); у остальных он — ровно доля от расчётного максимума, и у новой цели тоже (пункт 8, 24 ноября 2026) */
@@ -1028,4 +1022,90 @@ export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[]
     if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step); if (t) push = { i: j, w: t.w, dir: t.dir }; }
   });
   return { w, why };
+}
+/* Повторы по плану, запас — замер (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»; docs/03, раздел 25.2).
+   Только с днями «День N». В тяжёлом, лёгком и среднем дне и в поддержании повторы — задание: больше заданных не делают, запас пишут, какой вышел.
+   Лишние повторы, если записаны, идут в запас; не сделал все — запас 0; запас не отмечен — расчётный (cycRir). От запаса вес идёт в обе стороны:
+   - по ходу тренировки (cycleMove, cycleSets): запас на 2 больше расчётного (4 при 2) — следующие подходы тяжелее; расчётный или на 1 больше — тот же;
+     меньше расчётного (1 и 0) — легче. Насколько — по Эпли на те же повторы с расчётным запасом: вверх — с округлением вниз до шага, вниз — вверх
+     до шага, не меньше шага. Величины те же, что у Helms и соавт. (2018): ±2% веса на пол-единицы RPE вне цели [И]; повторы заданы, а вес каждого
+     подхода — по запасу (Graham и Cleather, 2021: присед +10.8% против +7.1% по процентам) [И]. Запас 3 вес не меняет: в запасе люди ошибаются
+     примерно на повтор (Halperin и соавт., 2022) [И]. Отказ — следующий легче, а не «стоп»: остановиться атлет может сам. Поддержание по ходу —
+     только легче. Пороги — правило дневника [Т].
+   - на следующую тренировку (cycleNext): решает последний подход — после поправок по ходу его вес ближе всего к сегодняшней силе. Запас 2 и больше —
+     вверх (4 и больше — несколько шагов, heavyStep), 1 — тот же вес, 0 или не сделал все — на 5% ниже веса первого подхода (вес плана), но не тяжелее
+     последнего подхода: так снижение по ходу и снижение на неделю не складываются. Числа — прежнего правила по запасу [Т]. Лёгкий день — так же,
+     от своего веса, без прибавки повторами */
+/** Вес по ходу у дня силовой роли: запас на up больше расчётного — следующие подходы тяжелее, на down меньше — легче */
+export const CYC = { up: 2, down: 1 };
+/** Запас подхода дня силовой роли с поправкой на повторы: лишние сверх заданных — в запас, меньше заданных — 0; не отмечен — aim; повторов нет — null */
+export function cycRir(s: SetRec, reps: number, aim: number): number | null {
+  if (s.r == null) return null;
+  if (s.r < reps) return 0;
+  return (s.q != null ? s.q : aim) + (s.r - reps);
+}
+/** Вес следующих подходов после подхода s дня силовой роли: тяжелее, легче или null — тот же. down — только легче (поддержание) */
+export function cycleMove(s: SetRec, reps: number, aim: number, step: number, down?: boolean): number | null {
+  const z = cycRir(s, reps, aim);
+  if (z == null || !(s.w! > 0) || !(step > 0)) return null;
+  const t = e1(s.w!, s.r! < reps ? s.r! : s.r! + (s.q != null ? s.q : aim)) / (1 + (reps + aim) / 30), fix = (v: number) => +v.toFixed(3);
+  if (z >= aim + CYC.up && !down) return fix(Math.max(s.w! + step, Math.floor(t / step + 1e-6) * step));
+  if (z <= aim - CYC.down) return fix(Math.max(step, Math.min(s.w! - step, Math.ceil(t / step - 1e-6) * step)));
+  return null;
+}
+/** Веса подходов дня силовой роли по ходу тренировки: base — вес подхода из плана. Записанный подход (с повторами) остаётся как есть, следующие
+    без повторов идут за последним подходом, который сдвинул вес. why — этот подход (i), новый вес (w) и куда (dir: 1 — тяжелее, −1 — легче); нет — null */
+export function cycleSets(sets: SetRec[], base: (number | null)[], reps: number, aim: number, step: number, down?: boolean) {
+  let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
+  const w: (number | null)[] = [];
+  sets.forEach((s, j) => {
+    if (s.r != null) w.push(s.w == null ? null : s.w);
+    else {
+      const b = base[j], v = push ? push.w : b;
+      w.push(v);
+      if (push && v !== b && (!why || why.i !== push.i)) why = push;
+    }
+    if (s.r != null && w[j] != null) { const u = cycleMove(Object.assign({}, s, { w: w[j] }), reps, aim, step, down); if (u != null) push = { i: j, w: u, dir: u > w[j]! ? 1 : -1 }; }
+  });
+  return { w, why };
+}
+/** Вес следующего раза по подходам дня силовой роли: sets — подходы, reps — заданные повторы, aim — расчётный запас, step — шаг, r0 — обычные повторы
+    тяжёлого дня (прибавка повторами при большом шаге, heavyStep; null — лёгкий день: только вес), skip — упражнение не сделано.
+    verdict — вверх, тот же, вниз (у тяжёлого дня ещё «повторы» и «назад», heavyStep); rz — запас последнего подхода с поправкой на повторы,
+    marked — запас отмечен или повторов меньше заданных; null — нет ни одного подхода с весом */
+export function cycleNext(sets: SetRec[], reps: number, aim: number, step: number, r0: number | null, skip?: boolean) {
+  const ws = sets.filter(s => !s.warm && !s.skip && s.w! > 0), done = ws.filter(s => s.r != null), first = ws[0], end = done[done.length - 1];
+  if (!first) return null;
+  const z = skip || !end ? 0 : cycRir(end, reps, aim)!, marked = !!end && (end.q != null || end.r! < reps), lw = end ? end.w! : first.w!;
+  const verdict = z >= 2 ? 'up' : z === 1 ? 'hold' : 'down', fix = (v: number) => +v.toFixed(3);
+  const out = (H: { w: number; reps: number; verdict: string; steps: number }) => Object.assign({}, H, { rz: z, marked, top: lw });
+  if (verdict === 'down') {
+    const H = heavyStep(first.w!, step, reps, r0 == null ? reps : r0, 'down', z);
+    return out(H.verdict === 'back' ? H : Object.assign({}, H, { w: fix(Math.max(step, Math.min(H.w, lw))) }));
+  }
+  if (r0 != null) return out(heavyStep(lw, step, reps, r0, verdict, z));
+  const k = verdict === 'hold' ? 0 : Math.max(1, z >= HEAVY.fast ? Math.min(Math.round((z - AUTO_AIM) * HEAVY.per * lw / step), Math.floor(HEAVY.max * lw / step + 1e-9)) : 1);
+  return out({ w: fix(lw + k * step), reps, verdict, steps: k });
+}
+/** Строка по ходу подходов у дня силовой роли: sets — подходы, reps — заданные повторы, aim — расчётный запас, step — шаг веса, next — считать
+    вес следующего раза (r0 — как у cycleNext) или null (поддержание), down — по ходу только легче. up / down — после подхода i вес следующих w;
+    mark — в последнем записанном подходе запас не отмечен; end — все подходы записаны, next — вес следующего раза тем же правилом, что план;
+    null — сказать нечего */
+export function cycleLive(sets: SetRec[], reps: number, aim: number, step: number, next: { r0: number | null } | null, down?: boolean) {
+  const ws = sets.filter(s => !s.warm && !s.skip), done = ws.filter(s => s.r != null);
+  if (!done.length) return null;
+  if (done.length === ws.length) {
+    const N = next && step > 0 ? cycleNext(ws, reps, aim, step, next.r0) : null;
+    return N ? { kind: 'end' as const, i: ws.length - 1, q: N.rz, w: N.w, next: N } : null;
+  }
+  let u = -1, uw = 0, k = -1;
+  ws.forEach((s, j) => {
+    if (s.r == null) return;
+    k = j;
+    const v = cycleMove(s, reps, aim, step, down);
+    if (v != null && ws.slice(j + 1).some(x => x.r == null)) { u = j; uw = v; }
+  });
+  if (u >= 0) return { kind: uw > ws[u].w! ? 'up' as const : 'down' as const, i: u, q: cycRir(ws[u], reps, aim), w: uw as number | null, next: null };
+  if (ws[k].q == null && ws[k].r! >= reps) return { kind: 'mark' as const, i: k, q: null, w: null as number | null, next: null };
+  return null;
 }

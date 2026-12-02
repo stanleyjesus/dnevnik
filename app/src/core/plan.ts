@@ -4,8 +4,8 @@ import { SLOT, SLOTS } from './catalog.ts';
 import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
-import { e1, work } from './sets.ts';
-import { appRange, appRules, BACK_EX, backEx, BASE_SETS, byPct, fromMax, HEAVY, heavyOf, heavyStep, kinMax, lightShift, logMax, rirOf, withBody } from './rules.ts';
+import { e1, estRir, work } from './sets.ts';
+import { appRange, appRules, BACK_EX, backEx, BASE_SETS, byPct, cycleNext, fromMax, HEAVY, heavyOf, kinMax, logMax, rirOf, withBody } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
 import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } from './types.ts';
@@ -61,7 +61,8 @@ export function planCycle(workouts: Workout[], cfg: Cfg, exId: string, before?: 
     /* one weight, four by four: the last set says what the next week is */
     const lw = last.top.w, end = planned[planned.length - 1], rz = end && end.q != null ? end.q : null;
     const verdict = !done || hard ? 'down' : rz === 1 ? 'hold' : 'up';
-    if (appRules()) { const H = heavyStep(lw!, q, lr, A.reps, verdict, rz); return { reps: H.reps, pct: A.pct, sets: A.sets, w: H.w, tm: H.w / (A.pct / 100), prev: last, repeat: false, hard: false, strong: false, hold: false, keep: true, auto: true, verdict: H.verdict, rz, closed: done, steps: H.steps }; }   // (в эталоне нет) выводы аудита 6 (rules.ts, heavyStep)
+    const N = appRules() ? cycleNext(planned, lr, AUTO.aim, q, A.reps, last.item.skip) : null;   // (в эталоне нет) с днями «День N» решает последний подход: его вес и запас (rules.ts, cycleNext; 2 декабря 2026)
+    if (N) return { reps: N.reps, pct: A.pct, sets: A.sets, w: N.w, tm: N.w / (A.pct / 100), prev: last, repeat: false, hard: false, strong: false, hold: false, keep: true, auto: true, verdict: N.verdict, rz: N.marked ? N.rz : null, closed: done, steps: N.steps };   // (в эталоне нет) выводы аудита 6 (rules.ts, heavyStep)
     const w = +(verdict === 'up' ? lw! + q : verdict === 'hold' ? lw! : Math.min(lw! - q, roundTo(lw! * (1 - AUTO.down / 100), q))).toFixed(3);
     return { reps: A.reps, pct: A.pct, sets: A.sets, w, tm: w / (A.pct / 100), prev: last, repeat: false, hard: false, strong: false, hold: false, keep: true, auto: true, verdict, rz, closed: done };
   }
@@ -85,20 +86,20 @@ export function planLight(workouts: Workout[], cfg: Cfg, exId: string, before?: 
     for (const x of workouts) for (const it of x.items) if (it.ex === par) for (const k of work(it)) if (k.w! > 0 && (min == null || k.w! < min)) min = k.w;
   }
   const share = (t: number, pct: number) => { const v = +roundTo(t * pct / 100, q).toFixed(3); return min != null && v < min ? min : v; };
-  let w = tm ? share(tm, LIGHT.pct) : null, steps = 0, move = 0;
-  if (w != null && appRules()) {                                     // (в эталоне нет) лёгкий и средний день слушают запас (вывод 7 аудита, rules.ts, lightShift)
-    const hist = sessions(workouts.filter(x => !x.open && (!before || x.date < before)), cfg, exId).filter(s => s.item.cyc).map(s => {
-      const planned = s.item.sets.filter(x => !x.warm), end = planned[planned.length - 1];
-      return { off: s.item.tm ? Math.round((s.top.w! - share(s.item.tm, s.item.cyc!.pct)) / q) : 0, rz: end && end.q != null ? end.q : null,
-        closed: planned.length > 0 && planned.every(x => x.r != null && x.r >= s.item.cyc!.reps) && !s.item.skip };
-    });
-    const S = lightShift(hist), cap = c && c.w ? +(c.w - q).toFixed(3) : null;
-    const k0 = S.steps - S.move; steps = S.steps;
-    while (steps > 0 && cap != null && w + steps * q > cap + 1e-9) steps--;   // легче тяжёлого дня
-    move = S.move > 0 ? Math.max(0, steps - k0) : S.move;              // что решил запас; уступка тяжёлому дню — не решение запаса
-    w = Math.max(q, +(w + steps * q).toFixed(3));
+  let w = tm ? share(tm, LIGHT.pct) : null, steps = 0, verdict: string | null = null, rz: number | null = null, marked = false;
+  if (appRules()) {                                                  // (в эталоне нет) лёгкий и средний день — от своего последнего подхода той же таблицей, что тяжёлый (rules.ts, cycleNext; 2 декабря 2026)
+    const ss = sessions(workouts.filter(x => !x.open && (!before || x.date < before)), cfg, exId).filter(s => s.item.cyc), last = ss[ss.length - 1];
+    const N = last ? cycleNext(last.item.sets, last.item.cyc!.reps, Math.max(0, estRir(last.item.cyc!.pct, last.item.cyc!.reps)), q, null, last.item.skip) : null;
+    if (N) {
+      const cap = c && c.w ? +(c.w - q).toFixed(3) : null;
+      verdict = N.verdict; rz = N.rz; marked = N.marked; steps = N.steps;
+      w = N.w;
+      if (cap != null && w > cap + 1e-9) { w = cap; if (verdict === 'up') steps = Math.max(0, Math.round((cap - N.top) / q)); }   // легче тяжёлого дня; уступка тяжёлому дню — не решение запаса
+      if (min != null && w < min) w = min;
+      w = Math.max(q, +w.toFixed(3));
+    }
   }
-  return { pct: LIGHT.pct, reps: LIGHT.reps, sets: LIGHT.sets, w, tm, of: par, steps, move };
+  return { pct: LIGHT.pct, reps: LIGHT.reps, sets: LIGHT.sets, w, tm, of: par, steps, verdict, rz, marked };
 }
 /* ---------- weights the athlete names before there is a journal: a one-rep maximum or a working weight ---------- */
 /* the maximum an exercise without sessions is planned from: the named one, else the working weight raised by Epley over its reps plus the method's reserve */
