@@ -7,7 +7,7 @@ import { readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { TIMER, restSec, setPace, warmUpSec } from '../src/core/pace.ts';
-import { byPct, REST, restOf, WARM, warmSets } from '../src/core/rules.ts';
+import { byPct, REST, restOf, WARM, warmSets, warmTime } from '../src/core/rules.ts';
 import type { Item, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); setPace(1); } }
@@ -37,11 +37,12 @@ test('отсчёт разминки — до первого рабочего п�
   const { cfg, days } = plans();
   for (const items of days) {
     const first = items[0], k = warmSets(cfg, first.ex, true);
-    assert.equal(warmUpSec(cfg, items), TIMER.warm + 60 + k * WARM.sec);
+    assert.equal(warmUpSec(cfg, items), TIMER.warm + 60 + warmTime(k));
+    assert.equal(warmTime(k), k * WARM.sec + (k ? WARM.last - WARM.rest : 0), 'по 1 мин 30 с на разминочный подход, перед рабочими отдых на минуту дольше');
     assert.ok(warmUpSec(cfg, items) >= 6 * 60 && warmUpSec(cfg, items) <= 12 * 60, 'от 6 до 12 минут');
     /* «не делал» у первого упражнения — разминка под следующее */
     const skip = Core.clone(items); skip[0].skip = true;
-    assert.equal(warmUpSec(cfg, skip), TIMER.warm + 60 + warmSets(cfg, skip[1].ex, true) * WARM.sec);
+    assert.equal(warmUpSec(cfg, skip), TIMER.warm + 60 + warmTime(warmSets(cfg, skip[1].ex, true)));
   }
   assert.equal(warmUpSec(cfg, []), TIMER.warm, 'пустая тренировка — только общая разминка');
 }));
