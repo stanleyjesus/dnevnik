@@ -11,7 +11,7 @@ import { importBox, pickBackup } from './importer.ts';
 import { onbAgain, onbOn, vOnboard } from './onboard.ts';
 import { weekDays } from './platform.ts';
 import { appRules, backOf, bodyFloor, byPct, isoLift, isTop } from '../core/rules.ts';
-import { zoneKey, zoneMark } from './marks.ts';
+import { zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
 import { DAY_H, ISO } from '../core/strength.ts';
@@ -186,10 +186,10 @@ export function vOverview() {
     for (const m of shown) {
       if (m.g !== g) { g = m.g; rows.push(h('div', { class: 'grp eyebrow' }, g)); }
       const off = !!D.cfg.ignore[m.id] && D.avg[m.id] < z.opt;
-      rows.push(h('span', { class: 'mn' }, m.n), meter(D.avg[m.id], z), h('span', { class: 'mv' }, C.fmt(D.avg[m.id], 1)), appRules() ? zoneMark(D.avg[m.id], z, off) : off ? h('span', { class: 'pill' }, 'вне расчёта') : zonePill(D.avg[m.id], z));   // (в эталоне нет) с днями «День N» — значок зоны без подписи, легенда под списком (marks.ts)
+      rows.push(h('span', { class: 'mn' }, m.n), meter(D.avg[m.id], z), h('span', { class: 'mv' }, C.fmt(D.avg[m.id], 1)), appRules() ? zoneMark(D.avg[m.id], z, off) : off ? h('span', { class: 'pill' }, 'вне расчёта') : zonePill(D.avg[m.id], z));   // (в эталоне нет) с днями «День N» — значок зоны без подписи, легенды нет (marks.ts)
     }
     out.push(h('section', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Нагрузка по мышцам'), h('p', { class: 'sub' }, 'Подходов в неделю, ' + refTxt + '. Подсвеченный участок шкалы — рабочая зона ' + z.opt + '–' + z.high + ', риска — минимум ' + z.min + '.')), h('a', { class: 'btn ghost sm', href: '#muscles' }, 'По неделям')),
-      h('div', { class: appRules() ? 'meters marks' : 'meters' }, rows), appRules() ? zoneKey(z, shown.some(m => D.cfg.ignore[m.id] && D.avg[m.id] < z.opt)) : null));
+      h('div', { class: appRules() ? 'meters marks' : 'meters' }, rows)));   // (в эталоне нет) с днями «День N» легенды значков под списком нет (просьба владельца, 2 декабря 2026)
   } else if (appRules() && !weekDays()) out.push(soonMuscles());     // (в эталоне нет) первой полной недели ещё нет: блок на месте, числа — после неё (later.ts)
   return out;
 }
