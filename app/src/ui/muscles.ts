@@ -7,13 +7,15 @@ import { D, render } from './render.ts';
 import { zonePill } from './charts.ts';
 import { zoneMark } from './marks.ts';
 import { bodyMap } from './bodymap.ts';
-import { carousel, kept } from './carousel.ts';   // (в эталоне нет) группы мышц каруселью с днями «День N»
+import { carousel, kept } from './carousel.ts';
+import { bodyNow } from './bodyweek.ts';   // (в эталоне нет) «Среднее» и «Эта неделя» на фигуре с днями «День N»   // (в эталоне нет) группы мышц каруселью с днями «День N»
 import { appRules } from '../core/rules.ts';
 import type { Muscle, WeekInfo } from '../core/index.ts';
 
 /* ---------- muscles ---------- */
 /* the load on a body: what was actually done on average, or what the programme gives */
 export function bodyCard() {
+  if (appRules()) return bodyNow();                                 // (в эталоне нет) с днями «День N» — «Среднее» и «Эта неделя» вместо «По факту» и «По программе» (bodyweek.ts, просьба владельца 2 декабря 2026)
   const ui = S.ui, z = D.cfg.zones, hasFact = D.wi.ref.length > 0, pl = C.planned(D.W.filter(w => !w.open), D.cfg), plan = pl.pv;
   const by = ui.bodyBy === 'plan' || !hasFact ? 'plan' : 'fact', vals = by === 'fact' ? D.avg : plan, sel = ui.bodySel && C.MUSCLE[ui.bodySel] ? ui.bodySel : null;
   const sw = (k: string, t: string) => h('span', { class: 'sw' }, h('i', { class: 'hc z-' + k }), t);
@@ -27,7 +29,7 @@ export function bodyCard() {
     h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Нагрузка на теле'), h('p', { class: 'note' }, by === 'fact' ? 'Подходов в неделю по факту: среднее за недели ' + D.wi.ref.map(w => w.no).join(', ') + '.' : 'Подходов в неделю, которые даёт текущая программа' + (hasFact ? '.' : ': полных недель по факту пока нет.'))),
       hasFact ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Что показать на теле' }, h('button', { id: 'bm-fact', 'aria-pressed': String(by === 'fact'), onclick: () => { ui.bodyBy = 'fact'; render(true); } }, 'По факту'), h('button', { id: 'bm-plan', 'aria-pressed': String(by === 'plan'), onclick: () => { ui.bodyBy = 'plan'; render(true); } }, 'По программе')) : null),
     bodyMap(vals, { z, ignore: D.cfg.ignore, sel, pick: m => { ui.bodySel = ui.bodySel === m ? null : m; render(true); } }),
-    appRules() ? null : h('div', { class: 'scale', style: 'margin:10px 0' }, sw('none', 'нет нагрузки'), sw('low', 'мало: до ' + z.min), sw('base', 'ниже рабочей: ' + z.min + '–' + z.opt), sw('opt', 'рабочая зона: ' + z.opt + '–' + z.high), sw('high', 'выше зоны'), sw('off', 'вне расчёта')),   // (в эталоне нет) с днями «День N» легенды цветов зон под фигурой нет (просьба владельца, 2 декабря 2026)
+    h('div', { class: 'scale', style: 'margin:10px 0' }, sw('none', 'нет нагрузки'), sw('low', 'мало: до ' + z.min), sw('base', 'ниже рабочей: ' + z.min + '–' + z.opt), sw('opt', 'рабочая зона: ' + z.opt + '–' + z.high), sw('high', 'выше зоны'), sw('off', 'вне расчёта')),
     info);
 }
 export function vMuscles() {

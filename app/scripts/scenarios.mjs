@@ -410,7 +410,8 @@ export const SCENARIOS = [
 
   { name: 'мышцы', steps: [
     ['мышцы', go('muscles')],
-    ['на теле: по программе', click('#bm-plan')],
+    /* с днями «День N» второй режим фигуры — «Эта неделя», подходы, сделанные за текущую неделю, а не объём программы (просьба владельца, 2 декабря 2026; bodyweek.ts) */
+    ['на теле: по программе', click('#bm-plan, #bm-week')],
     ['на теле: по факту', click('#bm-fact')],
     /* с днями «День N» фигура — одна карточка, которая переворачивается (просьба владельца, 26 ноября 2026); у эталона двух фигур кнопки нет */
     ['фигура: вид сзади', maybe(click('.bm-flip'))],
@@ -471,7 +472,7 @@ export const SCENARIOS = [
     ['принять программу', click('#prog-accept')],
     ['обзор после принятия', go('overview')],
     ['план по новой программе', go('workout')],
-    ['мышцы по новой программе', go('muscles') + settle + click('#bm-plan')],
+    ['мышцы по новой программе', go('muscles') + settle + click('#bm-plan, #bm-week')],
     ['вернуть прежнюю', go('program') + settle + click('#prog-undo')],
     /* с днями «День N» своя программа собирается в мастере, названия там нет (просьба владельца, 28 ноября 2026) */
     ['вручную', mode('manual')],
@@ -1663,6 +1664,38 @@ export const SCENARIOS = [
     ['«Готово»', click('#fav-edit') + settle + expect('!document.querySelector("#fav .fav-x") && document.getElementById("fav-edit").textContent === "Изменить"', 'крестиков нет')],
     ['перезагрузка', RELOAD],
     ['после перезагрузки выбор тот же', go('overview') + settle + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Трицепс из за головы на блоке с косичкой"', 'в блоке — трицепс из-за головы')]
+  ] },
+
+  /* только в приложении: «Нагрузка на теле» на «Мышцах» — «Среднее» и «Эта неделя» вместо «По факту» и «По программе» (просьба владельца, 2 декабря 2026; bodyweek.ts).
+     «Эта неделя» — подходы, сделанные за текущую неделю: те же числа, что в столбце этой недели в таблице по неделям, и сразу цветами зон, как «Среднее»
+     (выбор владельца тем же днём, «Цветами зон сразу») */
+  { name: 'мышцы: среднее и эта неделя', data: 'seed', app: true, steps: [
+    ['нагрузка на теле: «Среднее» и «Эта неделя»', go('muscles') + settle
+      + expect('[...document.querySelectorAll("#view .seg[aria-label=\\"Что показать на теле\\"] button")].map(b => b.id + " " + b.textContent).join() === "bm-fact Среднее,bm-week Эта неделя" && document.getElementById("bm-fact").getAttribute("aria-pressed") === "true"', 'переключатель «Среднее» / «Эта неделя», открыто «Среднее»')
+      + expect('document.querySelector("#view .sec-h .note").textContent === "Подходов в неделю: среднее за недели 7, 8, 9." && !document.getElementById("view").textContent.includes("По программе") && !document.getElementById("bm-plan")', 'подпись — среднее за три полные недели; «По программе» нет')],
+    ['мышца вне расчёта в «Среднем»: без кнопки «+»', click('text.bm-t', 4) + settle
+      + expect('document.getElementById("bm-sel").textContent.startsWith("Пресс:") && document.querySelector("#view .why .sub").textContent === "Мышца вне расчёта: дневник сам подходы ей не выделяет и не считает её пробелом."', 'у мышцы вне расчёта нет совета про кнопку «+» на «Программе» — её с днями «День N» нет')],
+    ['эта неделя: сделанное, цветами зон', click('#bm-week') + settle
+      + expect('document.getElementById("bm-week").getAttribute("aria-pressed") === "true" && document.querySelector("#view .sec-h .note").textContent === "Подходов за эту неделю: 1 тренировка из 3."', 'подпись: сколько тренировок недели сделано')
+      + expect('[...document.querySelectorAll("path.bm")].every(p => /\\bz-(none|low|base|opt|high|off)\\b/.test(p.getAttribute("class"))) && document.querySelectorAll("path.bm.z-none").length > 3', 'мышцы — цветами зон, как в «Среднем»: квадрицепс и другие без подходов — «нет нагрузки»')
+      + expect('(t => { const no = /Неделя (\\d+)/.exec(document.getElementById("week-badge").textContent)[1]; return [...document.querySelectorAll("text.bm-t")].every(t => !!document.querySelector("button.hc[aria-label=\\"" + t.firstChild.textContent.trim() + ", неделя " + no + ": " + t.querySelector(".bm-v").textContent + "\\"]")); })()', 'на фигуре — числа текущей недели из таблицы по неделям')
+      + expect('(p => p.classList.contains("z-base") && p.getAttribute("aria-label") === "Грудь: 4 за эту неделю — ниже рабочей зоны")(document.querySelector("path.bm[aria-label^=\\"Грудь\\"]"))', 'подсказка у мышцы — число за эту неделю и зона')],
+    ['эта неделя: грудь — из каких упражнений', click('text.bm-t', 2) + settle
+      + expect('document.getElementById("bm-sel").textContent === "Грудь: 4 подхода за эту неделю (сила 4)" && document.querySelector("#view .why .pill").textContent.includes("ниже рабочей зоны") && document.querySelectorAll("#view .why .plan-row").length > 0', 'у груди — 4 подхода за эту неделю, все силовые (жим лежа по проценту), значок зоны и упражнения, из которых они сложились')
+      + expect('Math.abs([...document.querySelectorAll("#view .why .plan-row b")].reduce((a, b) => a + parseFloat(b.textContent), 0) - 4) < 0.05', 'упражнения в сумме дают те же 4 подхода')],
+    ['эта неделя: мышца, которая ещё не работала', click('text.bm-t', 6) + settle
+      + expect('document.getElementById("bm-sel").textContent === "Квадрицепс: 0 подходов за эту неделю" && document.querySelector("#view .why p.sub").textContent === "На этой неделе мышца ещё не работала."', 'квадрицепс на этой неделе не работал')],
+    ...session('день 2', 'День 2', 0, null, null, 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')),
+    ['после второй тренировки — 2 из 3', go('muscles') + settle + click('#bm-week') + settle
+      + expect('document.querySelector("#view .sec-h .note").textContent === "Подходов за эту неделю: 2 тренировки из 3."', 'вторая тренировка недели — в «Этой неделе»')
+      + expect('(t => { const no = /Неделя (\\d+)/.exec(document.getElementById("week-badge").textContent)[1]; return [...document.querySelectorAll("text.bm-t")].every(t => !!document.querySelector("button.hc[aria-label=\\"" + t.firstChild.textContent.trim() + ", неделя " + no + ": " + t.querySelector(".bm-v").textContent + "\\"]")); })()', 'числа те же, что в таблице')],
+    ...session('день 3', 'День 3', 2, null, null, 'if (document.getElementById("memo-ok")) ' + click('#memo-ok')),
+    ['все тренировки недели', go('muscles') + settle + click('#bm-week') + settle
+      + expect('document.querySelector("#view .sec-h .note").textContent === "Подходов за эту неделю: все 3 тренировки."', 'неделя сделана: «все 3 тренировки»')
+      + expect('(t => { const no = /Неделя (\\d+)/.exec(document.getElementById("week-badge").textContent)[1]; return [...document.querySelectorAll("text.bm-t")].every(t => !!document.querySelector("button.hc[aria-label=\\"" + t.firstChild.textContent.trim() + ", неделя " + no + ": " + t.querySelector(".bm-v").textContent + "\\"]")); })()', 'числа те же, что в таблице')],
+    ['неделя сделана: у груди — упражнения трёх тренировок', click('text.bm-t', 2) + settle
+      + expect('/^Грудь: [\\d.]+ подход\\S* за эту неделю/.test(document.getElementById("bm-sel").textContent) && !!document.querySelector("#view .why .pill") && document.querySelectorAll("#view .why .plan-row").length > 1', 'у груди — значок зоны и упражнения трёх тренировок')],
+    ['среднее снова', click('#bm-fact') + settle + expect('document.getElementById("bm-fact").getAttribute("aria-pressed") === "true" && document.getElementById("bm-sel").textContent.includes(" в неделю")', 'в «Среднем» у мышцы — подходы в неделю и оценка')]
   ] },
 
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */
