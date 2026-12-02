@@ -6,7 +6,6 @@ import { saveCfg } from './storage.ts';
 import { D, go, render } from './render.ts';
 import { spark } from './charts.ts';
 import { statusPill } from './marks.ts';
-import { goalTag } from './overview.ts';
 import { SOON } from './later.ts';
 import { FAV_MAX, favIds, favPool, progIds } from './fav.ts';
 import { byPct } from '../core/rules.ts';
@@ -21,12 +20,11 @@ async function keep(ids: string[]) {
 
 /** Карточка упражнения с записями: у базового в силовой роли — как прежние «Базовые» (что дальше), у остальных — как на «Прогрессе» (статус) */
 function body(s: ExStat): Kid[] {
-  const name = C.exName(D.cfg, s.id), tag = goalTag(D.cfg, s.id);
-  const nm = h('span', { class: 'nm' }, name, tag ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, tag) : null);
+  const nm = h('span', { class: 'nm' }, C.exName(D.cfg, s.id));   // без пометки «сила по запасу» у названия и процента у даты (просьба владельца, 2 декабря 2026)
   if (byPct(D.cfg, s.id)) {
     const p = C.planCycle(D.W, D.cfg, s.id, null);
     return [nm,
-      h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date) + (s.last.item.cyc ? ' · ' + s.last.item.cyc.pct + '%' : ''))), spark(s.ss.map(x => x.metric))),
+      h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date))), spark(s.ss.map(x => x.metric))),
       h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + (p.scheme === 'dp' && p.range ? p.range[0] + '–' + p.range[1] : p.reps)), p.scheme === 'top' ? ' тяжёлый, лёгкие ' + C.fmt(p.back) + ' × ' + p.backReps : '', p.repeat ? ' (повтор недели)' : '')];
   }
   const st = s.active ? statusPill(s) : null;
@@ -45,7 +43,7 @@ export function vFav() {
   const edit = !!S.ui.favEdit && ids.length > 0 && S.canWrite;
   const card = (id: string) => {
     const s = stats.find(x => x.id === id), name = C.exName(D.cfg, id);
-    const kids: Kid[] = s ? body(s) : [h('span', { class: 'nm' }, name, goalTag(D.cfg, id) ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, goalTag(D.cfg, id)) : null), h('div', { class: 'sub' }, 'Вес, расчётный максимум и график ' + SOON)];
+    const kids: Kid[] = s ? body(s) : [h('span', { class: 'nm' }, name), h('div', { class: 'sub' }, 'Вес, расчётный максимум и график ' + SOON)];
     if (edit) return h('div', { class: 'ex-card fav-on' }, h('button', { type: 'button', class: 'fav-x', id: 'fav-off-' + id, 'aria-label': 'Убрать «' + name + '» из топа', title: 'Убрать', onclick: () => keep(ids.filter(x => x !== id)) }, icon('x')), kids);
     return s ? h('button', { class: 'ex-card', onclick: () => { S.ui.exSel = id; go('progress'); } }, kids) : h('div', { class: 'ex-card soon' }, kids);
   };

@@ -192,9 +192,7 @@
        span.chip.up 50 ↑
        span.chip.down 42.5 ↓
      div.plan-row
-      span.n
-       | Жим ногами
-       span.tag.accent(style="margin-left:6px") Отказ
+      span.n Жим ногами
       div.chips
        span.chip.adj 192.5
        span.chip.adj 192.5
@@ -208,9 +206,7 @@
        span.chip 22
        span.chip.up 22 ↑
      div.plan-row
-      span.n
-       | Горизонтальная тяга Т-бар
-       span.tag.accent(style="margin-left:6px") Мало объёма
+      span.n Горизонтальная тяга Т-бар
       div.chips
        span.chip.up 32.5 ↑
        span.chip 30
@@ -218,9 +214,7 @@
        span.chip.up 30 ↑
        span.chip.adj 30
      div.plan-row
-      span.n
-       | Бицепс со штангой стоя
-       span.tag.accent(style="margin-left:6px") Проверка запаса
+      span.n Бицепс со штангой стоя
       div.chips
        span.chip 30
        span.chip 27.5
@@ -238,9 +232,7 @@
        span.chip 12.5
        span.chip 12.5
      div.plan-row
-      span.n
-       | Обратная бабочка
-       span.tag.accent(style="margin-left:6px") новое
+      span.n Обратная бабочка
       div.chips
        span.chip.adj 3 подхода
     div.legend-line
@@ -455,7 +447,7 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="true") День 2
 +      button(type="button" aria-pressed="false") День 3
-@@ 186 -106 +2
+@@ 178 -106 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
@@ -483,7 +475,7 @@
 @@ 2 -12 +1
 +  section.card
 @@ 15 -97 +0
-@@ 113 -73 +17
+@@ 113 -65 +17
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю по факту: среднее за недели 7, 8, 9.
 +    div.seg(role="group" aria-label="Что показать на теле")
@@ -501,7 +493,7 @@
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
 +     span Вид спереди
 +   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
-@@ 189 -103 +320
+@@ 181 -103 +320
 +     h2 Подходы на мышцу по неделям
 +   div
 +    div.pdots
@@ -3062,7 +3054,7 @@
 @@ 13 -1 +1
 -     input#np-date(type="date")
 +     input#bw-date(type="date")
-@@ 15 -76 +3
+@@ 15 -68 +3
 +     span Вес, кг
 +     input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
 +    button.btn(style="align-self:flex-end") Записать
@@ -3746,7 +3738,9 @@
          button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
           svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
-        span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
+        span.goal
+         | Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
+         span.why : проверка запаса
        div.sets.timed
         div.set.head.bare
          span
@@ -4066,10 +4060,10 @@
 @@ 205 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="1")
-@@ 479 -1 +1
+@@ 481 -1 +1
 -       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 +       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
-@@ 481 -1 +1
+@@ 483 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -4093,7 +4087,7 @@
 @@ 75 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 426 -1 +1
+@@ 428 -1 +1
 -       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
 +       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 5 мин
 
@@ -4125,16 +4119,16 @@
 @@ 228 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 276 -1 +1
+@@ 278 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 324 -1 +1
+@@ 326 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 372 -1 +1
+@@ 374 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-1")
-@@ 420 -2 +2
+@@ 422 -2 +2
 -   div.pslot(data-off="2")
 -    div.pclip(inert="")
 +   div.pslot(data-off="0")
@@ -4152,7 +4146,7 @@
 @@ 10 -1 +1
 -     i#wk-tm-p(style="width: 99.1%;")
 +     i#wk-tm-p(style="width: 100%;")
-@@ 428 -1 +1
+@@ 430 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
