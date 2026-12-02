@@ -2,7 +2,10 @@
    Раньше дневник сам сокращал программу, когда тренировки шли дольше расчёта. Владелец решил лечить причину, а не следствие: тренировка
    расходится с прогнозом в основном из-за отдыха, поэтому вместо автоматики — таймеры. Только с днями «День N» и только в идущей тренировке:
    - после «Начать тренировку» — отсчёт разминки: общая разминка, снаряд и разминочные подходы первого упражнения (core/pace.ts, warmUpSec);
-   - после записанного подхода (повторы) — отсчёт отдыха этого упражнения (restSec); после последнего подхода тренировки отсчёта нет;
+   - после записанного подхода — отсчёт отдыха этого упражнения (restSec); после последнего подхода тренировки отсчёта нет.
+     С 2 декабря 2026 (просьба владельца) отдых и его отсчёт — ячейкой справа в строке подхода: она появляется, когда в подходе записаны повторы
+     и запас (или повторы записаны, а запас оставлен пустым — как по методике — и атлет ушёл из строки). Ячейка — кнопка: «+30 с» и «Пропустить»
+     под строкой. Когда открыта карточка другого упражнения (отдых между упражнениями), отсчёт — под часами, как раньше; разминка — всегда под часами;
    - на нуле — три коротких сигнала и вибрация, где телефон её умеет, полоса меняет цвет и считает, сколько прошло сверх; на другой вкладке — ещё и сообщение.
    Таймер подсказывает, а не запирает: «+30 с» продлевает, «Пропустить» убирает, подход можно записать и до нуля — тогда отдых считается заново.
    Пока идёт отсчёт, экран не гаснет (Wake Lock, где браузер его даёт): на погасшем экране телефон останавливает страницу, и сигнал не прозвучал бы.
@@ -17,12 +20,13 @@ import { restSec, TIMER, warmUpSec } from '../core/pace.ts';
 import { appRules } from '../core/rules.ts';
 import type { Workout } from '../core/index.ts';
 
-/** Отсчёт: key — чья тренировка (профиль, номер, старт), k — разминка или отдых, end — когда ноль (мс), len — длина (с), done — ноль уже был */
-interface Tm { key: string; k: 'warm' | 'rest'; end: number; len: number; done?: boolean }
+/** Отсчёт: key — чья тренировка (профиль, номер, старт), k — разминка или отдых, end — когда ноль (мс), len — длина (с), done — ноль уже был,
+    at — после какого подхода отдых: «упражнение:подход» (его строка показывает отсчёт) */
+interface Tm { key: string; k: 'warm' | 'rest'; end: number; len: number; done?: boolean; at?: string }
 const KEY = 'td-timer';
 let T: Tm | null = null;
 let tick: ReturnType<typeof setTimeout> | null = null;
-let seen = new Set<string>();                                            // подходы с повторами, которые экран уже видел
+let seen = new Set<string>();                                            // записанные подходы, отдых после которых уже начинался (или которые были записаны до перерисовки)
 
 const keyOf = (d: Workout) => S.profile + '/' + d.id + '@' + (d.began || 0);
 const store = () => { try { if (T) localStorage.setItem(KEY, JSON.stringify(T)); else localStorage.removeItem(KEY); } catch { /* память браузера недоступна: отсчёт живёт до перезагрузки */ } };
@@ -101,13 +105,15 @@ function arm() {
   if (t.done && !$('wk-tm')) return;                                     // ноль прошёл, полосы на экране нет — считать сверх нечего
   tick = setTimeout(() => { tick = null; paint(); arm(); }, (left % 1000 + 1000) % 1000 || 1000);
 }
-function start(d: Workout, k: Tm['k'], end: number, len: number) {
+function start(d: Workout, k: Tm['k'], end: number, len: number, at?: string) {
   T = { key: keyOf(d), k, end, len };
+  if (at) T.at = at;
+  menuOff();
   store(); paint(); arm(); awake(true);
 }
 /** Убрать отсчёт: «Пропустить», «Скрыть», тренировка закончена или отменена */
 export function stopTimer() {
-  T = null; store(); awake(false);
+  T = null; store(); awake(false); menuOff();
   if (tick) clearTimeout(tick);
   tick = null;
   paint();
@@ -118,37 +124,87 @@ export function warmStart(d: Workout) {
   const len = warmUpSec(D.cfg, d.items);
   start(d, 'warm', d.began + len * 1000, len);
 }
-/* записанные подходы тренировки: «упражнение:подход» */
-function doneSets(d: Workout) {
+/* записанные подходы тренировки: «упражнение:подход»; full — и повторы, и запас (left — строка, из которой атлет ушёл: там хватает повторов) */
+function doneSets(d: Workout, full = false, left = '') {
   const out = new Set<string>();
-  d.items.forEach((it, i) => { if (!it.skip) it.sets.forEach((s, j) => { if (s.r != null && !s.skip) out.add(i + ':' + j); }); });
+  d.items.forEach((it, i) => { if (!it.skip) it.sets.forEach((s, j) => { if (s.r != null && !s.skip && (!full || s.q != null || i + ':' + j === left)) out.add(i + ':' + j); }); });
   return out;
 }
 /** Экран тренировки перерисован: какие подходы уже записаны (после перезагрузки записанные раньше отдых не запускают) */
 export function timerSeen(d: Workout) { seen = doneSets(d); }
-/** Ввод в карточке упражнения: у подхода появились повторы — отсчёт отдыха этого упражнения; записан последний подход тренировки — отсчёта нет */
-export function timerEdit(d: Workout) {
+/** Ввод в карточке упражнения: в подходе записаны повторы и запас — отсчёт отдыха этого упражнения в строке подхода; left — строка «упражнение:подход»,
+    из которой атлет ушёл: там хватает повторов, запас пустой — как по методике. Записан последний подход тренировки — отсчёта нет.
+    Стёр повторы — подход снова не записан: записанный заново начнёт отдых снова */
+export function timerEdit(d: Workout, left = '') {
   if (!d.open || !d.began || !appRules()) return;
-  const now = doneSets(d), fresh = [...now].filter(k => !seen.has(k));
-  seen = now;
+  const any = doneSets(d), now = doneSets(d, true, left), fresh = [...now].filter(k => !seen.has(k));
+  seen = new Set([...seen].filter(k => any.has(k)).concat(fresh));
   if (!fresh.length) return;
   const it = d.items[+fresh[fresh.length - 1].split(':')[0]];
   if (!it) return;
   if (!d.items.some(x => !x.skip && x.sets.some(s => s.r == null && !s.skip))) { stopTimer(); return; }
   const len = restSec(D.cfg, it.ex);
-  start(d, 'rest', Date.now() + len * 1000, len);
+  start(d, 'rest', Date.now() + len * 1000, len, fresh[fresh.length - 1]);
 }
 /** Вкладки перерисованы, тренировка идёт: отсчёт после перезагрузки страницы продолжается и на других вкладках (clock.ts) */
 export function timerWake() { if (!tick && cur(S.draft)) arm(); }
 
-/* полоса отсчёта: строится заново, когда меняется её состояние, а каждую секунду меняются только время и заполнение */
+/* ячейка отдыха подхода at («упражнение:подход») */
+const cellOf = (at?: string) => at ? $('rt-' + at.replace(':', '-')) : null;
+/* ячейка на виду: её карточка — открытая в карусели (у краёв соседних карточек data-off не 0) */
+const onCard = (el: HTMLElement) => { const s = el.closest('.pslot'); return !s || s.getAttribute('data-off') === '0'; };
+let shown: HTMLElement | null = null;                                    // ячейка, где сейчас отсчёт
+/* «+30 с» и «Пропустить» под строкой подхода: открываются нажатием на ячейку */
+function menuOff() { const m = $('rt-menu'); if (m) m.remove(); if (shown) shown.setAttribute('aria-expanded', 'false'); }
+function menu(cell: HTMLElement) {
+  if ($('rt-menu')) { menuOff(); return; }
+  const t = cur(S.draft), row = cell.closest('.set');
+  if (!t || !row) return;
+  const end = t.end - Date.now() <= 0 || !!t.done;
+  row.after(h('div', { class: 'row rest-m', id: 'rt-menu' },
+    h('span', { class: 'rest-m-l' }, 'Отдых ' + mmss(t.len * 1000)),
+    end ? null : h('button', { type: 'button', class: 'btn sm', id: 'rt-add', onclick: () => { if (!T) return; T.end += TIMER.add * 1000; T.len += TIMER.add; store(); menuOff(); paint(); arm(); } }, '+' + TIMER.add + ' с'),
+    h('button', { type: 'button', class: 'btn ghost sm', id: 'rt-stop', onclick: stopTimer }, end ? 'Скрыть' : 'Пропустить')));
+  cell.setAttribute('aria-expanded', 'true');
+}
+/** Ячейка отдыха в строке подхода j упражнения idx идущей тренировки: пустая и скрытая, пока отдых после этого подхода не начался */
+export function restCell(idx: number, j: number) {
+  return h('button', { type: 'button', class: 'rest-c', id: 'rt-' + idx + '-' + j, hidden: true, 'aria-expanded': 'false', onclick: (e: MouseEvent) => { e.stopPropagation(); menu(e.currentTarget as HTMLElement); } });
+}
+/** Подсказка у заголовка столбца отдыха */
+export const REST_TIP = 'Отдых после подхода: его ставит дневник по типу упражнения; отсчёт начинается, когда записаны повторы и запас';
+/* отсчёт в ячейке подхода: строится заново, когда меняется её состояние, а каждую секунду — только время и заполнение */
+function paintCell(t: Tm | null, cell: HTMLElement | null) {
+  if (shown && shown !== cell) { menuOff(); shown.hidden = true; shown.textContent = ''; shown.removeAttribute('data-s'); shown.classList.remove('over'); }
+  shown = cell;
+  if (!t || !cell) return;
+  const left = t.end - Date.now(), end = left <= 0 || !!t.done, sig = (end ? '0' : '1') + t.end;
+  if (cell.getAttribute('data-s') !== sig) {
+    if (cell.hasAttribute('data-s')) menuOff();                          // ноль: «+30 с» и «Пропустить» больше не к месту
+    cell.setAttribute('data-s', sig);
+    cell.hidden = false;
+    cell.classList.toggle('over', end);
+    cell.setAttribute('aria-label', end ? 'Отдых закончился, прошло сверх' : 'Отдых, до конца');
+    cell.textContent = '';
+    cell.appendChild(h('span', { class: 'rest-t', role: 'timer' }, ''));
+    if (!end) cell.appendChild(h('i', { class: 'rest-p', 'aria-hidden': 'true' }));
+  }
+  const tx = cell.firstChild as HTMLElement, pb = cell.querySelector('.rest-p') as HTMLElement | null, txt = end ? '+' + over(left) : mmss(left);
+  if (tx.textContent !== txt) tx.textContent = txt;
+  if (pb) pb.style.width = Math.max(0, Math.min(100, left / (t.len * 10))).toFixed(1) + '%';
+}
+/** Карусель открыла другую карточку: отсчёт отдыха — в строке подхода или под часами */
+export function timerPaint() { paint(); }
+/* отсчёт: в строке подхода, когда его карточка на виду, иначе — полоса под часами; полоса строится заново, когда меняется её состояние,
+   а каждую секунду меняются только время и заполнение */
 function paint() {
   const el = $('wk-tm');
+  const t = cur(S.draft), cell = t && t.k === 'rest' ? cellOf(t.at) : null, inRow = !!cell && onCard(cell);
+  if (t && t.end - Date.now() <= 0 && !t.done) ring(t);
+  paintCell(t, inRow ? cell : null);
   if (!el) return;
-  const t = cur(S.draft);
-  if (!t) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.removeAttribute('data-s'); } return; }
+  if (!t || inRow) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.removeAttribute('data-s'); } return; }
   const left = t.end - Date.now(), end = left <= 0 || !!t.done, sig = t.k + (end ? '0' : '1') + t.end;
-  if (end && !t.done) ring(t);
   if (el.getAttribute('data-s') !== sig) {
     el.setAttribute('data-s', sig);
     el.hidden = false;

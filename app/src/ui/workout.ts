@@ -20,7 +20,7 @@ import { askAfterWorkout } from './remind.ts';
 import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
 import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в эталоне нет) замена упражнения на тренировке (просьба владельца, 29 ноября 2026)
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
-import { stopTimer, timerBar } from './timer.ts';   // (в эталоне нет) таймеры разминки и отдыха (решение владельца, 1 декабря 2026)
+import { REST_TIP, restCell, stopTimer, timerBar } from './timer.ts';   // (в эталоне нет) таймеры разминки и отдыха (решение владельца, 1 декабря 2026)
 import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
@@ -129,7 +129,7 @@ export function workoutEditor() {
   }
   dst.push(h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
-  if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки или отдыха (timer.ts)
+  if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки, а отдыха — когда его подход не на виду (timer.ts)
   if (car) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex)), h('div', { class: 'ex wk-end' }, h('div', { class: 'ex-h' }, h('h3', null, 'Конец тренировки')),
     h('p', { class: 'sub' }, h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, '')), h('div', { class: 'stack' }, tail))));
 
@@ -186,14 +186,14 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   const move = (k: number) => { const j = idx + k; if (j < 0 || j >= d.items.length) return; d.items.splice(j, 0, d.items.splice(idx, 1)[0]); touch(); render(true); };
   const card = h('div', { class: 'ex' + (it.skip ? ' skipped' : '') });
   const bare = appRules() && !!d.open;   // (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 26 ноября 2026): каждая тренировка сама по себе — из инструментов упражнения только «не делал», поправки под упражнением нет; вес и подходы ставит алгоритм. Правка законченной записи — как была
-  card.appendChild(h('div', { class: 'ex-h' }, h('h3', { text: ex.n }),
+  const hb = bare && !it.skip ? howBtn(it.ex, ex.n, idx) : null;   // (в эталоне нет) «Как делать» — в строку с названием, а если не помещается, следом под ним (просьбы владельца, 29 ноября и 2 декабря 2026; howto.ts)
+  card.appendChild(h('div', { class: 'ex-h' }, hb ? h('div', { class: 'ex-title' }, h('h3', { text: ex.n }), ' ', hb) : h('h3', { text: ex.n }),
     h('div', { class: 'ex-tools' },
       bare ? null : h('button', { class: 'icon-btn', title: 'Выше', 'aria-label': 'Переместить выше', onclick: () => move(-1) }, icon('arrowU')),
       bare ? null : h('button', { class: 'icon-btn', title: 'Ниже', 'aria-label': 'Переместить ниже', onclick: () => move(1) }, icon('arrowD')),
       bare ? swapBtn(d, it, idx) : null,   // (в эталоне нет) «Заменить» в идущей тренировке (wkswap.ts)
       h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); if (it.skip && bare) wkNext(d, idx); render(true); } }, icon('skip')),   // (в эталоне нет) в карусели идущей тренировки «не делал» открывает следующее упражнение (workcar.ts)
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
-  if (bare && !it.skip) { const hb = howBtn(it.ex, ex.n, idx); if (hb) card.appendChild(h('div', { class: 'howto-row' }, hb)); }   // (в эталоне нет) «Как делать» под названием (просьба владельца, 29 ноября 2026; howto.ts)
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
   const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)
   if (swap) card.appendChild(swap);
@@ -210,8 +210,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
   const topW = it.sets.reduce((m, s) => Math.max(m, s.w || 0), 0), fr = C.formulaRange(topW, hh.step, it.range[0]);
   const rIn = (k: number, lab: string) => h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'rng-' + idx + '-' + k, 'aria-label': lab, value: it.range![k], onchange: e => { const v = toInt(e.target.value); if (v != null && v > 0) { it.range![k] = v; if (it.range![1] <= it.range![0]) it.range![1] = it.range![0] + 1; touch(); } render(true); } });
   const back = backEx(D.cfg, it.ex), dl = appRules() && !!d.dl && !back, bare = appRules() && !!d.open, rq = rirOf(D.cfg, it.ex) + (dl ? DELOAD.rir : 0), n = it.sets.filter(s => !s.skip).length;   // dl — (в эталоне нет) неделя разгрузки: запас на повтор больше (решение владельца, 2 декабря 2026; core/rules.ts, DELOAD)   // back — (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026)   // (в эталоне нет) идущая тренировка с днями «День N»: без полей диапазона, прошлых результатов и ориентиров — каждая тренировка сама по себе (просьба владельца, 26 ноября 2026); цель — диапазон и запас — одной строкой (29 ноября 2026)
-  if (bare) card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
-    h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)),
+  if (bare) card.appendChild(h('div', { class: 'ex-meta' },   // (в эталоне нет) в идущей тренировке без пометки мышц и отдыха: отдых — ячейкой в строке записанного подхода (просьба владельца, 2 декабря 2026; timer.ts, restCell)
     h('span', { class: 'goal' }, 'Цель: ' + (n ? n + ' × ' : '') + it.range![0] + '–' + it.range![1] + ' повторов, каждый подход — до запаса ' + rq, back ? h('span', { class: 'why' }, ': для поясницы, без отказа') : dl ? h('span', { class: 'why' }, ': неделя разгрузки') : rq > D.cfg.rir ? h('span', { class: 'why' }, ': со свободным весом отказ опасен') : null),   // (в эталоне нет) цель подписью — поля повторов и запаса пустые, в них факт (просьба владельца, 29 ноября 2026; docs/03, раздел 25.1); задан запас, повторов — сколько выйдет (1 декабря 2026, раздел 25.2)
     it.sets.length && it.sets.every(s => s.w == null) ? h('span', { class: 'pick' }, PICK) : hh.prevDate || back ? null : h('span', null, 'первая запись: подбери вес под эту цель')));   // (в эталоне нет) веса нет — как его подобрать (просьба владельца, 28 ноября 2026; live.ts)
   else card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
@@ -222,8 +221,8 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
     rirOf(D.cfg, it.ex) > D.cfg.rir ? h('span', null, 'запас ' + rirOf(D.cfg, it.ex) + ': со свободным весом отказ опасен') : null,   // (в эталоне нет) вывод 10 аудита
     hh.prevDate ? h('span', null, 'прошлый раз ' + C.fmtDate(hh.prevDate) + (hh.prevSkipped ? ' (не делал)' : '')) : h('span', null, 'первая запись: подбери вес, чтобы в первом подходе вышло ' + it.range[0] + '–' + it.range[1] + ' повторов и в запасе ' + (rirOf(D.cfg, it.ex) === 1 ? 'остался один' : 'осталось ' + rirOf(D.cfg, it.ex))),   // (в эталоне нет) запас по упражнению (вывод 10 аудита)
     appRules() && d.open && cutAsk(it.sets, hh.prevSets) ? pill('info', 'вес ниже прошлого раза: отметь запас — по нему дневник решит, как быстро вернуть вес') : null));   // (в эталоне нет) пункт 5 разбора «Сила, масса и плато» (26 ноября 2026)
-  const sets = h('div', { class: 'sets' });
-  sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + (bare ? rq : rirOf(D.cfg, it.ex)) }, 'Запас'), bare ? null : h('span')));
+  const sets = h('div', { class: bare ? 'sets timed' : 'sets' });   // (в эталоне нет) timed — столбец «Отдых» справа (timer.ts)
+  sets.appendChild(h('div', { class: bare ? 'set head bare' : 'set head' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа. Пусто — как по методике: ' + (bare ? rq : rirOf(D.cfg, it.ex)) }, 'Запас'), bare ? h('span', { title: REST_TIP }, 'Отдых') : h('span')));   // (в эталоне нет) REST_TIP — отдых ячейкой справа (timer.ts)
   if (bare) warmRows(d, it, idx).forEach(r => sets.appendChild(r));   // (в эталоне нет) разминка — строками подходов над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
   it.sets.forEach((st, i) => {
     if (bare && st.skip) return;                                       // (в эталоне нет) подходы, которые после записанных ушли в замену (wkswap.ts)
@@ -237,6 +236,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
       h('span', { class: 'x' }, '×'),
       h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'r-' + idx + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: bare ? it.range![0] + '–' + it.range![1] : g && g.rule !== 'repeat' ? g.target[0] + '+' : '', value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); delete st.skip; paint(); if (bare) liveApply(it, idx, hh.step); touch(); } }),   // (в эталоне нет) вес следующих подходов по этому (live.ts); в идущей тренировке серым — диапазон цели, как в строке «Цель:» (просьба владельца, 1 декабря 2026)
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'q-' + idx + '-' + i, 'aria-label': 'Запас повторов до отказа (RIR), подход ' + (i + 1), placeholder: bare ? String(rq) : '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); paint(); if (bare) liveApply(it, idx, hh.step); touch(); } }),   // (в эталоне нет) в идущей тренировке серым — запас по программе: пусто так и считается (просьба владельца, 1 декабря 2026)
+      bare ? restCell(idx, i) : null,   // (в эталоне нет) отдых и его отсчёт — ячейкой справа, когда в подходе записаны повторы и запас (просьба владельца, 2 декабря 2026; timer.ts)
       bare ? null : track,
       bare ? null : h('span', { class: 'prev' }, prev ? ['было ', h('b', null, C.fmt(prev.w) + ' × ' + (prev.r == null ? '?' : prev.r)), prev.q != null ? ', запас ' + prev.q + ' ' : ' '] : null, fbEl),
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать подход', 'aria-label': 'Убрать подход ' + (i + 1), onclick: () => { it.sets.splice(i, 1); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('x'))));   // (в эталоне нет) в идущей тренировке с днями «День N» — без крестика «Убрать подход» (просьба владельца, 29 ноября 2026)
@@ -272,8 +272,8 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
      числа подходов, расчётного максимума и абзаца о запасе; план выставляет дневник, руками в идущей тренировке его не правят */
   const aim = auto ? C.AUTO.aim : Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps));
   const bare = appRules() && !!d.open, dl = bare && !!d.dl, plan = 'Цель: ' + it.sets.length + ' × ' + it.cyc!.reps + ' ' + C.plural(it.cyc!.reps, ['повтор', 'повтора', 'повторов']) + ', не больше · отметь запас';   // «Цель:» — как у двойной прогрессии (просьба владельца, 29 ноября 2026); повторы по плану, запас — замер (просьба владельца 2 декабря 2026, docs/03, раздел 25.2); dl — (в эталоне нет) неделя разгрузки: вес по ходу не меняется (core/rules.ts, DELOAD; live.ts)
-  card.appendChild(h('div', { class: 'ex-meta' }, prim.length ? h('span', { class: 'tag' }, prim.join(', ')) : null,
-    appRules() ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026
+  card.appendChild(h('div', { class: 'ex-meta' }, prim.length && !bare ? h('span', { class: 'tag' }, prim.join(', ')) : null,   // (в эталоне нет) в идущей тренировке без пометки мышц и отдыха (просьба владельца, 2 декабря 2026)
+    appRules() && !bare ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026; в идущей тренировке отдых — ячейкой в строке подхода (2 декабря 2026; timer.ts)
     bare && top ? h('span', { class: 'goal' }, 'Цель: 1 × ' + TOP.reps + ' тяжёлый, потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче · повторов не больше, отметь запас' + (dl ? ' · неделя разгрузки' : ''))   // (в эталоне нет) top set + backoff (2 декабря 2026)
     : bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : ' · лёгкий день') : wv.hold ? ' · поддержание' : '') + (dl ? ' · неделя разгрузки' : ''))
     : top ? h('span', null, '1 × ' + TOP.reps + ' тяжёлый с запасом ' + TOP.aim + ', потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче с запасом ' + TOP.backAim)
@@ -293,15 +293,16 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     const q = step, still = { el: h('p', { class: 'sub live', hidden: true }, ''), apply: () => {}, own: (_i: number, _v: number | null) => {} };   // top set в законченной записи — строками, без веса по ходу
     const cl = !bare ? still : top ? topRows(it, q, body) : cycLive(it, aim, q, auto ? { r0: A.reps } : light ? { r0: null } : null, !auto && !light);   // поддержание — по ходу только легче, вес следующего раза не считается
     const idx = d.items.indexOf(it);
-    const sets = h('div', { class: 'sets cyc-rows' });
-    sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас')));
+    const sets = h('div', { class: bare ? 'sets cyc-rows timed' : 'sets cyc-rows' });   // timed — столбец «Отдых» справа в идущей тренировке (timer.ts)
+    sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас'), bare ? h('span', { title: REST_TIP }, 'Отдых') : null));
     if (bare) warmRows(d, it, idx).forEach(r => sets.appendChild(r));   // разминка — строками «Р» над рабочими, только на экране (просьба владельца, 1 декабря 2026; warmup.ts)
     it.sets.forEach((st, i) => sets.appendChild(h('div', { class: 'set bare' },
       top ? h('span', { class: 'i', title: i ? 'Лёгкий подход' : 'Тяжёлый подход' }, i ? 'Л' : 'Т') : h('span', { class: 'i' }, i + 1),
       h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) { it.tm = null; warmPaint(d, it, idx); } cl.own(i, v); touch(); } }),
       h('span', { class: 'x' }, '×'),
       h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: String(top && i ? tb ? tb.reps : TOP.back : it.cyc!.reps), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы по плану (просьба владельца, 2 декабря 2026); у лёгких top set — их повторы
-      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '0–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }))));   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026)
+      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '0–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }),   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026)
+      bare ? restCell(idx, i) : null)));   // (в эталоне нет) отдых и его отсчёт — ячейкой справа, когда в подходе записаны повторы и запас (просьба владельца, 2 декабря 2026; timer.ts)
     card.appendChild(sets);
     card.appendChild(cl.el);
     return;
