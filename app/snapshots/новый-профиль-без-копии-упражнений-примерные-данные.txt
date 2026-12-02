@@ -2255,7 +2255,7 @@
   + td-draft-pmhvtwtzk {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941618000}
   + td-timer {"key":"pmhvtwtzk/2025-11-12@1762941618000","k":"warm","end":1762942068000,"len":450}
 экран: правки к шагу 15
-@@ 2 -34 +89
+@@ 2 -34 +92
 +  div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
 +   span.wk-clock-l Тренировка идёт
 +   span#wk-clock.wk-clock-t 0:00
@@ -2276,25 +2276,25 @@
 +    div.pclip
 +     div.ex
 +      div.ex-h
-+       h3 Бабочка
++       div.ex-title
++        h3 Бабочка
++        | " "
++        button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +       div.ex-tools
 +        button#wsw-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +        button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
-+      div.howto-row
-+       button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +      div.ex-meta
-+       span.tag Грудь
-+       span.tag(title="Отдых между подходами: его ставит дневник по типу упражнения") отдых 2 мин
 +       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
 +       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
-+      div.sets
++      div.sets.timed
 +       div.set.head.bare
 +        span
 +        span Вес, кг
 +        span
 +        span Повторы
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
++        span(title=#a5bbb7bd1c) Отдых
 +       div.set.bare.warm
 +        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
 +        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="70%")
@@ -2307,18 +2307,21 @@
 +        span.x ×
 +        input#r-0-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
 +        input#q-0-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="1")
++        span#rt-0-0.rest-c(hidden="")
 +       div.set.bare
 +        span.i 2
 +        input#w-0-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
 +        span.x ×
 +        input#r-0-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
 +        input#q-0-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
++        span#rt-0-1.rest-c(hidden="")
 +       div.set.bare
 +        span.i 3
 +        input#w-0-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
 +        span.x ×
 +        input#r-0-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
 +        input#q-0-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
++        span#rt-0-2.rest-c(hidden="")
 +      p#live-0.sub.live(hidden="")
 +      div.row.wk-next
 +       button#wk-next-0.btn(type="button") К завершению
@@ -2470,13 +2473,19 @@
 @@ 43 -1 +1
 -        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="70%")
 +        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
-@@ 67 -1 +1
+@@ 53 -1 +1
+-        span#rt-0-0.rest-c(hidden="")
++        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
+@@ 60 -1 +1
+-        span#rt-0-1.rest-c(hidden="")
++        span#rt-0-1.rest-c(aria-label="Отдых, до конца" hidden="")
+@@ 70 -1 +1
 -       button#wk-next-0.btn(type="button") К завершению
 +       button#wk-next-0.btn.primary(type="button") К завершению
-@@ 76 -1 +1
+@@ 79 -1 +1
 -       span#eta по плану ≈ 15 мин · осталось ≈ 10 мин
 +       span#eta по плану ≈ 15 мин · все подходы записаны
-@@ 78 -1 +1
+@@ 81 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 

@@ -31,7 +31,7 @@ export function workoutClock(t0: number) {
   timerWake();                                                            // отсчёт отдыха идёт и на других вкладках: сигнал на нуле (timer.ts)
   return el;
 }
-/** Часы наверху идущей тренировки: «Тренировка идёт» и время от «Начать тренировку» крупно; tm — отсчёт разминки и отдыха в той же карточке (timer.ts) */
+/** Часы наверху идущей тренировки: «Тренировка идёт» и время от «Начать тренировку» крупно; tm — отсчёт разминки в той же карточке (отдых — в строке подхода, timer.ts) */
 export function bigClock(t0: number, tm?: HTMLElement) {
   const el = h('div', { class: 'wk-clock', role: 'timer', 'aria-label': 'Тренировка идёт: время от «Начать тренировку»' },
     h('span', { class: 'wk-clock-l' }, 'Тренировка идёт'), h('span', { class: 'wk-clock-t', id: 'wk-clock' }, hms(Date.now() - t0)), tm);
