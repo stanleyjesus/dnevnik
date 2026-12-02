@@ -48,6 +48,7 @@ export interface RawCfg {
   maint?: string[];                                                 // группы мышц на поддержании (только приложение, core/rules.ts, maintOf); нет поля — никого
   avoid?: string[];                                                 // группы мышц «Не тренировать» (только приложение, core/rules.ts, avoidOf); нет поля — никого
   backEx?: boolean;                                                 // гиперэкстензия для поясницы (только приложение, core/rules.ts, backOn); нет поля — выключена
+  small?: boolean;                                                  // бицепс со штангой и французский жим на снарядах атлета (только приложение, core/starter.ts, smallMove); нет поля — дневник кладёт их на «Мелкую штангу»
 }
 /** Разбор от модели, сохранённый ещё в артефакте: приложение его хранит, но не показывает */
 export interface CoachNote { text: string; at?: string; q?: string; cut?: boolean }
