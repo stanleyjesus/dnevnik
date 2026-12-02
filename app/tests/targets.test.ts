@@ -162,10 +162,12 @@ test('изоляция в силовой роли, бицепс со штанг�
     /* принятая программа: в день 2 — тяжёлый день 3 × 6 на 79%, в день 1 — лёгкий 3 × 10 на 71% */
     const acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-13'));
     const heavy = Core.plan(W, acc, 'wed', '2025-11-17').items.find(it => it.ex === 'barbell_curl')!, light = Core.plan(W, acc, 'mon', '2025-11-17').items.find(it => it.ex === 'barbell_curl_light')!;
-    assert.deepEqual([heavy.sets.length, plain(heavy.cyc)], [3, { pct: 79, reps: 6 }]);
-    assert.deepEqual([light.sets.length, plain(light.cyc)], [3, { pct: 71, reps: 10 }]);
-    /* на примерных данных дни выходят разными весами — 30 и 27.5 кг; при прежних 79% и 74% разница была меньше шага штанги (docs/04, раздел 3.3в) */
-    assert.deepEqual([heavy.sets.map(x => x.w), light.sets.map(x => x.w)], [[30, 30, 30], [27.5, 27.5, 27.5]]);
+    /* со 2 декабря 2026 схема — по шагу веса (docs/03, раздел 25.3): на примерных данных максимум бицепса по подходам — 39 кг, шаг штанги 2.5 кг — 6.4%
+       от него, больше 5%: оба дня — двойная прогрессия, 3 × 6–8 и 3 × 10–12. Тяжёлый — с весов журнала, лёгкий — по Эпли от того же максимума
+       на середину диапазона с запасом 1: 39 / (1 + 12/30) = 27.9, до шага — 27.5 */
+    assert.deepEqual([Core.planCycle(W, acc, 'barbell_curl', '2025-11-17').scheme, heavy.sets.length, heavy.cyc, heavy.range], ['dp', 3, null, [6, 8]]);
+    assert.deepEqual([light.sets.length, light.cyc, light.range], [3, null, [10, 12]]);
+    assert.deepEqual([heavy.sets.map(x => x.w), light.sets.map(x => x.w)], [[30, 27.5, 27.5], [27.5, 27.5, 27.5]]);
     /* «Гибрид» вокруг изоляции — тоже 3 × 6; вокруг базового — 3 × 4 */
     assert.ok(mixText(3, true).includes('3 × 6') && mixText(3).includes('3 × 4'));
   });
@@ -264,9 +266,10 @@ test('принятая программа: роли читаются из неё
     assert.deepEqual(['squat', 'bench', 'deadlift', 'leg_press', 'pullup'].map(id => [cfg.ex[id].mode, cfg.ex[id].stored]), [['cycle', ''], ['cycle', undefined], ['cycle', ''], [undefined, 'cycle'], [undefined, 'cycle']]);
     const st = asStored(cfg);
     assert.deepEqual([st.ex.leg_press.mode, st.ex.squat.mode, 'stored' in st.ex.leg_press, cfg.ex.leg_press.mode], ['cycle', undefined, false, undefined], 'asStored — копия, cfg не трогает');
-    /* план дня 1: тяжёлый жим 3 × 4 на 83%, лёгкий день приседаний 3 × 8 на 75%, остальное — по типу упражнения */
+    /* план дня 1: тяжёлый жим — top set + backoff, 1 × 4 на 86% и два легче (шаг 2.5 кг — меньше 2.5% максимума, docs/03, раздел 25.3), лёгкий день
+       приседаний 3 × 8 на 75%, остальное — по типу упражнения */
     const items = Core.plan(W, cfg, 'mon', '2025-11-17').items;
-    assert.deepEqual(items.slice(0, 2).map(it => [it.ex, it.sets.length, plain(it.cyc)]), [['bench', 3, { pct: 83, reps: 4 }], ['squat_light', 3, { pct: 75, reps: 8 }]]);
+    assert.deepEqual(items.slice(0, 2).map(it => [it.ex, it.sets.length, plain(it.cyc)]), [['bench', 3, { pct: 86, reps: 4 }], ['squat_light', 3, { pct: 75, reps: 8 }]]);
     assert.deepEqual(items.find(it => it.ex === 'lat_pulldown')!.range, [6, 10], 'вертикальная тяга — многосуставное: 6–10');
     const pull = Core.plan(W, cfg, 'fri', '2025-11-21').items.find(it => it.ex === 'pullup')!;
     assert.deepEqual([pull.cyc || null, pull.range, pull.sets.length], [null, [6, 10], 4], 'подтягивания под «Силой» — обычное многосуставное, четыре подхода');

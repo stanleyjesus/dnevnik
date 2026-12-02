@@ -2,7 +2,7 @@
    Перенесено из reference/src/ui1.js без изменения кода: добавлены только типы.
    Всё, чем экраны отличаются от эталона, перечислено в scripts/tokens.mjs. */
 import { C } from './dom.ts';
-import { appRules } from '../core/rules.ts';
+import { appRules, BODY } from '../core/rules.ts';
 import { paceOf, setPace } from '../core/pace.ts';
 import type { AppState, ProgSet } from './types.ts';
 
@@ -32,6 +32,7 @@ export function derive() {
   const wi = C.weeksInfo(WA, cfg, today), vol = C.volume(WA, cfg), av = C.avgVolume(vol, wi.ref);
   const pace = appRules() ? paceOf(W, cfg) : { k: 1, n: 0 };           // (в эталоне нет) темп атлета по времени, названному в конце тренировок (core/pace.ts)
   setPace(pace.k);
+  BODY.kg = appRules() && S.body.length ? S.body[S.body.length - 1].kg : 0;   // (в эталоне нет) вес тела: лёгкие подходы подтягиваний в top set + backoff не легче него (core/rules.ts, bodyFloor; 2 декабря 2026)
   const prog = C.program(W, cfg) as ProgSet, stats = C.allStats(WA, cfg);
   if (olds.size) for (const s of stats) s.active = prog.has(s.id);     // «в программе» — по программе без тренировок прежнего дневника
   const slot = C.nextSlot(W, today);

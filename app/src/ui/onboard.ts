@@ -43,7 +43,7 @@ import { TIMES, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { DAY_COUNTS, useDays } from '../core/days.ts';
-import { appRules, backEx, BASE_SETS, withBody } from '../core/rules.ts';
+import { appRules, backEx, BASE_SETS, byPct, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
 import type { PasteDay } from '../core/paste.ts';
 import type { Cfg, ExDef } from '../core/types.ts';
@@ -115,6 +115,10 @@ export function startLine(id: string, c: Cfg = S.cfg) {   // мастер до �
   const s = C.startOf(D.W, c, id);
   if (!s) return 'вес подберёшь на первой тренировке';
   const by = s.src === 'est' && s.of ? 'оценка по «' + C.exName(c, s.of) + '»' : '', w = (by ? '≈ ' : '') + C.fmt(s.w) + ' кг';
+  /* (в эталоне нет) схема тяжёлого дня по шагу веса (2 декабря 2026; core/rules.ts, schemePlan): top set — тяжёлый подход и лёгкие, двойная прогрессия — диапазон */
+  const p = appRules() && byPct(c, id) ? C.planCycle(D.W, c, id, null) : null;
+  if (p && p.scheme === 'top') return 'старт: ' + w + ' — ' + p.pct + '% от максимума ' + C.fmt(p.tm, 1) + ', 1 × ' + p.reps + ', потом ' + (p.sets - 1) + ' × ' + p.backReps + ' по ' + C.fmt(p.back!) + ' кг' + (by ? ' — ' + by : '');
+  if (p && p.scheme === 'dp') return 'старт: ' + w + ' на ' + p.range![0] + '–' + p.range![1] + ' повторов (от максимума ' + C.fmt(p.tm, 1) + ')' + (by ? ' — ' + by : '');
   if (s.pct) return 'старт: ' + w + ' — ' + s.pct + '% от максимума ' + C.fmt(s.tm, 1) + ', ' + C.waveOf(c, id).sets(s.reps!) + ' × ' + s.reps + (by ? ' — ' + by : '');
   return 'старт: ' + w + ' на ' + C.rangeOf(D.W, c, id).join('–') + ' повторов' + (by ? ' — ' + by : s.src === 'work' ? '' : ' (от максимума ' + C.fmt(C.knownMax(c, id), 1) + ')');
 }
