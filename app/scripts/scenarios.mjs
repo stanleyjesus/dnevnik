@@ -170,6 +170,7 @@ const WAS = { up: 'a > b', hold: 'a === b', fail: 'a < b', short: 'a < b' };
 const seenW = (key, id, what) => expect('sessionStorage.getItem(' + J(key) + ') === "1" || (t => t.length > 1 && ((a, b) => ' + WAS[key] + ')(t[t.length - 1], t[t.length - 2]))(' + heavyW(id) + ')', what);
 /* идущая тренировка каруселью: номер открытой карточки */
 const open = '[...document.querySelectorAll("#wk-ex .pslot")].findIndex(x => x.getAttribute("data-off") === "0")';
+const CHK = '[...document.querySelectorAll("#view .ex")].find(c => (g => !!g && g.textContent.endsWith(", последний подход — до отказа"))(c.querySelector(".ex-meta .goal")))';   // упражнение с проверкой запаса в идущей тренировке
 const skipRow = '([...document.querySelectorAll("#view .plan-row")].find(r => r.textContent.startsWith("Разгибания ног")) || { textContent: "" })';
 /* «Начать с пустого листа»; с днями «День N» этой кнопки нет (просьба владельца, 26 ноября 2026) — тогда тренировка по плану */
 const startBlank = 'if ([...document.querySelectorAll("#view button")].some(b => b.textContent.trim() === "Начать с пустого листа")) ' + press('Начать с пустого листа') + ' else ' + press('Начать тренировку');
@@ -1016,7 +1017,7 @@ export const SCENARIOS = [
       + expect(cfgMain + '.program.slots.mon[0].ex === "db_bench"', 'программа в хранилище')],
     ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout"', 'вкладка «Тренировка»')],
     ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка") && !(' + tabsOff + ')', 'обычный обзор с вкладками')
-      + expect('[...document.querySelectorAll("#view .tag")].some(e => e.textContent === "оценка")', 'в плане первой тренировки пометка «оценка»')]
+      + expect('!document.querySelector("#view .plan-row .tag") && [...document.querySelectorAll("#view .plan-row")].some(r => r.querySelector(".n").textContent === "Жим гантелей лежа" && [...r.querySelectorAll(".chip")].every(c => /^\\d/.test(c.textContent)))', 'в плане первой тренировки у жима гантелей — вес оценки, без пометки «оценка» (просьба владельца, 2 декабря 2026)')]
   ] },
 
   /* только в приложении: онбординг, программа текстом (решение владельца, 25 ноября 2026) — дни и упражнения из заметки, незнакомое выбирает атлет.
@@ -1252,7 +1253,7 @@ export const SCENARIOS = [
         + expect(toastIs('Тренировка сохранена, шла ' + (min >= 60 ? Math.floor(min / 60) + ' ч ' + (min % 60) + ' мин' : min + ' мин')), 'сообщение называет время')]
     ]),
     ['день 2, неделя 3: в плане поправка', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 14) + settle
-      + expect('document.getElementById("view").textContent.includes("Не делал два раза") && ' + skipRow + '.textContent.includes("в День 1")', 'разгибания ног остались строкой плана: уходят в день 1')
+      + expect(skipRow + '.textContent.endsWith("в День 1") && !' + skipRow + '.textContent.includes("Не делал два раза")', 'разгибания ног остались строкой плана: уходят в день 1, без пометки у названия')
       + expect('document.getElementById("np-eta").title.includes("Оценка — по твоему темпу")', 'время плана — по темпу атлета: так сказано в подсказке у времени в шапке плана (строки «Время: …» над планом нет, просьба владельца, 1 декабря 2026)')],
     /* галочек у поправок нет (просьба владельца, 26 ноября 2026): план выставляет дневник */
     ['поправка без галочки', expect('!document.getElementById("pp-leg_ext") && !document.querySelector("#view .adj-box input[type=checkbox]")', 'у поправки нет галочки, карточки «Что дневник меняет» нет')],
@@ -1561,7 +1562,7 @@ export const SCENARIOS = [
 
   /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): две тяжёлые тренировки подряд —
      по 5 повторов во всём; у половины упражнений последняя тренировка слабее прошлой того же дня, и следующий план — неделя разгрузки: плашка над
-     планом, у упражнений «Разгрузка» и половина подходов, в идущей тренировке запас на повтор больше, в журнале пометка. Через неделю — прежние подходы */
+     планом и половина подходов, в идущей тренировке запас на повтор больше, в журнале пометка. Через неделю — прежние подходы */
   { name: 'тренировка: неделя разгрузки', data: 'seed', app: true, steps: [
     ...[['День 2', 0], ['День 3', 2]].flatMap(([day, d]) => [
       [day.toLowerCase() + ': всё тяжело', go('workout') + settle + press(day) + settle + typeDay('#np-date', d) + settle
@@ -1571,7 +1572,7 @@ export const SCENARIOS = [
     ]),
     ['день 1: неделя разгрузки', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 5) + settle
       + expect('document.getElementById("dl-banner").textContent.startsWith("Похоже на накопленную усталость. ") && document.getElementById("dl-banner").textContent.includes("поэтому по 23 ноября — неделя разгрузки: в каждом дне половина подходов на том же весе, запас на повтор больше")', 'плашка: почему разгрузка и до какого дня')
-      + expect('[...document.querySelectorAll("#view .plan-row")].every(r => r.querySelector(".tag.accent").textContent === "Разгрузка")', 'у каждого упражнения — «Разгрузка»')
+      + expect('!document.querySelector("#view .plan-row .tag")', 'у упражнений нет пометки «Разгрузка»: о разгрузке говорит плашка')
       + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 2', 'жим лежа — два подхода вместо четырёх')],
     ['старт: запас на повтор больше', press('Начать тренировку') + settle + click('#memo-ok') + settle
       + expect(exCard('Жим лежа') + '.querySelector(".goal").textContent === "Цель: 2 × 6–10 повторов, каждый подход — до запаса 2: неделя разгрузки"', 'строка цели — с запасом на повтор больше: 2 вместо 1')
@@ -1796,7 +1797,7 @@ export const SCENARIOS = [
     ['обзор: две плитки, без «Требует внимания»', expect('[...document.querySelectorAll("#view .tiles.two .tile .l")].map(e => e.textContent).join() === "Тренировок записано,Индекс силы" && ![...document.querySelectorAll("#view h2")].some(e => e.textContent === "Требует внимания") && !document.querySelector("#view a[href=\\"#coach\\"]")', 'сверху только «Тренировок записано» и «Индекс силы», блока «Требует внимания» и ссылки на советы нет')],
     ['адрес «Советов» открывает обзор', go('coach') + settle + expect('location.hash === "#coach" && !!document.querySelector("#view .tiles.two") && document.querySelector("#tabs a[aria-current=page]").getAttribute("href") === "#overview"', 'по адресу #coach открыт «Обзор»')],
     /* просьбы владельца 26 ноября 2026: план выставляет дневник — без карточки поправок с галочками и без «Начать с пустого листа»; у весов плана нет повторов («8+») */
-    ['план: с поправками, без галочек и выбора варианта', go('workout') + settle + expect('!document.querySelector("#view [aria-label=\\"Вариант плана\\"]") && !document.getElementById("view").innerText.includes("Только по моим правилам") && !document.querySelector("#view input[id^=\\"pp-\\"], #view .adj-box") && document.querySelectorAll("#view .plan-row .tag.accent").length > 0', 'план с поправками дневника, галочек и переключателя варианта нет')],
+    ['план: с поправками, без галочек и выбора варианта', go('workout') + settle + expect('!document.querySelector("#view [aria-label=\\"Вариант плана\\"]") && !document.getElementById("view").innerText.includes("Только по моим правилам") && !document.querySelector("#view input[id^=\\"pp-\\"], #view .adj-box") && document.querySelectorAll("#view .plan-row .chip.adj").length > 0 && !document.querySelector("#view .plan-row .tag")', 'план с поправками дневника, галочек и переключателя варианта нет, у названий нет пометок')],
     ['план: у весов нет повторов, нет пустого листа', expect('document.querySelectorAll("#view .plan-row .chip").length > 0 && !document.querySelector("#view .plan-row .chip small") && ![...document.querySelectorAll("#view button")].some(b => b.textContent.trim() === "Начать с пустого листа")', 'у весов плана нет «8+», кнопки «Начать с пустого листа» нет')],
     ['обзор: значки зон без легенды', go('overview') + settle + expect('document.querySelectorAll("#view .meters.marks .pill.mark").length > 5 && ![...document.querySelectorAll("#view .meters.marks .pill")].some(p => p.textContent.trim())', 'у мышц только значок зоны')
       /* просьба владельца 2 декабря 2026: легенды значков зон под списком нет */
@@ -1821,8 +1822,10 @@ export const SCENARIOS = [
        29 ноября 2026: цель — диапазон повторов и запас — строкой под упражнением, поля повторов и запаса пустые */
     ['шапка без названия и «записи на устройстве»', expect('getComputedStyle(document.querySelector(".top .brand")).display === "none" && getComputedStyle(document.getElementById("sync")).display === "none"', 'названия приложения и статуса «записи на устройстве» не видно')],
     ['идущая тренировка: без ориентиров', go('workout') + settle + press('Начать тренировку') + settle + expect('document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0 && document.querySelectorAll("#view button[aria-label=\\"Отметить «не делал»\\"]").length > 0 && !document.querySelector("#view input[id^=\\"rng-\\"], #view .set .track, #view .set .prev, #view .adj-box, #view button[aria-label=\\"Переместить выше\\"], #view button[aria-label=\\"Переместить ниже\\"], #view button[aria-label=\\"Убрать упражнение\\"]") && !document.getElementById("view").innerText.includes("прошлый раз") && [...document.querySelectorAll("#view input[id^=\\"r-\\"]")].every(e => /^\\d+–\\d+$/.test(e.placeholder))', 'у подходов только вес, повторы и запас, у упражнения — «не делал»: без диапазона, прошлого раза, ориентиров «N+», стрелок, «убрать» и поправок; в поле повторов серым — диапазон цели')
-      + expect('[...document.querySelectorAll("#view .ex")].filter(c => !c.querySelector(".cyc, .cyc-rows") && c.querySelector(".set.bare")).every(c => { const g = c.querySelector(".ex-meta .goal"), n = c.querySelectorAll(".set.bare:not(.head):not(.warm)").length; const m = g && new RegExp("^Цель: " + n + " × (\\\\d+–\\\\d+) повторов, каждый подход — до запаса ([12])(: со свободным весом отказ опасен)?$").exec(g.textContent), q = [...c.querySelectorAll("input[id^=\\"q-\\"]")], r = [...c.querySelectorAll("input[id^=\\"r-\\"]")]; return m && r.length === n && r.every(e => !e.value && e.placeholder === m[1]) && q.length === n && q.every(e => !e.value && e.placeholder === m[2]); }) && document.querySelectorAll("#view .ex-meta .goal").length === document.querySelectorAll("#view .ex:not(.wk-end)").length',
-        'у каждого упражнения строка «Цель: N × диапазон повторов, каждый подход — до запаса N», поля повторов и запаса пустые — в них пишется факт, серым — диапазон и запас из строки цели') + expect(MEMO3 + ' && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка из трёх карточек, как в онбординге (без «Время пошло» и «Подбери вес», просьба владельца 2 декабря 2026), кнопка «Понятно, начинаем» в фокусе')],
+      + expect('[...document.querySelectorAll("#view .ex")].filter(c => !c.querySelector(".cyc, .cyc-rows") && c.querySelector(".set.bare")).every(c => { const g = c.querySelector(".ex-meta .goal"), n = c.querySelectorAll(".set.bare:not(.head):not(.warm)").length; const m = g && new RegExp("^Цель: " + n + " × (\\\\d+–\\\\d+) повторов, (каждый подход — )?до запаса ([12])(: со свободным весом отказ опасен|, последний подход — до отказа)?$").exec(g.textContent), q = [...c.querySelectorAll("input[id^=\\"q-\\"]")], r = [...c.querySelectorAll("input[id^=\\"r-\\"]")]; return m && !m[2] === (m[4] || "").startsWith(", последний") && r.length === n && r.every(e => !e.value && e.placeholder === m[1]) && q.length === n && q.every((e, i) => !e.value && e.placeholder === (m[4] && m[4].startsWith(", последний") && i === n - 1 ? "0" : m[3])); }) && document.querySelectorAll("#view .ex-meta .goal").length === document.querySelectorAll("#view .ex:not(.wk-end)").length',
+        'у каждого упражнения строка «Цель: N × диапазон повторов, каждый подход — до запаса N», поля повторов и запаса пустые — в них пишется факт, серым — диапазон и запас из строки цели, у подхода до отказа — 0')
+      + expect('[...document.querySelectorAll("#view .ex-meta .goal")].filter(g => g.textContent.endsWith(", последний подход — до отказа")).length === 1 && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".ex-meta .goal") && c.querySelector(".ex-meta .goal").textContent.endsWith(", последний подход — до отказа")).every(c => { const p = [...c.querySelectorAll("input[id^=\\"q-\\"]")].map(e => e.placeholder); return p.length > 1 && p.pop() === "0" && p.every(x => x === "1"); })',
+        'проверка запаса, которая в плане была пометкой у названия, — в строке цели одного упражнения: «…, до запаса 1, последний подход — до отказа», без приписки «проверка запаса», а в поле «Запас» последнего подхода серым 0 (просьбы владельца, 2 декабря 2026)') + expect(MEMO3 + ' && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка из трёх карточек, как в онбординге (без «Время пошло» и «Подбери вес», просьба владельца 2 декабря 2026), кнопка «Понятно, начинаем» в фокусе')],
     ['памятка: понятно, начинаем', click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0', 'памятка закрыта, под ней — идущая тренировка')],
     /* просьба владельца 28 ноября 2026: идущая тренировка — карусель упражнений, без шапки с датой; дальше — кнопкой, «не делал» листает сам; в конце — карточка «Конец тренировки» */
     ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && ![...document.querySelectorAll("#view .eyebrow")].some(e => e.textContent === "Тренировка идёт") && document.querySelectorAll("#wk-ex .pslot").length === document.querySelectorAll("#view .ex").length && document.querySelectorAll(".wk-dots button").length === document.querySelectorAll("#wk-ex .pslot").length', 'шапки с датой и днём нет, каждое упражнение и «Конец тренировки» — карточки карусели')
@@ -1836,6 +1839,16 @@ export const SCENARIOS = [
     /* замечание владельца 29 ноября 2026: новая тренировка того же дня открывалась на карточке, до которой долистали в отменённой */
     ['отменил и начал снова — первое упражнение', press('Отменить') + settle + press('Удалить тренировку') + settle + go('workout') + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
       + expect(open + ' === 0', 'новая тренировка открыта на первом упражнении, а не на третьем, как отменённая')]
+  ] },
+
+  /* только в приложении: проверка запаса (вывод 11 аудита) — отказ виден цифрой: в поле «Запас» последнего подхода серым 0, пустое так и записывается (просьба владельца, 2 декабря 2026) */
+  { name: 'тренировка: проверка запаса', data: 'seed', app: true, steps: [
+    ['старт: в последнем подходе серым 0', go('workout') + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(CHK + ' && (p => p.length > 1 && p.pop() === "0" && p.every(x => x === "1"))([...' + CHK + '.querySelectorAll("input[id^=\\"q-\\"]")].map(e => e.placeholder))', 'у упражнения с проверкой запаса строка цели «…, последний подход — до отказа», в поле «Запас» серым 1, у последнего подхода — 0')],
+    ['подходы проверки: повторы, запас пустой', 'for (const e of ' + CHK + '.querySelectorAll("input[id^=\\"r-\\"]")) __t.type("#" + e.id, 0, "10");' + settle
+      + expect('[...' + CHK + '.querySelectorAll("input[id^=\\"r-\\"]")].every(e => e.value === "10") && [...' + CHK + '.querySelectorAll("input[id^=\\"q-\\"]")].every(e => !e.value)', 'повторы записаны, поля «Запас» пустые')],
+    ['завершить: отказ записан нулём', FINISH + settle
+      + expect('(i => !!i && /@0$/.test(i.sets) && i.sets.split(" ").slice(0, -1).every(x => !x.includes("@")))(' + savedW + '.find(w => w.date === __t.day(0)).items.find(i => i.note === "Проверка запаса: последний подход — до отказа"))', 'в записи у последнего подхода запас 0, у остальных — пусто, как в полях')]
   ] },
 
   /* только в приложении: загрузка резервной копии с экрана */

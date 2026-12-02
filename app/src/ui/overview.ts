@@ -10,7 +10,7 @@ import { meter, spark, zonePill } from './charts.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { onbAgain, onbOn, vOnboard } from './onboard.ts';
 import { weekDays } from './platform.ts';
-import { appRules, backOf, barOf, bodyFloor, byPct, isTop } from '../core/rules.ts';
+import { appRules, backEx, backOf, barOf, bodyFloor, byPct, isTop } from '../core/rules.ts';
 import { zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
@@ -33,41 +33,43 @@ export function insightEl(i: Insight, withLink?: boolean) {
 }
 /* a plan as rows. A = the diary's proposals for that day, used = keys of the ones applied to `items` */
 export function planRows(items: Item[], slot: string, date: string, A: Adapted | null, used: string[] | null) {
-  const rows: HTMLElement[] = [], on = (k: string) => !!used && used.includes(k);
+  const rows: HTMLElement[] = [], on = (k: string) => !!used && used.includes(k), two = appRules();
   const gone = A ? A.props.filter(p => p.drop && on(p.key)) : [];   // (в эталоне нет) убранные поправкой «Не делал два раза» (core/skips.ts)
   items.forEach((it, idx) => {
     const prop = A && on(it.ex) ? A.props.find(p => p.ex === it.ex) : A ? A.props.find(p => p.swap === it.ex && on(p.key)) || null : null;   // (в эталоне нет) замена при долгом плато — строка нового упражнения со своей поправкой
     const add = A && idx >= A.base.items.length - gone.length ? A.adds.find(a => a.exId === it.ex && on(a.key)) : null;
     const baseIt = prop ? A!.base.items[prop.idx] : null;
     let right;
-    const so = !prop ? C.startOf(D.W, D.cfg, it.ex) : null;           // (в эталоне нет) вес, оценённый по похожему упражнению, помечен «оценка»
-    const two = appRules();                                            // (в эталоне нет) с днями «День N» «Настройки» нет: известные веса — на вкладке «Упражнения» (proftab.ts)
-    const named = so ? so.src === 'est' ? h('span', { class: 'tag', title: 'Вес оценён по весу похожего упражнения из ' + (two ? '«Известных весов»' : '«Настройки»') + ' (' + C.exName(D.cfg, so.of!) + '): в журнале этого упражнения ещё нет' }, 'оценка') : h('span', { class: 'tag', title: 'Рабочий вес или разовый максимум из ' + (two ? '«Упражнения» → «Известные веса»' : '«Настройки»') + ': в журнале этого упражнения ещё нет' }, two ? 'известный вес' : 'вес из настроек') : null;
-    if (add) right = h('div', { class: 'chips' }, h('span', { class: 'chip adj' }, (appRules() ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]) + (it.sets[0] && it.sets[0].w != null ? ' по ' + C.fmt(it.sets[0].w) + ' кг' : '')));
+    /* (в эталоне нет) с днями «День N» в плане — название и веса: без пометок у названия (роль базового, поправка, «новое»), без процента и пометок «оценка» и «известный вес»;
+       веса ещё нет (пусто или нули прошлой записи) — одна таблетка «Вес подберём», у гиперэкстензии для поясницы — «Без веса» (просьба владельца, 2 декабря 2026) */
+    const named = !prop && !two && C.startOf(D.W, D.cfg, it.ex) ? h('span', { class: 'tag', title: 'Рабочий вес или разовый максимум из «Настройки»: в журнале этого упражнения ещё нет' }, 'вес из настроек') : null;
+    const has = (w: number | null | undefined) => two ? !!w : w != null, soon = () => h('span', { class: 'chip soon' }, backEx(D.cfg, it.ex) ? 'Без веса' : 'Вес подберём');
+    if (add) right = h('div', { class: 'chips' }, h('span', { class: 'chip adj' }, (two ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]) + (it.sets[0] && has(it.sets[0].w) ? ' по ' + C.fmt(it.sets[0].w) + ' кг' : '')), two && !(it.sets[0] && it.sets[0].w) ? soon() : null);
     else if (it.cyc) {
       const w = it.sets[0] ? it.sets[0].w : null;
       /* (в эталоне нет) top set + backoff: тяжёлый подход и лёгкие — двумя чипами (core/rules.ts, TOP; 2 декабря 2026) */
       const tb = isTop(it) && it.sets.length > 1 ? backOf(it.sets[0], +(D.cfg.ex[it.ex] || {}).round! || 2.5, bodyFloor(D.W, D.cfg, it.ex), barOf(D.cfg, it.ex)) : null, bw = tb ? it.sets[1].w : null;
-      right = tb ? h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, '1 × ' + it.cyc.reps + (w != null ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'chip' + (prop ? ' adj' : '') }, (it.sets.length - 1) + ' × ' + tb.reps + (bw != null ? ' по ' + C.fmt(bw) + ' кг' : '')), w != null ? named : null)
-        : h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, it.sets.length + ' × ' + it.cyc.reps + (w != null ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'tag' }, it.cyc.pct + '%'), w != null ? named : null);
-    } else if (!prop && it.sets.length && it.sets.every(s => s.w == null)) {
-      right = h('div', { class: 'chips' }, h('span', { class: 'chip' }, appRules() ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]), h('span', { class: 'tag' }, 'вес подбирается'));
+      right = tb ? h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, '1 × ' + it.cyc.reps + (has(w) ? ' по ' + C.fmt(w) + ' кг' : '')), h('span', { class: 'chip' + (prop ? ' adj' : '') }, (it.sets.length - 1) + ' × ' + tb.reps + (has(bw) ? ' по ' + C.fmt(bw) + ' кг' : '')), has(w) ? named : two ? soon() : null)
+        : h('div', { class: 'chips' }, h('span', { class: 'chip' + (prop ? ' adj' : '') }, it.sets.length + ' × ' + it.cyc.reps + (has(w) ? ' по ' + C.fmt(w) + ' кг' : '')), two ? null : h('span', { class: 'tag' }, it.cyc.pct + '%'), has(w) ? named : two ? soon() : null);
+    } else if ((two || !prop) && it.sets.length && it.sets.every(s => !has(s.w))) {
+      right = two ? h('div', { class: 'chips' }, soon()) : h('div', { class: 'chips' }, h('span', { class: 'chip' }, it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]), h('span', { class: 'tag' }, 'вес подбирается'));
     } else if (named && it.sets.length && it.sets.every(s => s.w === it.sets[0].w)) {
-      right = h('div', { class: 'chips' }, h('span', { class: 'chip' }, (appRules() ? setWord(it.sets.length) : it.sets.length + ' × ' + it.range![0] + '–' + it.range![1]) + ' по ' + C.fmt(it.sets[0].w) + ' кг'), named);
+      right = h('div', { class: 'chips' }, h('span', { class: 'chip' }, it.sets.length + ' × ' + it.range![0] + '–' + it.range![1] + ' по ' + C.fmt(it.sets[0].w) + ' кг'), named);
     } else {
       const hh = C.hints(D.W, D.cfg, it.ex, slot, date);
       right = h('div', { class: 'chips' }, it.sets.map((s, i) => {
         /* (в эталоне нет) с днями «День N» у веса нет цели по повторам («8+»): каждая тренировка сама по себе (просьба владельца, 26 ноября 2026) */
-        if (prop && (!baseIt!.sets[i] || baseIt!.sets[i].w !== s.w)) return h('span', { class: 'chip adj' }, C.fmt(s.w), appRules() ? null : h('small', null, prop.sets[i].tg[0] + '+'));
+        if (prop && (!baseIt!.sets[i] || baseIt!.sets[i].w !== s.w)) return h('span', { class: 'chip adj' }, C.fmt(s.w), two ? null : h('small', null, prop.sets[i].tg[0] + '+'));
         const g = hh.sets[i] || { rule: 'new', target: it.range };
-        return h('span', { class: 'chip ' + (g.rule === 'up' ? 'up' : g.rule === 'down' ? 'down' : '') }, C.fmt(s.w), g.rule === 'up' ? ' ↑' : g.rule === 'down' ? ' ↓' : g.rule === 'hold' && !appRules() ? h('small', null, g.target[0] + '+') : null);
+        return h('span', { class: 'chip ' + (g.rule === 'up' ? 'up' : g.rule === 'down' ? 'down' : '') }, C.fmt(s.w), g.rule === 'up' ? ' ↑' : g.rule === 'down' ? ' ↓' : g.rule === 'hold' && !two ? h('small', null, g.target[0] + '+') : null);
       }));
     }
-    rows.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, add ? add.name : C.exName(D.cfg, it.ex), !prop && goalTag(D.cfg, it.ex) ? h('span', { class: 'tag', style: 'margin-left:6px' }, goalTag(D.cfg, it.ex)) : null, prop ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, prop.tag) : add ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, 'новое') : null), right));
+    rows.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, add ? add.name : C.exName(D.cfg, it.ex), !two && !prop && goalTag(D.cfg, it.ex) ? h('span', { class: 'tag', style: 'margin-left:6px' }, goalTag(D.cfg, it.ex)) : null, two ? null : prop ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, prop.tag) : add ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, 'новое') : null), right));
   });
-  for (const p of gone) rows.splice(Math.min(p.idx, rows.length), 0, h('div', { class: 'plan-row' }, h('span', { class: 'n muted' }, C.exName(D.cfg, p.ex), h('span', { class: 'tag accent', style: 'margin-left:6px' }, p.tag)),
+  /* (в эталоне нет) убранное поправкой «Не делал два раза» — строкой: куда ушли подходы; почему — в идущей тренировке, «Дневник убрал из плана» */
+  for (const p of gone) rows.splice(Math.min(p.idx, rows.length), 0, h('div', { class: 'plan-row' }, h('span', { class: 'n muted' }, C.exName(D.cfg, p.ex)),
     h('div', { class: 'chips' }, h('span', { class: 'tag' }, p.fix && p.fix.kind === 'move' ? 'в ' + C.SLOT[p.fix.to!].n : p.fix && p.fix.kind === 'spread' ? 'подходы — другим' : 'убрано'))));
-  if (!rows.length) rows.push(h('div', { class: 'empty', text: appRules() ? 'Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.' : 'Для этого дня ещё нет прошлой тренировки. Начни с пустого листа и добавь упражнения.' }));   // (в эталоне нет) с днями «День N» кнопки «Начать с пустого листа» нет
+  if (!rows.length) rows.push(h('div', { class: 'empty', text: two ? 'Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.' : 'Для этого дня ещё нет прошлой тренировки. Начни с пустого листа и добавь упражнения.' }));   // (в эталоне нет) с днями «День N» кнопки «Начать с пустого листа» нет
   return h('div', { class: 'plan-list' }, rows);
 }
 export const planLegend = (withAdj: boolean) => h('div', { class: 'legend-line' }, h('span', null, h('span', { class: 'chip up' }, '40 ↑'), ' прошлый раз взят верх диапазона, вес повышен'), appRules() ? null : h('span', null, h('span', { class: 'chip' }, '40', h('small', null, '11+')), ' тот же вес, цель по повторам'), h('span', null, h('span', { class: 'chip down' }, '40 ↓'), ' было ниже диапазона'), withAdj ? h('span', null, h('span', { class: 'chip adj' }, '40', appRules() ? null : h('small', null, '11+')), ' поправка дневника') : null);   // (в эталоне нет) с днями «День N» цели по повторам у веса нет
@@ -96,6 +98,8 @@ export function paintEta() {
 export function startWorkout(p: { slot: string, date: string, items: Item[], dl?: boolean }) {
   S.draft = { id: uniqueId(p.date), date: p.date, slot: p.slot, note: '', open: true, items: C.clone(p.items) };
   if (p.dl) S.draft.dl = true;                                       // (в эталоне нет) тренировка недели разгрузки (core/rules.ts, DELOAD)
+  /* (в эталоне нет) веса ещё нет — в плане «Вес подберём», а не нули прошлой записи: в идущей тренировке поля пустые и подсказка «Подбери вес», как у первой записи (просьба владельца, 2 декабря 2026) */
+  if (appRules()) for (const it of S.draft.items) if (!it.cyc && !backEx(D.cfg, it.ex) && it.sets.length && it.sets.every(s => !s.w)) it.sets.forEach(s => { s.w = null; });
   if (appRules()) S.draft.began = Date.now();                        // (в эталоне нет) время по факту — от этого нажатия до «Завершить» (core/pace.ts)
   S.draftSaved = null; S.dirty = true; S.ui.plan = null; S.ui.confirm = null;
   backupDraft(); saveDraft();
