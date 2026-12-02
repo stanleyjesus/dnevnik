@@ -2207,7 +2207,7 @@
 +      span.chip.up 52.5 ↑
 +      span.chip.up 50 ↑
 +      span.chip.up 47.5 ↑
-@@ 87 -2 +170
+@@ 87 -2 +145
 -   div.row(style="margin-top:14px")
 -    button.btn.primary Начать тренировку
 +  section
@@ -2355,31 +2355,6 @@
 +    span.mv 3.2
 +    span.pill.mark.serious(role="img" title="мало" aria-label="мало")
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+   div.zkey
-+    span
-+     span.pill.mark.crit
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
-+     | нет нагрузки
-+    span
-+     span.pill.mark.serious
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+     | мало: до 4
-+    span
-+     span.pill.mark.warn
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+     | ниже рабочей: 4–10
-+    span
-+     span.pill.mark.good
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+     | рабочая зона: 10–20
-+    span
-+     span.pill.mark.over
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#7b849e37b6
-+     | выше зоны: больше 20
-+    span
-+     span.pill.mark.off
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
-+     | вне расчёта
 
 === 18. журнал: новая запись — день 2, прежние — со своими днями
 адрес: "#journal"
@@ -7847,11 +7822,6 @@
 @@ 237 -1 +1
 -    span.mv 3.2
 +    span.mv 1.3
-@@ 261 -4 +0
--    span
--     span.pill.mark.off
--      svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
--     | вне расчёта
 
 === 37. журнал: запись четвёртого дня
 адрес: "#journal"
@@ -7932,10 +7902,8 @@
 @@ 22 -1 +1
 - a(href="#muscles") Мышцы
 + a(href="#muscles" aria-current="page") Мышцы
-экран: правки к шагу 17
-@@ 2 -17 +1
-+  section.card
-@@ 21 -104 +48
+экран: правки к шагу 31
+@@ 5 -7 +22
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю по факту: среднее за недели 7, 8, 9.
 +    div.seg(role="group" aria-label="Что показать на теле")
@@ -7952,51 +7920,19 @@
 +    button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
 +     span Вид спереди
-+   div.scale(style="margin:10px 0")
-+    span.sw
-+     i.hc.z-none
-+     span.pill.mark.crit
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
-+     | нет нагрузки
-+    span.sw
-+     i.hc.z-low
-+     span.pill.mark.serious
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+     | мало: до 4
-+    span.sw
-+     i.hc.z-base
-+     span.pill.mark.warn
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+     | ниже рабочей: 4–10
-+    span.sw
-+     i.hc.z-opt
-+     span.pill.mark.good
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+     | рабочая зона: 10–20
-+    span.sw
-+     i.hc.z-high
-+     span.pill.mark.over
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#7b849e37b6
-+     | выше зоны
-+    span.sw
-+     i.hc.z-off
-+     span.pill.mark.off
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
-+     | вне расчёта
 +   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
-@@ 128 -114 +321
++  section.card
++   div.sec-h
++    div
 +     h2 Подходы на мышцу по неделям
 +   div
-+    div.pdots
+@@ 13 -5 +5
 +     button#mg-dot-0(type="button" aria-label="Верх" aria-current="true")
 +     button#mg-dot-1(type="button" aria-label="Руки" aria-current="false")
 +     button#mg-dot-2(type="button" aria-label="Корпус" aria-current="false")
 +     button#mg-dot-3(type="button" aria-label="Ноги" aria-current="false")
 +    div#mg-days.pcar(role="group" aria-roledescription="карусель" aria-label="Группы мышц" tabindex="0")
-+     div.pslot(data-off="0")
-+      div.pclip
-+       div.pday
-+        div.pday-h
+@@ 22 -23 +108
 +         b Верх
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:4")
@@ -8105,11 +8041,7 @@
 +             span.pill.mark.serious(role="img" title="мало" aria-label="мало")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
 +      span.plab(aria-hidden="true") Верх
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="1")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
+@@ 50 -23 +62
 +         b Руки
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:4")
@@ -8172,11 +8104,7 @@
 +             span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
 +      span.plab(aria-hidden="true") Руки
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="2")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
+@@ 78 -27 +44
 +         b Корпус
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:4")
@@ -8221,11 +8149,7 @@
 +             span.pill.mark.off(role="img" title="вне расчёта" aria-label="вне расчёта")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
 +      span.plab(aria-hidden="true") Корпус
-+      span.pnotch(aria-hidden="true")
-+     div.pslot(data-off="2")
-+      div.pclip(inert="")
-+       div.pday
-+        div.pday-h
+@@ 110 -23 +76
 +         b Ноги
 +        div.scroll-x
 +         table.heat.card-heat(style="--wk:4")
@@ -8302,33 +8226,7 @@
 +             span.pill.mark.off(role="img" title="вне расчёта" aria-label="вне расчёта")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#fb49eed891
 +      span.plab(aria-hidden="true") Ноги
-+      span.pnotch(aria-hidden="true")
-+   div.scale(style="margin-top:12px")
-+    span.sw
-+     i.hc.z-none
-@@ 245 -1 +2
--    span
-+    span.sw
-+     i.hc.z-low
-@@ 249 -1 +2
--    span
-+    span.sw
-+     i.hc.z-base
-@@ 253 -1 +2
--    span
-+    span.sw
-+     i.hc.z-opt
-@@ 257 -1 +2
--    span
-+    span.sw
-+     i.hc.z-high
-@@ 261 -1 +2
--    span
-+    span.sw
-+     i.hc.z-cur
-@@ 264 -1 +3
--     | вне расчёта
-+     | неделя ещё идёт или мышца вне расчёта
+@@ 134 -7 +2
 +   hr.rule
 +   p.sub Нажми на ячейку, чтобы увидеть, из каких упражнений сложилась цифра.
 
