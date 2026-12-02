@@ -295,3 +295,18 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 /* узкий экран: «День 1» не переносится, а четыре цели («Масса», «Сила», «Гибрид», «Вручную») встают в одну строку */
 .pday-h > b { white-space: nowrap; }
 @media (max-width: 400px) { .seg button { padding: 0 10px; } }
+
+/* «Топ упражнения» на «Обзоре» (fav.ts, просьба владельца 2 декабря 2026): свободное место — карточка с плюсом. Нажатие открывает список
+   упражнений: сам список лежит поверх всей карточки и не виден, поэтому на iPhone сразу встаёт его барабан. В правке у карточки — крестик «Убрать» */
+#fav .fav-add { position: relative; flex-direction: row; align-items: center; gap: 12px; min-height: 64px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); border: 0; color: var(--accent-ink); }
+#fav .fav-add:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+#fav .fav-add .nm { font-weight: 500; }
+#fav .fav-plus { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
+#fav .fav-plus svg { width: 20px; height: 20px; }
+#fav .fav-add select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+#fav .fav-add:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+#fav .ex-card.soon { cursor: default; }
+#fav .fav-on { position: relative; cursor: default; padding-right: 48px; }
+#fav .fav-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink-2); cursor: pointer; }
+#fav .fav-x:hover { background: var(--accent-soft); color: var(--accent-ink); }
+#fav .fav-x svg { width: 18px; height: 18px; }
