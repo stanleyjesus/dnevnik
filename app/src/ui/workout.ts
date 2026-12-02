@@ -129,7 +129,7 @@ export function workoutEditor() {
   }
   dst.push(h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
-  if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки, а отдыха — когда его подход не на виду (timer.ts)
+  if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки (timer.ts); отдых — в строке подхода
   if (car) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex)), h('div', { class: 'ex wk-end' }, h('div', { class: 'ex-h' }, h('h3', null, 'Конец тренировки')),
     h('p', { class: 'sub' }, h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, '')), h('div', { class: 'stack' }, tail))));
 

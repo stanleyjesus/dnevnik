@@ -3,11 +3,11 @@
    расходится с прогнозом в основном из-за отдыха, поэтому вместо автоматики — таймеры. Только с днями «День N» и только в идущей тренировке:
    - после «Начать тренировку» — отсчёт разминки: общая разминка, снаряд и разминочные подходы первого упражнения (core/pace.ts, warmUpSec);
    - после записанного подхода — отсчёт отдыха этого упражнения (restSec); после последнего подхода тренировки отсчёта нет.
-     С 2 декабря 2026 (просьба владельца) отдых и его отсчёт — ячейкой справа в строке подхода: она появляется, когда в подходе записаны повторы
-     и запас (или повторы записаны, а запас оставлен пустым — как по методике — и атлет ушёл из строки). Ячейка — кнопка: «+30 с» и «Пропустить»
-     под строкой. Когда открыта карточка другого упражнения (отдых между упражнениями), отсчёт — под часами, как раньше; разминка — всегда под часами;
+     С 2 декабря 2026 (просьбы владельца) отдых и его отсчёт — ячейкой справа в строке подхода: она появляется, когда в подходе записаны повторы
+     и запас (или повторы записаны, а запас оставлен пустым — как по методике — и атлет ушёл из строки). У отдыха нет «+30 с» и «Пропустить»,
+     под часами его нет: на карточке другого упражнения отсчёт идёт, но не виден, а «Следующее упражнение» отдых обнуляет. Под часами — только разминка;
    - на нуле — три коротких сигнала и вибрация, где телефон её умеет, полоса меняет цвет и считает, сколько прошло сверх; на другой вкладке — ещё и сообщение.
-   Таймер подсказывает, а не запирает: «+30 с» продлевает, «Пропустить» убирает, подход можно записать и до нуля — тогда отдых считается заново.
+   Таймер подсказывает, а не запирает: у разминки «+30 с» продлевает, «Пропустить» убирает; подход можно записать и до нуля — тогда отдых считается заново.
    Пока идёт отсчёт, экран не гаснет (Wake Lock, где браузер его даёт): на погасшем экране телефон останавливает страницу, и сигнал не прозвучал бы.
    Звук — Web Audio, без файлов и сети; браузер разрешает его только после нажатия человека, поэтому он включается первым нажатием в тренировке.
    Отсчёт помнится в памяти браузера (как отметка о копии, remind.ts), а не в записи тренировки: в журнал и резервную копию он не попадает,
@@ -108,12 +108,11 @@ function arm() {
 function start(d: Workout, k: Tm['k'], end: number, len: number, at?: string) {
   T = { key: keyOf(d), k, end, len };
   if (at) T.at = at;
-  menuOff();
   store(); paint(); arm(); awake(true);
 }
 /** Убрать отсчёт: «Пропустить», «Скрыть», тренировка закончена или отменена */
 export function stopTimer() {
-  T = null; store(); awake(false); menuOff();
+  T = null; store(); awake(false);
   if (tick) clearTimeout(tick);
   tick = null;
   paint();
@@ -154,33 +153,21 @@ const cellOf = (at?: string) => at ? $('rt-' + at.replace(':', '-')) : null;
 /* ячейка на виду: её карточка — открытая в карусели (у краёв соседних карточек data-off не 0) */
 const onCard = (el: HTMLElement) => { const s = el.closest('.pslot'); return !s || s.getAttribute('data-off') === '0'; };
 let shown: HTMLElement | null = null;                                    // ячейка, где сейчас отсчёт
-/* «+30 с» и «Пропустить» под строкой подхода: открываются нажатием на ячейку */
-function menuOff() { const m = $('rt-menu'); if (m) m.remove(); if (shown) shown.setAttribute('aria-expanded', 'false'); }
-function menu(cell: HTMLElement) {
-  if ($('rt-menu')) { menuOff(); return; }
-  const t = cur(S.draft), row = cell.closest('.set');
-  if (!t || !row) return;
-  const end = t.end - Date.now() <= 0 || !!t.done;
-  row.after(h('div', { class: 'row rest-m', id: 'rt-menu' },
-    h('span', { class: 'rest-m-l' }, 'Отдых ' + mmss(t.len * 1000)),
-    end ? null : h('button', { type: 'button', class: 'btn sm', id: 'rt-add', onclick: () => { if (!T) return; T.end += TIMER.add * 1000; T.len += TIMER.add; store(); menuOff(); paint(); arm(); } }, '+' + TIMER.add + ' с'),
-    h('button', { type: 'button', class: 'btn ghost sm', id: 'rt-stop', onclick: stopTimer }, end ? 'Скрыть' : 'Пропустить')));
-  cell.setAttribute('aria-expanded', 'true');
-}
-/** Ячейка отдыха в строке подхода j упражнения idx идущей тренировки: пустая и скрытая, пока отдых после этого подхода не начался */
+/** Ячейка отдыха в строке подхода j упражнения idx идущей тренировки: пустая и скрытая, пока отдых после этого подхода не начался; нажимать в ней нечего */
 export function restCell(idx: number, j: number) {
-  return h('button', { type: 'button', class: 'rest-c', id: 'rt-' + idx + '-' + j, hidden: true, 'aria-expanded': 'false', onclick: (e: MouseEvent) => { e.stopPropagation(); menu(e.currentTarget as HTMLElement); } });
+  return h('span', { class: 'rest-c', id: 'rt-' + idx + '-' + j, hidden: true });
 }
+/** «Следующее упражнение»: отдых после подхода прежнего упражнения обнуляется (просьба владельца, 2 декабря 2026); разминка идёт дальше */
+export function restOff() { if (T && T.k === 'rest') stopTimer(); }
 /** Подсказка у заголовка столбца отдыха */
 export const REST_TIP = 'Отдых после подхода: его ставит дневник по типу упражнения; отсчёт начинается, когда записаны повторы и запас';
 /* отсчёт в ячейке подхода: строится заново, когда меняется её состояние, а каждую секунду — только время и заполнение */
 function paintCell(t: Tm | null, cell: HTMLElement | null) {
-  if (shown && shown !== cell) { menuOff(); shown.hidden = true; shown.textContent = ''; shown.removeAttribute('data-s'); shown.classList.remove('over'); }
+  if (shown && shown !== cell) { shown.hidden = true; shown.textContent = ''; shown.removeAttribute('data-s'); shown.classList.remove('over'); }
   shown = cell;
   if (!t || !cell) return;
   const left = t.end - Date.now(), end = left <= 0 || !!t.done, sig = (end ? '0' : '1') + t.end;
   if (cell.getAttribute('data-s') !== sig) {
-    if (cell.hasAttribute('data-s')) menuOff();                          // ноль: «+30 с» и «Пропустить» больше не к месту
     cell.setAttribute('data-s', sig);
     cell.hidden = false;
     cell.classList.toggle('over', end);
@@ -193,17 +180,17 @@ function paintCell(t: Tm | null, cell: HTMLElement | null) {
   if (tx.textContent !== txt) tx.textContent = txt;
   if (pb) pb.style.width = Math.max(0, Math.min(100, left / (t.len * 10))).toFixed(1) + '%';
 }
-/** Карусель открыла другую карточку: отсчёт отдыха — в строке подхода или под часами */
+/** Карусель открыла другую карточку: отсчёт отдыха виден только в строке подхода, на карточке его упражнения */
 export function timerPaint() { paint(); }
-/* отсчёт: в строке подхода, когда его карточка на виду, иначе — полоса под часами; полоса строится заново, когда меняется её состояние,
-   а каждую секунду меняются только время и заполнение */
+/* отсчёт: отдых — в строке подхода, когда его карточка на виду (на другой карточке он идёт, но не виден); разминка — полоса под часами.
+   Полоса строится заново, когда меняется её состояние, а каждую секунду меняются только время и заполнение */
 function paint() {
   const el = $('wk-tm');
-  const t = cur(S.draft), cell = t && t.k === 'rest' ? cellOf(t.at) : null, inRow = !!cell && onCard(cell);
+  const t = cur(S.draft), cell = t && t.k === 'rest' ? cellOf(t.at) : null;
   if (t && t.end - Date.now() <= 0 && !t.done) ring(t);
-  paintCell(t, inRow ? cell : null);
+  paintCell(t, cell && onCard(cell) ? cell : null);
   if (!el) return;
-  if (!t || inRow) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.removeAttribute('data-s'); } return; }
+  if (!t || t.k === 'rest') { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.removeAttribute('data-s'); } return; }
   const left = t.end - Date.now(), end = left <= 0 || !!t.done, sig = t.k + (end ? '0' : '1') + t.end;
   if (el.getAttribute('data-s') !== sig) {
     el.setAttribute('data-s', sig);

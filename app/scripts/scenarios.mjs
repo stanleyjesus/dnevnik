@@ -1461,8 +1461,8 @@ export const SCENARIOS = [
 
   /* таймеры идущей тренировки (решение владельца, 1 декабря 2026; docs/03, раздел 20): после «Начать тренировку» — отсчёт разминки до первого рабочего
      подхода, после записанного подхода — отсчёт отдыха упражнения; таймер подсказывает, а не запирает: «+30 с», «Пропустить», подход можно записать до нуля.
-     С 2 декабря 2026 (просьба владельца) отдых — ячейкой справа в строке подхода, когда записаны повторы и запас или атлет ушёл из строки с повторами;
-     «+30 с» и «Пропустить» — нажатием на ячейку; на карточке другого упражнения отдых — под часами.
+     С 2 декабря 2026 (просьбы владельца) отдых — ячейкой справа в строке подхода, когда записаны повторы и запас или атлет ушёл из строки с повторами;
+     у отдыха нет «+30 с» и «Пропустить», под часами его нет: на карточке другого упражнения он не виден, а «Следующее упражнение» его обнуляет.
      Ноль на другой вкладке — сообщение; после последнего подхода тренировки отсчёта нет. Звука в проверке нет: его браузер включает только после нажатия человека */
   { name: 'тренировка: таймеры разминки и отдыха', data: 'seed', app: true, steps: [
     ['день 2: план', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + settle
@@ -1481,21 +1481,20 @@ export const SCENARIOS = [
     ['первый подход: повторы — отдыха ещё нет', '{ const e = document.getElementById("r-0-0"); e.focus(); e.value = "10"; e.dispatchEvent(new Event("input", { bubbles: true })); }' + settle
       + expect('document.getElementById("rt-0-0").hidden && document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка закончилась"', 'повторы записаны, запас ещё нет, атлет в строке — отсчёт отдыха не начат')],
     ['запас — отдых в строке подхода', type('#q-0-0', '1') + settle
-      + expect('(e => !e.hidden && e.textContent === "2:00" && !e.classList.contains("over") && e.closest(".set").querySelector("#q-0-0"))(document.getElementById("rt-0-0")) && document.getElementById("wk-tm").hidden', 'после подхода разгибаний ног — отдых 2 мин справа в строке подхода, под часами отсчёта нет')],
-    ['нажал на отдых: «+30 с» и «Пропустить»', click('#rt-0-0') + settle
-      + expect('(m => !!m && m.previousElementSibling === document.getElementById("rt-0-0").closest(".set") && m.querySelector(".rest-m-l").textContent === "Отдых 2:00" && !!document.getElementById("rt-add") && document.getElementById("rt-stop").textContent === "Пропустить")(document.getElementById("rt-menu"))', 'под строкой подхода — длина отдыха, «+30 с» и «Пропустить»')],
-    ['+30 с', click('#rt-add') + settle + expect('/^2:(2\\d|30)$/.test(document.getElementById("rt-0-0").textContent) && !document.getElementById("rt-menu")', 'отдых продлён на 30 секунд')],
-    ['пропустить', click('#rt-0-0') + settle + click('#rt-stop') + settle + expect('document.getElementById("rt-0-0").hidden && !document.getElementById("rt-menu") && document.getElementById("wk-tm").hidden && !localStorage.getItem("td-timer")', 'отсчёта нет')],
+      + expect('(e => !e.hidden && e.tagName === "SPAN" && e.textContent === "2:00" && !e.classList.contains("over") && e.closest(".set").querySelector("#q-0-0"))(document.getElementById("rt-0-0")) && document.getElementById("wk-tm").hidden', 'после подхода разгибаний ног — отдых 2 мин справа в строке подхода, нажимать в ячейке нечего, под часами отсчёта нет')],
     ['второй подход: повторы и ушёл из строки — отдых снова', type('#r-0-1', '10') + settle
-      + expect('document.getElementById("rt-0-1").textContent === "2:00" && document.getElementById("rt-0-0").hidden', 'запас пустой — как по методике: атлет ушёл из строки — отдых считается заново, в строке второго подхода')],
+      + expect('document.getElementById("rt-0-1").textContent === "2:00" && document.getElementById("rt-0-0").hidden', 'запас пустой — как по методике: атлет ушёл из строки — отдых считается заново, в строке второго подхода, а в строке первого его больше нет')],
     ['перезагрузка: отсчёт на месте', RELOAD],
     ['после перезагрузки', go('workout') + settle + wait(1000) + settle
       + expect('/^1:5\\d$/.test(document.getElementById("rt-0-1").textContent) && document.getElementById("wk-tm").hidden', 'отсчёт отдыха продолжается в строке подхода: записанные подходы его не запускают заново')],
     ['ноль на другой вкладке — сообщение', go('overview') + settle + '{ const t = JSON.parse(localStorage.getItem("td-timer")); __t.ahead((t.end - Date.now()) / 60000); }' + wait(1000) + settle
       + expect(toastIs('Отдых закончился'), 'на «Обзоре» — сообщение «Отдых закончился»')],
     ['тренировка: отдых закончился', go('workout') + settle + expect('(e => e.classList.contains("over") && /^\\+0:0\\d$/.test(e.textContent) && e.getAttribute("aria-label").startsWith("Отдых закончился"))(document.getElementById("rt-0-1"))', 'в строке подхода — сколько прошло сверх отдыха')],
-    ['следующее упражнение: отдых — под часами', click('#wk-next-0') + settle
-      + expect('document.getElementById("rt-0-1").hidden && !document.getElementById("wk-tm").hidden && document.querySelector("#wk-tm .wk-tm-l").textContent === "Отдых закончился"', 'подход на другой карточке — отсчёт отдыха под часами')],
+    ['полоса другого упражнения: отдыха не видно', click('#wk-dot-1') + settle
+      + expect('document.getElementById("rt-0-1").hidden && document.getElementById("wk-tm").hidden && !!localStorage.getItem("td-timer")', 'на карточке другого упражнения отдыха прежнего не видно ни в строках, ни под часами')],
+    ['назад: отдых в строке подхода', click('#wk-dot-0') + settle + expect('(e => !e.hidden && e.classList.contains("over"))(document.getElementById("rt-0-1"))', 'вернулся на карточку — отдых снова в строке подхода')],
+    ['следующее упражнение — отдых обнулён', click('#wk-next-0') + settle
+      + expect('!localStorage.getItem("td-timer") && document.getElementById("wk-tm").hidden && document.getElementById("rt-0-1").hidden', '«Следующее упражнение» обнуляет отдых после подхода прежнего упражнения')],
     ['все подходы записаны — отсчёта нет', typeAll('input[id^="r-"]', 10) + ifAny('input[id^="cr-"]', typeAll('input[id^="cr-"]', 5)) + typeAll('input[id^="q-"]', 1) + ifAny('input[id^="cq-"]', typeAll('input[id^="cq-"]', 2)) + settle
       + expect('document.getElementById("wk-tm").hidden && ![...document.querySelectorAll(".rest-c")].some(e => !e.hidden) && !localStorage.getItem("td-timer")', 'после последнего подхода тренировки отдыхать незачем')],
     ['завершить', FINISH + settle + expect('!localStorage.getItem("td-timer") && !document.getElementById("wk-tm")', 'тренировка закончена — отсчёта нет')]

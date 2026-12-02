@@ -7,10 +7,10 @@
    к тренировке, сколько осталось по плану. Шапки с датой, днём программы и неделей нет: день и дата выбраны до старта.
    Открытая карточка помнится, пока идёт та же тренировка; после перезагрузки страницы — снова первое несделанное упражнение.
    Записан подход — отсчёт отдыха (решение владельца, 1 декабря 2026; timer.ts): с 2 декабря 2026 — ячейкой в строке подхода, когда записаны повторы
-   и запас или атлет ушёл из строки с повторами; на карточке другого упражнения — под часами */
+   и запас или атлет ушёл из строки с повторами; «Следующее упражнение» отдых обнуляет, под часами его нет (просьбы владельца, 2 декабря 2026) */
 import { h } from './dom.ts';
 import { carousel } from './carousel.ts';
-import { timerEdit, timerPaint, timerSeen } from './timer.ts';
+import { restOff, timerEdit, timerPaint, timerSeen } from './timer.ts';
 import type { Car } from './carousel.ts';
 import type { Item, Workout } from '../core/index.ts';
 import type { Kid } from './types.ts';
@@ -38,7 +38,7 @@ const short = (t: string) => t.length > 24 ? t.slice(0, 23).trimEnd() + '…' : 
 export function workCar(d: Workout, cards: HTMLElement[], names: string[], end: HTMLElement): Kid[] {
   const n = cards.length, o = carOf(d);
   cards.forEach((c, i) => c.appendChild(h('div', { class: 'row wk-next' },
-    h('button', { type: 'button', class: 'btn', id: 'wk-next-' + i, onclick: (e: MouseEvent) => { e.stopPropagation(); if (open) open(i + 1); } }, i < n - 1 ? 'Следующее упражнение' : 'К завершению'))));
+    h('button', { type: 'button', class: 'btn', id: 'wk-next-' + i, onclick: (e: MouseEvent) => { e.stopPropagation(); restOff(); if (open) open(i + 1); } }, i < n - 1 ? 'Следующее упражнение' : 'К завершению'))));
   const [bar, car] = carousel(cards.concat(end), o, { id: 'wk-ex', dot: i => 'wk-dot-' + i, lab: i => i < n ? (i + 1) + '. ' + short(names[i]) : 'Конец', aria: 'Упражнения тренировки', ref: f => { open = f; }, go: timerPaint }) as [HTMLElement | null, HTMLElement];
   car.classList.add('wk-car');
   if (bar) bar.classList.add('wk-dots');
