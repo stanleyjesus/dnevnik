@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backOn, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, WARM, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backOn, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -193,10 +193,10 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
        Второй день мышцы тогда ищется с первого шага: время делят подходы и второй день, и второй день — требование (каждая мышца больше одного раза в неделю) */
     let fq = !!o.time;
     const rest = c2.rest || 120, setSec = (id: string) => { const r = same ? restOf(c2, id, info(id)) : rest; return info(id).uni ? 80 + r : 40 + r; };
-    /* (в эталоне нет) с днями «День N» новое упражнение в дне — ещё и его разминочные подходы (rules.ts, WARM; решение владельца, 25 ноября 2026),
+    /* (в эталоне нет) с днями «День N» новое упражнение в дне — ещё и его разминочные подходы (rules.ts, WARM, warmTime; решение владельца, 25 ноября 2026; с 2 декабря 2026 — с отдыхом 2 мин перед рабочими),
        а прибавка времени считается по темпу атлета, как и сама оценка дня (estMinutes) */
     const paceK = same ? PACE.k : 1;
-    const warmSec = (id: string, d: string) => same ? warmSets(c2, id, freshFor(info(id).m, new Set(slots[d].flatMap(e => Object.entries(info(e.ex).m || {}).filter(x => x[1] > 0).map(x => x[0]))))) * WARM.sec : 0;   // (в эталоне нет) с днями «День N» — отдых упражнения (rules.ts, restOf)
+    const warmSec = (id: string, d: string) => same ? warmTime(warmSets(c2, id, freshFor(info(id).m, new Set(slots[d].flatMap(e => Object.entries(info(e.ex).m || {}).filter(x => x[1] > 0).map(x => x[0])))))) : 0;   // (в эталоне нет) с днями «День N» — отдых упражнения (rules.ts, restOf)
     /* (в эталоне нет) вывод 8 аудита, без выбранного времени (решение владельца, 25 ноября 2026; rules.ts, MANY_EX): когда поиск больше ничего не находит,
        в дне от шести упражнений упражнение в два подхода отдаёт их другому упражнению на ту же основную мышцу — если баланс недели от этого не хуже,
        второй день ни у кого не пропадает и лимиты дня соблюдены. Слитое в этот день поиск обратно не ставит, и поиск идёт дальше */
