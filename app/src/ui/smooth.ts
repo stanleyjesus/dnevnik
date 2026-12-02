@@ -41,3 +41,13 @@ export function smooth() {
     else if (fresh) fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE, easing: 'ease-out' });   // другой экран — проявляется
   }).observe(v, { childList: true });
 }
+
+/** Экран перерисован и сразу прокручен в другое место — переход к блоку на другой вкладке («Топ упражнения» → упражнение на «Прогрессе»,
+    favbox.ts): тающий слой прежнего экрана лёг бы не на своё место, поэтому он убирается, а новый экран проявляется, как при смене раздела */
+export function movedAway() {
+  const v = document.getElementById('view'), g = v && v.querySelector(':scope > .ghost');
+  if (!v || !g) return;
+  g.remove();
+  const fresh = v.firstElementChild as HTMLElement | null;
+  if (fresh) fresh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE, easing: 'ease-out' });
+}
