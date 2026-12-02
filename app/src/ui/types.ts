@@ -49,6 +49,7 @@ export interface RawCfg {
   avoid?: string[];                                                 // группы мышц «Не тренировать» (только приложение, core/rules.ts, avoidOf); нет поля — никого
   backEx?: boolean;                                                 // гиперэкстензия для поясницы (только приложение, core/rules.ts, backOn); нет поля — выключена
   small?: boolean;                                                  // бицепс со штангой и французский жим на снарядах атлета (только приложение, core/starter.ts, smallMove); нет поля — дневник кладёт их на «Мелкую штангу»
+  fav?: string[];                                                   // «Топ упражнения» на «Обзоре»: id упражнений, выбранных атлетом, до трёх (только приложение, ui/fav.ts); нет поля — базовые в силовой роли
 }
 /** Разбор от модели, сохранённый ещё в артефакте: приложение его хранит, но не показывает */
 export interface CoachNote { text: string; at?: string; q?: string; cut?: boolean }
@@ -81,6 +82,7 @@ export interface UiState {
   newEx?: NewExUi | null; setupMore?: boolean;
   backupAsk?: boolean;                                                                    // (в эталоне нет) напомнить о резервной копии над «Обзором» (remind.ts)
   slowAsk?: boolean;                                                                      // (в эталоне нет) тренировки идут дольше плана: подсказка над «Обзором» (slow.ts)
+  favEdit?: boolean;                                                                      // (в эталоне нет) «Топ упражнения» на «Обзоре» в правке: у карточек «Убрать» (fav.ts)
 }
 /** Связь с хранилищем: ещё не открыто, записи грузятся, готово, хранилища нет, сбой */
 export type Conn = 'connecting' | 'loading' | 'ready' | 'none' | 'error';

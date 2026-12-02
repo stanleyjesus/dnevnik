@@ -10,12 +10,12 @@ import { meter, spark, zonePill } from './charts.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { onbAgain, onbOn, vOnboard } from './onboard.ts';
 import { weekDays } from './platform.ts';
-import { appRules, backOf, barOf, bodyFloor, byPct, isoLift, isTop } from '../core/rules.ts';
+import { appRules, backOf, barOf, bodyFloor, byPct, isTop } from '../core/rules.ts';
 import { zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
-import { DAY_H, ISO } from '../core/strength.ts';
-import { SOON, soonLifts, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
+import { SOON, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
+import { vFav } from './favbox.ts';   // (в эталоне нет) «Топ упражнения» вместо «Базовых» (просьба владельца, 2 декабря 2026)
 import type { Adapted, Cfg, Insight, Item } from '../core/index.ts';
 import type { Kid } from './types.ts';
 
@@ -120,7 +120,7 @@ export function vOverview() {
       return out;
     }
     const A = C.adapt(D.W, D.cfg, D.slot, D.date), sel = C.applyAdapt(A, A.off0), q = D.cfg.rir, soon = appRules() && !weekDays();
-    if (soon) out.push(soonTiles());                                  // (в эталоне нет) с днями «День N» плитки — и до первой тренировки (later.ts)
+    if (soon) out.push(soonTiles(), vFav());                          // (в эталоне нет) с днями «День N» плитки — и до первой тренировки (later.ts); «Топ упражнения» — над первой тренировкой (favbox.ts)
     out.push(h('div', { class: 'grid2' },
       h('div', { class: 'card' }, h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, 'Первая тренировка'), h('h2', null, dayTitle(D.date))), S.canWrite ? h('a', { class: 'btn primary', href: '#workout' }, 'Открыть план') : null),
         h('p', { class: 'sub', style: 'margin-bottom:6px' }, 'По программе «' + D.cfg.program.name + '»: ' + setWord(planSets(sel.items)) + ', ' + durText(sel.items) + (appRules() ? ' с отдыхом по упражнению' : ' при отдыхе ' + C.fmtRest(D.cfg.rest)) + '. День и дату можно сменить в плане.'),
@@ -129,7 +129,7 @@ export function vOverview() {
         h('div', { class: 'why' }, h('b', null, 'Вес подбирается на первой тренировке'), h('div', { class: 'sub' }, 'В каждом упражнении возьми вес, с которым повторы попадают в диапазон, а в запасе остаётся ' + (q >= 2 ? q + '–' + (q + 1) : 'один-два') + ' ' + (q >= 2 ? 'повтора' : 'повтора') + '. Лучше начать легче: дневник сам поднимет вес, когда возьмёшь верх диапазона.')),
         h('div', { class: 'why' }, h('b', null, 'Записывай вес и повторы каждого подхода'), h('div', { class: 'sub' }, 'Со второй тренировки дневник подставляет веса сам и показывает цель по повторам. Графики и нагрузка по мышцам появятся после первой недели.')),
         h('div', { class: 'why' }, h('b', null, 'Программу можно править'), h('div', { class: 'sub' }, soon ? 'Новую программу собери по шагам или поправь свою во вкладке «Программа», упражнения и шаг веса — во вкладке «Упражнения».' : 'Состав дней, порядок и число подходов меняются во вкладке «Программа», упражнения и шаг веса — в «Настройке».')))));   // (в эталоне нет) с днями «День N» новая программа — в мастере
-    if (soon) out.push(soonLifts(), soonMuscles());                   // (в эталоне нет) «Базовые» программы и нагрузка по мышцам — с подписью, когда появятся
+    if (soon) out.push(soonMuscles());                                // (в эталоне нет) нагрузка по мышцам — с подписью, когда появится
     return out;
   }
   const last = D.idx[D.idx.length - 1];
@@ -161,18 +161,20 @@ export function vOverview() {
   const top = D.ins.filter(i => i.sev === 'crit' || i.sev === 'warn').slice(0, 4);
   const att = h('div', { class: 'card' }, h('div', { class: 'sec-h' }, h('h2', null, 'Требует внимания'), h('a', { class: 'btn ghost sm', href: '#coach' }, 'Все советы: ' + D.ins.length)),
     top.length ? top.map(i => insightEl(i)) : h('p', { class: 'sub' }, 'Критичных замечаний нет.'));
+  if (appRules()) out.push(vFav());                                  // (в эталоне нет) с днями «День N» «Топ упражнения» — над следующей тренировкой, вместо «Базовых» под ней (просьба владельца, 2 декабря 2026; favbox.ts)
   out.push(appRules() ? nextCard : h('div', { class: 'grid2' }, nextCard, att));   // (в эталоне нет) с днями «День N» блока «Требует внимания» нет: вкладки «Советы» нет, поправки — в плане тренировки
 
-  /* wave lifts (в приложении — базовые в силовой роли: сила по запасу и поддержание, решение владельца 24 ноября 2026) */
-  const cyc = D.stats.filter(s => byPct(D.cfg, s.id) && s.active), app = appRules();
-  if (cyc.length) {
-    out.push(h('section', null, h('div', { class: 'sec-h' }, h('h2', null, 'Базовые'), h('span', { class: 'sub' }, app ? [cyc.some(s => C.goalOf(D.cfg, s.id) === 'auto' && !isoLift(D.cfg, s.id)) ? 'сила по запасу: ' + DAY_H.sets + ' × ' + DAY_H.reps + ', вес по запасу' : '', cyc.some(s => C.goalOf(D.cfg, s.id) === 'auto' && isoLift(D.cfg, s.id)) ? 'изоляция: ' + ISO.sets + ' × ' + ISO.reps + ', вес по запасу' : '', cyc.some(s => C.goalOf(D.cfg, s.id) === 'hold') ? 'поддержание: 3 × 4, вес прежний' : ''].filter(Boolean).join(' · ') : 'волна ' + Object.entries(D.cfg.cycle.pct).sort((a: any, b: any) => b[0] - a[0]).map(e => e[1] + '% × ' + e[0]).join(' → ') + ', максимум +' + C.fmt(D.cfg.cycle.inc, 1) + '% в неделю' + (cyc.some(s => C.goalOf(D.cfg, s.id) === 'auto') ? ' · сила по запасу: 4 × 4, вес по запасу' : ''))),
+  /* wave lifts. (в эталоне нет) с днями «День N» их место заняли «Топ упражнения» над следующей тренировкой (просьба владельца, 2 декабря 2026; favbox.ts):
+     там же и карточка базового в силовой роли — что дальше у top set + backoff и у двойной прогрессии при крупном шаге */
+  const cyc = D.stats.filter(s => byPct(D.cfg, s.id) && s.active);
+  if (cyc.length && !appRules()) {
+    out.push(h('section', null, h('div', { class: 'sec-h' }, h('h2', null, 'Базовые'), h('span', { class: 'sub' }, 'волна ' + Object.entries(D.cfg.cycle.pct).sort((a: any, b: any) => b[0] - a[0]).map(e => e[1] + '% × ' + e[0]).join(' → ') + ', максимум +' + C.fmt(D.cfg.cycle.inc, 1) + '% в неделю' + (cyc.some(s => C.goalOf(D.cfg, s.id) === 'auto') ? ' · сила по запасу: 4 × 4, вес по запасу' : ''))),
       h('div', { class: 'grid3' }, cyc.map(s => {
         const p = C.planCycle(D.W, D.cfg, s.id, null);
         return h('button', { class: 'ex-card', onclick: () => { S.ui.exSel = s.id; go('progress'); } },
           h('span', { class: 'nm' }, C.exName(D.cfg, s.id), goalTag(D.cfg, s.id) ? h('span', { class: 'tag accent', style: 'margin-left:6px' }, goalTag(D.cfg, s.id)) : null),
-          h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date) + (s.last.item.cyc ? ' · ' + s.last.item.cyc.pct + '%' : ''))), spark(s.ss.map(x => x.metric))),
-          h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + (p.scheme === 'dp' && p.range ? p.range[0] + '–' + p.range[1] : p.reps)), p.scheme === 'top' ? ' тяжёлый, лёгкие ' + C.fmt(p.back) + ' × ' + p.backReps : '', p.repeat ? ' (повтор недели)' : ''));   // (в эталоне нет) top set + backoff и двойная прогрессия при крупном шаге (2 декабря 2026)
+          h('div', { class: 'ln' }, h('div', null, h('div', { class: 'big' }, C.fmt(s.last.top.w) + ' × ' + s.last.top.r), h('div', { class: 'sub' }, C.fmtDate(s.last.date) + ' · ' + s.last.item.cyc!.pct + '%')), spark(s.ss.map(x => x.metric))),
+          h('div', { class: 'sub' }, 'Расчётный максимум ' + C.fmt(s.last.metric, 1) + ' кг · дальше ', h('b', null, C.fmt(p.w) + ' × ' + p.reps), p.repeat ? ' (повтор недели)' : ''));
       }))));
   }
 

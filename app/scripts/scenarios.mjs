@@ -395,7 +395,7 @@ export const SCENARIOS = [
       + 'const d = JSON.parse(' + stored + ');' + expect('d.length === 1 && d[0][0] === "config/main" && Object.keys(d[0][1].ex).length === 79 && d[0][1].program.focus === "bench" && d[0][1].ex.bench.goal === "auto" && d[0][1].gear.g_pullup.step === 1',
         'в хранилище одна запись: настройка со справочником, лёгким днём, снарядом «Подтягивания» и программой вокруг жима лежа')],
     ['обзор: первая тренировка по программе', go('overview') + settle + expect('document.getElementById("view").textContent.includes("Первая тренировка")', 'карточка «Первая тренировка»')
-      + expect('!!document.getElementById("soon-tiles") && !!document.getElementById("soon-muscles") && [...document.querySelectorAll("#soon-lifts .ex-card .nm")].map(e => e.firstChild.textContent).join() === "Жим лежа"', 'и до первой тренировки — плитки, «Базовые» с жимом лежа и «Нагрузка по мышцам», с подписью «появится»')],
+      + expect('!!document.getElementById("soon-tiles") && !!document.getElementById("soon-muscles") && [...document.querySelectorAll("#fav .ex-card.soon .nm")].map(e => e.firstChild.textContent).join() === "Жим лежа" && document.querySelectorAll("#fav .fav-add").length === 2', 'и до первой тренировки — плитки, «Топ упражнения» с жимом лежа (вместо «Базовых», 2 декабря 2026) и «Нагрузка по мышцам», с подписью «появится»')],
     ['известный максимум жима ногами', go('setup') + settle + type('#kw-max-leg_press', 200) + settle + expect('document.getElementById("kw-out-leg_press").textContent.includes("(от максимума 200)")', 'стартовый вес считается от названного максимума: жим ногами в «Гибриде» — как подсобка, по повторам (вывод 5 аудита)')],
     ['план', go('workout') + settle + expect('document.getElementById("view").textContent.includes("Начать тренировку")', 'план первой тренировки')],
     ['старт', press('Начать тренировку')],
@@ -1629,6 +1629,31 @@ export const SCENARIOS = [
     ['перезагрузка', RELOAD],
     ['бицепс со штангой — там, куда его положил атлет', go('setup') + settle
       + expect('document.querySelector("#gear-g_small .cnt").textContent.trim() === "0" && document.querySelector("#gear-barbell .cnt").textContent.trim() !== "0"', 'дневник его обратно не перекладывает')]
+  ] },
+
+  /* только в приложении: «Топ упражнения» на «Обзоре» (просьба владельца, 2 декабря 2026; ui/fav.ts, ui/favbox.ts). Над следующей тренировкой, а не под ней;
+     в примерных данных базовых в силовой роли нет («Масса») — три карточки «Добавь любимое упражнение». Выбор хранится в настройке профиля (fav) */
+  { name: 'обзор: топ упражнения', data: 'seed', app: true, steps: [
+    ['«Топ упражнения» — над следующей тренировкой, три карточки с плюсом', go('overview') + settle
+      + 'const fav = document.getElementById("fav"), next = [...document.querySelectorAll("#view .eyebrow")].find(e => e.textContent === "Следующая тренировка");'
+      + expect('fav && fav.querySelector("h2").textContent === "Топ упражнения" && !!next && !!(fav.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING)', 'блок «Топ упражнения» стоит над следующей тренировкой')
+      + expect('document.querySelectorAll("#fav .fav-add").length === 3 && !document.getElementById("fav-edit") && ![...document.querySelectorAll("#view h2")].some(e => e.textContent === "Базовые")', 'три карточки «Добавь любимое упражнение», «Изменить» нет, «Базовых» нет')
+      + expect('[...document.querySelectorAll("#fav-add-0 optgroup")].map(g => g.label).join() === "В программе,Ещё в журнале" && document.querySelector("#fav-add-0 option[value=\\"bench\\"]").parentElement.label === "В программе"', 'в списке сначала упражнения программы, потом остальные из журнала')],
+    ['добавить жим лежа', pick('#fav-add-0', 'bench') + settle
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('JSON.stringify(c.fav) === \'["bench"]\'', 'в настройке профиля — fav: ["bench"]')
+      + expect('document.querySelectorAll("#fav button.ex-card").length === 1 && document.querySelectorAll("#fav .fav-add").length === 2 && !document.querySelector("#fav-add-0 option[value=\\"bench\\"]")', 'карточка жима лежа и две с плюсом; в списке жима больше нет')],
+    ['добавить трицепс из-за головы', pick('#fav-add-0', 'tri_overhead') + settle
+      + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Жим лежа,Трицепс из за головы на блоке с косичкой" && document.querySelectorAll("#fav .fav-add").length === 1', 'две карточки в порядке выбора и одна с плюсом')],
+    ['карточка открывает упражнение на «Прогрессе»', click('#fav button.ex-card', 1) + settle
+      + expect('location.hash === "#progress" && document.querySelector("#ex-detail h3").textContent === "Трицепс из за головы на блоке с косичкой"', 'открыт «Прогресс» трицепса')],
+    ['назад к обзору', go('overview')],
+    ['«Изменить» — у карточек крестик', click('#fav-edit') + settle
+      + expect('document.querySelectorAll("#fav .fav-x").length === 2 && !document.querySelector("#fav button.ex-card") && document.getElementById("fav-edit").textContent === "Готово"', 'у двух карточек — «Убрать», кнопка — «Готово»')],
+    ['убрать жим лежа', click('#fav-off-bench') + settle
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('JSON.stringify(c.fav) === \'["tri_overhead"]\' && document.querySelectorAll("#fav .fav-add").length === 2', 'в настройке остался трицепс, карточек с плюсом снова две')],
+    ['«Готово»', click('#fav-edit') + settle + expect('!document.querySelector("#fav .fav-x") && document.getElementById("fav-edit").textContent === "Изменить"', 'крестиков нет')],
+    ['перезагрузка', RELOAD],
+    ['после перезагрузки выбор тот же', go('overview') + settle + expect('[...document.querySelectorAll("#fav button.ex-card .nm")].map(e => e.textContent).join() === "Трицепс из за головы на блоке с косичкой"', 'в блоке — трицепс из-за головы')]
   ] },
 
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */
