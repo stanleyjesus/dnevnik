@@ -13,6 +13,7 @@
   --zc-high: #3f7fe0; --over: #3f7fe0;
   --display: "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
   --r: 20px;
+  --card: rgba(255, 255, 255, .88); --card-in: rgba(246, 247, 244, .8); --sunk: rgba(236, 236, 232, .8); --sil-o: .55;   /* блоки полупрозрачные, силуэт фоном виден сквозь них */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -23,6 +24,7 @@
     --hz1: #241f3a; --hz2: #2d2650; --hz3: #372e66; --hz4: #41377d; --hz5: #4c4194; --hz6: #5a4fae; --hz7: #6a5fc8; --hz8: #7b70dc; --hz9: #8b80ee; --hz10: #998eff; --hz11: #b5adff;
     --hz-lo-ink: #ffffff; --hz-hi-ink: #0f0f10;
     --zc-high: #5b95ee; --over: #5b95ee;
+    --card: rgba(23, 23, 24, .88); --card-in: rgba(0, 0, 0, .55); --sunk: rgba(255, 255, 255, .08); --sil-o: .5;
   }
 }
 :root[data-theme="dark"] {
@@ -33,14 +35,23 @@
   --hz1: #241f3a; --hz2: #2d2650; --hz3: #372e66; --hz4: #41377d; --hz5: #4c4194; --hz6: #5a4fae; --hz7: #6a5fc8; --hz8: #7b70dc; --hz9: #8b80ee; --hz10: #998eff; --hz11: #b5adff;
   --hz-lo-ink: #ffffff; --hz-hi-ink: #0f0f10;
   --zc-high: #5b95ee; --over: #5b95ee;
+  --card: rgba(23, 23, 24, .88); --card-in: rgba(0, 0, 0, .55); --sunk: rgba(255, 255, 255, .08); --sil-o: .5;
 }
 
 body { font: 400 15px/1.45 var(--body); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
 b, strong { font-weight: 500; }
 a { color: var(--accent-ink); }
 
+/* ---- силуэт атлета фоном на всех экранах (просьба владельца, 2 декабря 2026): контур из варианта 2 значка «Stanley Gym», перерисованный вектором, — без надписи
+   и плитки, ноги к низу тают. Слой во весь экран за содержимым и при прокрутке стоит на месте; цвет — акцент темы, яркость — --sil-o. Памятка и «Как делать»
+   закрывают экран своим фоном, поэтому у них тот же слой */
+body::before, .memo-sheet::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--accent); opacity: var(--sil-o);
+  -webkit-mask: var(--sil) 50% 45% / min(92vw, 500px) auto no-repeat; mask: var(--sil) 50% 45% / min(92vw, 500px) auto no-repeat;
+  --sil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='26 32 202 240'%3E%3Cdefs%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' y1='212' x2='0' y2='270'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect x='0' y='0' width='260' height='280' fill='url(%23f)'/%3E%3C/mask%3E%3Cpath id='p' d='M112.5 272C112.5 271.4 112.3 269.2 112.5 268.3C112.7 267.5 112.3 270.1 113.9 266.8C115.5 263.4 120.1 253 122.2 248.2C124.2 243.5 125.2 239.9 126 238C126.9 236.2 126.8 237.2 127.2 237.2C127.7 237.3 127.6 236.1 128.6 238.2C129.6 240.4 131.2 245.3 133.2 250C135.2 254.7 139.1 263.2 140.6 266.2C142.1 269.3 142 267.4 142.2 268.3C142.5 269.3 142.2 271.4 142.2 272 M167.5 272C167.5 271.4 167.2 269.3 167.5 268.3C167.8 267.4 168.4 268.1 169.1 266.5C169.8 264.9 171 262.3 171.7 259C172.4 255.7 173.3 251.3 173.2 246.8C173.2 242.2 173.3 240.5 171.4 231.5C169.5 222.5 163.7 201.4 161.9 193C160 184.6 160.3 186.6 160.2 181.2C160.2 175.9 160.5 167.8 161.4 161C162.4 154.2 164.3 146.4 166 140.8C167.7 135.1 170.1 131.7 171.8 127.2C173.5 122.8 174.9 116.6 176 114.3C177 112 176.7 113.6 178.2 113.5C179.8 113.4 182.8 113.9 185 113.8C187.2 113.6 188.5 113.6 191.2 112.7C194 111.8 196.9 111.4 201.8 108.3C206.6 105.2 216.8 97.3 220.5 94.2C224.2 91.2 223.1 91.4 223.7 90.2C224.2 89.1 224.4 89.6 223.9 87.5C223.5 85.4 222.2 80.7 221.1 77.8C220 74.8 218.9 72.6 217.4 70C215.8 67.4 215.3 66.2 212 62C208.8 57.8 201.3 48.2 198 44.5C194.7 40.8 195 40.8 192 39.9C189 39 182.5 39 179.8 39C177 39 176.6 39.4 175.5 39.8C174.4 40.3 173.9 40.8 173.1 41.8C172.4 42.7 171.3 44.2 170.9 45.8C170.5 47.3 170.2 49.7 170.6 51C170.9 52.3 172 53.1 173 53.8C174 54.5 174.4 55.1 176.5 55.2C178.6 55.3 183.3 54.8 185.5 54.3C187.7 53.7 188.6 52.2 189.5 51.9C190.4 51.6 190.1 51 191.1 52.5C192.1 54.1 194.5 56.3 195.5 61C196.6 65.7 197.3 77.3 197.4 80.6C197.5 84 197.2 81.2 196 80.9C194.8 80.6 191.6 79.2 190 78.8C188.4 78.5 188.7 77.9 186.5 78.8C184.3 79.8 180.3 83.9 177 84.4C173.7 85 169.8 82.3 166.8 82.2C163.7 82.2 161.4 82.9 158.8 84C156.1 85.1 152.5 88.1 150.8 88.9C149 89.7 150.2 89.6 148.5 88.9C146.8 88.1 141.9 85.5 140.4 84.4C138.9 83.2 139.8 83.9 139.7 82C139.6 80.1 139.3 75.3 140 72.8C140.7 70.2 142.9 68.6 143.9 66.8C144.8 64.9 145.7 63.2 145.6 61.8C145.4 60.3 143.4 59.8 143 58.2C142.7 56.5 143.6 53.6 143.5 51.8C143.4 49.9 143.2 48.7 142.5 47C141.7 45.3 140.1 43.1 139 41.8C137.9 40.4 136.9 39.5 135.8 38.7C134.6 37.9 133.7 37.5 132.2 37C130.8 36.6 128.9 36.1 127.2 36.1C125.6 36.1 123.8 36.5 122.2 37C120.7 37.5 119.5 38.1 118 39.3C116.5 40.5 114.5 42.9 113.5 44.2C112.5 45.6 112.2 45.1 111.9 47.2C111.6 49.4 111.9 54.9 111.5 57.2C111 59.6 109.4 59.8 109.2 61.2C109 62.7 109.5 64.4 110.2 65.8C110.9 67.1 112.5 66.8 113.4 69.2C114.3 71.7 115.4 77.7 115.6 80.2C115.7 82.8 115.1 83.3 114.3 84.4C113.5 85.6 112.4 86.1 110.8 87C109.1 87.9 106.7 89.9 104.5 89.6C102.3 89.2 100.3 86.1 97.8 84.9C95.2 83.7 91.4 82.7 89 82.4C86.6 82 85.4 82.2 83.5 82.6C81.6 82.9 79.2 84.4 77.8 84.5C76.3 84.6 76.1 84.1 75 83.4C73.9 82.6 72.3 80.6 71 79.9C69.7 79.1 69.3 78.7 67 78.8C64.7 79 58.7 83.4 57.3 80.8C55.8 78.2 57.8 67.2 58.4 63.2C58.9 59.3 59.6 58.7 60.4 57C61.2 55.3 62.2 54.1 63 53.3C63.8 52.5 64 52.1 65.2 52.3C66.5 52.5 68 54 70.2 54.4C72.5 54.9 76.8 55.2 78.8 55C80.8 54.7 81.4 53.7 82.2 53C83.1 52.3 83.7 51.9 83.9 50.8C84.2 49.6 84.3 47.7 83.7 46C83.1 44.3 82.4 41.7 80.2 40.5C78.1 39.4 73.8 39.2 70.8 39.1C67.8 39 64.8 39 62.2 39.9C59.7 40.9 57.3 43.2 55.6 45C53.9 46.8 55.1 46.8 52.1 50.8C49.1 54.8 40.7 64.7 37.6 69C34.6 73.3 35.1 73.6 33.9 76.5C32.8 79.4 31.4 84.3 30.9 86.5C30.4 88.7 30.5 88.5 31 89.8C31.5 91 29.8 90.6 34 94C38.2 97.4 50.9 106.8 56 110C61.1 113.1 60.7 112.2 64.5 112.9C68.3 113.6 75.7 111.9 78.6 114.1C81.6 116.3 80.6 121.3 82.3 126C84.1 130.7 87.1 136.3 89 142.5C90.9 148.7 92.9 157 94 163.2C95 169.5 95.3 175.2 95.2 180C95.2 184.8 95.1 185.5 93.5 192C91.9 198.5 87.5 211.4 85.6 219.2C83.6 227.1 82.5 233.1 82 239C81.5 244.9 81.8 250 82.3 254.5C82.9 259 84.5 263.7 85.4 266C86.2 268.3 86.9 267.3 87.2 268.3C87.6 269.3 87.2 271.4 87.2 272.0'/%3E%3C/defs%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' mask='url(%23m)'%3E%3Cuse href='%23p' stroke-width='7' stroke-opacity='.14'/%3E%3Cuse href='%23p' stroke-width='3.6' stroke-opacity='.32'/%3E%3Cuse href='%23p' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E"); }
+.howto-sheet::before { opacity: calc(var(--sil-o) * .5); }   /* «Как делать» — текст прямо на фоне: силуэт тише, чтобы читать */
+
 /* ---- шапка и вкладки ---- */
-.top { background: var(--bg); border-bottom: 0; }
+.top { background: transparent; border-bottom: 0; }
 .top .wrap { padding-top: 14px; padding-bottom: 6px; }
 .brand svg { width: 26px; height: 26px; color: var(--accent); }
 .brand h1 { font: 500 21px/1.1 var(--body); letter-spacing: -0.025em; text-transform: none; }
@@ -53,11 +64,12 @@ a { color: var(--accent-ink); }
 /* ---- блоки ---- */
 main { padding-top: 8px; }
 .card, .tile, .ex, .wo, .pday, .ex-card { border: 0; border-radius: var(--r); }
+.card, .tile, .ex, .wo, .pday, .ex-card, .memo-i, .wk-clock, .howto-fig { background-color: var(--card); }   /* полупрозрачные: сквозь них виден силуэт фоном */
 .card { padding: 17px; }   /* 16 + 1px рамки, как в style.css: внутри карточки та же ширина, и графики (они меряют её) рисуются теми же числами, что у эталона */
 h2 { font: 500 22px/1.15 var(--body); letter-spacing: -0.03em; text-transform: none; }
 h3 { font-weight: 500; letter-spacing: -0.01em; }
 .eyebrow { font: 500 13px/1.2 var(--body); letter-spacing: 0.01em; text-transform: none; color: var(--accent-ink); margin-bottom: 4px; }
-.banner, .confirm { border: 0; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
+.banner, .confirm { border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); }
 .rules { border-left: 0; border-radius: 16px; }
 
 /* ---- кнопки и поля ---- */
@@ -133,7 +145,8 @@ select.chip-sel { border-radius: 8px; }
 
 /* поправки после первого взгляда */
 .btn.danger { color: var(--crit); }
-.card .pday { background: var(--bg); border-radius: 16px; }
+.card .pday { background: var(--card-in); border-radius: 16px; }
+.pcar { --pc: var(--card-in); } .wk-car { --pc: var(--card); } .pcar .pday { background: none; }   /* карусели дней и идущей тренировки — тоже полупрозрачные; день в карусели — без второго слоя */
 .seg { border-radius: 18px; }
 .seg button { border-radius: 15px; }
 .set input.num, .cyc-sets input.num, .ex-meta input.num, .kw-row input.num { border-radius: 14px; }
@@ -212,7 +225,7 @@ main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 :root[data-theme="dark"] #pg-force { --oi: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23aaa1ff%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M1.8 12h2.2M20 12h2.2M9.6 12h4.8%22/%3E%3Crect x=%224.2%22 y=%227%22 width=%222.4%22 height=%2210%22 rx=%221%22/%3E%3Crect x=%226.9%22 y=%225%22 width=%222.6%22 height=%2214%22 rx=%221%22/%3E%3Crect x=%2214.5%22 y=%225%22 width=%222.6%22 height=%2214%22 rx=%221%22/%3E%3Crect x=%2217.4%22 y=%227%22 width=%222.4%22 height=%2210%22 rx=%221%22/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] #pg-mix { --oi: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23aaa1ff%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate(6.2 6.6) scale(.74)%22 stroke-width=%222.16%22%3E%3Cpath d=%22M19.5 20.5H9.5a5 5 0 0 1-5-5.4L5.6 8.6 4.8 6.4a2 2 0 0 1 1.5-2.6l2.6-.5a2 2 0 0 1 2.3 1.7l.3 2.2-1.5.9.6 4.3c1.8-2.7 6.8-3 8.6.2.6 1 .9 2.2.9 3.4z%22/%3E%3Cpath d=%22M13.5 16.2c1.2-.9 3-.9 4.2.1%22/%3E%3C/g%3E%3Cpath d=%22M2.5 5.5h9%22/%3E%3Cpath d=%22M4.3 3v5M6 2v7M8 2v7M9.7 3v5%22/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] #onb-noweights { --oi: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23aaa1ff%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 6l6 6-6 6M13 6l6 6-6 6%22/%3E%3C/svg%3E"); }
-#onb { max-width: 440px !important; border-radius: 26px; padding: 22px 20px 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -30px rgba(0, 0, 0, .3); overflow-x: clip; }
+#onb { max-width: 440px !important; border-radius: 26px; padding: 22px 20px 18px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -30px rgba(0, 0, 0, .3); overflow-x: clip; }
 .onb-steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
 .onb-steps i { position: relative; height: 6px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
 .onb-steps i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.3, .8, .3, 1); }
@@ -228,7 +241,7 @@ main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 #onb > .sec-h + .note { margin: 0 auto 18px !important; max-width: 340px; text-align: center; font-size: 14px; line-height: 1.45; }
 @keyframes onb-in { from { opacity: 0; transform: translateX(26px); } }
 #onb[data-enter] > :not(.onb-steps):not(.onb-top):not(.onb-foot):not(.sec-h) { animation: onb-in .35s cubic-bezier(.2, .8, .2, 1); }
-#onb .ex-card { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) 18px; column-gap: 14px; row-gap: 2px; align-items: center; padding: 12px 14px 12px 12px; border-radius: 18px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .15s, transform .12s, box-shadow .15s; }
+#onb .ex-card { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) 18px; column-gap: 14px; row-gap: 2px; align-items: center; padding: 12px 14px 12px 12px; border-radius: 18px; background: var(--card-in); box-shadow: inset 0 0 0 1px var(--line); transition: background-color .15s, transform .12s, box-shadow .15s; }
 #onb .ex-card:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
 #onb .ex-card:active { transform: scale(.98); }
 #onb .ex-card::before { content: ""; grid-row: 1 / 3; width: 46px; height: 46px; border-radius: 13px; background: var(--accent-soft) var(--oi) center / 24px no-repeat; }
@@ -238,7 +251,7 @@ main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 #onb #pg > span { display: none; }
 #onb #pg .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; background: none; border-radius: 0; width: 100%; }
 #onb #pg { width: 100%; }
-#onb #pg .seg button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 0; padding: 12px; border-radius: 18px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: box-shadow .15s, background-color .15s, transform .12s; }
+#onb #pg .seg button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 0; padding: 12px; border-radius: 18px; background: var(--card-in); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: box-shadow .15s, background-color .15s, transform .12s; }
 #onb #pg .seg button:active { transform: scale(.97); }
 #onb #pg .seg button::before { content: ""; width: 38px; height: 38px; margin-bottom: 12px; border-radius: 11px; background: var(--accent-soft) var(--oi) center / 26px no-repeat; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 #onb #pg .seg button[aria-pressed="true"]::before { transform: translateY(-2px) rotate(-4deg); }
@@ -253,7 +266,7 @@ main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 #onb .onb-foot > :last-child { margin-left: auto; }   /* длинная кнопка («Открыть первую тренировку») на узком экране переносится — и остаётся справа */
 .onb-foot:not(:has(button)) { display: none !important; }
 /* ---- 25.11, просьба владельца: дни программы — карусель по присланному образцу: открытый день по центру, края соседних связаны перемычкой; без шапки приложения ---- */
-#onb .pcar { margin: 0 -20px; --pc: var(--sunken); }
+#onb .pcar { margin: 0 -20px; --pc: var(--sunk); }
 #onb .pcar .pday { background: none; border-radius: 0; padding: 16px 16px 12px; }
 #onb .pdots { margin: 2px 0 12px; }
 /* ---- 25.11, просьба владельца: подсветка раздела в панели меню перетекает каплей (tabdrop.ts) ---- */
@@ -268,7 +281,7 @@ main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .tabs.has-drop .wrap.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); }
 .tabs.has-drop .wrap.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent); }
 .tabs.has-drop .wrap.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
-#onb .onb-box { border: 0; border-radius: 18px; padding: 14px 14px 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+#onb .onb-box { border: 0; border-radius: 18px; padding: 14px 14px 12px; background: var(--card-in); box-shadow: inset 0 0 0 1px var(--line); }
 #onb .onb-box + .onb-box { margin-top: 10px; }
 #onb .onb-box .kw-row { border-top-color: var(--line); }
 #onb .onb-fold > summary { align-items: center; }   /* шаг «Веса»: остальные упражнения и шаг веса — свёрнутыми строками с подписью (просьба владельца, 2 декабря 2026) */
@@ -304,7 +317,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 
 /* «Топ упражнения» на «Обзоре» (fav.ts, просьба владельца 2 декабря 2026): свободное место — карточка с плюсом. Нажатие открывает список
    упражнений: сам список лежит поверх всей карточки и не виден, поэтому на iPhone сразу встаёт его барабан. В правке у карточки — крестик «Убрать» */
-#fav .fav-add { position: relative; flex-direction: row; align-items: center; gap: 12px; min-height: 64px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); border: 0; color: var(--accent-ink); }
+#fav .fav-add { position: relative; flex-direction: row; align-items: center; gap: 12px; min-height: 64px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line-2); border: 0; color: var(--accent-ink); }
 #fav .fav-add:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
 #fav .fav-add .nm { font-weight: 500; }
 #fav .fav-plus { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
