@@ -77,7 +77,7 @@ export interface UiState {
   exSel: string | null; exAll: boolean; metric: 'w' | 'e1'; cell: { m: string; w: number } | null;
   plan: PlanUi | null; confirm: string | null; exForm: string | null; hist: boolean;
   q: string; coachBusy: boolean; coachText: string | null; coachErr: string | null;      // остались от запроса разбора: приложение их не использует
-  prog: ProgUi | null; bodyBy: 'fact' | 'plan' | null; bodySel: string | null;
+  prog: ProgUi | null; bodyBy: 'fact' | 'plan' | 'week' | null; bodySel: string | null;
   newEx?: NewExUi | null; setupMore?: boolean;
   backupAsk?: boolean;                                                                    // (в эталоне нет) напомнить о резервной копии над «Обзором» (remind.ts)
   slowAsk?: boolean;                                                                      // (в эталоне нет) тренировки идут дольше плана: подсказка над «Обзором» (slow.ts)
@@ -123,7 +123,9 @@ export interface VolRow { m: Muscle; a: number; b: number; s: number; sa: number
 /** Проверка, помечать ли строку дня в черновике программы */
 export type Marked = (e: ProgEntry) => boolean;
 /** Фигура человека: зоны, мышцы вне расчёта, выбранная мышца и что делать по нажатию */
-export interface BodyOpts { z: Zones; ignore: Record<string, number>; sel: string | null; pick: ((m: string) => void) | null }
+export interface BodyOpts { z: Zones; ignore: Record<string, number>; sel: string | null; pick: ((m: string) => void) | null;
+  /** (в эталоне нет) числа — за текущую неделю, а не в неделю («Эта неделя», bodyweek.ts, 2 декабря 2026) */
+  week?: boolean }
 
 /* ---------- графики ---------- */
 

@@ -67,7 +67,7 @@ export function bodyMap(vals: Record<string, number>, o: BodyOpts) {
     const seam = (ln: number[][], flip: boolean) => seams.push(sv('path', { class: 'bm-seam', d: 'M' + ln.map(p => (cx + (flip ? -p[0] : p[0])).toFixed(1) + ' ' + p[1]).join('L') }));
     for (const s of BM[side]) {
       const name = C.MUSCLE[s.m].n, v = vals[s.m] || 0, cls = 'bm z-' + zc(s.m) + (o.sel === s.m ? ' sel' : '');
-      const tip = name + ': ' + C.fmt(v, 1) + ' в неделю — ' + word(s.m);
+      const tip = name + ': ' + C.fmt(v, 1) + (o.week ? ' за эту неделю' : ' в неделю') + ' — ' + word(s.m);   // (в эталоне нет) «Эта неделя» с днями «День N» (bodyweek.ts)
       const shape = (flip: boolean) => { const p = sv('path', { class: cls, d: bmPath(s.pts, cx, flip), role: 'button', tabindex: flip ? -1 : 0, 'aria-label': tip }, sv('title', null, tip)); if (o.pick) { p.addEventListener('click', () => o.pick!(s.m)); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.pick!(s.m); } }); } return p; };
       g.push(shape(false));
       if (!s.one) g.push(shape(true));
