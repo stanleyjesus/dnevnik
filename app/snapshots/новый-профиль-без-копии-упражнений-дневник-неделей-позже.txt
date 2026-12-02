@@ -202,27 +202,28 @@
 + a(href="#workout" aria-current="page") Тренировка
 поля: целиком
   np-date=2025-11-19
-экран: целиком
-  div.wrap.stack
-   div.card
-    div.sec-h
-     div.np-head
-      div.eyebrow Новая тренировка
-      h2 Среда, 19 ноября
-    div.row(style="margin-bottom:12px")
-     label.f
-      span Дата
-      input#np-date(type="date")
-     label.f
-      span День программы
-      div.seg(role="group" aria-label="День программы")
-       button(type="button" aria-pressed="true") День 1
-       button(type="button" aria-pressed="false") День 2
-       button(type="button" aria-pressed="false") День 3
-    div.plan-list
-     div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
-    div.row(style="margin-top:14px")
-     button.btn.primary Начать тренировку
+экран: правки к шагу 3
+@@ 2 -13 +1
++  div.card
+@@ 17 -16 +18
++     div.eyebrow Новая тренировка
++     h2 Среда, 19 ноября
++   div.row(style="margin-bottom:12px")
++    label.f
++     span Дата
++     input#np-date(type="date")
++    label.f
++     span День программы
++     div.seg(role="group" aria-label="День программы")
++      button(type="button" aria-pressed="true") День 1
++      button(type="button" aria-pressed="false") День 2
++      button(type="button" aria-pressed="false") День 3
++   div.pday.plan-day
++    div.pday-h
++     b День 1
++    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
++   div.row(style="margin-top:14px")
++    button.btn.primary Начать тренировку
 
 === 5. journal у новичка: открывается
 адрес: "#journal"
@@ -2316,16 +2317,17 @@
 поля: как в шаге 4
 сообщение: ""
 экран: правки к шагу 4
-@@ 6 -0 +3
-+     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-+      | ≈ 15 мин
-@@ 18 -1 +11
+@@ 20 -1 +16
 -    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
++     span.sub
++      | "3 подхода · "
++      span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 15 мин
 +    div.plan-row
 +     span.n Бабочка
-+     div.chips
-+      span.chip.soon Вес подберём
++     div.psub
++      span.psch 3 × 8–12
++      div.chips
++       span.chip.soon Вес подберём
 +   div.legend-line
 +    span
 +     span.chip.up 40 ↑
@@ -2644,18 +2646,14 @@
 +      optgroup(label="В программе")
 +       option(value="pec_fly") Бабочка
 +       option(value="hip_thrust") Ягодичный мост со штангой
-@@ 4 -16 +4
-+    div
+@@ 5 -12 +3
 +     div.eyebrow Следующая тренировка
 +     h2 Четверг, 20 ноября
 +    a.btn.primary(href="#workout") Открыть план
-@@ 21 -4 +1
--    div.plan-row
--     span.n Бабочка
--     div.chips
--      span.chip.soon Вес подберём
+@@ 19 -10 +2
++     b День 2
 +    div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
-@@ 32 -2 +7
+@@ 36 -2 +7
 -   div.row(style="margin-top:14px")
 -    button.btn.primary Начать тренировку
 +  section#soon-muscles.card

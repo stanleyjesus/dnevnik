@@ -69,11 +69,8 @@
   div.wrap.stack
    div.card
     div.sec-h
-     div.np-head
+     div
       div.eyebrow Новая тренировка
-      span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-       svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-       | ≈ 1 ч 35 мин
       h2 Среда, 12 ноября
     div.row(style="margin-bottom:12px")
      label.f
@@ -85,58 +82,78 @@
        button(type="button" aria-pressed="false") День 1
        button(type="button" aria-pressed="true") День 2
        button(type="button" aria-pressed="false") День 3
-    div.plan-list
+    div.pday.plan-day
+     div.pday-h
+      b День 2
+      span.sub
+       | "25 подходов · "
+       span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
      div.plan-row
       span.n Разгибания ног в тренажере
-      div.chips
-       span.chip 50
-       span.chip.up 50 ↑
-       span.chip.down 42.5 ↓
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 50
+        span.chip.up 50 ↑
+        span.chip.down 42.5 ↓
      div.plan-row
       span.n Жим ногами
-      div.chips
-       span.chip.adj 192.5
-       span.chip.adj 192.5
-       span.chip.adj 192.5
-       span.chip.adj 192.5
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
      div.plan-row
       span.n Жим гантелей под углом 45
-      div.chips
-       span.chip 24
-       span.chip.up 24 ↑
-       span.chip 22
-       span.chip.up 22 ↑
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip 24
+        span.chip.up 24 ↑
+        span.chip 22
+        span.chip.up 22 ↑
      div.plan-row
       span.n Горизонтальная тяга Т-бар
-      div.chips
-       span.chip.up 32.5 ↑
-       span.chip 30
-       span.chip.up 30 ↑
-       span.chip.up 30 ↑
-       span.chip.adj 30
+      div.psub
+       span.psch 5 × 6–10
+       div.chips
+        span.chip.up 32.5 ↑
+        span.chip 30
+        span.chip.up 30 ↑
+        span.chip.up 30 ↑
+        span.chip.adj 30
      div.plan-row
       span.n Бицепс со штангой стоя
-      div.chips
-       span.chip 30.5
-       span.chip 28
-       span.chip 28
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 30.5
+        span.chip 28
+        span.chip 28
      div.plan-row
       span.n Кисть на блоке правая
-      div.chips
-       span.chip 15
-       span.chip.up 15 ↑
-       span.chip.up 15 ↑
+      div.psub
+       span.psch 3 × 8–15
+       div.chips
+        span.chip 15
+        span.chip.up 15 ↑
+        span.chip.up 15 ↑
      div.plan-row
       span.n Кисть на блоке левая
-      div.chips
-       span.chip 12.5
-       span.chip 12.5
-       span.chip 12.5
+      div.psub
+       span.psch 3 × 8–16
+       div.chips
+        span.chip 12.5
+        span.chip 12.5
+        span.chip 12.5
      div.plan-row
       span.n Обратная бабочка
-      div.chips
-       span.chip.adj 3 подхода
-       span.chip.soon Вес подберём
+      div.psub
+       div.chips
+        span.chip.adj 3 × 8–12
+        span.chip.soon Вес подберём
     div.legend-line
      span
       span.chip.up 40 ↑
@@ -897,232 +914,233 @@
   fav-add-0=
   fav-add-1=
   fav-add-2=
-экран: правки к шагу 1
-@@ 2 -0 +108
-+  div.tiles.two
-+   div.tile
-+    span.l Тренировок записано
-+    span.v 25
-+    span.d с 8 сентября · пропущено недель: 1
-+   div.tile
-+    span.l Индекс силы
-+    div.tile-top
-+     span.v 117
-+     svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8cf69a9099
-+    span.d +17% к первой неделе
-+  section#fav
-+   div.sec-h
-+    h2 Топ упражнения
-+   div.grid3
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-0(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-1(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-2(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-@@ 4 -5 +2
-+    div
-+     div.eyebrow Тренировка идёт
-@@ 10 -74 +112
-+    a.btn.primary(href="#workout") Продолжить
-+   p.sub Заполнено 3 из 28 подходов.
-+  section.card
-+   div.sec-h
-+    div
-+     h2 Нагрузка по мышцам
-+     p.sub Подходов в неделю, среднее за недели 7–9. Подсвеченный участок шкалы — рабочая зона 10–20, риска — минимум 4.
-+   div.row(style="justify-content:space-between;margin-bottom:8px")
-+    div.seg(role="group" aria-label="Что показать в нагрузке по мышцам")
-+     button#ov-fact(aria-pressed="true") Среднее
-+     button#ov-week(aria-pressed="false") Эта неделя
-+    a.btn.ghost.sm(href="#muscles") По неделям
-+   div.meters.marks
-+    div.grp.eyebrow Верх
-+    span.mn Грудь
-+    div.meter(role="img" aria-label="10.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 43.0556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 10.3
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    span.mn Широчайшие
-+    div.meter(role="img" aria-label="8.7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.1111%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Верх спины
-+    div.meter(role="img" aria-label="7.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 30.5556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 7.3
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Передние дельты
-+    div.meter(role="img" aria-label="5.2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 21.5278%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 5.2
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Средние дельты
-+    div.meter(role="img" aria-label="4 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 16.6667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 4
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Задние дельты
-+    div.meter(role="img" aria-label="2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-low(style="width: 8.33333%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 2
-+    span.pill.mark.serious(role="img" title="мало" aria-label="мало")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+    div.grp.eyebrow Руки
-+    span.mn Бицепс
-+    div.meter(role="img" aria-label="13 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 54.1667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 13
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    span.mn Трицепс
-+    div.meter(role="img" aria-label="8.8 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.8056%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.8
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Предплечья
-+    div.meter(role="img" aria-label="14.2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 59.0278%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 14.2
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    div.grp.eyebrow Ноги
-+    span.mn Квадрицепс
-+    div.meter(role="img" aria-label="8.7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.1111%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Бицепс бедра
-+    div.meter(role="img" aria-label="7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 29.1667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Ягодицы
-+    div.meter(role="img" aria-label="1.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-low(style="width: 5.55556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 1.3
-+    span.pill.mark.serious(role="img" title="мало" aria-label="мало")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
+экран: целиком
+  div.wrap.stack
+   div.tiles.two
+    div.tile
+     span.l Тренировок записано
+     span.v 25
+     span.d с 8 сентября · пропущено недель: 1
+    div.tile
+     span.l Индекс силы
+     div.tile-top
+      span.v 117
+      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#8cf69a9099
+     span.d +17% к первой неделе
+   section#fav
+    div.sec-h
+     h2 Топ упражнения
+    div.grid3
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-0(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-1(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-2(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+   div.card
+    div.sec-h
+     div
+      div.eyebrow Тренировка идёт
+      h2 Среда, 12 ноября
+     a.btn.primary(href="#workout") Продолжить
+    p.sub Заполнено 3 из 28 подходов.
+   section.card
+    div.sec-h
+     div
+      h2 Нагрузка по мышцам
+      p.sub Подходов в неделю, среднее за недели 7–9. Подсвеченный участок шкалы — рабочая зона 10–20, риска — минимум 4.
+    div.row(style="justify-content:space-between;margin-bottom:8px")
+     div.seg(role="group" aria-label="Что показать в нагрузке по мышцам")
+      button#ov-fact(aria-pressed="true") Среднее
+      button#ov-week(aria-pressed="false") Эта неделя
+     a.btn.ghost.sm(href="#muscles") По неделям
+    div.meters.marks
+     div.grp.eyebrow Верх
+     span.mn Грудь
+     div.meter(role="img" aria-label="10.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 43.0556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 10.3
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     span.mn Широчайшие
+     div.meter(role="img" aria-label="8.7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.1111%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Верх спины
+     div.meter(role="img" aria-label="7.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 30.5556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 7.3
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Передние дельты
+     div.meter(role="img" aria-label="5.2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 21.5278%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 5.2
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Средние дельты
+     div.meter(role="img" aria-label="4 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 16.6667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 4
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Задние дельты
+     div.meter(role="img" aria-label="2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-low(style="width: 8.33333%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 2
+     span.pill.mark.serious(role="img" title="мало" aria-label="мало")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
+     div.grp.eyebrow Руки
+     span.mn Бицепс
+     div.meter(role="img" aria-label="13 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 54.1667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 13
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     span.mn Трицепс
+     div.meter(role="img" aria-label="8.8 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.8056%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.8
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Предплечья
+     div.meter(role="img" aria-label="14.2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 59.0278%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 14.2
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     div.grp.eyebrow Ноги
+     span.mn Квадрицепс
+     div.meter(role="img" aria-label="8.7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.1111%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Бицепс бедра
+     div.meter(role="img" aria-label="7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 29.1667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Ягодицы
+     div.meter(role="img" aria-label="1.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-low(style="width: 5.55556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 1.3
+     span.pill.mark.serious(role="img" title="мало" aria-label="мало")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
 
 === 7. продолжить с обзора
 адрес: "#workout"
@@ -1153,1980 +1171,1980 @@
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:06
 + a(href="#journal" aria-current="page") Журнал
 поля: —
-экран: целиком
-  div.wrap.stack
-   details.week(open="")
-    summary
-     h2 Неделя 10
-     span.sub 10 ноя – 16 ноя · 2 тренировки · 25 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 10 ноября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 95
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 55 × 12
-        span.chip 52.5 × 12
-        span.chip 52.5 × 11
-        span.chip 50 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 37.5 × 11
-        span.chip 37.5 × 9
-        span.chip 35 × 11
-        span.chip 35 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 9
-        span.chip 20 × 13
-        span.chip 20 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 9
-        span.chip 20 × 9
-        span.chip 17.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 16 × 10
-        span.chip 16 × 6
-        span.chip 14 × 12
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 12 ноября
-        span.tag день 2
-        span.tag.accent идёт
-       div.row
-        button.btn.ghost.sm Продолжить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip(title="в запасе повторов: 1")
-         | 50 × 9
-         small r1
-        span.chip 50 × 12
-        span.chip(title="в запасе повторов: 0")
-         | 42.5 × 7
-         small r0
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 192.5 × ?
-        span.chip.hole(title="повторы не записаны") 192.5 × ?
-        span.chip.hole(title="повторы не записаны") 192.5 × ?
-        span.chip.hole(title="повторы не записаны") 192.5 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 24 × ?
-        span.chip.hole(title="повторы не записаны") 24 × ?
-        span.chip.hole(title="повторы не записаны") 22 × ?
-        span.chip.hole(title="повторы не записаны") 22 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга Т-бар
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 32.5 × ?
-        span.chip.hole(title="повторы не записаны") 30 × ?
-        span.chip.hole(title="повторы не записаны") 30 × ?
-        span.chip.hole(title="повторы не записаны") 30 × ?
-        span.chip.hole(title="повторы не записаны") 30 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n
-         | Бицепс со штангой стоя
-         span.muted " · Проверка запаса: последний подход — до отказа"
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 30.5 × ?
-        span.chip.hole(title="повторы не записаны") 28 × ?
-        span.chip.hole(title="повторы не записаны") 28 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 15 × ?
-        span.chip.hole(title="повторы не записаны") 15 × ?
-        span.chip.hole(title="повторы не записаны") 15 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 12.5 × ?
-        span.chip.hole(title="повторы не записаны") 12.5 × ?
-        span.chip.hole(title="повторы не записаны") 12.5 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Обратная бабочка
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 0 × ?
-        span.chip.hole(title="повторы не записаны") 0 × ?
-        span.chip.hole(title="повторы не записаны") 0 × ?
-   details.week(open="")
-    summary
-     h2 Неделя 9
-     span.sub 3 ноя – 9 ноя · 3 тренировки · 63 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 3 ноября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 87.5
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 55 × 11
-        span.chip 52.5 × 11
-        span.chip 52.5 × 11
-        span.chip 50 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 37.5 × 11
-        span.chip 35 × 12
-        span.chip 35 × 11
-        span.chip 35 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 10
-        span.chip 20 × 12
-        span.chip 20 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 9
-        span.chip 17.5 × 13
-        span.chip 17.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 16 × 9
-        span.chip 16 × 7
-        span.chip 14 × 13
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 5 ноября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 50 × 10
-        span.chip 47.5 × 12
-        span.chip 45 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 195
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 24 × 9
-        span.chip 22 × 12
-        span.chip.hole(title="повторы не записаны") 22 × ?
-        span.chip 20 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга Т-бар
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 11
-        span.chip 30 × 8
-        span.chip 27.5 × 12
-        span.chip 27.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 30 × ?
-        span.chip.hole(title="повторы не записаны") 27.5 × ?
-        span.chip.hole(title="повторы не записаны") 27.5 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 15 × 9
-        span.chip 12.5 × 15
-        span.chip 12.5 × 15
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 14
-        span.chip 12.5 × 13
-        span.chip 12.5 × 11
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 7 ноября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 92.5
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 14
-        span.chip 42.5 × 10
-        span.chip 40 × 12
-        span.chip 40 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 32.5 × 8
-        span.chip 30 × 10
-        span.chip 30 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 9
-        span.chip 22.5 × 8
-        span.chip 22.5 × 5
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 16
-        span.chip 10 × 15
-        span.chip 10 × 14
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 50 × 12
-        span.chip 47.5 × 12
-        span.chip 45 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12 × 10
-        span.chip 10 × 16
-        span.chip 10 × 14
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 12
-        span.chip 10 × 11
-   details.week(open="")
-    summary
-     h2 Неделя 8
-     span.sub 27 окт – 2 ноя · 3 тренировки · 63 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 27 октября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 80
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 55 × 10
-        span.chip 52.5 × 11
-        span.chip 52.5 × 10
-        span.chip 50 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 37.5 × 10
-        span.chip 35 × 11
-        span.chip 35 × 10
-        span.chip 35 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 11
-        span.chip 22.5 × 8
-        span.chip 20 × 12
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 13
-        span.chip 17.5 × 12
-        span.chip 17.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 16 × 8
-        span.chip 16 × 8
-        span.chip 14 × 12
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 29 октября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 50 × 9
-        span.chip 47.5 × 11
-        span.chip 45 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 180
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 24 × 9
-        span.chip 22 × 11
-        span.chip 22 × 10
-        span.chip 20 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга Т-бар
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 10
-        span.chip 30 × 10
-        span.chip 27.5 × 11
-        span.chip 27.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 8
-        span.chip 27.5 × 11
-        span.chip 27.5 × 10
-      div.wo-row.wo-fold
-       div.wo-sum
-        span.n Кисть на блоке правая
-        span.tag не делал
-      div.wo-row.wo-fold
-       div.wo-sum
-        span.n Кисть на блоке левая
-        span.tag не делал
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 31 октября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 85
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 42.5 × 12
-        span.chip 42.5 × 10
-        span.chip 40 × 11
-        span.chip 37.5 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 32.5 × 8
-        span.chip 30 × 10
-        span.chip 30 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 11
-        span.chip 22.5 × 9
-        span.chip 20 × 12
-        span.chip 20 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 7
-        span.chip.hole(title="повторы не записаны") 10 × ?
-        span.chip 10 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 47.5 × 12
-        span.chip 45 × 12
-        span.chip 45 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12 × 10
-        span.chip 10 × 15
-        span.chip 10 × 14
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 13
-        span.chip 10 × 11
-   details.week
-    summary
-     h2 Неделя 7
-     span.sub 20 окт – 26 окт · 3 тренировки · 63 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 20 октября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 87.5
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.warmup(title="разминочный") 30 × 15
-        span.chip 52.5 × 12
-        span.chip 52.5 × 10
-        span.chip 50 × 12
-        span.chip 50 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 35 × 12
-        span.chip 35 × 11
-        span.chip 35 × 10
-        span.chip 32.5 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 9
-        span.chip 20 × 13
-        span.chip 20 × 12
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 12
-        span.chip 17.5 × 12
-        span.chip 17.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 14
-        span.chip 14 × 14
-        span.chip 14 × 11
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 22 октября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 47.5 × 12
-        span.chip 45 × 12
-        span.chip 45 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 180 × 4
-        span.chip 180 × 4
-        span.chip 180 × 4
-        span.chip 180 × 3
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22 × 12
-        span.chip 22 × 10
-        span.chip 20 × 12
-        span.chip 20 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n
-         | Горизонтальная тяга Т-бар
-         span.muted " · узкая рукоять"
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 10
-        span.chip 30 × 8
-        span.chip 30 × 7
-        span.chip 30 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 27.5 × 12
-        span.chip 27.5 × 10
-        span.chip 27.5 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 16
-        span.chip 12.5 × 14
-        span.chip 12.5 × 14
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 14
-        span.chip 12.5 × 12
-        span.chip 12.5 × 10
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 24 октября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 95
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 42.5 × 11
-        span.chip 40 × 12
-        span.chip 40 × 11
-        span.chip 37.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 32.5 × 9
-        span.chip 30 × 10
-        span.chip 30 × 9
-      div.wo-row.wo-fold
-       div.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.tag не делал
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 16
-        span.chip 10 × 13
-        span.chip 10 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 47.5 × 11
-        span.chip 45 × 11
-        span.chip 45 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 16
-        span.chip 10 × 14
-        span.chip 10 × 13
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 14
-        span.chip 10 × 12
-        span.chip 10 × 10
-   details.week
-    summary
-     h2 Неделя 6
-     span.sub 13 окт – 19 окт · 3 тренировки · 70 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 13 октября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 80
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 52.5 × 11
-        span.chip 52.5 × 10
-        span.chip 50 × 11
-        span.chip 50 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 35 × 11
-        span.chip 35 × 10
-        span.chip 32.5 × 12
-        span.chip 32.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 8
-        span.chip 20 × 12
-        span.chip 20 × 11
-        span.chip 20 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 12
-        span.chip 17.5 × 11
-        span.chip 17.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 12
-        span.chip 14 × 12
-        span.chip 14 × 10
-      p.note(style="margin-top:8px") первая после недели без тренировок
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 15 октября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 47.5 × 9
-        span.chip 45 × 11
-        span.chip 45 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 165
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22 × 10
-        span.chip 22 × 9
-        span.chip 20 × 10
-        span.chip 20 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга в тренажере
-        span.pill.serious
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-         | откат
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 8
-        span.chip 45 × 8
-        span.chip 42.5 × 9
-        span.chip 42.5 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Махи с гантелями на плечи
-        span.pill.serious
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-         | откат
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 9
-        span.chip 10 × 9
-        span.chip 10 × 6
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 27.5 × 9
-        span.chip 27.5 × 9
-        span.chip 27.5 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 15
-        span.chip 12.5 × 13
-        span.chip 12.5 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 12
-        span.chip 12.5 × 10
-        span.chip 12.5 × 9
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 17 октября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 87.5
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 42.5 × 10
-        span.chip 40 × 11
-        span.chip 40 × 10
-        span.chip 37.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 32.5 × 8
-        span.chip 30 × 10
-        span.chip 30 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 8
-        span.chip 22.5 × 7
-        span.chip 22.5 × 6
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 13
-        span.chip 10 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 12
-        span.chip 45 × 10
-        span.chip 45 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.pill.warn
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-         | застой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 15
-        span.chip 10 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 10
-        span.chip 10 × 9
-   details.week
-    summary
-     h2 Неделя 5
-     span.sub 6 окт – 12 окт · тренировок нет
-    div.stack(style="gap:10px;padding-bottom:14px")
-   details.week
-    summary
-     h2 Неделя 4
-     span.sub 29 сен – 5 окт · 3 тренировки · 66 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 29 сентября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 72.5
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 52.5 × 10
-        span.chip 52.5 × 10
-        span.chip 50 × 11
-        span.chip 50 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.hole(title="повторы не записаны") 35 × ?
-        span.chip.hole(title="повторы не записаны") 35 × ?
-        span.chip.hole(title="повторы не записаны") 32.5 × ?
-        span.chip.hole(title="повторы не записаны") 32.5 × ?
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 8
-        span.chip 20 × 12
-        span.chip 20 × 9
-        span.chip 20 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 12
-        span.chip 17.5 × 11
-        span.chip 17.5 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 13
-        span.chip 14 × 12
-        span.chip 14 × 10
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 1 октября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 12
-        span.chip 45 × 10
-        span.chip 45 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 182.5
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22 × 11
-        span.chip 22 × 9
-        span.chip 20 × 11
-        span.chip 20 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 11
-        span.chip 45 × 9
-        span.chip 42.5 × 10
-        span.chip 42.5 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Махи с гантелями на плечи
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 12
-        span.chip 10 × 10
-        span.chip 10 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 27.5 × 10
-        span.chip 27.5 × 9
-        span.chip 25 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 15
-        span.chip 12.5 × 13
-        span.chip 12.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 12
-        span.chip 12.5 × 10
-        span.chip 12.5 × 9
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 3 октября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 80
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n
-         | Бабочка
-         span.muted " · сиденье на деление ниже"
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 42.5 × 10
-        span.chip 40 × 10
-        span.chip 40 × 10
-        span.chip 37.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 32.5 × 8
-        span.chip 30 × 10
-        span.chip 30 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 11
-        span.chip 22.5 × 10
-        span.chip 22.5 × 8
-        span.chip 20 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 14
-        span.chip 10 × 13
-        span.chip 10 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Пресс
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 7.5 × 15
-        span.chip 0 × 15
-        span.chip 0 × 13
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 14
-        span.chip 10 × 13
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 12
-        span.chip 10 × 10
-   details.week
-    summary
-     h2 Неделя 3
-     span.sub 22 сен – 28 сен · 3 тренировки · 70 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 22 сентября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 80
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 52.5 × 11
-        span.chip 52.5 × 9
-        span.chip 50 × 9
-        span.chip 50 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 35 × 9
-        span.chip 35 × 9
-        span.chip 32.5 × 11
-        span.chip 32.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 13
-        span.chip 20 × 10
-        span.chip 20 × 10
-        span.chip 20 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 12
-        span.chip 17.5 × 10
-        span.chip 17.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 13
-        span.chip 14 × 11
-        span.chip 14 × 11
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 24 сентября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 11
-        span.chip 45 × 11
-        span.chip 45 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 167.5
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip.warmup(title="разминочный") 14 × 12
-        span.chip 22 × 10
-        span.chip 22 × 10
-        span.chip 20 × 10
-        span.chip 20 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 10
-        span.chip 45 × 9
-        span.chip 42.5 × 10
-        span.chip 42.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Махи с гантелями на плечи
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 11
-        span.chip 10 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 27.5 × 11
-        span.chip 27.5 × 9
-        span.chip 25 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 14
-        span.chip 12.5 × 13
-        span.chip 12.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 12
-        span.chip 12.5 × 10
-        span.chip 12.5 × 9
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 26 сентября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 3 по 87.5
-        span.tag 87%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 40 × 12
-        span.chip 40 × 11
-        span.chip 40 × 8
-        span.chip 37.5 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 12
-        span.chip 30 × 10
-        span.chip 30 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 9
-        span.chip 22.5 × 9
-        span.chip 20 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 12
-        span.chip 10 × 10
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Пресс
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 5 × 15
-        span.chip 0 × 14
-        span.chip 0 × 13
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 13
-        span.chip 10 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 12
-        span.chip 10 × 10
-        span.chip 10 × 10
-   details.week
-    summary
-     h2 Неделя 2
-     span.sub 15 сен – 21 сен · 2 тренировки · 46 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 15 сентября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 75
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 52.5 × 10
-        span.chip 52.5 × 10
-        span.chip 50 × 8
-        span.chip 50 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 35 × 10
-        span.chip 35 × 9
-        span.chip 35 × 7
-        span.chip 32.5 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 12
-        span.chip 20 × 12
-        span.chip 20 × 9
-        span.chip 17.5 × 13
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 12
-        span.chip 17.5 × 10
-        span.chip 17.5 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 12
-        span.chip 14 × 11
-        span.chip 14 × 10
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 19 сентября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 4 по 80
-        span.tag 82%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 40 × 11
-        span.chip 40 × 9
-        span.chip 40 × 9
-        span.chip 40 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 11
-        span.chip 30 × 10
-        span.chip 30 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 11
-        span.chip 22.5 × 9
-        span.chip 20 × 12
-        span.chip 20 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 13
-        span.chip 10 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Пресс
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 2.5 × 15
-        span.chip 0 × 14
-        span.chip 0 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.pill.good
-         svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-         | рекорд
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 15
-        span.chip 10 × 13
-        span.chip 10 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 12
-        span.chip 10 × 10
-        span.chip 10 × 9
-   details.week
-    summary
-     h2 Неделя 1
-     span.sub 8 сен – 14 сен · 3 тренировки · 70 рабочих подходов
-    div.stack(style="gap:10px;padding-bottom:14px")
-     div.wo
-      div.wo-h
-       div.row
-        b Понедельник, 8 сентября
-        span.tag день 1
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим лежа
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 70
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Вертикальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 52.5 × 10
-        span.chip 52.5 × 9
-        span.chip 52.5 × 7
-        span.chip 52.5 × 6
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра сидя в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 35 × 10
-        span.chip 35 × 8
-        span.chip 35 × 8
-        span.chip 35 × 6
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Средние дельты в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 20 × 12
-        span.chip 20 × 9
-        span.chip 20 × 9
-        span.chip 20 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс из за головы на блоке с косичкой
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 17.5 × 11
-        span.chip 17.5 × 8
-        span.chip 17.5 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Молотки с гантелями
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 14 × 12
-        span.chip 14 × 10
-        span.chip 14 × 10
-     div.wo
-      div.wo-h
-       div.row
-        b Среда, 10 сентября
-        span.tag день 2
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Разгибания ног в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 11
-        span.chip 45 × 9
-        span.chip 45 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим ногами
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 155
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Жим гантелей под углом 45
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22 × 9
-        span.chip 22 × 8
-        span.chip 22 × 7
-        span.chip 22 × 5
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Горизонтальная тяга в тренажере
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 45 × 11
-        span.chip 45 × 9
-        span.chip 45 × 7
-        span.chip 45 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Махи с гантелями на плечи
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 10
-        span.chip 10 × 9
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс со штангой стоя
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 27.5 × 10
-        span.chip 27.5 × 9
-        span.chip 27.5 × 7
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке правая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 13
-        span.chip 12.5 × 12
-        span.chip 12.5 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть на блоке левая
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 12.5 × 12
-        span.chip 12.5 × 10
-        span.chip 12.5 × 9
-     div.wo
-      div.wo-h
-       div.row
-        b Пятница, 12 сентября
-        span.tag день 3
-       div.row
-        button.btn.ghost.sm Изменить
-        button.btn.ghost.sm.danger Удалить
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Подтягивания
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 4 × 5 по 72.5
-        span.tag 77%
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бабочка
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 40 × 10
-        span.chip 40 × 9
-        span.chip 40 × 8
-        span.chip 40 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс бедра на тренажере лежа на животе
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 30 × 11
-        span.chip 30 × 8
-        span.chip 30 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Трицепс с косичкой на блоке
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 22.5 × 10
-        span.chip 22.5 × 8
-        span.chip 22.5 × 7
-        span.chip 22.5 × 4
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Бицепс Bayesian curl
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 13
-        span.chip 10 × 11
-        span.chip 10 × 8
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Пресс
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 0 × 15
-        span.chip 0 × 13
-        span.chip 0 × 12
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью правая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 14
-        span.chip 10 × 13
-        span.chip 10 × 11
-      details.wo-row.wo-fold
-       summary.wo-sum
-        span.n Кисть с гантелью левая рука
-        span.wo-more(aria-hidden="true")
-       div.chips
-        span.chip 10 × 12
-        span.chip 10 × 11
-        span.chip 10 × 8
+экран: правки к шагу 1
+@@ 2 -25 +17
++  details.week(open="")
++   summary
++    h2 Неделя 10
++    span.sub 10 ноя – 16 ноя · 2 тренировки · 25 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 10 ноября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.wo-more(aria-hidden="true")
+@@ 28 -7 +9
++       span.chip 4 × 3 по 95
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
+@@ 36 -8 +8
++       span.chip 55 × 12
++       span.chip 52.5 × 12
++       span.chip 52.5 × 11
++       span.chip 50 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
+@@ 45 -8 +8
++       span.chip 37.5 × 11
++       span.chip 37.5 × 9
++       span.chip 35 × 11
++       span.chip 35 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
+@@ 54 -9 +8
++       span.chip 22.5 × 10
++       span.chip 22.5 × 9
++       span.chip 20 × 13
++       span.chip 20 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.wo-more(aria-hidden="true")
+@@ 64 -7 +10
++       span.chip 20 × 9
++       span.chip 20 × 9
++       span.chip 17.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
+@@ 72 -7 +19
++       span.chip 16 × 10
++       span.chip 16 × 6
++       span.chip 14 × 12
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 12 ноября
++       span.tag день 2
++       span.tag.accent идёт
++      div.row
++       button.btn.ghost.sm Продолжить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
+@@ 80 -6 +11
++       span.chip(title="в запасе повторов: 1")
++        | 50 × 9
++        small r1
++       span.chip 50 × 12
++       span.chip(title="в запасе повторов: 0")
++        | 42.5 × 7
++        small r0
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.wo-more(aria-hidden="true")
+@@ 87 -14 +1874
++       span.chip.hole(title="повторы не записаны") 192.5 × ?
++       span.chip.hole(title="повторы не записаны") 192.5 × ?
++       span.chip.hole(title="повторы не записаны") 192.5 × ?
++       span.chip.hole(title="повторы не записаны") 192.5 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 24 × ?
++       span.chip.hole(title="повторы не записаны") 24 × ?
++       span.chip.hole(title="повторы не записаны") 22 × ?
++       span.chip.hole(title="повторы не записаны") 22 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга Т-бар
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 32.5 × ?
++       span.chip.hole(title="повторы не записаны") 30 × ?
++       span.chip.hole(title="повторы не записаны") 30 × ?
++       span.chip.hole(title="повторы не записаны") 30 × ?
++       span.chip.hole(title="повторы не записаны") 30 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n
++        | Бицепс со штангой стоя
++        span.muted " · Проверка запаса: последний подход — до отказа"
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 30.5 × ?
++       span.chip.hole(title="повторы не записаны") 28 × ?
++       span.chip.hole(title="повторы не записаны") 28 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 15 × ?
++       span.chip.hole(title="повторы не записаны") 15 × ?
++       span.chip.hole(title="повторы не записаны") 15 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 12.5 × ?
++       span.chip.hole(title="повторы не записаны") 12.5 × ?
++       span.chip.hole(title="повторы не записаны") 12.5 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Обратная бабочка
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 0 × ?
++       span.chip.hole(title="повторы не записаны") 0 × ?
++       span.chip.hole(title="повторы не записаны") 0 × ?
++  details.week(open="")
++   summary
++    h2 Неделя 9
++    span.sub 3 ноя – 9 ноя · 3 тренировки · 63 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 3 ноября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 87.5
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 55 × 11
++       span.chip 52.5 × 11
++       span.chip 52.5 × 11
++       span.chip 50 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 37.5 × 11
++       span.chip 35 × 12
++       span.chip 35 × 11
++       span.chip 35 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 10
++       span.chip 22.5 × 10
++       span.chip 20 × 12
++       span.chip 20 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 20 × 9
++       span.chip 17.5 × 13
++       span.chip 17.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 16 × 9
++       span.chip 16 × 7
++       span.chip 14 × 13
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 5 ноября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 50 × 10
++       span.chip 47.5 × 12
++       span.chip 45 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 195
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 24 × 9
++       span.chip 22 × 12
++       span.chip.hole(title="повторы не записаны") 22 × ?
++       span.chip 20 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга Т-бар
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 11
++       span.chip 30 × 8
++       span.chip 27.5 × 12
++       span.chip 27.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 30 × ?
++       span.chip.hole(title="повторы не записаны") 27.5 × ?
++       span.chip.hole(title="повторы не записаны") 27.5 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 15 × 9
++       span.chip 12.5 × 15
++       span.chip 12.5 × 15
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 14
++       span.chip 12.5 × 13
++       span.chip 12.5 × 11
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 7 ноября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 92.5
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 14
++       span.chip 42.5 × 10
++       span.chip 40 × 12
++       span.chip 40 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 32.5 × 8
++       span.chip 30 × 10
++       span.chip 30 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 10
++       span.chip 22.5 × 9
++       span.chip 22.5 × 8
++       span.chip 22.5 × 5
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 16
++       span.chip 10 × 15
++       span.chip 10 × 14
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 50 × 12
++       span.chip 47.5 × 12
++       span.chip 45 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12 × 10
++       span.chip 10 × 16
++       span.chip 10 × 14
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 12
++       span.chip 10 × 11
++  details.week(open="")
++   summary
++    h2 Неделя 8
++    span.sub 27 окт – 2 ноя · 3 тренировки · 63 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 27 октября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 80
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 55 × 10
++       span.chip 52.5 × 11
++       span.chip 52.5 × 10
++       span.chip 50 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 37.5 × 10
++       span.chip 35 × 11
++       span.chip 35 × 10
++       span.chip 35 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 11
++       span.chip 22.5 × 8
++       span.chip 20 × 12
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 13
++       span.chip 17.5 × 12
++       span.chip 17.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 16 × 8
++       span.chip 16 × 8
++       span.chip 14 × 12
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 29 октября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 50 × 9
++       span.chip 47.5 × 11
++       span.chip 45 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 180
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 24 × 9
++       span.chip 22 × 11
++       span.chip 22 × 10
++       span.chip 20 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга Т-бар
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 10
++       span.chip 30 × 10
++       span.chip 27.5 × 11
++       span.chip 27.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 8
++       span.chip 27.5 × 11
++       span.chip 27.5 × 10
++     div.wo-row.wo-fold
++      div.wo-sum
++       span.n Кисть на блоке правая
++       span.tag не делал
++     div.wo-row.wo-fold
++      div.wo-sum
++       span.n Кисть на блоке левая
++       span.tag не делал
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 31 октября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 85
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 42.5 × 12
++       span.chip 42.5 × 10
++       span.chip 40 × 11
++       span.chip 37.5 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 32.5 × 8
++       span.chip 30 × 10
++       span.chip 30 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 11
++       span.chip 22.5 × 9
++       span.chip 20 × 12
++       span.chip 20 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 7
++       span.chip.hole(title="повторы не записаны") 10 × ?
++       span.chip 10 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 47.5 × 12
++       span.chip 45 × 12
++       span.chip 45 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12 × 10
++       span.chip 10 × 15
++       span.chip 10 × 14
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 13
++       span.chip 10 × 11
++  details.week
++   summary
++    h2 Неделя 7
++    span.sub 20 окт – 26 окт · 3 тренировки · 63 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 20 октября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 87.5
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.warmup(title="разминочный") 30 × 15
++       span.chip 52.5 × 12
++       span.chip 52.5 × 10
++       span.chip 50 × 12
++       span.chip 50 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 35 × 12
++       span.chip 35 × 11
++       span.chip 35 × 10
++       span.chip 32.5 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 9
++       span.chip 20 × 13
++       span.chip 20 × 12
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 12
++       span.chip 17.5 × 12
++       span.chip 17.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 14
++       span.chip 14 × 14
++       span.chip 14 × 11
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 22 октября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 47.5 × 12
++       span.chip 45 × 12
++       span.chip 45 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 180 × 4
++       span.chip 180 × 4
++       span.chip 180 × 4
++       span.chip 180 × 3
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22 × 12
++       span.chip 22 × 10
++       span.chip 20 × 12
++       span.chip 20 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n
++        | Горизонтальная тяга Т-бар
++        span.muted " · узкая рукоять"
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 10
++       span.chip 30 × 8
++       span.chip 30 × 7
++       span.chip 30 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 27.5 × 12
++       span.chip 27.5 × 10
++       span.chip 27.5 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 16
++       span.chip 12.5 × 14
++       span.chip 12.5 × 14
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 14
++       span.chip 12.5 × 12
++       span.chip 12.5 × 10
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 24 октября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 95
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 42.5 × 11
++       span.chip 40 × 12
++       span.chip 40 × 11
++       span.chip 37.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 32.5 × 9
++       span.chip 30 × 10
++       span.chip 30 × 9
++     div.wo-row.wo-fold
++      div.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.tag не делал
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 16
++       span.chip 10 × 13
++       span.chip 10 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 47.5 × 11
++       span.chip 45 × 11
++       span.chip 45 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 16
++       span.chip 10 × 14
++       span.chip 10 × 13
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 14
++       span.chip 10 × 12
++       span.chip 10 × 10
++  details.week
++   summary
++    h2 Неделя 6
++    span.sub 13 окт – 19 окт · 3 тренировки · 70 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 13 октября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 80
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 52.5 × 11
++       span.chip 52.5 × 10
++       span.chip 50 × 11
++       span.chip 50 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 35 × 11
++       span.chip 35 × 10
++       span.chip 32.5 × 12
++       span.chip 32.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 8
++       span.chip 20 × 12
++       span.chip 20 × 11
++       span.chip 20 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 12
++       span.chip 17.5 × 11
++       span.chip 17.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 12
++       span.chip 14 × 12
++       span.chip 14 × 10
++     p.note(style="margin-top:8px") первая после недели без тренировок
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 15 октября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 47.5 × 9
++       span.chip 45 × 11
++       span.chip 45 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 165
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22 × 10
++       span.chip 22 × 9
++       span.chip 20 × 10
++       span.chip 20 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга в тренажере
++       span.pill.serious
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
++        | откат
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 8
++       span.chip 45 × 8
++       span.chip 42.5 × 9
++       span.chip 42.5 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Махи с гантелями на плечи
++       span.pill.serious
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
++        | откат
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 9
++       span.chip 10 × 9
++       span.chip 10 × 6
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 27.5 × 9
++       span.chip 27.5 × 9
++       span.chip 27.5 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 15
++       span.chip 12.5 × 13
++       span.chip 12.5 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 12
++       span.chip 12.5 × 10
++       span.chip 12.5 × 9
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 17 октября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 87.5
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 42.5 × 10
++       span.chip 40 × 11
++       span.chip 40 × 10
++       span.chip 37.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 32.5 × 8
++       span.chip 30 × 10
++       span.chip 30 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 10
++       span.chip 22.5 × 8
++       span.chip 22.5 × 7
++       span.chip 22.5 × 6
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 13
++       span.chip 10 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 12
++       span.chip 45 × 10
++       span.chip 45 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.pill.warn
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
++        | застой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 15
++       span.chip 10 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 10
++       span.chip 10 × 9
++  details.week
++   summary
++    h2 Неделя 5
++    span.sub 6 окт – 12 окт · тренировок нет
++   div.stack(style="gap:10px;padding-bottom:14px")
++  details.week
++   summary
++    h2 Неделя 4
++    span.sub 29 сен – 5 окт · 3 тренировки · 66 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 29 сентября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 72.5
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 52.5 × 10
++       span.chip 52.5 × 10
++       span.chip 50 × 11
++       span.chip 50 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.hole(title="повторы не записаны") 35 × ?
++       span.chip.hole(title="повторы не записаны") 35 × ?
++       span.chip.hole(title="повторы не записаны") 32.5 × ?
++       span.chip.hole(title="повторы не записаны") 32.5 × ?
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 8
++       span.chip 20 × 12
++       span.chip 20 × 9
++       span.chip 20 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 12
++       span.chip 17.5 × 11
++       span.chip 17.5 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 13
++       span.chip 14 × 12
++       span.chip 14 × 10
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 1 октября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 12
++       span.chip 45 × 10
++       span.chip 45 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 182.5
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22 × 11
++       span.chip 22 × 9
++       span.chip 20 × 11
++       span.chip 20 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 11
++       span.chip 45 × 9
++       span.chip 42.5 × 10
++       span.chip 42.5 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Махи с гантелями на плечи
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 12
++       span.chip 10 × 10
++       span.chip 10 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 27.5 × 10
++       span.chip 27.5 × 9
++       span.chip 25 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 15
++       span.chip 12.5 × 13
++       span.chip 12.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 12
++       span.chip 12.5 × 10
++       span.chip 12.5 × 9
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 3 октября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 80
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n
++        | Бабочка
++        span.muted " · сиденье на деление ниже"
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 42.5 × 10
++       span.chip 40 × 10
++       span.chip 40 × 10
++       span.chip 37.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 32.5 × 8
++       span.chip 30 × 10
++       span.chip 30 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 11
++       span.chip 22.5 × 10
++       span.chip 22.5 × 8
++       span.chip 20 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 14
++       span.chip 10 × 13
++       span.chip 10 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Пресс
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 7.5 × 15
++       span.chip 0 × 15
++       span.chip 0 × 13
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 14
++       span.chip 10 × 13
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 12
++       span.chip 10 × 10
++  details.week
++   summary
++    h2 Неделя 3
++    span.sub 22 сен – 28 сен · 3 тренировки · 70 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 22 сентября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 80
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 52.5 × 11
++       span.chip 52.5 × 9
++       span.chip 50 × 9
++       span.chip 50 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 35 × 9
++       span.chip 35 × 9
++       span.chip 32.5 × 11
++       span.chip 32.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 20 × 13
++       span.chip 20 × 10
++       span.chip 20 × 10
++       span.chip 20 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 12
++       span.chip 17.5 × 10
++       span.chip 17.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 13
++       span.chip 14 × 11
++       span.chip 14 × 11
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 24 сентября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 11
++       span.chip 45 × 11
++       span.chip 45 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 167.5
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip.warmup(title="разминочный") 14 × 12
++       span.chip 22 × 10
++       span.chip 22 × 10
++       span.chip 20 × 10
++       span.chip 20 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 10
++       span.chip 45 × 9
++       span.chip 42.5 × 10
++       span.chip 42.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Махи с гантелями на плечи
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 11
++       span.chip 10 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 27.5 × 11
++       span.chip 27.5 × 9
++       span.chip 25 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 14
++       span.chip 12.5 × 13
++       span.chip 12.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 12
++       span.chip 12.5 × 10
++       span.chip 12.5 × 9
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 26 сентября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 3 по 87.5
++       span.tag 87%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 40 × 12
++       span.chip 40 × 11
++       span.chip 40 × 8
++       span.chip 37.5 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 12
++       span.chip 30 × 10
++       span.chip 30 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 10
++       span.chip 22.5 × 9
++       span.chip 22.5 × 9
++       span.chip 20 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 12
++       span.chip 10 × 10
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Пресс
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 5 × 15
++       span.chip 0 × 14
++       span.chip 0 × 13
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 13
++       span.chip 10 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 12
++       span.chip 10 × 10
++       span.chip 10 × 10
++  details.week
++   summary
++    h2 Неделя 2
++    span.sub 15 сен – 21 сен · 2 тренировки · 46 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 15 сентября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 75
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 52.5 × 10
++       span.chip 52.5 × 10
++       span.chip 50 × 8
++       span.chip 50 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 35 × 10
++       span.chip 35 × 9
++       span.chip 35 × 7
++       span.chip 32.5 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 20 × 12
++       span.chip 20 × 12
++       span.chip 20 × 9
++       span.chip 17.5 × 13
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 12
++       span.chip 17.5 × 10
++       span.chip 17.5 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 12
++       span.chip 14 × 11
++       span.chip 14 × 10
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 19 сентября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 4 по 80
++       span.tag 82%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 40 × 11
++       span.chip 40 × 9
++       span.chip 40 × 9
++       span.chip 40 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 11
++       span.chip 30 × 10
++       span.chip 30 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 11
++       span.chip 22.5 × 9
++       span.chip 20 × 12
++       span.chip 20 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 13
++       span.chip 10 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Пресс
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 2.5 × 15
++       span.chip 0 × 14
++       span.chip 0 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.pill.good
++        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
++        | рекорд
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 15
++       span.chip 10 × 13
++       span.chip 10 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 12
++       span.chip 10 × 10
++       span.chip 10 × 9
++  details.week
++   summary
++    h2 Неделя 1
++    span.sub 8 сен – 14 сен · 3 тренировки · 70 рабочих подходов
++   div.stack(style="gap:10px;padding-bottom:14px")
++    div.wo
++     div.wo-h
++      div.row
++       b Понедельник, 8 сентября
++       span.tag день 1
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим лежа
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 70
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Вертикальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 52.5 × 10
++       span.chip 52.5 × 9
++       span.chip 52.5 × 7
++       span.chip 52.5 × 6
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра сидя в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 35 × 10
++       span.chip 35 × 8
++       span.chip 35 × 8
++       span.chip 35 × 6
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Средние дельты в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 20 × 12
++       span.chip 20 × 9
++       span.chip 20 × 9
++       span.chip 20 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс из за головы на блоке с косичкой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 17.5 × 11
++       span.chip 17.5 × 8
++       span.chip 17.5 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Молотки с гантелями
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 14 × 12
++       span.chip 14 × 10
++       span.chip 14 × 10
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 10 сентября
++       span.tag день 2
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Разгибания ног в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 11
++       span.chip 45 × 9
++       span.chip 45 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим ногами
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 155
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Жим гантелей под углом 45
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22 × 9
++       span.chip 22 × 8
++       span.chip 22 × 7
++       span.chip 22 × 5
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Горизонтальная тяга в тренажере
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 45 × 11
++       span.chip 45 × 9
++       span.chip 45 × 7
++       span.chip 45 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Махи с гантелями на плечи
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 10
++       span.chip 10 × 9
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс со штангой стоя
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 27.5 × 10
++       span.chip 27.5 × 9
++       span.chip 27.5 × 7
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке правая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 13
++       span.chip 12.5 × 12
++       span.chip 12.5 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть на блоке левая
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 12.5 × 12
++       span.chip 12.5 × 10
++       span.chip 12.5 × 9
++    div.wo
++     div.wo-h
++      div.row
++       b Пятница, 12 сентября
++       span.tag день 3
++      div.row
++       button.btn.ghost.sm Изменить
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Подтягивания
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 4 × 5 по 72.5
++       span.tag 77%
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бабочка
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 40 × 10
++       span.chip 40 × 9
++       span.chip 40 × 8
++       span.chip 40 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс бедра на тренажере лежа на животе
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 30 × 11
++       span.chip 30 × 8
++       span.chip 30 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Трицепс с косичкой на блоке
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 22.5 × 10
++       span.chip 22.5 × 8
++       span.chip 22.5 × 7
++       span.chip 22.5 × 4
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Бицепс Bayesian curl
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 13
++       span.chip 10 × 11
++       span.chip 10 × 8
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Пресс
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 0 × 15
++       span.chip 0 × 13
++       span.chip 0 × 12
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью правая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 14
++       span.chip 10 × 13
++       span.chip 10 × 11
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Кисть с гантелью левая рука
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip 10 × 12
++       span.chip 10 × 11
++       span.chip 10 × 8
 
 === 9. продолжить из журнала
 адрес: "#workout"
@@ -3204,7 +3222,7 @@
 +       option(value="x_rear") Обратная бабочка
 @@ 99 -0 +1
 +       option(value="x_rear") Обратная бабочка
-@@ 113 -4 +66
+@@ 113 -4 +87
 -     div.eyebrow Тренировка идёт
 -     h2 Среда, 12 ноября
 -    a.btn.primary(href="#workout") Продолжить
@@ -3212,59 +3230,80 @@
 +     div.eyebrow Следующая тренировка
 +     h2 Четверг, 13 ноября
 +    a.btn.primary(href="#workout") Открыть план
-+   div.plan-list
++   div.pday.plan-day
++    div.pday-h
++     b День 3
++     span.sub
++      | "25 подходов · "
++      span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
 +    div.plan-row
 +     span.n Подтягивания
-+     div.chips
-+      span.chip.adj 90
-+      span.chip.adj 90
-+      span.chip.adj 90
-+      span.chip.adj 90
++     div.psub
++      span.psch 4 × 6–10
++      div.chips
++       span.chip.adj 90
++       span.chip.adj 90
++       span.chip.adj 90
++       span.chip.adj 90
 +    div.plan-row
 +     span.n Бабочка
-+     div.chips
-+      span.chip.up 47.5 ↑
-+      span.chip 42.5
-+      span.chip.up 42.5 ↑
-+      span.chip 40
++     div.psub
++      span.psch 4 × 8–12
++      div.chips
++       span.chip.up 47.5 ↑
++       span.chip 42.5
++       span.chip.up 42.5 ↑
++       span.chip 40
 +    div.plan-row
 +     span.n Бицепс бедра на тренажере лежа на животе
-+     div.chips
-+      span.chip.adj 30
-+      span.chip.adj 27.5
-+      span.chip 30
-+      span.chip.adj 30
++     div.psub
++      span.psch 4 × 8–12
++      div.chips
++       span.chip.adj 30
++       span.chip.adj 27.5
++       span.chip 30
++       span.chip.adj 30
 +    div.plan-row
 +     span.n Трицепс с косичкой на блоке
-+     div.chips
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip 22.5
-+      span.chip.down 20 ↓
++     div.psub
++      span.psch 4 × 8–12
++      div.chips
++       span.chip 22.5
++       span.chip 22.5
++       span.chip 22.5
++       span.chip.down 20 ↓
 +    div.plan-row
 +     span.n Бицепс Bayesian curl
-+     div.chips
-+      span.chip.adj 10
-+      span.chip 10
-+      span.chip 10
++     div.psub
++      span.psch 3 × 8–18
++      div.chips
++       span.chip.adj 10
++       span.chip 10
++       span.chip 10
 +    div.plan-row
 +     span.n Разгибания ног в тренажере
-+     div.chips
-+      span.chip.up 52.5 ↑
-+      span.chip.up 50 ↑
-+      span.chip.up 47.5 ↑
++     div.psub
++      span.psch 3 × 8–12
++      div.chips
++       span.chip.up 52.5 ↑
++       span.chip.up 50 ↑
++       span.chip.up 47.5 ↑
 +    div.plan-row
 +     span.n Кисть с гантелью правая рука
-+     div.chips
-+      span.chip 12
-+      span.chip.up 12 ↑
-+      span.chip 10
++     div.psub
++      span.psch 3 × 8–15
++      div.chips
++       span.chip 12
++       span.chip.up 12 ↑
++       span.chip 10
 +    div.plan-row
 +     span.n Кисть с гантелью левая рука
-+     div.chips
-+      span.chip 10
-+      span.chip 10
-+      span.chip 10
++     div.psub
++      span.psch 3 × 8–16
++      div.chips
++       span.chip 10
++       span.chip 10
++       span.chip 10
 +   div.legend-line
 +    span
 +     span.chip.up 40 ↑
@@ -3332,14 +3371,9 @@
   np-date=2025-11-13
 экран: правки к шагу 12
 @@ 2 -116 +0
-@@ 120 -2 +5
--    div
+@@ 121 -1 +1
 -     div.eyebrow Следующая тренировка
-+    div.np-head
 +     div.eyebrow Новая тренировка
-+     span#np-eta.np-eta(title="Примерное время тренировки: разминка, подходы и отдых.")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#6a53bde1e8
-+      | ≈ 1 ч 35 мин
 @@ 123 -1 +10
 -    a.btn.primary(href="#workout") Открыть план
 +   div.row(style="margin-bottom:12px")
@@ -3352,7 +3386,7 @@
 +      button(type="button" aria-pressed="false") День 1
 +      button(type="button" aria-pressed="false") День 2
 +      button(type="button" aria-pressed="true") День 3
-@@ 187 -110 +2
+@@ 208 -110 +2
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
