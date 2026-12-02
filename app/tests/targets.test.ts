@@ -164,10 +164,11 @@ test('изоляция в силовой роли, бицепс со штанг�
     const heavy = Core.plan(W, acc, 'wed', '2025-11-17').items.find(it => it.ex === 'barbell_curl')!, light = Core.plan(W, acc, 'mon', '2025-11-17').items.find(it => it.ex === 'barbell_curl_light')!;
     /* со 2 декабря 2026 схема — по шагу веса (docs/03, раздел 25.3): на примерных данных максимум бицепса по подходам — 39 кг, шаг штанги 2.5 кг — 6.4%
        от него, больше 5%: оба дня — двойная прогрессия, 3 × 6–8 и 3 × 10–12. Тяжёлый — с весов журнала, лёгкий — по Эпли от того же максимума
-       на середину диапазона с запасом 1: 39 / (1 + 12/30) = 27.9, до шага — 27.5 */
+       на середину диапазона с запасом 1: 39 / (1 + 12/30) = 27.9. Со 2 декабря 2026 бицепс со штангой — на «Мелкой штанге» (гриф 8, docs/03, раздел 32):
+       веса журнала 30 и 27.5 — к ближнему на «8 + 2.5 × n», 30.5 и 28; лёгкий 27.9 — вниз, 25.5 */
     assert.deepEqual([Core.planCycle(W, acc, 'barbell_curl', '2025-11-17').scheme, heavy.sets.length, heavy.cyc, heavy.range], ['dp', 3, null, [6, 8]]);
     assert.deepEqual([light.sets.length, light.cyc, light.range], [3, null, [10, 12]]);
-    assert.deepEqual([heavy.sets.map(x => x.w), light.sets.map(x => x.w)], [[30, 27.5, 27.5], [27.5, 27.5, 27.5]]);
+    assert.deepEqual([heavy.sets.map(x => x.w), light.sets.map(x => x.w)], [[30.5, 28, 28], [25.5, 25.5, 25.5]]);
     /* «Гибрид» вокруг изоляции — тоже 3 × 6; вокруг базового — 3 × 4 */
     assert.ok(mixText(3, true).includes('3 × 6') && mixText(3).includes('3 × 4'));
   });

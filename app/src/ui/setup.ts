@@ -11,6 +11,7 @@ import { goalTag } from './overview.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { deviceNote } from './device.ts';
 import { dropExButton, starterTools } from './starter.ts';
+import { smallEx, smallOwn } from '../core/starter.ts';
 import { startLine } from './onboard.ts';
 import { appRules } from '../core/rules.ts';
 import { markBackup } from './remind.ts';
@@ -36,7 +37,7 @@ export function gearBlock() {
     if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); })) toast('Шаг сохранён: ' + nm(g).toLowerCase() + ' — ' + C.fmt(v) + ' кг');
     fresh(); render(true);
   };
-  const move = async (id: string, g: string) => { if (!id || !cfg.ex[id] || !cfg.gear[g]) return; await saveCfg(r => { const e = r.ex[id]; if (!e) return; e.gear = g; delete e.step; delete e.round; }); fresh(); render(true); };
+  const move = async (id: string, g: string) => { if (!id || !cfg.ex[id] || !cfg.gear[g]) return; await saveCfg(r => { if (!r.ex[id]) return; if (appRules() && smallEx(id, r.ex[id].n)) smallOwn(r); const e = r.ex[id]; e.gear = g; delete e.step; delete e.round; }); fresh(); render(true); };   // (в эталоне нет) бицепс со штангой или французский жим: снаряд выбрал атлет — дневник их больше не перекладывает (core/starter.ts, smallOwn)
   const rename = async (g: string, val: string) => { const v = val.trim().slice(0, 30); if (!v || v === nm(g)) { render(true); return; } await saveCfg(r => { r.gear![g] = Object.assign({}, r.gear![g], { n: v }); }); render(true); };
   /* without its kind an exercise goes where its name points, else to «без снаряда» */
   const delKind = async (g: string) => { await saveCfg(r => { delete r.gear![g]; for (const e of Object.values(r.ex)) if (e.gear === g) delete e.gear; }); fresh(); toast('Снаряд убран'); render(true); };
@@ -140,7 +141,7 @@ export function newExForm(done: (id?: string | null) => void) {
     if (def.uni) o.uni = true;
     if (st.gear) o.gear = st.gear;
     const nid = 'x_' + Date.now().toString(36);
-    if (await saveCfg(raw => { raw.ex[nid] = o; })) toast('Добавлено: ' + st.n + ' — ' + musText(o.m).toLowerCase());
+    if (await saveCfg(raw => { if (appRules() && st.gear && smallEx(nid, o.n)) smallOwn(raw); raw.ex[nid] = o; })) toast('Добавлено: ' + st.n + ' — ' + musText(o.m).toLowerCase());
     if (S.ui.prog) S.ui.prog.draft = null;
     close(nid);
   };
@@ -225,6 +226,7 @@ export function profilesCard() {
     if (copy) for (const [k, e] of Object.entries((S.cfgRaw || {}).ex || {})) { if (e.mode === 'light') continue; ex[k] = C.clone(e); delete ex[k].goal; }
     const doc: RawCfg = { start: C.mondayOf(D.today), zones: C.clone(D.cfg.zones), cycle: C.clone(D.cfg.cycle), method: '', ex };
     if (copy && (S.cfgRaw || {}).gear) doc.gear = C.clone(S.cfgRaw!.gear);
+    if (copy && (S.cfgRaw || {}).small) doc.small = true;            // (в эталоне нет) снаряды бицепса со штангой и французского жима выбрал атлет — копия упражнений тоже его (core/starter.ts, smallOwn)
     try { await S.db!.doc(paths(id).cfg).set(doc); } catch (e) { dbErr(e); return; }
     if (!(await saveProfiles(S.profiles.concat([{ id, n: name }])))) return;
     switchProfile(id);

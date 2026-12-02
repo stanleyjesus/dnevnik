@@ -492,13 +492,13 @@ function vWeights(): View {
     h('span', { class: 'nm' }, 'Не знаю — подберу на тренировке'), h('span', { class: 'sub' }, 'Веса можно не вводить.'));
   return [frame('Веса', null, [
     skipW,
+    gearBox,                                                           // шаг веса — сразу под «Не знаю» (просьба владельца, 2 декабря 2026)
     main.length ? h('div', { class: 'onb-box', id: 'onb-main' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Главные движения'),
       h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Рабочий вес с повторами или разовый максимум. По ним дневник оценит похожие.'),
       h('div', { class: 'kw', id: 'known' }, head, main.map(row))) : null,
     bodyBox,
     rest.length ? fold('rest', h('span', { class: 'onb-sum' }, h('b', null, main.length ? 'Остальные упражнения' : 'Веса упражнений'), h('span', { class: 'sub' }, rest.length + ' — вес можно не вводить')),
-      h('div', { class: 'kw', id: main.length ? 'onb-rest' : 'known' }, head, rest.map(row))) : null,
-    gearBox],
+      h('div', { class: 'kw', id: main.length ? 'onb-rest' : 'known' }, head, rest.map(row))) : null],
     () => to('prog'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('done') }, 'Дальше'))];
 }
 

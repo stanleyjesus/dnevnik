@@ -160,6 +160,36 @@ export function fillStarter<T extends { ex?: Record<string, ExDef>; gear?: RawGe
   for (const id of added) { const def = clone(STARTER[id]); needGear(out, def.gear!); out.ex[id] = def; }
   return { raw: sorted.length || added.length ? out : raw, sorted, added };
 }
+/* «Мелкая штанга» по умолчанию (просьба владельца, 2 декабря 2026: «сделай так чтобы дневник сам перенес, ну и по умолчанию чтобы так было»).
+   Бицепс со штангой и французский жим, которые в справочнике профиля лежат на «Штанге» — выбранной или угаданной по названию — или «без снаряда»
+   только потому, что снаряда у них нет, дневник читает лежащими на «Мелкой штанге» (rules.ts, SMALL_BAR): в старом профиле, в загруженной копии,
+   в новом профиле с копией упражнений. Какие это упражнения — встроенные (по id или названию), а своё упражнение не из списка — по названию:
+   «подъём штанги на бицепс», «сгибания рук со штангой», «бицепс со штангой», «французский жим», кроме скамьи Скотта (на гантелях и блоке оно лежит на них и не трогается).
+   «Без снаряда», выбранное атлетом, и лёгкий день не трогаются. Выбор атлета держится: как только он сам кладёт одно из них на снаряд в «Упражнениях»,
+   перенос записывается в настройку с отметкой small: true, и дальше дневник их не перекладывает. Только с днями «День N» — это решает тот, кто зовёт */
+const SMALL_NAME = /подъем штанги на бицепс|сгибани\S* рук\S* со штанг|бицепс со штанг|французск\S* жим/;
+/** Упражнение профиля, которому место на «Мелкой штанге»: встроенное с этим снарядом или своё с таким названием */
+export const smallEx = (id: string, name: string | null | undefined) => { const s = starterOf(id, name); const k = exKey(name); return s ? STARTER[s].gear === 'g_small' : SMALL_NAME.test(k) && !/скотт/.test(k); };
+/** Настройка, где бицепс со штангой и французский жим — на «Мелкой штанге»: та же настройка, если переносить нечего или атлет уже выбрал сам (small);
+    moved — что перенесено */
+export function smallMove<T extends { ex?: Record<string, ExDef>; gear?: RawGear; small?: boolean }>(raw: T): { raw: T; moved: string[] } {
+  if (!raw || raw.small || !raw.ex) return { raw, moved: [] };
+  const gear = raw.gear || {}, ex = raw.ex;
+  const moved = Object.keys(ex).filter(id => { const e = ex[id]; return !!e && e.mode !== 'light' && e.gear !== NO_GEAR && e.gear !== 'g_small' && ['barbell', NO_GEAR].includes(liesOn(gear, e)) && smallEx(id, e.n); });
+  if (!moved.length) return { raw, moved };
+  const out = clone(raw) as T & { ex: Record<string, ExDef> };
+  needGear(out, 'g_small');
+  for (const id of moved) { const e = out.ex[id]; e.gear = 'g_small'; delete e.step; delete e.round; }
+  return { raw: out, moved };
+}
+/** Атлет сам кладёт бицепс со штангой или французский жим на снаряд: перенос дневника записывается в настройку (raw меняется), и дальше она такая, как её оставил атлет */
+export function smallOwn(raw: { ex?: Record<string, ExDef>; gear?: RawGear; small?: boolean }) {
+  if (raw.small) return;
+  const r = smallMove(raw).raw;
+  if (r.ex) raw.ex = r.ex;
+  if (r.gear) raw.gear = r.gear;
+  raw.small = true;
+}
 /** Настройка профиля, как она сохранена, — или она же со встроенным списком, если своих упражнений в ней нет.
     Свой справочник профиля список не трогает: ни одно упражнение к нему само не добавляется */
 export function withStarter<T extends { ex?: Record<string, ExDef>; gear?: Record<string, { n?: string; step?: number }> }>(raw: T | null | undefined): T {
