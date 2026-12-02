@@ -6,8 +6,10 @@
      2а. Что беречь — больные места и стоп-упражнения (care.ts; решение владельца, 25 ноября 2026), только когда программу собирает дневник;
      3. Программа — дни собранного черновика (тот же черновик и те же правки, что на «Программе», draft.ts); у упражнения, которое знает
         встроенный справочник, — «Как делать», тот же экран, что в идущей тренировке (howto.ts; просьба владельца, 1 декабря 2026);
-     4. Веса — шаг веса снарядов этой программы (атлет вводит его сам) и известные веса её упражнений; пустые дневник оценивает
-        по похожим упражнениям со штангой и гантелями (core/rules.ts, kinMax), остальные подбираются на первой тренировке;
+     4. Веса — ничего не обязательно, сверху «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026); на виду главные движения —
+        силовая роль и самое тяжёлое упражнение каждой семьи оценки (mainIds), по ним дневник оценивает похожие со штангой и гантелями
+        (core/rules.ts, kinMax); остальные упражнения программы и шаг веса снарядов (по умолчанию обычный) — свёрнутыми строками;
+        что не названо и не оценено, подбирается на первой тренировке;
         вес тела и сколько раз подряд атлет подтягивается (решение владельца, 25 ноября 2026, пункт 3 разбора): старт подтягиваний — вес тела
         на столько повторов, а меньше нижней границы диапазона — вместо них встаёт первая замена на те же мышцы (вертикальная тяга) с пояснением;
      5. Готово — программа с весами старта;
@@ -43,7 +45,7 @@ import { TIMES, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { DAY_COUNTS, useDays } from '../core/days.ts';
-import { appRules, backEx, BASE_SETS, byPct, withBody } from '../core/rules.ts';
+import { appRules, backEx, BASE_SETS, byPct, KIN, kinOf, stopOf, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
 import type { PasteDay } from '../core/paste.ts';
 import type { Cfg, ExDef } from '../core/types.ts';
@@ -56,10 +58,10 @@ type Step = 'start' | 'goal' | 'care' | 'paste' | 'prog' | 'weights' | 'done' | 
     gear — снаряд нового упражнения, fill — разбор ещё не разложен в черновик */
 interface Paste { text: string; days: PasteDay[] | null; pick: Record<string, string>; gear: Record<string, string>; fill: boolean }
 /** Мастер открытого профиля: gen — поколение профиля (storage.ts, openProfile), path — собрать, своя или текстом, focus — режим сборки,
-    steps — снаряды, шаг которых атлет ввёл в мастере, took — программа принята в мастере (на шаге «Программа готова»);
+    fold — какие свёрнутые блоки шага «Веса» открыты, took — программа принята в мастере (на шаге «Программа готова»);
     reps — сколько раз подряд атлет делает упражнение с весом тела, away — такие упражнения, которые пока заменены: id → чем (замена ложится в программу при «Принять»),
     day — какой день программы открыт в карусели шага «Программа» (с 0) */
-interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; steps: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number }
+interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; fold: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number }
 const NEW = '+new';
 let O: Onb | null = null;
 /* сколько дней было до того, как в мастере новой программы выбрали другое число: помнится до «Принять», и после «Отмены» тоже — число дней сохранено сразу */
@@ -83,7 +85,7 @@ export function onbOn(): boolean {
 /** Пустой «Обзор» после «Пропустить»: вернуться к мастеру */
 export function onbAgain() { skipped.delete(S.profile); O = null; render(); }
 
-const blank = (kind: Onb['kind'], focus: string): Onb => ({ gen: S.gen, kind, step: 'start', path: 'build', focus, steps: {}, took: false, done: false, paste: { text: '', days: null, pick: {}, gear: {}, fill: false }, reps: {}, away: {}, day: 0 });
+const blank = (kind: Onb['kind'], focus: string): Onb => ({ gen: S.gen, kind, step: 'start', path: 'build', focus, fold: {}, took: false, done: false, paste: { text: '', days: null, pick: {}, gear: {}, fill: false }, reps: {}, away: {}, day: 0 });
 /** Мастер новой программы на «Программе»: идёт, пока его не закончили и не отменили */
 export function newOn(): boolean {
   return !!O && O.gen === S.gen && O.kind === 'new' && !O.done && S.conn === 'ready' && S.canWrite && !weekDays() && appRules();
@@ -345,17 +347,54 @@ async function putEx(id: string, mut: (e: ExDef) => void) {
   mut(pr.create[id]);
   return true;
 }
+/* Главные движения шага «Веса» (просьба владельца, 2 декабря 2026): длинный список полей отпугивал до первой тренировки, поэтому на виду — только то,
+   что атлет скорее знает и что больше всего даёт дневнику: упражнения в силовой роли (их вес — процент от максимума) и по одному на каждую семью
+   оценки (core/rules.ts, KIN) — самое тяжёлое в семье из справочника: жим лежа, приседания, становая, тяга штанги, бицепс со штангой. По нему дневник
+   оценивает похожие упражнения программы (kinMax), даже когда самого его в программе нет. Не больше четырёх: сначала силовая роль, потом семьи,
+   где оценивать больше. Остальные упражнения — свёрнутым списком. Доли и правила оценки прежние (docs/03, раздел 15.6) — меняется только, какие поля на виду */
+const MAIN_MAX = 4;
+/** need — упражнения программы без журнала, которым нужен вес; logged — есть ли упражнение в журнале. Порядок — как на экране */
+export function mainIds(cfg: Cfg, need: string[], logged: (id: string) => boolean): string[] {
+  const stop = stopOf(cfg), out = need.filter(id => byPct(cfg, id));
+  const count = new Map<string, number>();
+  for (const id of need) { const k = kinOf(cfg, id); if (k) count.set(k.fam, (count.get(k.fam) || 0) + 1); }
+  const fams = [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)! || Object.keys(KIN).indexOf(a) - Object.keys(KIN).indexOf(b));
+  for (const fam of fams) {
+    let lead = '', lk = 0;                                               // самое тяжёлое в семье; при равной доле — то, что стоит в программе
+    for (const x of Object.keys(cfg.ex)) {
+      const o = kinOf(cfg, x);
+      if (!o || o.fam !== fam) continue;
+      if (o.k > lk || (o.k === lk && need.includes(x) && !need.includes(lead))) { lead = x; lk = o.k; }
+    }
+    /* стоп-упражнение атлет не делает, а у записанного в журнале вес уже есть: семья без главного движения — её упражнения в свёрнутом списке */
+    if (lead && !stop(lead) && !logged(lead) && !out.includes(lead)) out.push(lead);
+  }
+  return out.slice(0, MAIN_MAX);
+}
+/** Что дневник оценит по главному движению lead: упражнения программы той же семьи, легче его, без своего названного веса */
+function kinFollow(cfg: Cfg, lead: string, need: string[]): string[] {
+  const me = kinOf(cfg, lead);
+  if (!me) return [];
+  return need.filter(id => { const o = kinOf(cfg, id), e = cfg.ex[id]; return id !== lead && !!o && o.fam === me.fam && o.k <= me.k && !(+e.max! > 0) && !(+e.work! > 0); });
+}
+const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** Строка под главным движением: что по нему оценит дневник, после ввода — с весом старта («жим гантелей лежа ≈ 30 кг») */
+function kinText(cfg: Cfg, lead: string, need: string[]): string {
+  const fol = kinFollow(cfg, lead, need);
+  if (!fol.length) return '';
+  return 'по нему дневник оценит: ' + fol.map(id => { const s = C.startOf(D.W, cfg, id); return low(C.exName(cfg, id)) + (s && s.src === 'est' ? ' ≈ ' + C.fmt(s.w) + ' кг' : ''); }).join(', ');
+}
 function vWeights(): View {
   const o = O!, cfg = look(held()), ids = progIds(cfg), done = D.W.filter(w => !w.open);
   const gears = [...new Set(ids.map(id => C.gearOf(cfg, id)))];
-  if (o.kind === 'new') for (const g of gears) o.steps[g] = true;      // новая программа: шаг веса снарядов уже знаком — он стоит в поле, его можно поправить
-  const usual = (g: string) => (C.GEAR.find(x => x.id === g) || cfg.gear[g]).step;
-  const refresh = () => { const c = look(held()); for (const id of ids) { const out = $('kw-out-' + id); if (out) out.textContent = startLine(id, c); } };
+  const logged = (id: string) => !!C.lastSessionItem(done, id, null, null);
+  /* свёрнутые блоки шага: открытый остаётся открытым, пока атлет на шаге, — экран после ввода рисуется заново */
+  const fold = (key: string, title: Kid, ...body: Kid[]) => h('details', { class: 'onb-box gear-box onb-fold', id: 'onb-fold-' + key, open: !!o.fold[key], ontoggle: e => { o.fold[key] = e.target.open; } }, h('summary', null, title), ...body);
   const setStep = async (g: string, val: string) => {
     const v = toNum(val);
     if (!(v! > 0)) { toast('Шаг должен быть больше нуля'); render(true); return; }
     if (!(await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); }))) return;
-    o.steps[g] = true; S.ui.plan = null;
+    S.ui.plan = null;
     render(true);
   };
   /* вес пустого грифа «Мелкой штанги» (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR): по умолчанию 8 кг — стоит в поле, его можно поправить */
@@ -369,6 +408,14 @@ function vWeights(): View {
     h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),
     h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bar-' + g, placeholder: 'кг', 'aria-label': 'Вес грифа, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].bar!, 3), onchange: e => setBar(g, e.target.value) }),
     h('span', { class: 'sub', style: 'min-width:96px' }, 'кг'));
+  /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
+  const bodyIds = ids.filter(id => withBody(cfg, id) && !logged(id)).concat(Object.keys(o.away).filter(id => cfg.ex[id] && !ids.includes(id)));
+  const need = ids.filter(id => !bodyIds.includes(id) && !logged(id)), main = mainIds(cfg, need, logged), rest = ids.filter(id => !bodyIds.includes(id) && !main.includes(id));
+  const refresh = () => {
+    const c = look(held());
+    for (const id of ids) { const out = $('kw-out-' + id); if (out) out.textContent = startLine(id, c); }
+    for (const id of main) { const out = $('kw-kin-' + id); if (out) out.textContent = kinText(c, id, need); }
+  };
   const set = async (id: string, k: 'work' | 'workR' | 'max', el: El) => {
     const txt = el.value.trim(), v = toNum(txt);
     if (txt && !(v! > 0)) { toast('Нужно число больше нуля'); el.value = ''; return; }
@@ -379,13 +426,15 @@ function vWeights(): View {
     refresh();
   };
   const inp = (id: string, k: 'work' | 'workR' | 'max', ph: string, lab: string) => h('input', { class: 'num sm', type: 'text', inputmode: k === 'workR' ? 'numeric' : 'decimal', id: 'kw-' + k + '-' + id, placeholder: ph, 'aria-label': lab + ': ' + C.exName(cfg, id), value: +cfg.ex[id][k]! > 0 ? C.fmt(+cfg.ex[id][k]!, 3) : '', onchange: e => set(id, k, e.target) });
+  /* у главного движения вне программы строки старта нет — только что по нему оценит дневник */
   const row = (id: string) => {
-    const nm = h('div', { class: 'kw-n' }, C.exName(cfg, id), C.isCycle(cfg, id) ? h('span', { class: 'tag', style: 'margin-left:6px' }, 'базовое') : null);
-    if (C.lastSessionItem(done, id, null, null)) return h('div', { class: 'kw-row' }, nm, h('div', { class: 'kw-log sub' }, 'Есть в журнале — веса берутся из него.'));
-    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'), h('div', { class: 'kw-out sub', id: 'kw-out-' + id, text: startLine(id, cfg) }));
+    const nm = h('div', { class: 'kw-n' }, C.exName(cfg, id), C.isCycle(cfg, id) && ids.includes(id) ? h('span', { class: 'tag', style: 'margin-left:6px' }, 'базовое') : null);
+    if (logged(id)) return h('div', { class: 'kw-row' }, nm, h('div', { class: 'kw-log sub' }, 'Есть в журнале — веса берутся из него.'));
+    const lead = main.includes(id), inProg = ids.includes(id), kin = lead ? kinText(cfg, id, need) : '';
+    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'),
+      inProg ? h('div', { class: 'kw-out sub', id: 'kw-out-' + id, text: startLine(id, cfg) }) : null,
+      lead && (kin || !inProg) ? h('div', { class: 'kw-out sub', id: 'kw-kin-' + id, text: kin }) : null);
   };
-  /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
-  const bodyIds = ids.filter(id => withBody(cfg, id) && !C.lastSessionItem(done, id, null, null)).concat(Object.keys(o.away).filter(id => cfg.ex[id] && !ids.includes(id)));
   const bw = S.body.length ? S.body[S.body.length - 1].kg : null;
   /* у подсобки повторов должно хватать на нижнюю границу диапазона; базовое в силовой роли (цель «Силы» и «Гибрида») не заменяется — по повторам дневник оценит его максимум */
   const plainEx = (id: string) => { const k = C.kindOf(cfg, id); return k === 'compound' || k === 'iso'; };
@@ -430,23 +479,27 @@ function vWeights(): View {
       h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bw-kg', placeholder: 'кг', 'aria-label': 'Вес тела, кг', value: bw ? C.fmt(bw, 1) : '', onchange: e => setBw(e.target) }), h('span', { class: 'sub', style: 'min-width:96px' }, 'кг')),
     h('div', { class: 'kw', id: 'onb-body' }, bodyIds.map(bodyRow))) : null;
   const head = h('div', { class: 'kw-row kw-head' }, h('span', null, 'Упражнение'), h('span', null, 'Рабочий вес, кг'), h('span', null, 'Повторов'), h('span', null, 'Разовый максимум, кг'), h('span', null, 'Что возьмёт дневник'));
-  const next = () => {
-    const miss = gears.filter(g => !o.steps[g]);
-    if (miss.length) { toast('Укажи шаг веса: ' + C.list(miss.map(g => cfg.gear[g].n.toLowerCase()))); const el = $('onb-step-' + miss[0]); if (el) el.focus(); return; }
-    to('done');
-  };
-  return [frame('Веса', null, [
-    h('div', { class: 'onb-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Шаг веса'),
-    h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Прибавка веса на снаряде в твоём зале.'),
+  /* шаг веса снарядов — свёрнутой строкой (просьба владельца, 2 декабря 2026): по умолчанию обычный шаг снаряда, его видно в строке и можно поправить здесь
+     или во вкладке «Упражнения». До 2 декабря 2026 поля были пустыми, и «Дальше» не пускало, пока шаг не введён у каждого снаряда */
+  const gearText = gears.map(g => low(cfg.gear[g].n) + ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : '')).join(' · ');
+  const gearBox = gears.length ? fold('gear', h('span', { class: 'onb-sum' }, h('b', null, 'Шаг веса'), h('span', { class: 'sub', id: 'onb-gear-sum' }, gearText)),
     h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.flatMap(g => [h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
       h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n),
-      h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-step-' + g, placeholder: 'кг', 'aria-label': 'Шаг веса, кг: ' + cfg.gear[g].n, value: o.steps[g] ? C.fmt(cfg.gear[g].step, 3) : '', onchange: e => setStep(g, e.target.value) }),
-      o.steps[g] ? h('span', { class: 'sub', style: 'min-width:96px' }, 'кг') : h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-step-usual-' + g, style: 'min-width:96px', onclick: () => setStep(g, String(usual(g))) }, 'обычно ' + C.fmt(usual(g)))), barRow(g)]))),
+      h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-step-' + g, placeholder: 'кг', 'aria-label': 'Шаг веса, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].step, 3), onchange: e => setStep(g, e.target.value) }),
+      h('span', { class: 'sub', style: 'min-width:96px' }, 'кг')), barRow(g)]))) : null;
+  /* «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026): ни одно поле шага не обязательно, вес без названного подберётся на первой тренировке */
+  const skipW = h('button', { type: 'button', class: 'ex-card', id: 'onb-noweights', style: 'margin-bottom:12px', onclick: () => to('done') },
+    h('span', { class: 'nm' }, 'Не знаю — подберу на тренировке'), h('span', { class: 'sub' }, 'Веса можно не вводить.'));
+  return [frame('Веса', null, [
+    skipW,
+    gearBox,                                                           // шаг веса — сразу под «Не знаю» (просьба владельца, 2 декабря 2026)
+    main.length ? h('div', { class: 'onb-box', id: 'onb-main' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Главные движения'),
+      h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Рабочий вес с повторами или разовый максимум. По ним дневник оценит похожие.'),
+      h('div', { class: 'kw', id: 'known' }, head, main.map(row))) : null,
     bodyBox,
-    h('div', { class: 'onb-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Веса упражнений'),
-    h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Что знаешь: рабочий вес с повторами или разовый максимум.'),
-    h('div', { class: 'kw', id: 'known' }, head, ids.filter(id => !bodyIds.includes(id)).map(row)))],
-    () => to('prog'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: next }, 'Дальше'))];
+    rest.length ? fold('rest', h('span', { class: 'onb-sum' }, h('b', null, main.length ? 'Остальные упражнения' : 'Веса упражнений'), h('span', { class: 'sub' }, rest.length + ' — вес можно не вводить')),
+      h('div', { class: 'kw', id: main.length ? 'onb-rest' : 'known' }, head, rest.map(row))) : null],
+    () => to('prog'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('done') }, 'Дальше'))];
 }
 
 /* программа готова: дни с весами старта — той же каруселью, под ними фигура с недельной нагрузкой мышц (просьба владельца, 25 ноября 2026) */
