@@ -21,7 +21,7 @@ export function kept(key: string): Car {
 
 const SPRING = 'linear(0, 0.055, 0.17, 0.3, 0.43, 0.545, 0.643, 0.723, 0.787, 0.836, 0.876, 0.906, 0.929, 0.947, 0.96, 0.97, 0.978, 0.984, 0.988, 0.991, 0.993, 0.995, 0.996, 0.997, 1)';   // пружина образца (жёсткость 220, затухание 26, масса 0.75) — 0.5 с; та же в style.css
 /* ref — получить функцию, которая открывает карточку с анимацией: так карусель листает кнопка внутри карточки (упражнения идущей тренировки, workcar.ts) */
-export function carousel(days: HTMLElement[], o: Car, at: { id: string; dot: (i: number) => string; lab: (i: number) => string; aria: string; ref?: (open: (i: number) => void) => void }): Kid[] {
+export function carousel(days: HTMLElement[], o: Car, at: { id: string; dot: (i: number) => string; lab: (i: number) => string; aria: string; ref?: (open: (i: number) => void) => void; go?: (i: number) => void }): Kid[] {
   const n = days.length;
   o.day = Math.max(0, Math.min(o.day, n - 1));
   const slots = days.map((d, i) => h('div', { class: 'pslot', onclick: () => { if (car.isConnected) open(i); } },   // кнопка в карточке перерисовала страницу: нажатие дошло до прежней карусели — она уже не на экране
@@ -36,6 +36,7 @@ export function carousel(days: HTMLElement[], o: Car, at: { id: string; dot: (i:
     if (i < 0 || i >= n || i === o.day) return;
     const was = slots.map(s => s.offsetHeight);
     o.day = i; place();
+    if (at.go) at.go(i);                                                     // открыта другая карточка: тренировке — где показать отсчёт отдыха (timer.ts)
     if (!still) slots.forEach((s, j) => { const now = s.offsetHeight; if (now !== was[j]) s.animate([{ height: was[j] + 'px' }, { height: now + 'px' }], { duration: 500, easing: ease }); });
     const top = (bar || car).getBoundingClientRect().top;                    // день бывает длиннее экрана: начало карусели — снова на виду
     if (top < 0) window.scrollBy({ top: top - 12, behavior: still ? 'auto' : 'smooth' });
