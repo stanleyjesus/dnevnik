@@ -3,6 +3,7 @@
    Всё, чем экраны отличаются от эталона, перечислено в scripts/tokens.mjs. */
 import { C, h, pill, sv } from './dom.ts';
 import type { SetRec, Zones } from '../core/index.ts';
+import { keepTip } from './chartpick.ts';
 import type { BarOpts, Draw, LineOpts, Point, TipRow } from './types.ts';
 
 /* ---------- charts (drawn after the view is in the document, at its real width) ---------- */
@@ -90,8 +91,10 @@ export function lineChart(host: HTMLElement, W: number, o: LineOpts) {
     showTip(host, tip, X(x), svg.getBoundingClientRect().top - host.getBoundingClientRect().top + m.t, W);
   };
   const off = () => { cross.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; };
-  hit.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); let b = 0; xs.forEach((x, i) => { if (Math.abs(X(x) - px) < Math.abs(X(xs[b]) - px)) b = i; }); at(b); });
-  hit.addEventListener('pointerleave', off);
+  const near = (e: PointerEvent) => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); let b = 0; xs.forEach((x, i) => { if (Math.abs(X(x) - px) < Math.abs(X(xs[b]) - px)) b = i; }); at(b); };
+  hit.addEventListener('pointermove', near);
+  hit.addEventListener('pointerdown', e => { near(e); if (e.pointerType !== 'mouse') keepTip(host, off); });   // (в эталоне нет) пальцем: нажатие выбирает точку под ним, ведение вбок — соседние
+  hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') off(); });                     // (в эталоне нет) палец поднят — точка остаётся выбранной
   hit.addEventListener('focus', () => at(cur));
   hit.addEventListener('blur', off);
   hit.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { at(cur - 1); e.preventDefault(); } if (e.key === 'ArrowRight') { at(cur + 1); e.preventDefault(); } });
@@ -108,6 +111,7 @@ export function barChart(host: HTMLElement, W: number, o: BarOpts) {
     svg.appendChild(sv('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end', text: C.fmt(t, 0) }));
   }
   host.appendChild(svg);
+  svg.addEventListener('pointerdown', e => { const t = e.target as Element; if (e.pointerType !== 'mouse' && t.hasPointerCapture(e.pointerId)) t.releasePointerCapture(e.pointerId); });   // (в эталоне нет) палец, ведомый вбок, переходит со столбца на столбец
   const tip = tipBox(host), every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - m.l - m.r) / 36))));
   o.bars.forEach((b, i) => {
     const cx = m.l + slot * (i + .5), y = Y(b.v), ht = Math.max(0, H - m.b - y), r = Math.min(4, bw / 2, ht);
@@ -116,7 +120,7 @@ export function barChart(host: HTMLElement, W: number, o: BarOpts) {
     g.appendChild(sv('rect', { x: cx - slot / 2, y: m.t, width: slot, height: H - m.t - m.b, fill: 'transparent' }));
     const on = () => { tipRows(tip, b.title || b.label, [{ v: C.fmt(b.v, 1) + (o.unit || ''), k: b.note || '' }]); showTip(host, tip, cx, Math.max(0, y - 44), W); };
     const offf = () => { tip.style.display = 'none'; };
-    g.addEventListener('pointerenter', on); g.addEventListener('pointerleave', offf); g.addEventListener('focus', on); g.addEventListener('blur', offf);
+    g.addEventListener('pointerenter', e => { on(); if (e.pointerType !== 'mouse') keepTip(host, offf); }); g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') offf(); }); g.addEventListener('focus', on); g.addEventListener('blur', offf);   // (в эталоне нет) пальцем — как у линии
     svg.appendChild(g);
     if (i % every === 0) svg.appendChild(sv('text', { x: cx, y: H - 6, 'text-anchor': 'middle', text: b.label }));
     if (i === n - 1 || b.v === Math.max(...o.bars.map(q => q.v))) svg.appendChild(sv('text', { class: 'end', x: cx, y: y - 5, 'text-anchor': 'middle', text: C.fmt(b.v, 0) }));
