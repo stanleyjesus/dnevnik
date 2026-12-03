@@ -91,7 +91,9 @@ test('дни подряд: пары соседних дней по кругу, �
 
 test('дни подряд: мышца основная только в одном из двух, у каждой — два дня в неделе, без выбранного времени объём тот же, со временем — сколько влезает; сразу после «Принять» — та же программа', () => {
   const groups = PAIR_GROUPS.flat();
-  for (const [n, pairs, time] of [[3, ['mon-wed'], 90], [3, ['fri-mon'], 60], [4, ['mon-wed', 'fri-d4'], 75], [4, ['mon-wed', 'wed-fri', 'fri-d4'], 75], [3, ['wed-fri'], 0]] as [number, string[], number][]) withDays(n, () => {
+  /* дни 3 и 1 подряд — за 1 ч 15 мин: с 3 декабря 2026 отдых в многосуставных на ноги и со штангой 3 мин (выбор владельца; rules.ts, REST), и за 1 ч
+     второй день квадрицепсу уже не помещается — заметка «Один день в неделю» его называет (ниже); до того здесь был 1 ч */
+  for (const [n, pairs, time] of [[3, ['mon-wed'], 90], [3, ['fri-mon'], 75], [4, ['mon-wed', 'fri-d4'], 75], [4, ['mon-wed', 'wed-fri', 'fri-d4'], 75], [3, ['wed-fri'], 0]] as [number, string[], number][]) withDays(n, () => {
     const label = n + ' дня, ' + pairs.join(' ') + ', ' + time, raw = starter({ pairs }), cfg = Core.mergeCfg(raw);
     const pr = Core.buildProgram([], cfg, { time }), base = Core.buildProgram([], Core.mergeCfg(starter()), { time });
     const links = pairsOf(cfg, Core.SLOTS);
@@ -107,6 +109,12 @@ test('дни подряд: мышца основная только в одно�
     if (n !== 4) assert.equal(say!.x!.includes('Подходов со временем на тренировку может выйти больше или меньше'), !!time && Core.SLOTS.some(sl => !links.some(l => l.includes(sl.id))), label + ': ' + say!.x);
     const again = Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), { time });
     assert.equal(again.same, true, label + ': после «Принять»');
+  });
+  /* времени мало на второй день мышце — сборка говорит об этом: дни 3 и 1 подряд за 1 ч, квадрицепс один день в неделю */
+  withDays(3, () => {
+    const pr = Core.buildProgram([], Core.mergeCfg(starter({ pairs: ['fri-mon'] })), { time: 60 });
+    assert.deepEqual(groups.filter(m => !pr.cfg.ignore[m] && daysOf(pr, m) < 2), ['quads']);
+    assert.equal(noteOf(pr, /^Один день в неделю/)?.t, 'Один день в неделю: квадрицепс');
   });
 });
 
