@@ -1121,11 +1121,12 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     };
     /* (в эталоне нет) Гиперэкстензия уступает мышцам (выбор владельца «Уступает мышцам», 3 декабря 2026; docs/03, раздел 18, пункт 5). Каждый проход поиска —
        и первый, и проходы доводки ниже — ищет раскладку с ней, а когда с ней у мышцы один день в неделю или дни расходятся по длине больше чем на EVEN.min минут
-       (кроме сплита четырёх дней «Массы»: там это правило ослаблено), — ещё и без неё от той же раскладки. Без неё у мышцы два дня (дни ровнее) — гиперэкстензия
+       (кроме сплита четырёх дней «Массы»: там это правило ослаблено) или день не укладывается в выбранное время, — ещё и без неё от той же раскладки.
+       Без неё у мышцы два дня (дни ровнее, день во времени) — гиперэкстензия
        идёт по BACK_EX.sets подхода, а если мешает и так — сборка её не ставит, с заметкой. Решение — часть прохода, поэтому доводка приходит к раскладке,
        которую сборка после «Принять» найдёт снова, с тем же решением */
     const lone = (S: ProgSlots) => { const D = progTally(c2, S).day; return tracked.filter(m => !(solo && ((cfg.ex[focus!].m || {})[m] || 0) >= 1) && SLOTS.filter(x => ((D[x.id] || {} as Record<string, number>)[m] || 0) >= 2 - 0.01).length < 2); };
-    const judge = (S: ProgSlots) => { const B = asBuilt(S, false), m = SLOTS.filter(sl => B[sl.id].length).map(sl => estMinutes(c2, B[sl.id])); return { lone: lone(S), uneven: !four && m.length > 1 && Math.max(...m) - Math.min(...m) > EVEN.min }; };
+    const judge = (S: ProgSlots) => { const B = asBuilt(S, false), m = SLOTS.filter(sl => B[sl.id].length).map(sl => estMinutes(c2, B[sl.id])); return { lone: lone(S), uneven: !four && m.length > 1 && Math.max(...m) - Math.min(...m) > EVEN.min, late: !!time && m.some(x => !inTime(x, time)) }; };   // late — день не укладывается в выбранное время
     type Judged = ReturnType<typeof judge>;
     let backCut = 0, backWhy = null as Judged | null;                   // backCut: BACK_EX.sets — по два подхода, -1 — без неё; backWhy — что было бы с ней
     const strip = (S: ProgSlots): ProgSlots => Object.fromEntries(SLOTS.map(sl => [sl.id, S[sl.id].filter(e => e.ex !== backId)]));
@@ -1145,12 +1146,12 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       const at = book();
       search(withBack(from));
       const j3 = judge(pick!.slots);
-      if (!j3.lone.length && !j3.uneven) return;
+      if (!j3.lone.length && !j3.uneven && !j3.late) return;
       const on = book(), had3 = SLOTS.some(sl => pick!.slots[sl.id].some(e => e.ex === backId && +e.n! > BACK_EX.sets));
       reopen(at); search(strip(from));
-      const j0 = judge(pick!.slots), worse = (j: Judged) => j.lone.some(m => !j0.lone.includes(m)) || (j.uneven && !j0.uneven);
+      const j0 = judge(pick!.slots), worse = (j: Judged) => j.lone.some(m => !j0.lone.includes(m)) || (j.uneven && !j0.uneven) || (j.late && !j0.late);
       if (!worse(j3)) { reopen(on); return; }
-      backWhy = { lone: j3.lone.filter(m => !j0.lone.includes(m)), uneven: j3.uneven && !j0.uneven };
+      backWhy = { lone: j3.lone.filter(m => !j0.lone.includes(m)), uneven: j3.uneven && !j0.uneven, late: j3.late && !j0.late };
       if (had3) {
         const off = book();
         reopen(at); backMax = BACK_EX.sets; search(withBack(from));
@@ -1218,10 +1219,10 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     const names = (ids: string[]) => list(ids.map(m => MUSCLE[m].n.toLowerCase()));
     /* (в эталоне нет) заметка о гиперэкстензии — на её месте среди заметок: сколько подходов, а когда она уступила мышцам — почему */
     if (backId) {
-      const cost = backWhy ? (backWhy.lone.length ? 'у мышц (' + names(backWhy.lone) + ') остался бы один день в неделю' : 'дни разошлись бы по длине больше чем на ' + EVEN.min + ' минут') : '';
+      const cost = backWhy ? (backWhy.lone.length ? 'у мышц (' + names(backWhy.lone) + ') остался бы один день в неделю' : backWhy.uneven ? 'дни разошлись бы по длине больше чем на ' + EVEN.min + ' минут' : 'тренировка вышла бы длиннее ' + fmtDur(time!)) : '', late = !!backWhy && !backWhy.lone.length && !backWhy.uneven;
       const helpB = [SLOTS.length < 4 ? 'ещё одним днём' : '', time && moreT ? 'большим временем на тренировку' : ''].filter(Boolean);
       const how = 'Без веса, ' + BACK_EX.lo + '–' + BACK_EX.hi + ' повторов с запасом ' + BACK_EX.rir + ', последним упражнением';
-      notes.splice(backAt, 0, backCut < 0 ? { t: 'Гиперэкстензии нет', x: 'С ней ' + cost + (time ? ': в ' + fmtDur(time) + ' на тренировку всё не помещается' : '') + ', а ' + (backWhy && backWhy.lone.length ? 'второй день мышцы' : 'ровные дни') + ' важнее.' + (helpB.length ? ' Встанет с ' + helpB.join(' или с ') + '.' : '') + ' Выключается совсем в «Что беречь».' }
+      notes.splice(backAt, 0, backCut < 0 ? { t: 'Гиперэкстензии нет', x: 'С ней ' + cost + (time && !late ? ': в ' + fmtDur(time) + ' на тренировку всё не помещается' : '') + ', а ' + (backWhy && backWhy.lone.length ? 'второй день мышцы' : late ? 'время тренировки' : 'ровные дни') + ' важнее.' + (helpB.length ? ' Встанет с ' + helpB.join(' или с ') + '.' : '') + ' Выключается совсем в «Что беречь».' }
         : backCut ? { t: 'Гиперэкстензия ' + backDays.map(onDay).join(' и ') + ' — по ' + BACK_EX.sets + ' подхода', x: how + '. В программе без становой и румынской тяги их три, но тогда ' + cost + ', поэтому по ' + BACK_EX.sets + '. Выключается в «Что беречь».' }
         : { t: 'Гиперэкстензия ' + backDays.map(onDay).join(' и '), x: how + ': ' + BACK_EX.sets + ' подхода, а в программе без становой и румынской тяги — ' + BACK_EX.solo + '. Разгибатели спины в расчёт подходов не входят, а прямой работы им нужно немного. Выключается в «Что беречь».' });
     }
