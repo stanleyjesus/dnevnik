@@ -132,7 +132,8 @@ test('все восемь движений «Силы», три дня, лими
     pullup: [69, [24, 25, 20], '12–12', '8–12', '1 ч 35 мин'],
     deadlift: [71, [24, 21, 26], '12–13', '8–10', '1 ч 40 мин'],
     hip_thrust: [71, [25, 21, 25], '12–12', '8–10', '1 ч 35 мин'],
-    ohp: [67, [24, 20, 23], '12.5–12.5', '8–10', '1 ч 35 мин'],
+    /* до 3 декабря 2026, пока в упражнении было до 5 подходов (rules.ts, SET_CAP), — 67, [24, 20, 23] */
+    ohp: [68, [24, 21, 23], '12.5–12.5', '8–10', '1 ч 35 мин'],
     barbell_curl: [71, [24, 24, 23], '14–14', '8–10', '1 ч 35 мин']
   };
   withDays(3, () => {
@@ -247,7 +248,8 @@ test('«Гибрид» вокруг цели, которой нет в спра�
   withDays(3, () => {
     const pr = Core.buildProgram(W, cfg, { focus: 'squat', budget: 100 });
     sound(pr, 100);
-    assert.deepEqual([loads(pr), total(pr), span(pr, tracked(cfg)), pr.name], [[25, 25, 28], 78, '10–13', 'Пауэрбилдинг: приседания со штангой']);
+    /* до 3 декабря 2026, пока в упражнении было до 5 подходов (rules.ts, SET_CAP), — [25, 25, 28] и 78 */
+    assert.deepEqual([loads(pr), total(pr), span(pr, tracked(cfg)), pr.name], [[25, 27, 25], 77, '10–13', 'Пауэрбилдинг: приседания со штангой']);
     assert.deepEqual([daysWith(pr, 'squat'), daysWith(pr, 'squat_light'), pr.dropped, pr.goals], [['fri'], ['mon'], ['pullup'], { bench: 'hold', leg_press: 'hold', squat: 'auto' }]);
     assert.deepEqual(['bench', 'leg_press'].map(id => pr.cfg.ex[id].mode), ['cycle', 'cycle'], 'под «Гибридом» остальные базовые — по проценту, как ставит переключатель');
     for (const t of ['Не в программе: Подтягивания', 'Приседания со штангой — в программу в день 3', 'Жим лежа и Жим ногами — поддержание']) assert.ok(titles(pr).includes(t), t + ' | ' + titles(pr).join(' | '));

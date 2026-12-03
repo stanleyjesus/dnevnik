@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backOn, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, setCap, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backOn, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, setCap, capWords, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -399,7 +399,7 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
   }
   if (!best) return { ok: false, text: full === 2 ? 'Свободен один подход, а новому упражнению нужно два: убавь ещё подход у другой мышцы'
     : full ? 'Свободных подходов нет: все ' + o.budget + ' в неделю распределены. Сначала убавь другой мышце кнопкой «−»'
-    : 'Добавить некуда: ' + (why || (appRules() ? 'в днях нет места, а в подходящих упражнениях подходов уже столько, сколько дневник даёт одному упражнению' : 'в днях нет места, а в подходящих упражнениях уже по пять подходов')) };
+    : 'Добавить некуда: ' + (why || 'в днях нет места, а в подходящих упражнениях уже ' + capWords()) };
   const L = slots[best.sl.id];
   if (best.isAdd) {
     if (!c2.ex[best.id]) define(best.id, clone((LIB.find(x => x.id === best!.id) || {} as LibEntry).def));
@@ -1174,7 +1174,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     const names = (ids: string[]) => list(ids.map(m => MUSCLE[m].n.toLowerCase()));
     const spanOf = (ids: string[]) => { const v = ids.map(m => T.pv[m] || 0), a = fmt(Math.min(...v), 1), b = fmt(Math.max(...v), 1); return a === b ? a : 'от ' + a + ' до ' + b; };
     const pm = tracked.filter(m => prio[m]), rest = growing.filter(m => !prio[m]), half = rest.filter(m => (T.pv[m] || 0) < z.opt - 0.01), kept = tracked.filter(m => maint[m]);
-    let noRoom = (time ? 'в ' + fmtDur(time) + ' на тренировку больше не помещается' : 'в днях уже по девять упражнений по пять подходов') + ' или мешает лимит ' + caps.day + ' подходов на мышцу за тренировку', roomFix = '';
+    let noRoom = (time ? 'в ' + fmtDur(time) + ' на тренировку больше не помещается' : 'в днях уже по девять упражнений ' + capWords()) + ' или мешает лимит ' + caps.day + ' подходов на мышцу за тренировку', roomFix = '';
     /* (в эталоне нет) с днями «День N» причина, по которой общий уровень не выше, — та, что остановила следующий уровень, а не первая попытка:
        иначе при свободных подходах заметка советовала увеличить лимит недели (решение владельца, 23 ноября 2026). Когда следующему уровню
        мешает не лимит, заметка называет мышцы, которые выше не поднять, и что поможет */
@@ -1192,7 +1192,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       why = next.res.hit;
       const short = next.res.left, packed = SLOTS.every(sl => full(next.slots[sl.id]));
       if (why === 'full' && short.length) {
-        noRoom = names(short) + ' выше не поднять — ' + (packed ? longIn(next.slots) : 'упражнения на ' + (short.length > 1 ? 'них' : 'неё') + ' уже по пять подходов или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку');
+        noRoom = names(short) + ' выше не поднять — ' + (packed ? longIn(next.slots) : 'упражнения на ' + (short.length > 1 ? 'них' : 'неё') + ' уже ' + capWords() + ' или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку');
         roomFix = used + ' Поможет ' + (packed ? (helps.length ? helps.join(' или ') : 'замена упражнений вручную') : 'ещё одно упражнение на ' + (short.length > 1 ? 'эти мышцы' : 'эту мышцу') + ' в справочнике') + '.';
       }
     }
@@ -1206,7 +1206,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
         : level >= top ? (pm.length ? 'Выше не поднимается: у приоритета потолок ' + (z.high - 2) + ' подходов, и с остальными выше ' + level + ' он перестал бы быть в полтора раза больше.' : 'Выше не поднимается: это верх рабочей зоны (до ' + z.high + ').')
         : !nx ? ''
         : nx.res.hit === 'budget' ? 'Выше не даёт лимит ' + budget + ' подходов в неделю.'
-        : nx.res.left.length ? names(nx.res.left) + ' выше не поднять — ' + (SLOTS.every(sl => full(nx.slots[sl.id])) ? longIn(nx.slots) : 'упражнения на ' + (nx.res.left.length > 1 ? 'них' : 'неё') + ' уже по пять подходов или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку') + '.'
+        : nx.res.left.length ? names(nx.res.left) + ' выше не поднять — ' + (SLOTS.every(sl => full(nx.slots[sl.id])) ? longIn(nx.slots) : 'упражнения на ' + (nx.res.left.length > 1 ? 'них' : 'неё') + ' уже ' + capWords() + ' или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку') + '.'
         : (nx.res.over || []).length > over0 ? 'Уровнем выше — перекос: ' + names(nx.res.over!) + ' заметно выше остальных.' : '';
       filled = ' Время на тренировку заполнено подходами: общий уровень поднят с ' + z.opt + ' до ' + level + ' подходов в неделю' + (pm.length ? ', у приоритета — до ' + Math.min(z.high - 2, Math.round(level * PRIO_K)) : '') + ', пока каждая тренировка укладывается в ' + fmtDur(time) + '.' + (stop ? ' ' + stop.charAt(0).toUpperCase() + stop.slice(1) : '');
     }

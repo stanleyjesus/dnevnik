@@ -8,7 +8,7 @@ import { useDays } from '../src/core/days.ts';
 import { SKIP, applySkips } from '../src/core/skips.ts';
 import { tally } from '../src/core/tally.ts';
 import { PACE_RULE, byButtons, okMin, paceOf, paceOne, setPace } from '../src/core/pace.ts';
-import { MAX_SETS } from '../src/core/rules.ts';
+import { SET_CAP } from '../src/core/rules.ts';
 import type { Cfg, Item, ProgSlots, SkipFix, Workout } from '../src/core/types.ts';
 import type { Adapted } from '../src/core/index.ts';
 
@@ -53,24 +53,26 @@ const r1 = (v: number | undefined) => Math.round((v || 0) * 10) / 10;
 
 test('«Не делал два раза»: перенос — упражнение уходит из дня в день, где на него хватает времени; со следующей тренировки он там, объём недели тот же', () => withDays(3, () => {
   const raw = seedRaw(), cfg = Core.mergeCfg(raw);
-  const { W, date, A } = skipRun(cfg, ['leg_ext'], 'wed');
-  const p = fixOf(A, 'leg_ext')!;
+  /* до 3 декабря 2026 здесь переезжали разгибания ног из Дня 2; с пределом подходов в упражнении (rules.ts, SET_CAP) план прибавляет меньше подходов,
+     тренировки, сделанные целиком, короче — и разгибаниям в Дне 1 уже не хватает времени. Переезжает сведение в тренажёре из Дня 3 */
+  const { W, date, A } = skipRun(cfg, ['pec_fly'], 'fri');
+  const p = fixOf(A, 'pec_fly')!;
   assert.ok(p && p.drop, 'поправка в плане дня');
   assert.deepEqual([p.fix!.kind, p.fix!.to, p.fix!.n], ['move', 'mon', 2]);
-  assert.match(p.notes[0], /^два раза подряд не сделано \(12 ноя и 19 ноя\): переезжает в День 1 — с ним там ≈ 1 ч 10 мин, не дольше тренировок, которые ты успеваешь целиком$/);
-  assert.ok(!Core.applyAdapt(A, A.off0).items.some(it => it.ex === 'leg_ext'), 'с поправкой упражнения в плане нет');
-  assert.ok(Core.applyAdapt(A, { [p.key]: true }).items.some(it => it.ex === 'leg_ext'), 'поправка снимается галочкой');
+  assert.match(p.notes[0], /^два раза подряд не сделано \(14 ноя и 21 ноя\): переезжает в День 1 — с ним там ≈ 1 ч 10 мин, не дольше тренировок, которые ты успеваешь целиком$/);
+  assert.ok(!Core.applyAdapt(A, A.off0).items.some(it => it.ex === 'pec_fly'), 'с поправкой упражнения в плане нет');
+  assert.ok(Core.applyAdapt(A, { [p.key]: true }).items.some(it => it.ex === 'pec_fly'), 'поправка снимается галочкой');
   const before = pvOf(cfg, Core.currentSlots(W, cfg));
-  const { W2, cfg2, slots } = finishWith(raw, W, cfg, A, 'wed', date);
-  assert.deepEqual(slots.mon.slice(-1), [{ ex: 'leg_ext', n: 2 }], 'в конце нового дня');
-  assert.equal(r1(pvOf(cfg2, slots).quads), r1(before.quads), 'подходы квадрицепса в неделю те же');
-  const mon = Core.adapt(W2, cfg2, 'mon', Core.addDays(date, 5));
-  assert.ok(mon.base.items.some(it => it.ex === 'leg_ext' && it.sets.length === 2), 'День 1 получает упражнение со следующей тренировки');
-  const wed = Core.adapt(Core.sortW(W2), cfg2, 'wed', Core.addDays(date, 7));
-  assert.ok(!wed.base.items.some(it => it.ex === 'leg_ext') && !wed.props.some(x => x.tag === SKIP.tag), 'в своём дне его нет, поправки тоже: счёт начинается заново');
+  const { W2, cfg2, slots } = finishWith(raw, W, cfg, A, 'fri', date);
+  assert.deepEqual(slots.mon.slice(-1), [{ ex: 'pec_fly', n: 2 }], 'в конце нового дня');
+  assert.equal(r1(pvOf(cfg2, slots).chest), r1(before.chest), 'подходы груди в неделю те же');
+  const mon = Core.adapt(W2, cfg2, 'mon', Core.addDays(date, 3));
+  assert.ok(mon.base.items.some(it => it.ex === 'pec_fly' && it.sets.length === 2), 'День 1 получает упражнение со следующей тренировки');
+  const fri = Core.adapt(Core.sortW(W2), cfg2, 'fri', Core.addDays(date, 7));
+  assert.ok(!fri.base.items.some(it => it.ex === 'pec_fly') && !fri.props.some(x => x.tag === SKIP.tag), 'в своём дне его нет, поправки тоже: счёт начинается заново');
 }));
 
-test('«Не делал два раза»: раздача — когда целиком некуда, подходы уходят упражнениям на ту же мышцу, не больше 5 в упражнении', () => withDays(3, () => {
+test('«Не делал два раза»: раздача — когда целиком некуда, подходы уходят упражнениям на ту же мышцу, не больше 4 в упражнении', () => withDays(3, () => {
   const raw = seedRaw(), cfg = Core.mergeCfg(raw);
   const { W, date, A } = skipRun(cfg, ['tri_pushdown'], 'fri');
   const p = fixOf(A, 'tri_pushdown')!;
@@ -79,7 +81,7 @@ test('«Не делал два раза»: раздача — когда цел�
   const before = pvOf(cfg, Core.currentSlots(W, cfg));
   const { cfg2, slots } = finishWith(raw, W, cfg, A, 'fri', date);
   const e = slots.mon.find(x => x.ex === 'tri_overhead')!;
-  assert.ok(e.n! <= MAX_SETS);
+  assert.ok(e.n! <= SET_CAP.iso);
   assert.equal(r1(pvOf(cfg2, slots).triceps), r1(before.triceps), 'подходы трицепса в неделю те же');
   /* упражнение на ту же мышцу в другом дне, но не той же группы: подходы бицепсу — молоткам */
   const b = fixOf(skipRun(cfg, ['barbell_curl'], 'wed').A, 'barbell_curl')!;
@@ -92,7 +94,7 @@ test('«Не делал два раза»: убрать — когда и под
   const { A } = skipRun(cfg, ['lat_pulldown'], 'mon');
   const p = fixOf(A, 'lat_pulldown')!;
   assert.deepEqual([p.fix!.kind, p.fix!.left], ['drop', 3]);
-  assert.equal(p.notes[0], 'два раза подряд не сделано (17 ноя и 24 ноя): уходит из программы — другие дни с ним вышли бы дольше тех, что ты успеваешь целиком; по программе широчайшие — 5.5 подхода в неделю');
+  assert.equal(p.notes[0], 'два раза подряд не сделано (17 ноя и 24 ноя): уходит из программы — другие дни с ним вышли бы дольше тех, что ты успеваешь целиком; по программе широчайшие — 5 подходов в неделю');
   assert.equal(p.notes[1], 'не успеваешь и другие дни — выбери на «Программе» время на тренировку: дни станут короче');
   assert.deepEqual(applySkips({ mon: [], wed: [{ ex: 'x', n: 2 }], fri: [] }, [p.fix!]), { mon: [], wed: [{ ex: 'x', n: 2 }], fri: [] }, 'в программу «убрать» не пишет ничего: убирает сама тренировка');
 }));
@@ -186,17 +188,20 @@ test('время по кнопкам: от «Начать тренировку»
 
 test('программа под выбранное время: прибавки плана включены, только пока тренировка с ними укладывается; остальные — галочкой', () => withDays(3, () => {
   /* программа короче, когда не успеваешь (просьба владельца, 25 ноября 2026; docs/03, раздел 20): иначе план вернул бы подходы, которые сборка убрала ради времени */
-  const raw = seedRaw(), W = seedW(), last = W[W.length - 1].date, date = Core.addDays(last, 1), slots = Core.currentSlots(W, Core.mergeCfg(raw));
+  /* сгибания ног сидя и махи в тренажёре — по три подхода (первые три каждой тренировки): с четырьмя план не прибавляет — предел подходов в упражнении
+     (3 декабря 2026, rules.ts, SET_CAP) */
+  const raw = seedRaw(), W = seedW().map(w => Object.assign({}, w, { items: w.items.map(it => ['leg_curl_seated', 'lat_raise_machine'].includes(it.ex) ? Object.assign({}, it, { sets: it.sets.slice(0, 3) }) : it) }));
+  const last = W[W.length - 1].date, date = Core.addDays(last, 1), slots = Core.currentSlots(W, Core.mergeCfg(raw));
   const withFit = (time: number | null) => { const r = Core.clone(raw); r.program = { name: 'Программа', since: date, slots }; if (time) r.program.fit = { time, rest: 120, mode: 'even', days: 3 }; return Core.mergeCfg(r); };
   const more = (A: Adapted) => A.props.filter(p => p.sets.length > A.base.items[p.idx].sets.length).map(p => p.key).concat(A.adds.map(d => d.key));
   const free = withFit(null), A0 = Core.adapt(W, free, 'mon', date);
   const on0 = more(A0).filter(k => !A0.off0[k]);
   assert.equal(on0.length, 3, 'без выбранного времени в дне 1 включены три прибавки');
-  assert.equal(Math.round(Core.estMinutes(free, A0.base.items)), 81);
-  assert.equal(Math.round(Core.estMinutes(free, Core.applyAdapt(A0, A0.off0).items)), 96, 'с ними тренировка — 96 минут');
+  assert.equal(Math.round(Core.estMinutes(free, A0.base.items)), 76);
+  assert.equal(Math.round(Core.estMinutes(free, Core.applyAdapt(A0, A0.off0).items)), 90, 'с ними тренировка — 90 минут');
   const cut = withFit(85), A1 = Core.adapt(W, cut, 'mon', date);
   assert.deepEqual(more(A1), more(A0), 'прибавки те же и в плане остаются');
-  assert.ok(Core.fmtDur(Core.estMinutes(cut, Core.applyAdapt(A1, A1.off0).items)) === '1 ч 25 мин', 'под 1 ч 25 мин включено столько, сколько влезает');
+  assert.ok(Core.fmtDur(Core.estMinutes(cut, Core.applyAdapt(A1, A1.off0).items)) === '1 ч 20 мин', 'под 1 ч 25 мин включено столько, сколько влезает');
   assert.equal(more(A1).filter(k => !A1.off0[k]).length, 2, 'включены две из трёх, одна — галочкой');
   const wide = withFit(150), A2 = Core.adapt(W, wide, 'mon', date);
   assert.deepEqual(A2.off0, A0.off0, 'когда время с запасом, включено то же, что без него');
