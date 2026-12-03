@@ -60,7 +60,7 @@ const BAD_PATH = [
 ];
 /* файлы JSON, которые в проекте есть и должны быть: любой другой — провал. Записи дневника, его настройки и выгрузки хранилища
    тоже JSON, и пометки формата у них может не быть; подмену самих примерных данных в data/ ловит npm run sample */
-const JSON_OK = [/^app\/(package|package-lock|tsconfig|tsconfig\.tests)\.json$/, /^app\/deploy\/site\.json$/, /^\.claude\/launch\.json$/,
+const JSON_OK = [/^app\/(package|package-lock|tsconfig|tsconfig\.tests)\.json$/, /^app\/deploy\/(site|version)\.json$/, /^\.claude\/launch\.json$/,
   /^data\/(workouts|config|config\.p2|config\.p2\.stored|later)\.json$/];
 /* картинки и прочие нетекстовые файлы: в них записи не найти поиском, поэтому разрешён только известный список */
 const BINARY = /\.(png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|otf|mp4|mov)$/i;
