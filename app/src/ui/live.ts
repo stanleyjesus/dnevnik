@@ -71,7 +71,7 @@ export function topRows(it: Item, step: number, body: number | null) {
     const r = topSets(it.sets, it.sets.map(s => { if (!plan.has(s)) plan.set(s, s.w == null ? null : s.w); return plan.get(s)!; }), it.sets.map(s => typed.has(s)), step, body, barOf(D.cfg, it.ex));
     it.sets.forEach((s, j) => {
       const p = j ? $('cr-' + it.ex + '-' + j) : null;
-      if (p) p.setAttribute('placeholder', String(r.reps));
+      if (p) p.setAttribute('placeholder', 'до ' + r.reps);   // «до N» — больше плана не делают (просьба владельца, 3 декабря 2026)
       if (s.r != null || own.has(s) || s.w === r.w[j]) return;
       s.w = r.w[j];
       const f = $('cw-' + it.ex + '-' + j);
