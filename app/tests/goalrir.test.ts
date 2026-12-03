@@ -3,13 +3,13 @@
    не сделал все — 0, не отмечен — расчётный). По ходу тренировки (cycleMove, cycleSets): запас 4 и больше — следующие подходы тяжелее, 2 и 3 — тот же вес,
    1 и 0 — легче, по Эпли на те же повторы с запасом 2, не меньше шага; поддержание — только легче. На следующую тренировку (cycleNext) решает последний
    подход: запас 2 и больше — выше (4 и больше — несколько шагов), 1 — тот же, 0 или не все повторы — на 5% ниже веса плана, но не тяжелее последнего
-   подхода. Лёгкий день — так же, от своего веса. Строка под подходами — cycleLive, на экране ui/live.ts (cycLive) */
+   подхода. Лёгкий день — так же, от своего веса. Вес по ходу на экране — ui/live.ts (cycLive); строки под подходами нет (просьба владельца, 3 декабря 2026) */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { cycleLive, cycleMove, cycleNext, cycleSets, cycRir } from '../src/core/rules.ts';
+import { cycleMove, cycleNext, cycleSets, cycRir } from '../src/core/rules.ts';
 import type { BuildOpts, ExDef, ItemDoc, ProgSlots, SetRec, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; program?: Record<string, unknown> };
@@ -17,7 +17,6 @@ type Built = ReturnType<typeof Core.buildProgram>;
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
 const seedW = (): Workout[] => Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
 const S = (w: number | null, r: number | null, q?: number): SetRec => q == null ? { w, r } : { w, r, q };
-const brief = (x: ReturnType<typeof cycleLive>) => x && [x.kind, x.i, x.q, x.next ? [x.next.w, x.next.reps, x.next.verdict] : x.w];
 const one = (date: string, slot: string, item: ItemDoc) => Core.fromDoc(date, { date, slot, items: [item] });
 function acceptAs(raw: Raw, pr: Built, since: string): Raw {
   const r = plain(raw);
@@ -103,32 +102,7 @@ test('силовой день: вес следующего раза решает
   assert.equal(N([S(null, 4, 2), S(null, 4, 2)]), null);
 });
 
-test('силовой день: строка по ходу подходов', () => {
-  const H = { r0: 4 };
-  /* после подхода: тяжелее, легче, отметь запас или ничего */
-  assert.deepEqual(brief(cycleLive([S(100, 4, 4), S(100, null), S(100, null)], 4, 2, 2.5, H)), ['up', 0, 4, 105]);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 1), S(100, null), S(100, null)], 4, 2, 2.5, H)), ['down', 0, 1, 97.5]);
-  assert.deepEqual(brief(cycleLive([S(100, 3), S(100, null), S(100, null)], 4, 2, 2.5, H)), ['down', 0, 0, 92.5]);
-  assert.deepEqual(brief(cycleLive([S(100, 4), S(100, null), S(100, null)], 4, 2, 2.5, H)), ['mark', 0, null, null]);
-  assert.equal(cycleLive([S(100, 4, 2), S(100, null), S(100, null)], 4, 2, 2.5, H), null);
-  assert.equal(cycleLive([S(100, 4, 3), S(100, null), S(100, null)], 4, 2, 2.5, H), null);
-  assert.equal(cycleLive([S(100, null), S(100, null), S(100, null)], 4, 2, 2.5, H), null);
-  /* вверх, потом вниз: решает последний подход, который сдвинул вес */
-  assert.deepEqual(brief(cycleLive([S(100, 4, 4), S(105, 4, 1), S(105, null)], 4, 2, 2.5, H)), ['down', 1, 1, 102.5]);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 4), S(105, 4, 2), S(105, null)], 4, 2, 2.5, H)), ['up', 0, 4, 105]);
-  /* поддержание: по ходу только легче, вес следующего раза не считается */
-  assert.equal(cycleLive([S(100, 4, 4), S(100, null), S(100, null)], 4, 2, 2.5, null, true), null);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 0), S(100, null), S(100, null)], 4, 2, 2.5, null, true)), ['down', 0, 0, 95]);
-  assert.equal(cycleLive([S(100, 4, 2), S(100, 4, 2), S(100, 4, 2)], 4, 2, 2.5, null, true), null);
-  /* записан последний — вес следующего раза */
-  assert.deepEqual(brief(cycleLive([S(100, 4, 2), S(100, 4, 2), S(100, 4, 2)], 4, 2, 2.5, H)), ['end', 2, 2, [102.5, 4, 'up']]);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 2), S(100, 4, 2), S(100, 4, 1)], 4, 2, 2.5, H)), ['end', 2, 1, [100, 4, 'hold']]);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 2), S(100, 4, 0), S(95, 3)], 4, 2, 2.5, H)), ['end', 2, 0, [95, 4, 'down']]);
-  assert.deepEqual(brief(cycleLive([S(100, 4, 2), S(100, 4, 2), S(100, 4, 2)], 8, 2, 2.5, { r0: null })), ['end', 2, 0, [95, 8, 'down']], 'лёгкий день: 4 из 8 — вниз');
-  assert.equal(cycleLive([S(null, 4, 2), S(null, 4, 2), S(null, 4, 2)], 4, 2, 2.5, H), null, 'веса нет — и веса следующего раза нет');
-});
-
-test('силовой день: вес следующего раза в строке — тот же, что даст план', () => benchDay((acc, day, W) => {
+test('силовой день: вес следующего раза по записи (cycleNext) — тот же, что даст план', () => benchDay((acc, day, W) => {
   /* 60 кг: максимум 70–80 кг, шаг 2.5 кг — больше 2.5% от него, тяжёлый день — прямые подходы 3 × 4 (с 2 декабря 2026 при шаге меньше — top set, topset.test.ts) */
   const sl = day('bench'), step = +acc.ex.bench.round! || 2.5;
   const cases: [string, [number, number, string]][] = [
@@ -139,13 +113,13 @@ test('силовой день: вес следующего раза в стро�
     ['60x3 55x4@2 55x4@2', [57.5, 4, 'up']], ['60x4@0 57.5x4@1 55x4@0', [55, 4, 'down']]];
   for (const [sets, want] of cases) {
     const rec = one('2025-11-12', sl, { ex: 'bench', cyc: '83/4', sets }), W1 = Core.sortW(W.concat(rec));
-    const c = Core.planCycle(W1, acc, 'bench', '2025-11-17'), x = cycleLive(rec.items[0].sets, 4, 2, step, { r0: 4 })!;
+    const c = Core.planCycle(W1, acc, 'bench', '2025-11-17'), x = cycleNext(rec.items[0].sets, 4, 2, step, 4)!;
     assert.deepEqual([c.scheme, c.w, c.reps, c.verdict], ['straight', ...want], sets);
-    assert.deepEqual([x.next!.w, x.next!.reps, x.next!.verdict], want, sets + ': строка');
+    assert.deepEqual([x.w, x.reps, x.verdict], want, sets + ': cycleNext');
   }
 }));
 
-test('лёгкий день: строка и план — от своего последнего подхода той же таблицей', () => benchDay((acc, day, W) => {
+test('лёгкий день: план — от своего последнего подхода той же таблицей', () => benchDay((acc, day, W) => {
   const W1 = Core.sortW(W.concat(one('2025-11-12', day('bench'), { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
   const L0 = Core.planLight(W1, acc, 'bench_light', null), tm = +L0.tm!.toFixed(2);
   assert.deepEqual([L0.w, L0.steps, L0.verdict], [90, 0, null], 'первый раз — 75% от расчётного максимума');
@@ -154,8 +128,8 @@ test('лёгкий день: строка и план — от своего по
     ['90x8@4 95x8@2 95x8@2', [97.5, 1, 'up']], ['90x8@1 87.5x8@2 87.5x8@2', [90, 1, 'up']]];
   for (const [sets, want] of cases) {
     const rec = one('2025-11-13', day('bench_light'), { ex: 'bench_light', cyc: '75/8', sets, tm });
-    const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_light', null), x = cycleLive(rec.items[0].sets, 8, 2, 2.5, { r0: null })!;
+    const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_light', null), x = cycleNext(rec.items[0].sets, 8, 2, 2.5, null)!;
     assert.deepEqual([L.w, L.steps, L.verdict], want, sets);
-    assert.deepEqual([x.next!.w, x.next!.verdict], [want[0], want[2]], sets + ': строка');
+    assert.deepEqual([x.w, x.verdict], [want[0], want[2]], sets + ': cycleNext');
   }
 }));

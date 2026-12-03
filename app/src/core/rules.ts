@@ -1061,17 +1061,24 @@ export function liveOf(s: SetRec, range: Range, aim: number, step: number, bar =
     Записанный подход (с повторами) остаётся как есть. why — поправка, которая изменила вес хотя бы одного подхода после неё: номер подхода,
     который её дал (i), новый вес (w) и направление (dir); нет такой — null */
 export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number, bar = 0) {
-  let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
-  const w: (number | null)[] = [];
+  /* Поправки складываются по порядку подходов: каждая — поверх веса, который поставили поправки перед ней, а не поверх плана
+     (ошибка, найдена владельцем 3 декабря 2026: 82.5 × 12 с запасом 3 подняло подходы 3 и 4 до 90, а 90 × 8 с запасом 1 вернуло их к плану 65 и 62.5
+     вместо 87.5 по Эпли). Подход в диапазоне поправку не даёт — те, что перед ним, остаются */
+  const pushes: { i: number; w: number; dir: number }[] = [], w: (number | null)[] = [];
+  let why: { i: number; w: number; dir: number } | null = null;
   sets.forEach((s, j) => {
     if (s.r != null || own[j]) w.push(s.w == null ? null : s.w);
     else {
       const b = base[j] != null ? base[j] : j ? w[j - 1] : null;
-      const v = !push ? b : b == null ? push.w : push.dir < 0 ? Math.min(b, push.w) : Math.max(b, push.w);
+      let v = b, by: { i: number; w: number; dir: number } | null = null;
+      for (const p of pushes) {
+        const u = v == null ? p.w : p.dir < 0 ? Math.min(v, p.w) : Math.max(v, p.w);
+        if (u !== v) { v = u; by = p; }
+      }
       w.push(v);
-      if (push && v !== b && (!why || why.i !== push.i)) why = { i: push.i, w: v!, dir: push.dir };
+      if (by && (!why || by.i > why.i)) why = { i: by.i, w: v!, dir: by.dir };   // причина — самая поздняя поправка, которая изменила вес
     }
-    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) push = { i: j, w: t.w, dir: t.dir }; }
+    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) pushes.push({ i: j, w: t.w, dir: t.dir }); }
   });
   return { w, why };
 }
@@ -1138,28 +1145,6 @@ export function cycleNext(sets: SetRec[], reps: number, aim: number, step: numbe
   if (r0 != null) return out(heavyStep(lw, step, reps, r0, verdict, z, bar));
   const k = verdict === 'hold' ? 0 : Math.max(1, z >= HEAVY.fast ? Math.min(Math.round((z - AUTO_AIM) * HEAVY.per * lw / step), Math.floor(HEAVY.max * lw / step + 1e-9)) : 1);
   return out({ w: fix(lw + k * step), reps, verdict, steps: k });
-}
-/** Строка по ходу подходов у дня силовой роли: sets — подходы, reps — заданные повторы, aim — расчётный запас, step — шаг веса, next — считать
-    вес следующего раза (r0 — как у cycleNext) или null (поддержание), down — по ходу только легче. up / down — после подхода i вес следующих w;
-    mark — в последнем записанном подходе запас не отмечен; end — все подходы записаны, next — вес следующего раза тем же правилом, что план;
-    null — сказать нечего */
-export function cycleLive(sets: SetRec[], reps: number, aim: number, step: number, next: { r0: number | null } | null, down?: boolean, bar = 0) {
-  const ws = sets.filter(s => !s.warm && !s.skip), done = ws.filter(s => s.r != null);
-  if (!done.length) return null;
-  if (done.length === ws.length) {
-    const N = next && step > 0 ? cycleNext(ws, reps, aim, step, next.r0, false, bar) : null;
-    return N ? { kind: 'end' as const, i: ws.length - 1, q: N.rz, w: N.w, next: N } : null;
-  }
-  let u = -1, uw = 0, k = -1;
-  ws.forEach((s, j) => {
-    if (s.r == null) return;
-    k = j;
-    const v = cycleMove(s, reps, aim, step, down, bar);
-    if (v != null && ws.slice(j + 1).some(x => x.r == null)) { u = j; uw = v; }
-  });
-  if (u >= 0) return { kind: uw > ws[u].w! ? 'up' as const : 'down' as const, i: u, q: cycRir(ws[u], reps, aim), w: uw as number | null, next: null };
-  if (ws[k].q == null && ws[k].r! >= reps) return { kind: 'mark' as const, i: k, q: null, w: null as number | null, next: null };
-  return null;
 }
 /* Схема тяжёлого дня по шагу веса и top set + backoff (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»,
    решения владельца по всем 11 вопросам — «как рекомендовано»; docs/03, раздел 25.3). Только с днями «День N» и только тяжёлый день силовой роли
@@ -1238,26 +1223,6 @@ export function topSets(sets: SetRec[], base: (number | null)[], fixed: boolean[
     }
   });
   return { w, reps, why: why as { i: number; w: number; dir: number } | null };
-}
-/** Строка под подходами top set + backoff: back — записан тяжёлый подход, лёгкие — w × reps (q — его запас с поправкой на повторы, marked — отмечен ли);
-    up / down — лёгкий подход i сдвинул вес следующих на w; mark — в последнем записанном лёгком запас не отмечен; end — всё записано, next — вес
-    тяжёлого подхода на следующий раз тем же правилом, что план; null — сказать нечего */
-export function topLive(sets: SetRec[], step: number, body?: number | null, bar = 0) {
-  const t = sets[0];
-  if (!t || t.r == null || !(step > 0)) return null;
-  if (!sets.slice(1).some(s => s.r == null && !s.skip)) {
-    const N = cycleNext([t], TOP.reps, TOP.aim, step, TOP.reps, false, bar);
-    return N ? { kind: 'end' as const, i: 0, q: N.rz as number | null, w: N.w as number | null, reps: TOP.reps, marked: N.marked, next: N } : null;
-  }
-  const B = backOf(t, step, body, bar), reps = B ? B.reps : TOP.back;
-  let k = -1;
-  sets.forEach((s, j) => { if (j && s.r != null) k = j; });
-  if (k > 0 && sets[k].w != null) {   // последний записанный лёгкий: что он решил для следующих — та же таблица по ходу, что в topSets (вес на экране уже поправлен)
-    const u = cycleMove(sets[k], reps, TOP.backAim, step, false, bar), v = u != null && body! > 0 ? Math.max(body!, u) : u;
-    if (v != null && v !== sets[k].w) return { kind: v > sets[k].w! ? 'up' as const : 'down' as const, i: k, q: cycRir(sets[k], reps, TOP.backAim), w: v as number | null, reps, marked: sets[k].q != null, next: null };
-  }
-  if (k > 0) return sets[k].q == null && sets[k].r! >= reps ? { kind: 'mark' as const, i: k, q: null, w: null as number | null, reps, marked: false, next: null } : null;
-  return B ? { kind: 'back' as const, i: 0, q: cycRir(t, TOP.reps, TOP.aim), w: B.w as number | null, reps, marked: t.q != null || t.r < TOP.reps, next: null } : null;
 }
 /** Вес тела атлета — последняя запись веса тела; его ставит экран (state.ts), без записей — 0 */
 export const BODY = { kg: 0 };
