@@ -36,6 +36,13 @@ export const pickAt = (sel, index, n = 0) => '__t.pickAt(' + J(sel) + ', ' + n +
 export const mode = what => 'await __t.mode(' + J(what) + ');';
 export const key = (sel, k, n = 0) => '__t.key(' + J(sel) + ', ' + n + ', ' + J(k) + ');';   // клавиша в поле
 export const point = (sel, kind, n = 0, fx = 0.5, fy = 0.5) => '__t.point(' + J(sel) + ', ' + n + ', ' + J(kind) + ', ' + fx + ', ' + fy + ');';   // указатель над элементом
+/* палец на графике (chartpick.ts): событие касания в точке at — выражение для страницы, дающее [x, y]; dot(i) — центр i-й точки линии на графике
+   упражнения, crossOn(i) — линия выбора стоит на ней, TIP_ON — подсказка графика упражнения видна */
+const finger = (sel, kind, at, n = 0) => '{ const [x, y] = ' + at + '; document.querySelectorAll(' + J(sel) + ')[' + n + '].dispatchEvent(new PointerEvent(' + J(kind) + ', { bubbles: ' + (kind !== 'pointerenter' && kind !== 'pointerleave') + ', clientX: x, clientY: y, pointerType: "touch", pointerId: 9, isPrimary: true })); }';
+const DOTS = '[...document.querySelectorAll("#ex-detail svg circle[r=\\"4\\"]")]';
+const dot = i => '(() => { const b = ' + DOTS + '[' + i + '].getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()';
+const crossOn = i => 'Math.abs(+document.querySelector("#ex-detail svg line[visibility]").getAttribute("x1") - +' + DOTS + '[' + i + '].getAttribute("cx")) < 0.5 && document.querySelector("#ex-detail svg line[visibility]").getAttribute("visibility") === "visible"';
+const TIP_ON = 'document.querySelector("#ex-detail .tip").style.display === "block"';
 export const ahead = min => '__t.ahead(' + min + ');';                                        // часы страницы на min минут вперёд до конца шага: время тренировки по кнопкам
 export const wait = ms => 'await __t.wait(' + ms + ');';                                      // прошло столько-то времени по часам проверки: срабатывает автосохранение
 export const settle = 'await __t.settle();';                                                  // дождаться, пока экран перестанет меняться
@@ -2007,5 +2014,24 @@ export const SCENARIOS = [
     ['через неделю: завершить', FINISH + settle + expect('document.getElementById("backup-ask").textContent.startsWith("Резервной копии не было с ")', 'семь дней без копии — напоминание вернулось')],
     ['после перезагрузки напоминания нет', RELOAD],
     ['данные после перезагрузки', go('profiles') + settle + expect('document.getElementById("backup-last").textContent.startsWith("Последняя резервная копия")', 'дата копии на месте')]
+  ] },
+
+  /* графики пальцем (просьба владельца, 3 декабря 2026: «если нажать на зону точки на графике, он её не выделяет»): нажатие выбирает точку или столбец
+     под пальцем, ведение вбок — соседние, поднятый палец подсказку не прячет, нажатие мимо графика — прячет; мышью — как у эталона (chartpick.ts) */
+  { name: 'прогресс: график пальцем', data: 'seed', app: true, steps: [
+    ['прогресс: в «Дате» только дата', go('progress') + settle
+      + expect('document.querySelectorAll("#ex-detail tbody tr").length > 0 && [...document.querySelectorAll("#ex-detail tbody td:first-child")].every(td => /^\\d{1,2} [а-я]+$/.test(td.textContent))', 'в столбце «Дата» истории упражнения — только дата, без дня программы')],
+    ['палец на вторую точку графика', finger('#ex-detail svg rect[tabindex]', 'pointerdown', dot(1)) + settle
+      + expect(crossOn(1) + ' && ' + TIP_ON, 'выбрана точка под пальцем: линия на ней, подсказка видна')],
+    ['палец поднят — точка остаётся', finger('#ex-detail svg rect[tabindex]', 'pointerup', dot(1)) + finger('#ex-detail svg rect[tabindex]', 'pointerleave', dot(1)) + settle
+      + expect(crossOn(1) + ' && ' + TIP_ON, 'подсказка второй точки осталась')],
+    ['палец ведут вбок до четвёртой точки', finger('#ex-detail svg rect[tabindex]', 'pointermove', dot(3)) + settle
+      + expect(crossOn(3) + ' && ' + TIP_ON, 'выбрана четвёртая точка')],
+    ['нажатие мимо графика прячет подсказку', 'document.querySelector("#ex-detail h3").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", pointerId: 9, isPrimary: true }));' + settle
+      + expect('document.querySelector("#ex-detail .tip").style.display === "none" && document.querySelector("#ex-detail svg line[visibility]").getAttribute("visibility") === "hidden"', 'подсказки и линии нет')],
+    ['палец на столбец недели', finger('.chart svg g[tabindex]', 'pointerenter', '[0, 0]', 3) + finger('.chart svg g[tabindex]', 'pointerleave', '[0, 0]', 3) + settle
+      + expect('(() => { const g = document.querySelectorAll(".chart svg g[tabindex]")[3], t = g.closest(".chart").querySelector(".tip"); return t.style.display === "block" && t.querySelector(".th").textContent.startsWith("Неделя " + g.getAttribute("aria-label").split(":")[0].slice(1)); })()', 'подсказка четвёртой недели видна и после того, как палец поднят')],
+    ['мышь ушла со столбца — подсказки нет, как у эталона', point('.chart svg g[tabindex]', 'pointerleave', 3) + settle
+      + expect('document.querySelectorAll(".chart svg g[tabindex]")[3].closest(".chart").querySelector(".tip").style.display === "none"', 'подсказка спрятана')]
   ] }
 ];

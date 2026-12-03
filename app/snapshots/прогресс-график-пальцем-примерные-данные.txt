@@ -1,0 +1,452 @@
+Снимок сценария «прогресс: график пальцем · примерные данные» с днями приложения «День 1…N».
+Сверяет: npm run screens -- --дни. Переписать (только намеренно): npm run screens -- --переписать. Как устроен — app/scripts/snapshots.mjs.
+
+=== 1. прогресс: в «Дате» только дата
+адрес: "#progress"
+шапка: целиком
+  div.wrap
+   | "\n  "
+   div.brand
+    svg(viewBox="0 0 24 24" aria-hidden="true") …#37e8870c3f
+    h1 Тренировочный дневник
+   | "\n  "
+   div.top-meta
+    span#prof-slot
+     select#prof.prof(aria-label="Чей дневник открыт")
+      option(value="me" selected="") Мой дневник
+      option(value="p2") Второй профиль
+    span#week-badge Неделя 10 · 10 ноя – 16 ноя
+    span#sync.sync.ok
+     i
+     span
+   | "\n"
+  | " профиль=me"
+  a(href="#overview") Обзор
+  a(href="#workout") Тренировка
+  a(href="#journal") Журнал
+  a(href="#progress" aria-current="page") Прогресс
+  a(href="#muscles") Мышцы
+  a(href="#program") Программа
+  a(href="#setup") Упражнения
+  a(href="#profiles") Профили
+поля: целиком
+  bw-date=2025-11-12
+  bw-kg=
+сообщение: ""
+курсор: ""
+файл: ""
+буфер: ""
+записи:
+  config/main 0ad6609c57
+  config/p2 81fcdb67e5
+  config/profiles 304989c7da
+  workouts/2025-09-08 60c270d39a
+  workouts/2025-09-10 941e594b86
+  workouts/2025-09-12 e4e9b93c7f
+  workouts/2025-09-15 9eca0c3b9f
+  workouts/2025-09-19 dffe7844a8
+  workouts/2025-09-22 5de032b523
+  workouts/2025-09-24 ab8b7b8965
+  workouts/2025-09-26 167e26c559
+  workouts/2025-09-29 8874a7171a
+  workouts/2025-10-01 c09af81e94
+  workouts/2025-10-03 ed3b1add2b
+  workouts/2025-10-13 8c3a16e6d5
+  workouts/2025-10-15 33e8268f62
+  workouts/2025-10-17 4684cf0ff2
+  workouts/2025-10-20 269c7e08c7
+  workouts/2025-10-22 184b91fb0f
+  workouts/2025-10-24 02bb02ca64
+  workouts/2025-10-27 572948a158
+  workouts/2025-10-29 9af25e8991
+  workouts/2025-10-31 91f5258ccd
+  workouts/2025-11-03 e5ea9e35b6
+  workouts/2025-11-05 7ff89a3942
+  workouts/2025-11-07 07af07f9b7
+  workouts/2025-11-10 d323f65cd6
+черновик:
+  td-profile me
+экран: целиком
+  div.wrap.stack
+   div.grid2.even
+    div.card
+     div.sec-h
+      h2 Индекс силы
+      span.sub 117 · +17% к первой неделе
+     div.chart
+      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#22ed6125bd
+      div.tip(style="display: none;")
+     p.note(style="margin-top:8px") Первая неделя = 100. Каждую неделю индекс меняется на среднее изменение расчётного максимума в упражнениях, которые были и неделей раньше, поэтому замена упражнений его не ломает.
+    div.card
+     div.sec-h
+      h2 Рабочие подходы по неделям
+     div.chart
+      svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#a6f33f2b5a
+      div.tip(style="display: none;")
+     p.note(style="margin-top:8px") Здесь все подходы с записанными повторами, без разминочных и без поправки на запас. Правая и левая рука вместе дают один подход. Серый столбец — текущая неделя.
+   section.stack(style="gap:12px")
+    div.sec-h(style="margin-bottom:0")
+     h2 Упражнения
+     div.seg(role="group" aria-label="Какие упражнения показать")
+      button(aria-pressed="true") В программе
+      button(aria-pressed="false") Все
+    div#ex-detail.card
+     div.sec-h
+      div
+       h3(style="font-size:18px") Жим лежа
+       p.sub Грудь, Трицепс ½, Передние дельты ½
+      div.row
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+       div.seg(role="group" aria-label="Что показать на графике")
+        button(aria-pressed="true") Рабочий вес
+        button(aria-pressed="false") Максимум
+     div.kv
+      div
+       b 95 × 3
+       span лучший подход, 10 ноя
+      div
+       b 107.7 кг
+       span расчётный 1ПМ (по Эпли)
+      div
+       b +18%
+       span с 8 сен (70 × 5)
+      div
+       b 9
+       span тренировок
+     div.chart
+      div.legend
+       span
+        i.key(style="border-top-color: var(--s1);")
+        | 5 повт. · 77%
+       span
+        i.key(style="border-top-color: var(--s2);")
+        | 4 повт. · 82%
+       span
+        i.key(style="border-top-color: var(--s3);")
+        | 3 повт. · 87%
+      svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#1651853e6c
+      div.tip(style="display: none;")
+     div.scroll-x(style="margin-top:10px")
+      table
+       thead
+        tr
+         th Дата
+         th(style="text-align:left") Лучший подход
+         th Расч. 1ПМ
+         th К прошлой
+       tbody
+        tr
+         td 10 ноя
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 95 × 3
+         td 107.7
+         td −0.2%
+        tr
+         td 3 ноя
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 87.5 × 4
+         td 107.9
+         td +3.8%
+        tr
+         td 27 окт
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 80 × 5
+         td 104
+         td +4.9%
+        tr
+         td 20 окт
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 87.5 × 3
+         td 99.2
+         td +0.5%
+        tr
+         td 13 окт
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 80 × 4
+         td 98.7
+         td +4.7%
+        tr
+         td 29 сен
+         td.wrapc
+          div.chips(style="justify-content:flex-start")
+           span.chip 72.5 × 5
+         td 94.3
+         td +4%
+     button.btn.ghost.sm(style="margin-top:6px") Вся история: 9
+    div.ex-grid
+     button.ex-card(aria-pressed="true")
+      span.nm Жим лежа
+      div.ln
+       span.big 95 × 3
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#3a95ad022e
+      div.ln
+       span.tag +18% за 9 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Вертикальная тяга в тренажере
+      div.ln
+       span.big 55 × 12
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#056b477763
+      div.ln
+       span.tag +10% за 9 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Бицепс бедра сидя в тренажере
+      div.ln
+       span.big 37.5 × 11
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#e24fef8ca4
+      div.ln
+       span.tag +10% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Средние дельты в тренажере
+      div.ln
+       span.big 22.5 × 10
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#96babd1a2c
+      div.ln
+       span.tag +7% за 9 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Трицепс из за головы на блоке с косичкой
+      div.ln
+       span.big 20 × 9
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#51d26b7aa5
+      div.ln
+       span.tag +9% за 9 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Молотки с гантелями
+      div.ln
+       span.big 16 × 10
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#ac96c2bcc7
+      div.ln
+       span.tag +9% за 9 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Разгибания ног в тренажере
+      div.ln
+       span.big 50 × 12
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#09bcfa6336
+      div.ln
+       span.tag +11% за 4 тренировки
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Жим ногами
+      div.ln
+       span.big 195 × 3
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4d8283bf1c
+      div.ln
+       span.tag +10% за 7 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Жим гантелей под углом 45
+      div.ln
+       span.big 24 × 9
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4f8aa7fec5
+      div.ln
+       span.tag +9% за 7 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Бицепс со штангой стоя
+      div.ln
+       span.big 30 × 8
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#f360df36f8
+      div.ln
+       span.tag +4% за 6 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Кисть на блоке правая
+      div.ln
+       span.big 15 × 9
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#c4673d7534
+      div.ln
+       span.tag +9% за 6 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Кисть на блоке левая
+      div.ln
+       span.big 12.5 × 14
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#59549dd286
+      div.ln
+       span.tag +5% за 6 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Подтягивания
+      div.ln
+       span.big 92.5 × 4
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#2f16101334
+      div.ln
+       span.tag +21% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Бабочка
+      div.ln
+       span.big 45 × 14
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#1ddb93fe77
+      div.ln
+       span.tag +23% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Бицепс бедра на тренажере лежа на животе
+      div.ln
+       span.big 32.5 × 8
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#e867251123
+      div.ln
+       span.tag +1% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Трицепс с косичкой на блоке
+      div.ln
+       span.big 22.5 × 10
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#4dabdaa14e
+      div.ln
+       span.tag 0% за 7 тренировок
+       span.pill.warn
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+        | застой
+     button.ex-card(aria-pressed="false")
+      span.nm Бицепс Bayesian curl
+      div.ln
+       span.big 10 × 16
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#699d9a92ae
+      div.ln
+       span.tag +7% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Кисть с гантелью правая рука
+      div.ln
+       span.big 12 × 10
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#00f8cbcef9
+      div.ln
+       span.tag +9% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Кисть с гантелью левая рука
+      div.ln
+       span.big 10 × 15
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#c9ea66590d
+      div.ln
+       span.tag +7% за 8 тренировок
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+     button.ex-card(aria-pressed="false")
+      span.nm Горизонтальная тяга Т-бар
+      div.ln
+       span.big 30 × 11
+       svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#44da0a8942
+      div.ln
+       span.tag +2% за 3 тренировки
+       span.pill.good
+        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+        | растёт
+   section.card
+    div.sec-h
+     div
+      h2 Вес тела
+      p.sub Для набора мышц ориентир — плюс 0.25–0.5% веса в неделю.
+    div.row(style="margin-bottom:12px")
+     label.f
+      span Дата
+      input#bw-date(type="date")
+     label.f
+      span Вес, кг
+      input#bw-kg.num(type="text" inputmode="decimal" placeholder="")
+     button.btn(style="align-self:flex-end") Записать
+
+=== 2. палец на вторую точку графика
+экран: правки к шагу 1
+@@ 60 -2 +7
+-     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#1651853e6c
+-     div.tip(style="display: none;")
++     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#0bfde377d5
++     div.tip(style="display: block; left: 130px; top: 35.3906px;")
++      div.th пн, 29 сентября
++      div.tr
++       i.key(style="border-top-color: var(--s1);")
++       b 4 × 5 по 72.5 кг
++       span 77%
+
+=== 3. палец поднят — точка остаётся
+
+=== 4. палец ведут вбок до четвёртой точки
+экран: правки к шагу 3
+@@ 60 -3 +3
+-     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#0bfde377d5
+-     div.tip(style="display: block; left: 130px; top: 35.3906px;")
+-      div.th пн, 29 сентября
++     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#a2a5008f06
++     div.tip(style="display: block; left: 76.6667px; top: 35.3906px;")
++      div.th пн, 15 сентября
+@@ 64 -3 +3
+-       i.key(style="border-top-color: var(--s1);")
+-       b 4 × 5 по 72.5 кг
+-       span 77%
++       i.key(style="border-top-color: var(--s2);")
++       b 4 × 4 по 75 кг
++       span 82%
+
+=== 5. нажатие мимо графика прячет подсказку
+экран: правки к шагу 4
+@@ 60 -2 +2
+-     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#a2a5008f06
+-     div.tip(style="display: block; left: 76.6667px; top: 35.3906px;")
++     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#a1fa7e7459
++     div.tip(style="display: none; left: 76.6667px; top: 35.3906px;")
+
+=== 6. палец на столбец недели
+экран: правки к шагу 5
+@@ 16 -1 +5
+-     div.tip(style="display: none;")
++     div.tip(style="display: block; left: 144.7px; top: 1.75px;")
++      div.th Неделя 4
++      div.tr
++       b 66
++       span 3 тренировки
+
+=== 7. мышь ушла со столбца — подсказки нет, как у эталона
+экран: правки к шагу 6
+@@ 16 -1 +1
+-     div.tip(style="display: block; left: 144.7px; top: 1.75px;")
++     div.tip(style="display: none; left: 144.7px; top: 1.75px;")
