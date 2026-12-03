@@ -5,7 +5,7 @@
    С таблицей дней эталона всё считается как в эталоне. Числа — на примерных данных из data/. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Ref, plain, readJson } from './helpers.ts';
+import { Ref, plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -16,7 +16,7 @@ import type { BuildOpts, Cfg, ExDef, Item, ProgEntry, ProgSlots, SetRec, Workout
 
 type Raw = { ex: Record<string, ExDef>; program?: unknown };
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const seedRaw = (): Raw => readJson('data/config.json');
+const seedRaw = (): Raw => noBack(readJson('data/config.json'));
 const docs = (): { date: string }[] => readJson('data/workouts.json');
 const seedW = (): Workout[] => Core.sortW(docs().map(d => Core.fromDoc(d.date, d)));
 /** настройка примерного профиля; у жима лежа — роль `goal` */
@@ -65,7 +65,7 @@ test('с днями «День N» диапазон — по типу упраж
   assert.deepEqual(appRange(ex({ pat: 'iso' }), [12, 20], 10, 2), [12, 20]);
   assert.deepEqual(appRange(ex({ pat: 'iso' }), [8, 12], 10, 2), [8, 16], 'прежний 8–12 — по типу и по шагу');
   assert.deepEqual(appRange(ex({ pat: 'iso', lo: 10, hi: 20 }), [8, 12], 10, 2), [10, 20]);
-  assert.deepEqual(Core.rangeOf([], Core.mergeCfg(withStarter(null)), 'lat_raise'), [10, 20], 'махи встроенного справочника — 10–20');
+  assert.deepEqual(Core.rangeOf([], Core.mergeCfg(noBack(withStarter(null))), 'lat_raise'), [10, 20], 'махи встроенного справочника — 10–20');
 }));
 
 test('«Масса»: базовое идёт по двойной прогрессии, четыре подхода; первый раз — от расчётного максимума последних подходов', () => withDays(3, () => {
@@ -241,7 +241,7 @@ function acceptAs(raw: Raw, pr: Built, since: string): Cfg {
 }
 
 test('порядок в дне: пример из разбора — базовое первым, многосуставное до изоляции, два упражнения на трицепс не подряд', () => {
-  const cfg = Core.mergeCfg(withStarter(null)), mains = (e: ProgEntry) => Object.entries(cfg.ex[e.ex].m || {}).filter(x => x[1] >= 1).map(x => x[0]);
+  const cfg = Core.mergeCfg(noBack(withStarter(null))), mains = (e: ProgEntry) => Object.entries(cfg.ex[e.ex].m || {}).filter(x => x[1] >= 1).map(x => x[0]);
   const tier = (e: ProgEntry) => { const k = Core.kindOf(cfg, e.ex); return k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : ORDER.rest + (k === 'iso' ? 1 : 0); };
   const day = ['bench', 'tri_pushdown', 'skullcrusher', 'lat_pulldown', 'pec_fly', 'barbell_curl'].map(ex => ({ ex })), put = dayOrder(day, tier, mains, () => null);
   assert.deepEqual(put.map(e => cfg.ex[e.ex].n), ['Жим лежа', 'Вертикальная тяга в тренажере', 'Трицепс с косичкой на блоке', 'Бабочка', 'Французский жим лежа', 'Бицепс со штангой стоя']);
@@ -281,7 +281,7 @@ test('порядок в дне: сборка расставляет дни че�
 
 test('порядок в дне при любой цели и любом числе дней: ступени по порядку, стороны рядом, после «Принять» то же; с таблицей дней эталона порядок не трогается', () => {
   const later = readJson('data/later.json').profiles[0];
-  const sets: [string, Raw, Workout[], string][] = [['примерные данные', seedRaw(), seedW(), '2025-11-12'], ['второй профиль', readJson('data/config.p2.stored.json'), [], '2025-11-12'],
+  const sets: [string, Raw, Workout[], string][] = [['примерные данные', seedRaw(), seedW(), '2025-11-12'], ['второй профиль', noBack(readJson('data/config.p2.stored.json')), [], '2025-11-12'],
     ['дневник неделей позже', later.config, Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), '2025-11-19']];
   const modes: BuildOpts[] = [{}, { prio: 'legs' }, { prio: 'arms' }, { focus: 'bench' }, { strength: true, budget: 80 }, { focus: 'bench', strength: true, budget: 80 }, { time: 105 }];
   for (const n of [2, 3, 4]) for (const [name, raw, W, since] of sets) for (const opts of modes) withDays(n, () => {

@@ -5,7 +5,7 @@
    (все цели на 2, 3 и 4 дня, время «не ограничено» и от 1 ч до 2 ч 30 мин); весь перебор идёт около 7 минут, здесь — часть тех 49. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain } from './helpers.ts';
+import { plain, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -47,7 +47,7 @@ function accept(raw: Raw, pr: Built, time: number, mode: string): Raw {
 function twice(days: number, focus: string, time: number) {
   useDays(days, false);
   try {
-    const raw = withStarter(null) as Raw, a = draft(Core.mergeCfg(plain(raw)), focus, time);
+    const raw = noBack(withStarter(null)) as Raw, a = draft(Core.mergeCfg(plain(raw)), focus, time);
     const b = draft(Core.mergeCfg(accept(raw, a.pr, time, a.mode)), focus, time);
     /* профиль без программы: всё в первой сборке — новое, переносов нет */
     const fresh = Core.SLOTS.every(sl => a.pr.slots[sl.id].every(e => e.isNew && !e.from));

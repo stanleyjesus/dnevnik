@@ -333,7 +333,7 @@ function look(fin: Built): Cfg {
   return Object.assign(C.mergeCfg(raw), { start: D.cfg.start });
 }
 /* программа, как её примут: упражнения, которым нужен вес, по порядку дней — без лёгких и средних дней (их вес — доля максимума тяжёлого)
-   и без гиперэкстензии для поясницы: она без веса (выбор владельца, 1 декабря 2026; core/rules.ts, backEx) */
+   и без гиперэкстензии: она без веса (core/rules.ts, backEx) */
 function progIds(cfg: Cfg) {
   const cur = C.currentSlots(D.W, cfg);
   return [...new Set(C.SLOTS.flatMap(sl => cur[sl.id].map(e => e.ex)))].filter(id => cfg.ex[id] && cfg.ex[id].mode !== 'light' && !backEx(cfg, id));

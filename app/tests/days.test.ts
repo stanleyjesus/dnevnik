@@ -4,7 +4,7 @@
    что в docs/04, раздел 3.7. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, readJson, Ref } from './helpers.ts';
+import { plain, readJson, Ref, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { DAYS, DAY_COUNTS, DAY_IDS, awayDays, dayNo, daysOf, dayStale, useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -13,7 +13,7 @@ import type { BuildOpts, Cfg, ExDef, ProgSlots, Workout } from '../src/core/type
 
 type Raw = { ex: Record<string, ExDef>; program?: unknown };
 type Built = ReturnType<typeof Core.buildProgram>;
-const seedRaw = (): Raw => readJson('data/config.json');
+const seedRaw = (): Raw => noBack(readJson('data/config.json'));
 const seedW = (): Workout[] => Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
 const LIFTS = ['bench', 'leg_press', 'pullup'];
 /* проверка идёт с днями «День 1…n» и возвращает таблицу эталона: её ждут остальные проверки файла */
@@ -98,7 +98,7 @@ test('три дня с номерами: сборки те же, что с дн�
   try { threeDays(); } finally { RULES.on = true; }
 });
 function threeDays() {
-  const sets: [string, Cfg, Workout[]][] = [['примерные данные', Core.mergeCfg(seedRaw()), seedW()], ['с нуля на встроенном списке', Core.mergeCfg(withStarter(null)), []]];
+  const sets: [string, Cfg, Workout[]][] = [['примерные данные', Core.mergeCfg(seedRaw()), seedW()], ['с нуля на встроенном списке', Core.mergeCfg(noBack(withStarter(null))), []]];
   const modes: BuildOpts[] = [{}, { prio: 'legs' }, { budget: 70 }, { focus: 'bench' }, { focus: 'pullup', others: 'grow' }, { strength: true, budget: 80 }, { focus: 'leg_press', strength: true, budget: 80 }];
   for (const [name, cfg, W] of sets) for (const opts of modes) {
     const week = Core.buildProgram(W, cfg, opts), days = withDays(3, () => { const pr = Core.buildProgram(W, cfg, opts); sound(cfg, pr, +(opts.budget || cfg.caps.week)); return pr; });
@@ -255,7 +255,7 @@ test('четыре дня: у пауэрбилдинга день на масс�
 });
 
 test('с нуля на встроенном списке: в «Массе» базовые справочника сами не встают, в «Гибриде» при двух днях третье уходит с заметкой; при четырёх — четвёртый день без базового', () => {
-  const cfg = appCfg(withStarter(null));
+  const cfg = appCfg(noBack(withStarter(null)));
   withDays(2, () => {
     /* в «Массе» базовые с нуля не встают вовсе (решение владельца, 25 ноября 2026; rules.test.ts): жертвовать нечем, упражнения подбираются по мышцам */
     const pr = Core.buildProgram([], cfg, {});
@@ -391,7 +391,7 @@ test('дней стало больше после программы, приня
   assert.equal(dayStale(cfg2, 'fri', lastFri), false);
   /* четыре → три → четыре: четвёртый день возвращается пустым и заполняется заново, базовые стоят по одному разу */
   const four = withDays(4, () => Core.buildProgram(W, appCfg(plain(raw)), {})), cfg4 = acceptAs(raw, four, '2025-11-11');
-  const three = withDays(3, () => { const pr = Core.buildProgram(W, cfg4, {}); sound(cfg4, pr, 100); return pr; }), cfg3 = acceptAs(plain(readJson('data/config.json')), three, '2025-11-13');
+  const three = withDays(3, () => { const pr = Core.buildProgram(W, cfg4, {}); sound(cfg4, pr, 100); return pr; }), cfg3 = acceptAs(plain(noBack(readJson('data/config.json'))), three, '2025-11-13');
   withDays(4, () => { const pr = Core.buildProgram(W, cfg3, {}); sound(cfg3, pr, 100); for (const id of LIFTS) assert.equal(daysWith(pr, id).length, 1, id); });
 });
 /* то же, что daysWith, но для сборки, сделанной при другом числе дней: смотрит все дни программы */
@@ -473,7 +473,7 @@ test('пустой день принятой программы остаётся
 
 test('два дня и приоритет: первое предложение не слабее того, что та же сборка даёт сразу после принятия', () => {
   const later = readJson('data/later.json').profiles[0];
-  const sets: [string, Raw, Workout[], string][] = [['примерные данные', seedRaw(), seedW(), '2025-11-13'], ['второй профиль', readJson('data/config.p2.stored.json'), [], '2025-11-13'],
+  const sets: [string, Raw, Workout[], string][] = [['примерные данные', seedRaw(), seedW(), '2025-11-13'], ['второй профиль', noBack(readJson('data/config.p2.stored.json')), [], '2025-11-13'],
     ['дневник неделей позже', later.config, Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), '2025-11-18']];
   for (const [name, raw, W, since] of sets) for (const prio of ['legs', 'back', 'arms']) withDays(2, () => {
     const opts: BuildOpts = { prio, budget: 100 }, cfg = appCfg(plain(raw)), pr = Core.buildProgram(W, cfg, opts);
@@ -484,7 +484,7 @@ test('два дня и приоритет: первое предложение �
 });
 
 test('выравнивание дней не лишает мышцу тренировочного дня молча: у кого день один, та названа в заметке', () => {
-  const sets: [string, Cfg, Workout[]][] = [['примерные данные', appCfg(seedRaw()), seedW()], ['пустой профиль', appCfg(withStarter(null)), []], ['второй профиль', appCfg(readJson('data/config.p2.stored.json')), []]];
+  const sets: [string, Cfg, Workout[]][] = [['примерные данные', appCfg(seedRaw()), seedW()], ['пустой профиль', appCfg(noBack(withStarter(null))), []], ['второй профиль', appCfg(noBack(readJson('data/config.p2.stored.json'))), []]];
   /* «Сила»: одно движение и пауэрлифтерская тройка (пункт 8); тройки при двух днях нет */
   const modes: BuildOpts[] = [{}, { prio: 'legs', budget: 90 }, { prio: 'back', budget: 90 }, { prio: 'chest' }, { focus: 'pullup' }, { focus: 'bench' }, { focus: 'leg_press', strength: true, budget: 80 }, { focus: 'deadlift', strength: true, budget: 80 }, { focus: 'barbell_curl', strength: true, budget: 100 }];
   for (const n of [2, 4]) for (const [name, cfg, W] of sets) for (const opts of n === 4 ? modes.concat([{ strength: true, triad: true, budget: 80 }]) : modes) withDays(n, () => {
@@ -499,7 +499,7 @@ test('выравнивание дней не лишает мышцу трени�
 
 test('дневник неделей позже: два и четыре дня собираются без нарушений лимитов', () => {
   const p = readJson('data/later.json').profiles.find((v: { id: string }) => v.id === 'me');
-  const W: Workout[] = Core.sortW(p.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), cfg = appCfg(p.config);
+  const W: Workout[] = Core.sortW(p.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), cfg = appCfg(noBack(p.config));
   const modes: [BuildOpts, number][] = [[{}, 100], [{ focus: 'bench' }, 100], [{ focus: 'bench', strength: true, budget: 80 }, 80], [{ focus: 'barbell_curl', strength: true, budget: 80 }, 80], [{ prio: 'legs' }, 100]];
   withDays(2, () => { for (const [opts, b] of modes) sound(cfg, Core.buildProgram(W, cfg, opts), b); assert.deepEqual(loads(Core.buildProgram(W, cfg, {})), [34, 34]); });
   withDays(4, () => {

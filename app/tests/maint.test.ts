@@ -3,7 +3,7 @@
    остальные — как без отметки или больше, когда время заполняется подходами. С таблицей дней эталона отметка не действует. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain } from './helpers.ts';
+import { plain, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -13,7 +13,7 @@ import type { BuildOpts, Cfg, ExDef, ProgSlots } from '../src/core/types.ts';
 type Raw = { ex: Record<string, ExDef>; maint?: string[]; program?: unknown };
 type Built = ReturnType<typeof Core.buildProgram>;
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const starter = (extra?: Partial<Raw>): Raw => Object.assign(withStarter(null) as Raw, extra || {});
+const starter = (extra?: Partial<Raw>): Raw => Object.assign(noBack(withStarter(null)) as Raw, extra || {});
 const total = (pr: Built) => Core.SLOTS.reduce((a, sl) => a + pr.after.load[sl.id], 0);
 const daysOf = (pr: Built, m: string) => Core.SLOTS.filter(sl => ((pr.after.day[sl.id] || {})[m] || 0) >= 2 - 0.01).length;
 const noteOf = (pr: Built, re: RegExp) => pr.notes.find(n => re.test(n.t));

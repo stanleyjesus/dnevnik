@@ -995,18 +995,21 @@ export const SCENARIOS = [
     ['снова все растут, кроме рук', click('#avoid-chest') + settle + click('#avoid-back') + settle + click('#avoid-delts') + settle + click('#avoid-thighs') + settle + expect('!("avoid" in ' + cfgMain + ')', '«Не тренировать» пусто')],
     ['программа: пилюли «Колено»', go('program') + settle + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .tag.crit")].length > 0 && [...d.querySelectorAll(".pday .tag.crit")].every(t => t.textContent === "Колено")', 'у упражнений на ноги — красная пилюля «Колено»')
       + expect(WHY + '.split("\\n").some(l => l.startsWith("Минимальный объём: бицепс и трицепс"))', 'в заметках сборки — «Минимальный объём: бицепс и трицепс»')],
-    /* (выбор владельца «Выбор атлета», 1 декабря 2026) больная поясница — под местами кнопка «Гиперэкстензия для поясницы», по умолчанию выключена;
-       включил — сборка ставит гиперэкстензию в два дня без веса, без красной пилюли; сняли поясницу — кнопка выключается и пропадает */
+    /* (3 декабря 2026, владелец: «сделай как предлагаешь») гиперэкстензия — всем по умолчанию: под местами кнопка «Гиперэкстензия», включена; в двух днях
+       без веса; при больной пояснице — красная пилюля и «сначала к врачу»; выключил — гиперэкстензии в программе нет (до этого — кнопка «Гиперэкстензия для поясницы»
+       только при отмеченной пояснице, выключенная) */
     ['мастер: болит поясница', '__t.at("care");' + settle + click('#care-lowback') + settle
-      + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee","lowback"]\' && !("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "false"', 'поясница отмечена, гиперэкстензия выключена')
+      + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee","lowback"]\' && !("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'поясница отмечена, гиперэкстензия включена по умолчанию')
       + expect('document.getElementById("care-back").textContent.includes("сначала к врачу")', 'подпись: острая боль, в ногу, немеет — сначала к врачу')],
-    ['гиперэкстензия для поясницы', click('#care-backex') + settle + expect(cfgMain + '.backEx === true && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'включена и сохранена в настройке профиля')],
     ['программа: гиперэкстензия в двух днях', 'const d = ' + DRAFT + ', b = [...d.querySelectorAll(".pday .prow")].filter(r => r.querySelector(".pn").textContent.startsWith("Гиперэкстензия"));'
-      + expect('b.length === 2 && b.every(r => [...r.querySelectorAll(".tag")].some(t => t.textContent === "для поясницы") && !r.querySelector(".tag.crit"))', 'в двух днях, с пометкой «для поясницы» и без красной пилюли')
-      + expect(WHY + '.split("\\n").some(l => l.startsWith("Поясница: Гиперэкстензия"))', 'в заметках сборки — «Поясница: Гиперэкстензия …»')],
-    ['поясница не болит — гиперэкстензии нет', '__t.at("care");' + settle + click('#care-lowback') + settle
-      + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && !("backEx" in ' + cfgMain + ') && !document.getElementById("care-backex")', 'отметка снята, кнопки нет, в настройке гиперэкстензия выключена')
+      + expect('b.length === 2 && b.every(r => [...r.querySelectorAll(".tag.crit")].some(t => t.textContent === "Поясница"))', 'в двух днях, с красной пилюлей «Поясница»')
+      + expect(WHY + '.split("\\n").some(l => l.startsWith("Гиперэкстензия в день"))', 'в заметках сборки — «Гиперэкстензия в день …»')],
+    ['гиперэкстензия выключена', '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false"', 'выключена и сохранена в настройке профиля')
       + 'const d = ' + DRAFT + ';' + expect('![...d.querySelectorAll(".pday .prow .pn")].some(x => x.textContent.startsWith("Гиперэкстензия"))', 'в программе гиперэкстензии нет')],
+    ['поясница не болит — кнопка остаётся', '__t.at("care");' + settle + click('#care-lowback') + settle
+      + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && ' + cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false" && !document.getElementById("care-back").textContent.includes("сначала к врачу")', 'отметка снята, кнопка на месте, выключена, без подписи о враче')],
+    ['гиперэкстензия снова включена', click('#care-backex') + settle + expect('!("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'включена: в настройке поля нет')
+      + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .prow .pn")].filter(x => x.textContent.startsWith("Гиперэкстензия")).length === 2', 'снова в двух днях')],
     ['после перезагрузки то же', RELOAD]
   ] },
 

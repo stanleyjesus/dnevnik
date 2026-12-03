@@ -17,6 +17,11 @@ export const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ro
 /* логика артефакта как она есть: reference/src/core.js */
 export const Ref = createRequire(import.meta.url)(path.join(root, 'reference', 'src', 'core.js'));
 
+/* Без гиперэкстензии (backEx: false). С 3 декабря 2026 сборка дневника по умолчанию ставит её в два дня (docs/03, раздел 18, пункт 5).
+   Проверки сборки на примерных данных и на встроенном справочнике сверяют числа и раскладку своей функции с таблицами docs/04 — они идут
+   без неё, как таблицы; сборку с гиперэкстензией на тех же сочетаниях проверяет backext.test.ts */
+export const noBack = <T extends object>(raw: T): T => Object.assign(raw, { backEx: false });
+
 /* сравнение значений без функций и undefined */
 export const plain = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 

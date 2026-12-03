@@ -4,7 +4,7 @@
    Встроенный справочник, профиль без записей — так программу собирает новичок в мастере; один случай — на примерных данных с планом после «Принять». */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, readJson } from './helpers.ts';
+import { plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter, STARTER_GEAR } from '../src/core/starter.ts';
@@ -69,7 +69,7 @@ function pairShape(pr: Built, ids: string[], budget: number) {
 }
 
 test('«Сила» с двумя движениями: у каждого тяжёлый и лёгкий день, мышцам обоих — больше остальных, подсобка ниже рабочей зоны; 2, 3 и 4 дня', () => {
-  const raw = withStarter(null) as Raw;
+  const raw = noBack(withStarter(null)) as Raw;
   for (const days of [2, 3, 4]) withDays(days, () => {
     const cfg = Core.mergeCfg(plain(raw)), pr = Core.buildProgram([], cfg, { lifts: ['bench', 'squat'], strength: true, budget: 80 });
     pairShape(pr, ['bench', 'squat'], 80);
@@ -86,7 +86,7 @@ test('«Сила» с двумя движениями: у каждого тяж�
 });
 
 test('«Гибрид» с двумя движениями: тяжёлый и лёгкий день каждого и упражнение на массу у каждого — в другой день, при двух днях — в лёгкий; порядок в дне — тяжёлый, потом лёгкий', () => {
-  const raw = withStarter(null) as Raw;
+  const raw = noBack(withStarter(null)) as Raw;
   for (const days of [2, 3, 4]) withDays(days, () => {
     const cfg = Core.mergeCfg(plain(raw)), pr = Core.buildProgram([], cfg, { lifts: ['ohp', 'pullup'], others: 'plain', budget: 100 });
     pairShape(pr, ['ohp', 'pullup'], 100);
@@ -110,7 +110,7 @@ test('«Гибрид» с двумя движениями: тяжёлый и л�
 });
 
 test('числа дней у каждого движения свои: у изоляции — 3 × 6 и 3 × 10, у становой лёгкий 3 × 6 на 79%; так пишет заметка и так ставит план после «Принять»', () => {
-  const raw = withStarter(null) as Raw;
+  const raw = noBack(withStarter(null)) as Raw;
   withDays(3, () => {
     const pr = Core.buildProgram([], Core.mergeCfg(plain(raw)), { lifts: ['deadlift', 'barbell_curl'], strength: true, budget: 80 });
     pairShape(pr, ['deadlift', 'barbell_curl'], 80);
@@ -124,7 +124,7 @@ test('числа дней у каждого движения свои: у изо
 });
 
 test('после «Принять» план читает оба движения по запасу, остальные базовые — обычные упражнения; на примерных данных «Гибрид: жим лежа и подтягивания»', () => {
-  const raw: Raw = readJson('data/config.json'), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
+  const raw: Raw = noBack(readJson('data/config.json')), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
   withDays(3, () => {
     const pr = Core.buildProgram(W, Core.mergeCfg(plain(raw)), { lifts: ['bench', 'pullup'], others: 'plain', budget: 100 });
     pairShape(pr, ['bench', 'pullup'], 100);
@@ -140,7 +140,7 @@ test('после «Принять» план читает оба движени�
 });
 
 test('числа на примерных данных, три дня: подходы по дням, мышцы движений и остальные, самая длинная тренировка — как в docs/04, раздел 3.3г', () => {
-  const raw: Raw = readJson('data/config.json'), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
+  const raw: Raw = noBack(readJson('data/config.json')), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
   withDays(3, () => {
     const cfg = Core.mergeCfg(plain(raw)), tracked = Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id);
     const rows = ([[['bench', 'squat'], true], [['deadlift', 'barbell_curl'], true], [['bench', 'pullup'], false], [['squat', 'deadlift'], false]] as [string[], boolean][]).map(([lifts, strength]) => {
@@ -166,7 +166,7 @@ test('сразу после «Принять» — та же программа 
     [3, 'l:leg_press,hip_thrust', 105], [4, 's:pullup,hip_thrust', 75], [4, 'l:bench,squat', 135], [4, 'l:barbell_curl,deadlift', 105]
   ];
   for (const [days, focus, time] of CASES) withDays(days, () => {
-    const raw = withStarter(null) as Raw, at = days + ' дн, ' + focus + ', ' + (time || 'без времени');
+    const raw = noBack(withStarter(null)) as Raw, at = days + ' дн, ' + focus + ', ' + (time || 'без времени');
     const a = draft(Core.mergeCfg(plain(raw)), focus, time), b = draft(Core.mergeCfg(accept(raw, a.pr, time, a.mode)), focus, time);
     pairShape(a.pr, focus.slice(2).split(','), focus.startsWith('s:') ? 80 : 100);
     assert.ok(b.pr.same, at + ': после «Принять» другая программа\n' + sig(a.pr.slots) + '\n→ ' + sig(b.pr.slots));
@@ -180,12 +180,12 @@ test('выбор на экране: «s:A,B» и «l:A,B» — два движе
     assert.deepEqual([pairOf('s:bench,squat'), pairOf('l:ohp,pullup'), pairOf('s:bench'), pairOf('p'), pairOf('m:pecs,delts')], [['bench', 'squat'], ['ohp', 'pullup'], null, null, null]);
     assert.deepEqual([liftOf('s:bench,squat'), liftsOf('l:ohp,pullup'), goalOf('s:bench,squat'), goalOf('l:ohp,pullup')], ['bench', ['ohp', 'pullup'], 'force', 'mix']);
     assert.equal(modeBudget('s:bench,squat', 100), 80, 'под «Силой» лимит 80, как у одного движения');
-    const T = targetIds(Core.mergeCfg(withStarter(null) as Raw));
+    const T = targetIds(Core.mergeCfg(noBack(withStarter(null)) as Raw));
     assert.deepEqual([lostMode('s:bench,squat', T), lostMode('s:bench,squat', T.filter(id => id !== 'squat'))], [false, true]);
   });
   /* с таблицей дней эталона второго движения нет: сборка его не читает */
   assert.equal(pairOf('s:bench,squat'), null);
-  const cfg = Core.mergeCfg(readJson('data/config.json')), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
+  const cfg = Core.mergeCfg(noBack(readJson('data/config.json'))), W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
   const one = Core.buildProgram(W, cfg, { focus: 'bench', budget: 100 }), two = Core.buildProgram(W, cfg, { focus: 'bench', lifts: ['bench', 'pullup'], budget: 100 });
   assert.deepEqual([sig(two.slots), two.name, two.lifts], [sig(one.slots), one.name, null]);
 });
@@ -193,7 +193,7 @@ test('выбор на экране: «s:A,B» и «l:A,B» — два движе
 test('движения, которые уже стояли в одном дне, расходятся: тяжёлые дни — в разных тренировках и тогда, когда ни одно базовое не убрано; тройка — так же', () => {
   /* ошибка, найденная владельцем 1 декабря 2026: после «Гибрида: бицепс со штангой стоя», где жим лежа шёл подсобкой в том же дне, «Гибрид: жим лежа
      и бицепс со штангой стоя» ставил оба тяжёлых дня в день 1 — бицепс первым, жим вторым. Разводила сборка их, только когда какое-то базовое уходило из программы */
-  const raw = withStarter(null) as Raw, heavy = (pr: Built) => Core.SLOTS.map(sl => pr.slots[sl.id].filter(e => Core.kindOf(pr.cfg, e.ex) === 'base').length);
+  const raw = noBack(withStarter(null)) as Raw, heavy = (pr: Built) => Core.SLOTS.map(sl => pr.slots[sl.id].filter(e => Core.kindOf(pr.cfg, e.ex) === 'base').length);
   const FIRST: [string, Parameters<typeof Core.buildProgram>[2]][] = [['Гибрид: бицепс', { focus: 'barbell_curl', others: 'plain', budget: 100 }], ['Сила: бицепс', { focus: 'barbell_curl', strength: true, budget: 80 }], ['Гибрид: жим', { focus: 'bench', others: 'plain', budget: 100 }]];
   for (const days of [2, 3, 4]) withDays(days, () => {
     for (const [was, opts] of FIRST) {
