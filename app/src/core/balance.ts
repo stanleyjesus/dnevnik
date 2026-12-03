@@ -99,12 +99,15 @@ export function rebalance(c2: Cfg, slots: ProgSlots, before: Record<string, numb
     }
     return false;
   };
+  /* мышца, которой не нашлось хода, и запрещённые ходы снова пробуются после любого принятого шага: программа уже другая (с 3 декабря 2026 —
+     с пределом подходов в упражнении, SET_CAP, rules.ts: квадрицепс добирает выпадами, и лишнее у ягодиц снимается после). Каждый принятый
+     шаг уменьшает отклонения, поэтому поиск конечен */
   for (let k = 0; k < STEPS; k++) {
     const g = gaps();
     const over = g.filter(([m, d]) => d >= SHIFT_MIN - 0.01 && !stuck.has('-' + m)).sort((a, b) => b[1] - a[1])[0];
-    if (over) { if (!step(over[0], -1)) stuck.add('-' + over[0]); continue; }
+    if (over) { if (!step(over[0], -1)) stuck.add('-' + over[0]); else { stuck.clear(); ban.clear(); } continue; }
     const under = g.filter(([m, d]) => d <= -(SHIFT_MIN - 0.01) && !stuck.has('+' + m)).sort((a, b) => a[1] - b[1])[0];
-    if (under) { if (!step(under[0], 1)) stuck.add('+' + under[0]); continue; }
+    if (under) { if (!step(under[0], 1)) stuck.add('+' + under[0]); else { stuck.clear(); ban.clear(); } continue; }
     break;
   }
   const end = Object.fromEntries(gaps());

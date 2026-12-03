@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, MAX_SETS, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -109,6 +109,9 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
   const mOf = (id: string) => info(id).m || {};
   const uniF = (id: string) => info(id).uni ? 0.5 : 1;
   const isDp = (id: string) => { const k = kindOf(c2, id); return k === 'compound' || k === 'iso'; };
+  const cap = (id: string) => setCap(info(id));                               // (в эталоне нет) с днями «День N» — предел подходов в упражнении (rules.ts, SET_CAP); иначе пять, как у эталона
+  /* (в эталоне нет) упражнение, где подходов больше предела (программа, принятая до него), сборка сразу опускает до предела */
+  if (appRules()) for (const sl of SLOTS) for (const e of slots[sl.id]) if (e.n && isDp(e.ex) && !backEx(c2, e.ex) && e.n > cap(e.ex)) { e.chg = (e.chg || 0) - (e.n - cap(e.ex)); e.n = cap(e.ex); }
   const stop = stopOf(c2);                                                     // (в эталоне нет) стоп-упражнения сборка не ставит (rules.ts)
   const now = () => progTally(c2, slots);
   const total = (T: Tally) => SLOTS.reduce((a, sl) => a + (T.load[sl.id] || 0), 0);
@@ -164,10 +167,12 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
   }
   /* 0c. (в эталоне нет) с выбранным временем на тренировку ни один день не длиннее него: подходы уходят из дня, который не укладывается, — оттуда,
          где мышца дальше всего выше своей цели; упражнение уходит целиком, когда у всех в этом дне по два подхода. Базовые и лёгкие дни не трогаются.
-         (в эталоне нет) В дне сверх десяти упражнений (rules.ts, TIME_EX.day; решение владельца, 25 ноября 2026) уходит упражнение целиком */
-  const many = (L: ProgEntry[]) => weight(L) > TIME_EX.day + 0.6;
-  for (let g = 0; o.time && g < 400; g++) {
-    const sl = SLOTS.find(x => slots[x.id].length && (!inTime(estMinutes(c2, slots[x.id]), o.time!) || many(slots[x.id])));
+         (в эталоне нет) В дне сверх десяти упражнений (rules.ts, TIME_EX.day; решение владельца, 25 ноября 2026) уходит упражнение целиком.
+         (в эталоне нет) Без выбранного времени — так же сверх девяти (MAX_EX), но только в дне с гиперэкстензией: доводка ставит её в раскладку,
+         которую нашёл проход без неё, и в дне с девятью упражнениями её место освобождает упражнение целиком (3 декабря 2026, с пределом четыре подхода) */
+  const many = (L: ProgEntry[]) => o.time ? weight(L) > TIME_EX.day + 0.6 : weight(L) > MAX_EX + 0.6 && L.some(e => backEx(c2, e.ex));
+  for (let g = 0; (o.time || appRules()) && g < 400; g++) {
+    const sl = SLOTS.find(x => slots[x.id].length && ((o.time && !inTime(estMinutes(c2, slots[x.id]), o.time)) || many(slots[x.id])));
     if (!sl) break;
     const T = now(), L = slots[sl.id];
     const spare = (e: ProgEntry) => Math.min(...Object.entries(mOf(e.ex)).filter(x => x[1] > 0).map(([m, c]) => ign[m] ? 99 : (T.pv[m] || 0) - c * uniF(e.ex) - tgt(m) - (prio[m] ? 3 : 0)));
@@ -227,7 +232,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
         for (const b of L) {
           if (!ok(b) || b.n! > 2 || b.pin) continue;
           for (const a of L) {
-            if (a === b || !ok(a) || a.n! + b.n! > MAX_SETS || !Object.entries(mOf(b.ex)).some(([m, c]) => c >= 1 && !ign[m] && (mOf(a.ex)[m] || 0) >= 1)) continue;
+            if (a === b || !ok(a) || a.n! + b.n! > cap(a.ex) || !Object.entries(mOf(b.ex)).some(([m, c]) => c >= 1 && !ign[m] && (mOf(a.ex)[m] || 0) >= 1)) continue;
             const i = L.indexOf(b), nb = b.n!;
             a.n! += nb; L.splice(i, 1);
             const T2 = now(), vol = cost(T2.pv), fine = vol <= vol0 + 0.01 && miss((d, m) => T2.day[d][m] || 0) <= miss0 && unmet(nowIds) <= unmet0 && armBad(nowIds) <= arm0
@@ -269,7 +274,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
           if (info(e.ex).uni && !sb) continue;
           if (sb) seen.push(sb);
           const a = { sl, e, id: e.ex, f: uniF(e.ex) * (sb ? 2 : 1) };
-          if (e.n < 5 && (hits(e.ex, short) || fills(e.ex, sl))) more.push(Object.assign({ dn: 1, dw: 0, pen: (e.n >= 4 ? 0.3 : 0) + 0.5 * aside(e.ex) }, a));
+          if (e.n < cap(e.ex) && (hits(e.ex, short) || fills(e.ex, sl))) more.push(Object.assign({ dn: 1, dw: 0, pen: (e.n >= 4 ? 0.3 : 0) + 0.5 * aside(e.ex) }, a));
           if (e.n > 2) less.push(Object.assign({ dn: -1, dw: 0, pen: 0 }, a));
           if (e.n > 3) less.push(Object.assign({ dn: -2, dw: 0, pen: 0 }, a));       // two sets at once: they can move to another day as a new exercise
           if (!e.pin) less.push(Object.assign({ dn: -e.n, dw: -1, pen: e.isNew ? 0.1 : 0.8, drop: true }, a));     // an exercise the build put on its day for a reason stays there
@@ -390,13 +395,13 @@ export function nudgeMuscle(c2: Cfg, slots: ProgSlots, m: string, dir: number, o
   };
   for (const sl of days) {
     const L = slots[sl.id];
-    for (const e of L) { if (!e.n || e.n >= 5 || !isDp(e.ex) || backEx(c2, e.ex)) continue; if (info(e.ex).uni && !pair(L, e)) continue; rate(sl, e.ex, info(e.ex).uni ? 2 : 1, false); }   // (в эталоне нет) гиперэкстензия для поясницы — 2 подхода, «+» её не трогает
+    for (const e of L) { if (!e.n || e.n >= setCap(info(e.ex)) || !isDp(e.ex) || backEx(c2, e.ex)) continue; if (info(e.ex).uni && !pair(L, e)) continue; rate(sl, e.ex, info(e.ex).uni ? 2 : 1, false); }   // (в эталоне нет) гиперэкстензия для поясницы — 2 подхода, «+» её не трогает
     /* a new exercise goes where the day is shorter; the athlete asked for it, so a long day is no reason to refuse */
     for (const id of pool) { if (L.some(e => e.ex === id)) continue; rate(sl, id, 2, true); }
   }
   if (!best) return { ok: false, text: full === 2 ? 'Свободен один подход, а новому упражнению нужно два: убавь ещё подход у другой мышцы'
     : full ? 'Свободных подходов нет: все ' + o.budget + ' в неделю распределены. Сначала убавь другой мышце кнопкой «−»'
-    : 'Добавить некуда: ' + (why || 'в днях нет места, а в подходящих упражнениях уже по пять подходов') };
+    : 'Добавить некуда: ' + (why || 'в днях нет места, а в подходящих упражнениях уже ' + capWords()) };
   const L = slots[best.sl.id];
   if (best.isAdd) {
     if (!c2.ex[best.id]) define(best.id, clone((LIB.find(x => x.id === best!.id) || {} as LibEntry).def));
@@ -848,7 +853,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
        (a percentage lift is never touched). The athlete gives such a muscle its sets by hand, with «+» in the volume table. */
     /* (в эталоне нет) базовые справочника, которые под «Силой» и в «Гибриде» «как подсобка» идут обычными многосуставными, получают подходы сразу:
        так их читает принятая программа (rules.ts, appCfg), и сразу после «Принять» сборка не меняет их число */
-    if (roles && roles.plain) for (const sl of SLOTS) for (const e of slots[sl.id]) { const x = c2.ex[e.ex]; if (x && x.stored === 'cycle' && x.mode !== 'cycle' && !(+e.n! > 0)) e.n = BASE_SETS; }
+    if (roles && roles.plain) for (const sl of SLOTS) for (const e of slots[sl.id]) { const x = c2.ex[e.ex]; if (x && x.stored === 'cycle' && x.mode !== 'cycle' && !(+e.n! > 0)) e.n = Math.min(BASE_SETS, setCap(x)); }
     const offMain = (id: string) => Object.entries(mOf(id)).some(([m, c]) => c >= 1 && cfg.ignore[m]), gone: { ex: string; sl: Slot }[] = [];
     for (const sl of SLOTS) slots[sl.id] = slots[sl.id].filter(e => { const k = kindOf(c2, e.ex); if ((k !== 'compound' && k !== 'iso') || !offMain(e.ex) || backEx(c2, e.ex)) return true; gone.push({ ex: e.ex, sl }); return false; });   // (в эталоне нет) гиперэкстензию для поясницы ставит шаг ниже
     const empty = SLOTS.every(sl => slots[sl.id].every(e => backEx(c2, e.ex)));   // (в эталоне нет) гиперэкстензия для поясницы программу пустой не делает
@@ -950,7 +955,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
            с теми же мышцами. Так выравниваются дни, где упражнения на каждую мышцу уже стоят в обоих днях (при двух днях — всегда) */
         const less = (L: ProgEntry[], e: ProgEntry) => estMinutes(c2, L.map(x => x === e ? Object.assign({}, x, { n: x.n! - 1 }) : x));
         const oneSet = (e: ProgEntry) => len(hi) - less(S[hi.id], e);
-        const into = (e: ProgEntry) => S[lo.id].find(x => free(x) && x.n! < MAX_SETS && (x.ex === e.ex || sameMuscles(mOf(x.ex), mOf(e.ex)))) || null;
+        const into = (e: ProgEntry) => S[lo.id].find(x => free(x) && x.n! < setCap(c2.ex[x.ex]) && (x.ex === e.ex || sameMuscles(mOf(x.ex), mOf(e.ex)))) || null;
         const shifts = (e: ProgEntry, x: ProgEntry) => {
           if (oneSet(e) >= diff || (time && !inTime(estMinutes(c2, S[lo.id].map(y => y === x ? Object.assign({}, y, { n: y.n! + 1 }) : y)), time))) return false;
           for (const [m, c] of Object.entries(mOf(e.ex))) {
@@ -1228,7 +1233,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     }
     const spanOf = (ids: string[]) => { const v = ids.map(m => T.pv[m] || 0), a = fmt(Math.min(...v), 1), b = fmt(Math.max(...v), 1); return a === b ? a : 'от ' + a + ' до ' + b; };
     const pm = tracked.filter(m => prio[m]), rest = growing.filter(m => !prio[m]), half = rest.filter(m => (T.pv[m] || 0) < z.opt - 0.01), kept = tracked.filter(m => maint[m]);
-    let noRoom = (time ? 'в ' + fmtDur(time) + ' на тренировку больше не помещается' : 'в днях уже по девять упражнений по пять подходов') + ' или мешает лимит ' + caps.day + ' подходов на мышцу за тренировку', roomFix = '';
+    let noRoom = (time ? 'в ' + fmtDur(time) + ' на тренировку больше не помещается' : 'в днях уже по девять упражнений ' + capWords()) + ' или мешает лимит ' + caps.day + ' подходов на мышцу за тренировку', roomFix = '';
     /* (в эталоне нет) с днями «День N» причина, по которой общий уровень не выше, — та, что остановила следующий уровень, а не первая попытка:
        иначе при свободных подходах заметка советовала увеличить лимит недели (решение владельца, 23 ноября 2026). Когда следующему уровню
        мешает не лимит, заметка называет мышцы, которые выше не поднять, и что поможет */
@@ -1246,7 +1251,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       why = next.res.hit;
       const short = next.res.left, packed = SLOTS.every(sl => full(next.slots[sl.id]));
       if (why === 'full' && short.length) {
-        noRoom = names(short) + ' выше не поднять — ' + (packed ? longIn(next.slots) : 'упражнения на ' + (short.length > 1 ? 'них' : 'неё') + ' уже по пять подходов или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку');
+        noRoom = names(short) + ' выше не поднять — ' + (packed ? longIn(next.slots) : 'упражнения на ' + (short.length > 1 ? 'них' : 'неё') + ' уже ' + capWords() + ' или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку');
         roomFix = used + ' Поможет ' + (packed ? (helps.length ? helps.join(' или ') : 'замена упражнений вручную') : 'ещё одно упражнение на ' + (short.length > 1 ? 'эти мышцы' : 'эту мышцу') + ' в справочнике') + '.';
       }
     }
@@ -1260,7 +1265,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
         : level >= top ? (pm.length ? 'Выше не поднимается: у приоритета потолок ' + (z.high - 2) + ' подходов, и с остальными выше ' + level + ' он перестал бы быть в полтора раза больше.' : 'Выше не поднимается: это верх рабочей зоны (до ' + z.high + ').')
         : !nx ? ''
         : nx.res.hit === 'budget' ? 'Выше не даёт лимит ' + budget + ' подходов в неделю.'
-        : nx.res.left.length ? names(nx.res.left) + ' выше не поднять — ' + (SLOTS.every(sl => full(nx.slots[sl.id])) ? longIn(nx.slots) : 'упражнения на ' + (nx.res.left.length > 1 ? 'них' : 'неё') + ' уже по пять подходов или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку') + '.'
+        : nx.res.left.length ? names(nx.res.left) + ' выше не поднять — ' + (SLOTS.every(sl => full(nx.slots[sl.id])) ? longIn(nx.slots) : 'упражнения на ' + (nx.res.left.length > 1 ? 'них' : 'неё') + ' уже ' + capWords() + ' или упираются в лимит ' + caps.day + ' подходов на мышцу за тренировку') + '.'
         : (nx.res.over || []).length > over0 ? 'Уровнем выше — перекос: ' + names(nx.res.over!) + ' заметно выше остальных.' : '';
       filled = ' Время на тренировку заполнено подходами: общий уровень поднят с ' + z.opt + ' до ' + level + ' подходов в неделю' + (pm.length ? ', у приоритета — до ' + Math.min(z.high - 2, Math.round(level * PRIO_K)) : '') + ', пока каждая тренировка укладывается в ' + fmtDur(time) + '.' + (stop ? ' ' + stop.charAt(0).toUpperCase() + stop.slice(1) : '');
     }
@@ -1357,8 +1362,10 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       if (to === L) continue;
       if (time && !inTime(estMinutes(c2, to), time) && inTime(estMinutes(c2, L), time)) continue;   // (в эталоне нет) переставленный день не укладывается во время, а как стоит — укладывается: время важнее порядка (settle)
       slots[sl.id] = to;
-      const had = (cur[sl.id] || []).map(e => e.ex), seq = (A: ProgEntry[]) => A.filter(e => had.includes(e.ex)).map(e => e.ex).join();
-      if (seq(L) !== seq(to)) turned.push(sl.s.toLowerCase());
+      /* переставлено — то, что стояло в дне до сборки (cur), идёт в другом порядке: поиск мог убрать упражнение и вернуть его в тот же день
+         на другое место, а порядок дня вернул его туда, где оно стояло, — это не перестановка (3 декабря 2026) */
+      const had = (cur[sl.id] || []).map(e => e.ex), keep = to.map(e => e.ex).filter(id => had.includes(id));
+      if (had.filter(id => keep.includes(id)).join() !== keep.join()) turned.push(sl.s.toLowerCase());
     }
     const up = pm.length ? (aimM.length ? ', затем упражнения на мышцы цели' : ', затем упражнения на мышцы в приоритете') : SLOTS.some(sl => slots[sl.id].some(e => e.pin && !backEx(c2, e.ex))) ? ', затем упражнение на массу' : '';
     if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? nm(focus).toLowerCase() + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : two ? 'движения цели: тяжёлый день, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
