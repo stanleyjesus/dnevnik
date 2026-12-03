@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -236,8 +236,8 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     /* the same rule, read with the logged reserve: 10 reps with 3 left are worth 12, 12 reps to failure are worth 11 */
     prev.forEach((p, i) => {
       if (!sets[i] || !h.sets[i] || p.r == null || stalled[i]) return;
-      const aim = appRules() ? rirOf(cfg, it.ex) : TARGET, pr = appRules() ? p.r + (p.q == null ? 0 : p.q - aim) : effReps(p), base = h.sets[i].rule, rule = pr >= hi ? 'up' : pr < lo ? 'down' : 'hold', was = sets[i].w;   // (в эталоне нет) запас по упражнению (вывод 10 аудита)
-      const seen = p.q != null && p.q !== aim ? p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q : null;
+      const aim = appRules() ? rirOf(cfg, it.ex) : TARGET, pr = appRules() ? p.r + (p.q == null ? 0 : rirOver(p.q, aim)) : effReps(p), base = h.sets[i].rule, rule = pr >= hi ? 'up' : pr < lo ? 'down' : 'hold', was = sets[i].w;   // (в эталоне нет) запас по упражнению (вывод 10 аудита); запас в диапазоне — в цели (rules.ts, RIR_BAND; 3 декабря 2026)
+      const seen = p.q != null && (appRules() ? rirOver(p.q, aim) !== 0 : p.q !== aim) ? p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q : null;
       if (rule === 'up') {
         const extra = p.w! > 0 && pr >= hi + 2 ? Math.floor(((pr - hi) * 0.025 * p.w!) / step) : 0;
         if (base === 'up' && extra < 1) return;
@@ -253,7 +253,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
         const nw = Math.max(0, +(p.w! - step).toFixed(3));
         sets[i] = { w: nw, tg: [lo, hi] };
         const kept = appRules() && p.q != null && p.q > 0;            // (в эталоне нет) запас был, а повторов с запасом этого упражнения меньше нижней границы (вывод 10 аудита)
-        notes.push('подход ' + (i + 1) + ': ' + fmt(p.w) + ' → ' + fmt(nw) + ' кг — ' + (kept ? 'в прошлый раз ' + p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q + ', а с запасом ' + aim + ' это меньше ' + lo : p.r + ' повторов получились только в отказ'));
+        notes.push('подход ' + (i + 1) + ': ' + fmt(p.w) + ' → ' + fmt(nw) + ' кг — ' + (kept ? 'в прошлый раз ' + p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q + (rirOver(p.q!, aim) ? ', а с запасом ' + aim + ' это меньше ' + lo : ' — меньше ' + lo) : p.r + ' повторов получились только в отказ'));
         tag(kept ? 'Перегруз' : 'Отказ');
       }
     });
