@@ -41,7 +41,7 @@ import { carousel } from './carousel.ts';   // дни программы кар�
 import { progDraft, progFocus, progLifts, putProgram } from './draft.ts';
 import { goalOf, goalPicker, modeBudget, othersOf } from './goal.ts';
 import { rulesBox } from './program.ts';
-import { TIMES, timeOf } from './fit.ts';
+import { TIMES, timeHint, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { DAY_COUNTS, useDays } from '../core/days.ts';
@@ -257,6 +257,14 @@ function vPaste(): View {
 /* за выбранное время не уложиться даже с самым малым лимитом недели — та же подсказка, что была под выбором времени на «Программе» */
 const fitNote = (d: ReturnType<typeof draft>) => d.fit && !d.fit.fits ? h('p', { class: 'sub', id: 'pt-note', role: 'status', style: 'margin:-4px 0 12px' }, 'За ' + C.fmtDur(d.time) + ' не уложиться: даже ' + d.fit.budget + ' подходов в неделю — это тренировка ≈ ' + C.fmtDur(d.fit.min) + '. Выбери больше времени или больше дней в неделю.') : null;
 
+/* подсказка под выбором времени (просьба владельца, 3 декабря 2026): кому какое время подходит (fit.ts, timeHint); у «не ограничено» —
+   самая долгая тренировка черновика, та же оценка, что в заголовке дня на следующем шаге. Выбор и сборку подсказка не меняет */
+function timeNote(d: ReturnType<typeof draft>, time: number) {
+  const mins = C.SLOTS.filter(sl => d.pr.slots[sl.id].length).map(sl => C.estMinutes(d.pr.cfg, d.pr.slots[sl.id], D.cfg.rest));
+  const text = time ? timeHint(time) : mins.length ? 'Если время не важно: тренировки до ' + C.fmtDur(Math.max(...mins)) : '';
+  return text ? h('p', { class: 'sub', id: 'pt-hint', style: 'margin:-6px 0 14px' }, text) : null;
+}
+
 function vGoal(): View {
   const cfg = D.cfg, d = draft(), st = d.st, time = timeOf(S.cfgRaw), now = O!.kind === 'new';   // новая программа: и то, что было в блоке сборки на «Программе»
   return [frame('Цель и время', null, [
@@ -275,6 +283,7 @@ function vGoal(): View {
       daysRow(),
       h('label', { class: 'f' }, h('span', null, 'Время на тренировку'), h('select', { id: 'pt', onchange: async e => { const v = +e.target.value; await saveCfg(raw => { if (v) raw.time = v; else delete raw.time; }); if (!v) { st.budget = modeBudget(st.focus, cfg.caps.week); delete st.keep; } st.draft = null; render(true); } },
         [0].concat(TIMES.includes(time) || !time ? TIMES : TIMES.concat(time).sort((a, b) => a - b)).map(v => h('option', { value: v, selected: v === time, text: v ? 'до ' + C.fmtDur(v) : 'не ограничено' }))))),
+    timeNote(d, time),                                                 // кому какое время подходит (просьба владельца, 3 декабря 2026)
     muscleRows(),                                                      // «Минимальный объём» и «Не тренировать» — рядом с приоритетом (выбор владельца, 29 ноября 2026; care.ts)
     now ? fitNote(d) : null],
     () => to('start'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('care') }, 'Дальше'))];
