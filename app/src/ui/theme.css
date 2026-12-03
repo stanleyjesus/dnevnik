@@ -382,3 +382,8 @@ body.wk-live #toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
    Вкладка 48 px в высоту — не меньше 44 pt для нажатия (Apple HIG), значок крупнее — 26 px вместо 24 ---- */
 .tabs .wrap:has(> a[href="#more"]) a { justify-content: flex-start; height: 48px; padding-top: 11px; padding-bottom: 0; overflow: hidden; }
 .tabs .wrap:has(> a[href="#more"]) a::before { flex: none; width: 26px; height: 26px; margin-bottom: 24px; -webkit-mask-size: 26px; mask-size: 26px; }
+
+/* ---- 3.12, просьба владельца: в шапке нет переключателя профиля («Мой дневник ⌄»). Профиль открывают в «Ещё» → «Профили»;
+   список остаётся в разметке спрятанным — разметка, сверка с эталоном и снимки «День N» те же. Только с днями «День N»
+   (в меню есть «Ещё»); с таблицей дней эталона переключатель в шапке, как у эталона ---- */
+body:has(#tabs > a[href="#more"]) #prof-slot { display: none; }
