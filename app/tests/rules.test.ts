@@ -3,7 +3,7 @@
    Числа на примерных данных — те же, что в docs/04 (разделы 3.2 и 3.7). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Ref, plain, readJson } from './helpers.ts';
+import { Ref, plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -18,7 +18,7 @@ const OLD: MuscleMap = { hams: 1, glutes: 1, erectors: 1 };
 /* с днями «День N» хват — половина подхода предплечьям в тягах и становых (вывод 2 аудита, решение владельца 25 ноября 2026; audit.test.ts) */
 const GRIP = (m: MuscleMap): MuscleMap => Object.assign({}, m, { forearms: 0.5 }), RDL_A = GRIP(RDL_M);
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const seedRaw = (): Raw => readJson('data/config.json'), p2Raw = (): Raw => readJson('data/config.p2.json');
+const seedRaw = (): Raw => noBack(readJson('data/config.json')), p2Raw = (): Raw => noBack(readJson('data/config.p2.json'));
 const seedW = (): Workout[] => Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
 /* справочник так, как его читает приложение: с днями «День N» (предплечья вне расчёта — вывод 2 аудита). Не вызывать внутри withDays */
 const appCfg = (raw: Parameters<typeof Core.mergeCfg>[0]): Cfg => withDays(3, () => Core.mergeCfg(raw));
@@ -33,7 +33,7 @@ test('с таблицей дней эталона румынская тяга �
   assert.deepEqual(plain(Core.mergeCfg(p2Raw()).ex.rdl.m), OLD, 'сохранённый справочник');
   for (const name of ['Румынская тяга', 'Румынская тяга с гантелями', 'Тяга на прямых ногах', 'Становая тяга']) assert.deepEqual(plain(Core.guessEx(name)), plain(Ref.guessEx(name)), name);
   assert.deepEqual([plain(rdlOf()), plain(libOf())], [OLD, OLD], 'поправка «добавь румынскую тягу» и румынская тяга в списке сборки — как в reference/src/core.js');
-  assert.deepEqual(plain(Core.mergeCfg(withStarter(null)).ex.rdl.m), OLD, 'встроенный справочник');
+  assert.deepEqual(plain(Core.mergeCfg(noBack(withStarter(null))).ex.rdl.m), OLD, 'встроенный справочник');
 });
 
 test('с днями «День N» в румынской тяге и тяге на прямых ногах разгибатели помогают; становая и гуд морнинг — как были, у тяг — хват', () => withDays(3, () => {
@@ -46,7 +46,7 @@ test('с днями «День N» в румынской тяге и тяге н
   assert.ok(!isRdl('Становая тяга')); assert.deepEqual(plain(Core.guessEx('Становая тяга')!.m), GRIP(plain(Ref.guessEx('Становая тяга')!.m)), 'становая — как была, с хватом');
   assert.deepEqual(plain(rdlOf()), RDL_A, 'поправка «добавь румынскую тягу»'); assert.deepEqual(plain(libOf()), RDL_A, 'румынская тяга в списке сборки');
   /* встроенный справочник: румынские тяги помогают, становая — нет */
-  const st = Core.mergeCfg(withStarter(null)).ex;
+  const st = Core.mergeCfg(noBack(withStarter(null))).ex;
   assert.deepEqual([plain(st.rdl.m), plain(st.db_rdl.m), plain(st.deadlift.m)], [RDL_A, RDL_A, GRIP(OLD)]);
 }));
 
@@ -67,7 +67,7 @@ test('разгибатели вне расчёта: сборка не убира
   withDays(3, () => {
     const cfg = Core.mergeCfg(p2Raw());
     assert.ok(cfg.ignore.erectors, 'у второго профиля разгибатели вне расчёта');
-    for (const [W, raw, opts] of [[[], p2Raw, {}], [[], p2Raw, { prio: 'legs' }], [seedW(), seedRaw, {}], [seedW(), seedRaw, { prio: 'legs' }], [[], () => withStarter(null), {}]] as [Workout[], () => Raw, BuildOpts][]) {
+    for (const [W, raw, opts] of [[[], p2Raw, {}], [[], p2Raw, { prio: 'legs' }], [seedW(), seedRaw, {}], [seedW(), seedRaw, { prio: 'legs' }], [[], () => noBack(withStarter(null)), {}]] as [Workout[], () => Raw, BuildOpts][]) {
       const c = Core.mergeCfg(raw()), pr = Core.buildProgram(W, c, opts);
       for (const sl of Core.SLOTS) for (const e of pr.slots[sl.id]) {
         if (Core.isCycle(pr.cfg, e.ex) || Core.isLight(pr.cfg, e.ex)) continue;
@@ -94,7 +94,7 @@ test('приоритет «Ноги и ягодицы» на примерных 
 test('в один день сборка не ставит второе упражнение с теми же мышцами: подходы прибавляются в том, что уже стоит', () => {
   const sameM = (a: MuscleMap, b: MuscleMap) => JSON.stringify(Object.entries(a).filter(x => x[1] > 0).sort()) === JSON.stringify(Object.entries(b).filter(x => x[1] > 0).sort());
   for (const n of [2, 3, 4]) withDays(n, () => {
-    const cfg = Core.mergeCfg(withStarter(null));
+    const cfg = Core.mergeCfg(noBack(withStarter(null)));
     for (const opts of [{}, { prio: 'legs' }, { prio: 'back' }, { budget: 70 }, { focus: 'bench' }, { strength: true }, { focus: 'bench', strength: true }] as BuildOpts[]) {
       const pr = Core.buildProgram([], cfg, opts);
       for (const sl of Core.SLOTS) {
@@ -106,7 +106,7 @@ test('в один день сборка не ставит второе упра�
   /* на встроенном списке с приоритетом ног без этого правила в один день вставали две румынские тяги и две горизонтальные тяги: 87 подходов, приоритет 15–20 (docs/04, раздел 3.8) */
   /* с 25 ноября 2026 в «Массе» с мышцами в приоритете базовые справочника с нуля сами не встают; предплечья вне расчёта (вывод 2 аудита): 79 подходов.
      С 28 ноября 2026 (разнообразие; rules.ts, VARY_PEN) — 80 */
-  withDays(3, () => { const pr = Core.buildProgram([], Core.mergeCfg(withStarter(null)), { prio: 'legs' }); assert.deepEqual([total(pr), spanOf(pr, ['quads', 'hams', 'glutes'])], [80, '15–15.5']); });
+  withDays(3, () => { const pr = Core.buildProgram([], Core.mergeCfg(noBack(withStarter(null))), { prio: 'legs' }); assert.deepEqual([total(pr), spanOf(pr, ['quads', 'hams', 'glutes'])], [80, '15–15.5']); });
 });
 
 test('заметка называет настоящую причину: при свободных подходах не советует увеличить лимит недели', () => {
@@ -189,7 +189,7 @@ test('отдых между подходами — по упражнению: т
   /* до 3 декабря 2026 многосуставные со штангой — 2 мин 30 с, остальные многосуставные — 2 мин, как изоляция (просьба владельца 3 декабря 2026: в жиме ногами 2 мин мало) */
   assert.deepEqual(REST, { heavy: 300, light: 180, free: 180, legs: 180, other: 150, iso: 120 });
   assert.deepEqual([300, 180, 150, 120].map(restWords), ['5 мин', '3 мин', '2 мин 30 с', '2 мин']);
-  const cfg = Core.mergeCfg(withStarter(null));
+  const cfg = Core.mergeCfg(noBack(withStarter(null)));
   withDays(3, () => {
     const bench = Core.buildProgram([], cfg, { focus: 'bench', strength: true }), curl = Core.buildProgram([], cfg, { focus: 'barbell_curl', strength: true });
     const of = (pr: Built, ids: string[]) => ids.map(id => restOf(pr.cfg, id));
@@ -201,7 +201,7 @@ test('отдых между подходами — по упражнению: т
     /* метка в карточке: у стороны в паре — отдых между сторонами, вдвое короче: стороны идут по очереди */
     assert.deepEqual([restTag(bench.cfg, 'bench'), restTag(bench.cfg, 'skullcrusher'), restTag(cfg, 'wrist_db_l')], ['отдых 5 мин', 'отдых 2 мин', 'отдых 1 мин между сторонами']);
     /* время тренировки берёт отдых упражнения, а не профиля: с отдыхом профиля 1:00 и 3:00 — одно и то же */
-    const items = [{ ex: 'squat', n: 3 }, { ex: 'lat_raise', n: 3 }], fast = Core.mergeCfg(withStarter(null)); fast.rest = 60;
+    const items = [{ ex: 'squat', n: 3 }, { ex: 'lat_raise', n: 3 }], fast = Core.mergeCfg(noBack(withStarter(null))); fast.rest = 60;
     /* разминочные подходы по типу (решение владельца, 25 ноября 2026; rules.ts, WARM): приседания со штангой первыми на ноги — два по 1 мин 30 с, махи первыми на средние дельты — один;
        после последнего разминочного подхода отдых перед рабочими на минуту дольше (выбор владельца, 2 декабря 2026; rules.ts, warmTime) */
     assert.equal(Math.round(Core.estMinutes(cfg, items) * 60), 300 + 2 * 60 + 3 * (40 + 180) + 3 * (40 + 120) + (2 + 1) * 90 + 2 * 60);
@@ -210,7 +210,7 @@ test('отдых между подходами — по упражнению: т
     assert.equal(Math.round(Core.estMinutes(cfg, [{ ex: 'wrist_db_r', n: 2 }]) * 60), 300 + 60 + 90 + 60 + 2 * (40 + 60));
   });
   /* с таблицей дней эталона — отдых профиля, как в эталоне */
-  const ref = Core.mergeCfg(withStarter(null));
+  const ref = Core.mergeCfg(noBack(withStarter(null)));
   assert.notEqual(Core.estMinutes(ref, [{ ex: 'squat', n: 3 }], 60), Core.estMinutes(ref, [{ ex: 'squat', n: 3 }], 180));
   assert.equal(Math.round(Core.estMinutes(ref, [{ ex: 'squat', n: 3 }], 90) * 60), 300 + 60 + 3 * (40 + 90));
 });
@@ -295,7 +295,7 @@ test('потолок заполнения времени: верх рабоче�
 });
 
 test('с выбранным временем время заполняется подходами: уровень выше 10, пока дни укладываются во время и неделя — в лимит', () => withDays(3, () => {
-  const raw = withStarter(null) as Raw, cfg = Core.mergeCfg(plain(raw)), tracked = Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), rest = tracked.filter(m => m !== 'glutes');
+  const raw = noBack(withStarter(null)) as Raw, cfg = Core.mergeCfg(plain(raw)), tracked = Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), rest = tracked.filter(m => m !== 'glutes');
   /* «Масса», ягодицы в приоритете: без времени — до 10 (приоритет 15), как было; с 2 ч — до 12 (приоритет 18).
      С 28 ноября 2026 в неделе мост и отведение (rules.ts, GLUTE_WORK): без времени 72 подхода вместо 68; с 2 ч ягодицы получают прямую работу
      вместо лишних подходов тяг и приседа — 18.5, а не 20 */
@@ -325,7 +325,7 @@ test('с выбранным временем время заполняется �
    Пример владельца — встроенный справочник, профиль без записей, «Сила: жим лежа», три дня, 2 ч, отдых 2:00: было 29 / 16 / 13 подходов, 1 ч 40 мин, 55 и 45 мин */
 const minutes = (pr: Built) => Core.SLOTS.map(sl => Core.estMinutes(pr.cfg, pr.slots[sl.id]));
 test('дни выравниваются по длине: «Сила: жим лежа», три дня, 2 ч — 1 ч 35 мин, 1 ч 30 мин и 1 ч 25 мин; подходов и объёма мышц столько же, сразу после «Принять» — та же программа', () => withDays(3, () => {
-  const raw = withStarter(null) as Raw, cfg = Core.mergeCfg(plain(raw)), tracked = Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), opts: BuildOpts = { focus: 'bench', strength: true, time: 120, budget: 100 };
+  const raw = noBack(withStarter(null)) as Raw, cfg = Core.mergeCfg(plain(raw)), tracked = Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), opts: BuildOpts = { focus: 'bench', strength: true, time: 120, budget: 100 };
   const pr = Core.buildProgram([], cfg, opts);
   assert.deepEqual([Core.SLOTS.map(sl => pr.after.load[sl.id]), total(pr)], [[19, 20, 20], 59]);   // до 28 ноября 2026 (разнообразие, rules.ts, VARY_PEN) — 18 / 21 / 19, до 3 декабря 2026 (отдых в многосуставных короче, rules.ts, REST) — 17 / 21 / 20
   /* отдых — по упражнению (rules.ts, REST): у тяжёлого дня жима 5 мин, у лёгкого 3 мин — в днях с ними подходов меньше; разминочные подходы — по типу упражнения
@@ -343,7 +343,7 @@ test('дни выравниваются по длине: «Сила: жим ле
    останавливается, когда переносить нечего — в коротком дне уже девять упражнений (с выбранным временем — десять) или переезд нарушил бы лимиты */
 test('дни выравниваются по длине при любом числе дней и в любой цели, кроме сплита четырёх дней «Массы»: самый длинный день не дольше самого короткого больше чем на 10 минут', () => {
   assert.deepEqual(EVEN, { min: 10 });
-  const sets: [string, Cfg, Workout[]][] = [['встроенный справочник', appCfg(withStarter(null)), []], ['примерные данные', appCfg(seedRaw()), seedW()]];
+  const sets: [string, Cfg, Workout[]][] = [['встроенный справочник', appCfg(noBack(withStarter(null))), []], ['примерные данные', appCfg(seedRaw()), seedW()]];
   for (const n of [2, 3, 4]) withDays(n, () => {
     for (const [name, cfg, W] of sets) for (const opts of [{}, { prio: 'legs' }, { focus: 'bench', others: 'plain' }, { focus: 'bench', strength: true }, { focus: 'squat', strength: true }, { strength: true, triad: true }] as BuildOpts[]) for (const time of [0, 120]) {
       if (opts.triad && n < 3) continue;
@@ -376,7 +376,7 @@ test('выравнивание дней: подход переезжает в т
 });
 
 test('«Масса»: базовые справочника с нуля сами не встают — ни с мышцами в приоритете, ни «Всем поровну»; «Гибрид» и «Сила» — как были', () => withDays(3, () => {
-  const cfg = Core.mergeCfg(withStarter(null));
+  const cfg = Core.mergeCfg(noBack(withStarter(null)));
   for (const prio of ['', 'glutes', 'legs', 'arms']) {
     const pr = Core.buildProgram([], cfg, prio ? { prio } : {});
     assert.deepEqual(lifts(pr), [], prio || 'Всем поровну');
@@ -393,7 +393,7 @@ test('«Масса»: базовые справочника с нуля сами
 }));
 
 test('с выбранным временем в тренировке не больше десяти упражнений, на мышцу — не больше двух (у приоритета трёх); без времени — девять, как было', () => {
-  const cfg = appCfg(withStarter(null));
+  const cfg = appCfg(noBack(withStarter(null)));
   for (const n of [2, 3, 4]) withDays(n, () => {
     for (const opts of [{}, { prio: 'glutes' }, { prio: 'legs' }, { focus: 'bench' }, { focus: 'bench', strength: true }, { strength: true, triad: true }] as BuildOpts[]) for (const time of [60, 90, 120]) {
       if (opts.triad && n < 3) continue;

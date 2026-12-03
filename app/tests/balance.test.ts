@@ -2,7 +2,7 @@
    Встроенный справочник, профиль без записей, дни «День N»: программу собирает дневник, атлет меняет упражнение, дневник возвращает мышцам объём до замены. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain } from './helpers.ts';
+import { plain, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -12,7 +12,7 @@ import type { BuildOpts, Cfg, ExDef, ProgSlots } from '../src/core/types.ts';
 
 type Built = ReturnType<typeof Core.buildProgram>;
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const cfgOf = (extra?: Record<string, unknown>) => Core.mergeCfg(Object.assign(withStarter(null) as Record<string, unknown>, extra || {}) as never);
+const cfgOf = (extra?: Record<string, unknown>) => Core.mergeCfg(Object.assign(noBack(withStarter(null)) as Record<string, unknown>, extra || {}) as never);
 const vol = (cfg: Cfg, slots: ProgSlots) => { const pv = Core.progTally(cfg, slots).pv; return Object.fromEntries(Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => [m.id, pv[m.id] || 0])); };
 const sq = (a: Record<string, number>, b: Record<string, number>) => Object.keys(a).reduce((t, m) => t + ((b[m] || 0) - a[m]) ** 2, 0);
 const total = (cfg: Cfg, slots: ProgSlots) => { const T = Core.progTally(cfg, slots); return Core.SLOTS.reduce((a, sl) => a + (T.load[sl.id] || 0), 0); };

@@ -48,7 +48,7 @@ export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
 /* статус упражнения на «Прогрессе»: у каждого дня программы свой, показывается худший, а если он не во всех днях — с днями: «застой: день 2»
    (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays) */
 export function statusPill(s: ExStat): string[] {
-  if (backEx(D.cfg, s.id)) return ['info', 'для поясницы'];        // (в эталоне нет) выбор владельца, 1 декабря 2026 (core/rules.ts, backEx)
+  if (backEx(D.cfg, s.id)) return ['info', 'для спины'];           // (в эталоне нет) гиперэкстензия без веса (core/rules.ts, backEx); 1–2 декабря 2026 — «для поясницы»
   const sd = statusDays(D.cfg, s), st = STATUS[sd.st], nos = sd.days.map(dayNo).filter(Boolean);
   return nos.length ? [st[0], st[1] + ': ' + (nos.length > 1 ? 'дни ' : 'день ') + nos.join(', ')] : st;
 }

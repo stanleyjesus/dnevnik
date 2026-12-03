@@ -2,7 +2,7 @@
    Всё — с днями «День N» на встроенном справочнике: сборка с нуля в «Массе», как в онбординге. С таблицей дней эталона — как в эталоне. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Ref, plain } from './helpers.ts';
+import { Ref, plain, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { STARTER, withStarter } from '../src/core/starter.ts';
@@ -11,7 +11,7 @@ import type { BuildOpts, Cfg, ExDef } from '../src/core/types.ts';
 
 type Built = ReturnType<typeof Core.buildProgram>;
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const build = (o: BuildOpts) => Core.buildProgram([], Core.mergeCfg(withStarter(null)), o);
+const build = (o: BuildOpts) => Core.buildProgram([], Core.mergeCfg(noBack(withStarter(null))), o);
 const ids = (pr: Built) => Core.SLOTS.flatMap(sl => pr.slots[sl.id].map(e => e.ex));
 const repeats = (pr: Built) => { const n: Record<string, number> = {}; for (const id of ids(pr)) n[id] = (n[id] || 0) + 1; return Object.keys(n).filter(id => n[id] > 1).sort(); };
 const total = (pr: Built) => Core.SLOTS.reduce((a, sl) => a + pr.after.load[sl.id], 0);
@@ -79,7 +79,7 @@ test('ягодицы в приоритете «Массы»: в неделе е�
 });
 
 test('прямая работа на ягодицы: мост — без бицепса бедра основным, отведение — в сторону, а не назад', () => withDays(3, () => {
-  const cfg = Core.mergeCfg(withStarter(null)), is = (g: string, id: string) => GLUTE_WORK.find(x => x.id === g)!.is(cfg.ex[id]);
+  const cfg = Core.mergeCfg(noBack(withStarter(null))), is = (g: string, id: string) => GLUTE_WORK.find(x => x.id === g)!.is(cfg.ex[id]);
   for (const id of ['hip_thrust', 'glute_bridge_machine', 'smith_hip_thrust']) assert.ok(is('bridge', id), id);
   for (const id of ['rdl', 'squat', 'lunge', 'abduction']) assert.ok(!is('bridge', id), id);
   for (const id of ['abduction', 'cable_abduction']) assert.ok(is('side', id), id);
@@ -89,7 +89,7 @@ test('прямая работа на ягодицы: мост — без биц�
 test('«Заменить»: в «Массе» у приседаний есть жим ногами; базовое по проценту и лёгкий день не меняются; с таблицей дней эталона базовых в заменах нет', () => {
   const swaps = (cfg: Cfg, id: string) => { const s = Core.swapsFor(cfg, id, []); return s.same.concat(s.near).map(x => x.id); };
   withDays(3, () => {
-    const cfg = Core.mergeCfg(withStarter(null));
+    const cfg = Core.mergeCfg(noBack(withStarter(null)));
     assert.ok(swappable(cfg, 'leg_press') && swaps(cfg, 'squat').includes('leg_press'), 'жим ногами вместо приседаний');
     assert.ok(swaps(cfg, 'hack_squat').includes('leg_press'), 'и вместо гакк-приседаний');
     assert.ok(swaps(cfg, 'leg_press').includes('squat'), 'у жима ногами в «Массе» — свои замены');
@@ -99,13 +99,13 @@ test('«Заменить»: в «Массе» у приседаний есть �
     for (const id of Object.keys(pr.cfg.ex)) if (pr.cfg.ex[id].mode === 'light') assert.ok(!swappable(pr.cfg, id), id);
   });
   assert.equal(appRules(), false);
-  const ref = Core.mergeCfg(withStarter(null));
+  const ref = Core.mergeCfg(noBack(withStarter(null)));
   assert.ok(!swappable(ref, 'leg_press') && !swaps(ref, 'squat').includes('leg_press'), 'с таблицей дней эталона — как в эталоне');
   assert.deepEqual(plain(Core.swapsFor(ref, 'squat', [])), plain(Ref.swapsFor(ref, 'squat', [])));
 });
 
 test('кнопка «+» у мышцы: новое упражнение — то, которого в неделе ещё нет', () => withDays(2, () => {
-  const cfg = Core.mergeCfg(withStarter(null)), pr = build({}), o = { z: cfg.zones, ignore: cfg.ignore, budget: 100, dayCap: cfg.caps.day };
+  const cfg = Core.mergeCfg(noBack(withStarter(null))), pr = build({}), o = { z: cfg.zones, ignore: cfg.ignore, budget: 100, dayCap: cfg.caps.day };
   const had = new Set(ids(pr)), texts: string[] = [];
   for (let i = 0; i < 3; i++) texts.push(Core.nudgeMuscle(pr.cfg, pr.slots, 'biceps', 1, o, (id: string, def: ExDef) => { pr.cfg.ex[id] = Core.placed(pr.cfg, Object.assign({ n: id }, def)); }).text);
   const added = texts.find(t => /^Новое упражнение/.test(t)), name = (added || '').replace(/^Новое упражнение: (.+) \(день \d\).*$/, '$1');
