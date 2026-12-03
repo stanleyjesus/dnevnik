@@ -709,8 +709,6 @@
   w-6-1=
   r-6-1=
   q-6-1=
-  add-ex=pec_fly
-  wk-note=
 курсор: "memo-ok"
 записи:
   + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"deadlift","cyc":"83/4","sets":"0x? 0x? 0x?"},{"ex":"leg_press","rng":"6-10","sets":"192.5x? 192.5x? 192.5x? 192.5x?"},{"ex":"incline_db","rng":"6-10","sets":"24x? 24x? 22x? 22x?"},{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x? 28x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"lat_raise_db","rng":"8-16","sets":"10x? 10x? 8x?"},{"ex":"x_rear","rng":"8-12","sets":"0x? 0x?"}],"open":true,"began":1762941606000}
@@ -739,7 +737,6 @@
     button#wk-dot-4(type="button" aria-label="5. Бицепс со штангой стоя" aria-current="false")
     button#wk-dot-5(type="button" aria-label="6. Махи с гантелями на пле…" aria-current="false")
     button#wk-dot-6(type="button" aria-label="7. Обратная бабочка" aria-current="false")
-    button#wk-dot-7(type="button" aria-label="Конец" aria-current="false")
    div#wk-ex.pcar.wk-car(role="group" aria-roledescription="карусель" aria-label="Упражнения тренировки" tabindex="0")
     div.pslot(data-off="0")
      div.pclip
@@ -1082,61 +1079,7 @@
          input#r-6-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
          input#q-6-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
          span#rt-6-1.rest-c(hidden="")
-       div.row.wk-next
-        button#wk-next-6.btn(type="button") К завершению
      span.plab(aria-hidden="true") 7. Обратная бабочка
-     span.pnotch(aria-hidden="true")
-    div.pslot(data-off="2")
-     div.pclip(inert="")
-      div.ex.wk-end
-       div.ex-h
-        h3 Конец тренировки
-       p.sub
-        span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-        | " · "
-        span#save-state сохранено
-       div.stack
-        div.row
-         div.grow
-          select#add-ex(aria-label="Упражнение")
-           optgroup(label="Сейчас в программе")
-            option(value="pec_fly") Бабочка
-            option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-            option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-            option(value="barbell_curl") Бицепс со штангой стоя
-            option(value="bayesian_curl") Бицепс Bayesian curl
-            option(value="lat_pulldown") Вертикальная тяга в тренажере
-            option(value="tbar_row") Горизонтальная тяга Т-бар
-            option(value="incline_db") Жим гантелей под углом 45
-            option(value="bench") Жим лежа
-            option(value="x_ohp") Жим над головой
-            option(value="leg_press") Жим ногами
-            option(value="lat_raise_db") Махи с гантелями на плечи
-            option(value="x_rear") Обратная бабочка
-            option(value="pullup") Подтягивания
-            option(value="leg_ext") Разгибания ног в тренажере
-            option(value="lat_raise_machine") Средние дельты в тренажере
-            option(value="deadlift") Становая тяга
-            option(value="deadlift_light") Становая тяга — лёгкий день
-            option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-            option(value="tri_pushdown") Трицепс с косичкой на блоке
-            option(value="x_thrust") Ягодичный мост
-           optgroup(label="Остальные")
-            option(value="row_machine") Горизонтальная тяга в тренажере
-            option(value="wrist_cable_l") Кисть на блоке левая
-            option(value="wrist_cable_r") Кисть на блоке правая
-            option(value="wrist_db_l") Кисть с гантелью левая рука
-            option(value="wrist_db_r") Кисть с гантелью правая рука
-            option(value="hammer") Молотки с гантелями
-            option(value="abs") Пресс
-           option(value="__new") + Новое упражнение…
-         button.btn
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | Добавить упражнение
-        label.f
-         span Заметка к тренировке
-         textarea#wk-note(placeholder="Самочувствие, сон, что мешало")
-     span.plab(aria-hidden="true") Конец
      span.pnotch(aria-hidden="true")
    div.wk-bar
     div.row.between
@@ -1224,44 +1167,35 @@
 +   button#wk-dot-4(type="button" aria-label="5. Бицепс со штангой стоя" aria-current="false" data-done="")
 +   button#wk-dot-5(type="button" aria-label="6. Махи с гантелями на пле…" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Обратная бабочка" aria-current="false" data-done="")
-@@ 50 -1 +1
+@@ 49 -1 +1
 -        span#rt-0-0.rest-c(hidden="")
 +        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 57 -1 +1
+@@ 56 -1 +1
 -        span#rt-0-1.rest-c(hidden="")
 +        span#rt-0-1.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 64 -1 +3
+@@ 63 -1 +3
 -        span#rt-0-2.rest-c(hidden="")
 +        span#rt-0-2.rest-c(data-s="11762941907000" aria-label="Отдых, до конца")
 +         span.rest-t(role="timer") 5:00
 +         i.rest-p(aria-hidden="true" style="width: 100%;")
-@@ 66 -1 +1
+@@ 65 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 125 -1 +1
+@@ 124 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 185 -1 +1
+@@ 184 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 229 -1 +1
+@@ 228 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 275 -1 +1
+@@ 274 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 328 -1 +1
+@@ 327 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 366 -1 +1
--       button#wk-next-6.btn(type="button") К завершению
-+       button#wk-next-6.btn.primary(type="button") К завершению
-@@ 375 -1 +1
--       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-+       span#eta по плану ≈ 1 ч 35 мин · все подходы записаны
-@@ 377 -1 +1
--       span#save-state сохранено
-+       span#save-state есть несохранённые изменения
 
 === 8. день 2: завершить
 адрес: "#overview"
@@ -3729,11 +3663,11 @@
 @@ 5 -1 +1
 -   div#wk-tm.wk-tm(role="status" data-s="warm11762942386000")
 +   div#wk-tm.wk-tm(role="status" data-s="warm11762942392000")
-@@ 34 -2 +1
+@@ 33 -2 +1
 -       span.goal Цель: 3 × 4 повтора, не больше · отметь запас
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span.goal Цель: 1 × 4 тяжёлый, потом 2 × 6 легче · повторов не больше, отметь запас
-@@ 44 -0 +32
+@@ 43 -0 +32
 +       div.set.bare.warm
 +        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
 +        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
@@ -3766,24 +3700,24 @@
 +        button#wo-0-3.warm-ok(type="button" aria-pressed="false" aria-label="Разминочный подход 4 сделан" title="Сделал — отсчёт отдыха")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#d39b434c7a
 +        span#rt-0-w90.rest-c(hidden="")
-@@ 45 -1 +1
+@@ 44 -1 +1
 -        span.i 1
 +        span.i(title="Тяжёлый подход") Т
-@@ 52 -1 +1
+@@ 51 -1 +1
 -        span.i 2
 +        span.i(title="Лёгкий подход") Л
-@@ 55 -1 +1
+@@ 54 -1 +1
 -        input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="4")
 +        input#cr-deadlift-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6")
-@@ 59 -1 +1
+@@ 58 -1 +1
 -        span.i 3
 +        span.i(title="Лёгкий подход") Л
-@@ 62 -1 +1
+@@ 61 -1 +1
 -        input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="4")
 +        input#cr-deadlift-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6")
-@@ 243 -1 +1
+@@ 242 -1 +1
 -       span.goal Цель: 2 × 8–12 повторов, до запаса 1, последний подход — до отказа
 +       span.goal Цель: 2 × 8–12 повторов, каждый подход — до запаса 1
-@@ 272 -1 +1
+@@ 271 -1 +1
 -        input#q-4-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="0")
 +        input#q-4-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")

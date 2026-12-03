@@ -1,0 +1,563 @@
+Снимок сценария «тренировка без плана: добавить упражнение» с днями приложения «День 1…N».
+Сверяет: npm run screens -- --дни. Переписать (только намеренно): npm run screens -- --переписать. Как устроен — app/scripts/snapshots.mjs.
+
+=== 1. пустой дневник: плана нет
+адрес: "#workout"
+шапка: целиком
+  div.wrap
+   | "\n  "
+   div.brand
+    svg(viewBox="0 0 24 24" aria-hidden="true") …#37e8870c3f
+    h1 Тренировочный дневник
+   | "\n  "
+   div.top-meta
+    span#prof-slot
+    span#week-badge Неделя 1 · 10 ноя – 16 ноя
+    span#sync.sync.ok
+     i
+     span
+   | "\n"
+  a(href="#overview") Обзор
+  a(href="#workout" aria-current="page") Тренировка
+  a(href="#journal") Журнал
+  a(href="#progress") Прогресс
+  a(href="#more") Ещё
+поля: целиком
+  np-date=2025-11-12
+сообщение: ""
+курсор: ""
+файл: ""
+буфер: ""
+записи: —
+черновик:
+  td-profile me
+экран: целиком
+  div.wrap.stack
+   div.card
+    div.sec-h
+     div
+      div.eyebrow Новая тренировка
+      h2 Среда, 12 ноября
+    div.row(style="margin-bottom:12px")
+     label.f
+      span Дата
+      input#np-date(type="date")
+    div.pday.plan-day
+     div.pday-h
+      b День 1
+     div.empty Для этого дня ещё нет плана. Начни тренировку и добавь упражнения.
+    div.row(style="margin-top:14px")
+     button.btn.primary Начать тренировку
+
+=== 2. начать: только «Добавить упражнение»
+шапка: правки к шагу 1
+@@ 15 -1 +3
+- a(href="#workout" aria-current="page") Тренировка
++ a(href="#workout" aria-current="page")
++  | Тренировка
++  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
+поля: целиком
+  add-ex=pec_fly
+записи:
+  + workouts/2025-11-12 {"date":"2025-11-12","slot":"mon","items":[],"open":true,"began":1762941602000}
+черновик:
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[],"began":1762941602000}
+  + td-timer {"key":"me/2025-11-12@1762941602000","k":"warm","end":1762941902000,"len":300}
+экран: целиком
+  div.wrap.stack
+   div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
+    span.wk-clock-l Тренировка идёт
+    span#wk-clock.wk-clock-t 0:00
+    div#wk-tm.wk-tm(role="status" data-s="warm11762941902000")
+     div.wk-tm-h
+      span.wk-tm-l Разминка
+      span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 5:00
+     div.wk-tm-bar(aria-hidden="true")
+      i#wk-tm-p(style="width: 100%;")
+     div.row.wk-tm-b
+      button#wk-tm-add.btn.sm(type="button") +30 с
+      button#wk-tm-stop.btn.ghost.sm(type="button") Пропустить
+   div.card
+    div.row
+     div.grow
+      select#add-ex(aria-label="Упражнение")
+       optgroup(label="Остальные")
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="bulgarian") Болгарские выпады с гантелями
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="lunge") Выпады с гантелями
+        option(value="hack_squat") Гакк-приседания
+        option(value="back_ext") Гиперэкстензия
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="arnold") Жим Арнольда с гантелями
+        option(value="incline_press_machine") Жим в тренажере на грудь под углом
+        option(value="chest_press") Жим в тренажере на грудь сидя
+        option(value="shoulder_press_machine") Жим в тренажере на плечи
+        option(value="smith_incline") Жим в тренажере Смита под углом
+        option(value="db_bench") Жим гантелей лежа
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="db_ohp") Жим гантелей сидя
+        option(value="bench") Жим лежа
+        option(value="close_grip_bench") Жим лежа узким хватом
+        option(value="leg_press") Жим ногами
+        option(value="incline_bench") Жим штанги под углом
+        option(value="ohp") Жим штанги стоя
+        option(value="step_up") Зашагивания на скамью с гантелями
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="goblet_squat") Кубковые приседания с гантелью
+        option(value="cable_lat_raise") Махи в стороны на блоке
+        option(value="rear_delt_db") Махи гантелями в наклоне
+        option(value="lat_raise") Махи гантелями в стороны
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="hammer") Молотки с гантелями
+        option(value="x_rear") Обратная бабочка
+        option(value="abduction") Отведение ног в тренажере
+        option(value="cable_abduction") Отведение ноги в сторону на блоке
+        option(value="kickback_machine") Отведение ноги назад в тренажере
+        option(value="cable_kickback") Отведение ноги назад на блоке
+        option(value="pullup") Подтягивания
+        option(value="calf_seated") Подъем на носки сидя
+        option(value="calf_standing") Подъем на носки стоя
+        option(value="abs") Пресс
+        option(value="smith_squat") Приседания в тренажере Смита
+        option(value="squat") Приседания со штангой
+        option(value="pullover_cable") Пуловер на верхнем блоке
+        option(value="pullover_db") Пуловер с гантелью лежа
+        option(value="db_fly") Разводка гантелей лежа
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="rdl") Румынская тяга
+        option(value="db_rdl") Румынская тяга с гантелями
+        option(value="cable_fly") Сведение рук в кроссовере
+        option(value="cable_fly_low") Сведение рук на блоке снизу вверх
+        option(value="wrist_curl") Сгибания кистей со штангой
+        option(value="leg_curl_lying") Сгибания ног лежа
+        option(value="cable_curl") Сгибания рук на блоке
+        option(value="preacher_curl") Сгибания рук на скамье Скотта
+        option(value="db_curl") Сгибания рук с гантелями
+        option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
+        option(value="cable_crunch") Скручивания на блоке
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="deadlift") Становая тяга
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="tri_overhead_db") Трицепс из-за головы с гантелью
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="pulldown_cable") Тяга верхнего блока
+        option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
+        option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
+        option(value="db_row") Тяга гантели в наклоне
+        option(value="face_pull") Тяга к лицу на блоке
+        option(value="seated_row") Тяга нижнего блока к поясу
+        option(value="barbell_row") Тяга штанги в наклоне
+        option(value="skullcrusher") Французский жим лежа
+        option(value="shrug") Шраги с гантелями
+        option(value="glute_bridge_machine") Ягодичный мост в тренажере
+        option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
+        option(value="hip_thrust") Ягодичный мост со штангой
+       option(value="__new") + Новое упражнение…
+     button.btn
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      | Добавить упражнение
+   div.wk-bar
+    div.row.between
+     button.btn.primary Завершить тренировку
+     button.btn.ghost.danger(title="Удалить эту тренировку") Отменить
+
+=== 3. добавить упражнение
+шапка: правки к шагу 2
+@@ 17 -1 +1
+-  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
++  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:01
+поля: целиком
+  w-0-0=
+  r-0-0=
+  q-0-0=
+  w-0-1=
+  r-0-1=
+  q-0-1=
+  w-0-2=
+  r-0-2=
+  q-0-2=
+  add-ex=pec_fly
+черновик:
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941602000}
+экран: правки к шагу 2
+@@ 4 -1 +1
+-   span#wk-clock.wk-clock-t 0:00
++   span#wk-clock.wk-clock-t 0:01
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 5:00
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 4:59
+@@ 10 -1 +1
+-     i#wk-tm-p(style="width: 100%;")
++     i#wk-tm-p(style="width: 99.7%;")
+@@ 14 -0 +45
++  div#wk-ex.pcar.wk-car(role="group" aria-roledescription="карусель" aria-label="Упражнения тренировки" tabindex="0")
++   div.pslot(data-off="0")
++    div.pclip
++     div.ex
++      div.ex-h
++       div.ex-title
++        h3 Бабочка
++        | " "
++        button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++       div.ex-tools
++        button#wsw-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
++      div.ex-meta
++       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
++       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
++      div.sets.timed
++       div.set.head.bare
++        span
++        span Вес, кг
++        span
++        span Повторы
++        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
++        span(title=#a5bbb7bd1c) Отдых
++       div.set.bare
++        span.i 1
++        input#w-0-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        span.x ×
++        input#r-0-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
++        input#q-0-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="1")
++        span#rt-0-0.rest-c(hidden="")
++       div.set.bare
++        span.i 2
++        input#w-0-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        span.x ×
++        input#r-0-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
++        input#q-0-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
++        span#rt-0-1.rest-c(hidden="")
++       div.set.bare
++        span.i 3
++        input#w-0-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        span.x ×
++        input#r-0-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
++        input#q-0-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
++        span#rt-0-2.rest-c(hidden="")
++    span.plab(aria-hidden="true") 1. Бабочка
++    span.pnotch(aria-hidden="true")
+
+=== 4. второе упражнение
+шапка: правки к шагу 3
+@@ 17 -1 +1
+-  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:01
++  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:02
+поля: правки к шагу 3
+@@ 10 -0 +9
++ w-1-0=
++ r-1-0=
++ q-1-0=
++ w-1-1=
++ r-1-1=
++ q-1-1=
++ w-1-2=
++ r-1-2=
++ q-1-2=
+черновик:
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"mon","note":"","open":true,"items":[{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_seated","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941602000}
+экран: правки к шагу 3
+@@ 4 -1 +1
+-   span#wk-clock.wk-clock-t 0:01
++   span#wk-clock.wk-clock-t 0:02
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 4:59
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 4:58
+@@ 10 -1 +1
+-     i#wk-tm-p(style="width: 99.7%;")
++     i#wk-tm-p(style="width: 99.3%;")
+@@ 14 -0 +3
++  div.pdots.wk-dots
++   button#wk-dot-0(type="button" aria-label="1. Бабочка" aria-current="true")
++   button#wk-dot-1(type="button" aria-label="2. Бицепс бедра сидя в тре…" aria-current="false")
+@@ 57 -0 +2
++      div.row.wk-next
++       button#wk-next-0.btn(type="button") Следующее упражнение
+@@ 58 -0 +44
++    span.pnotch(aria-hidden="true")
++   div.pslot(data-off="1")
++    div.pclip(inert="")
++     div.ex
++      div.ex-h
++       div.ex-title
++        h3 Бицепс бедра сидя в тренажере
++        | " "
++        button#howto-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
++       div.ex-tools
++        button#wsw-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
++      div.ex-meta
++       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
++       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
++      div.sets.timed
++       div.set.head.bare
++        span
++        span Вес, кг
++        span
++        span Повторы
++        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
++        span(title=#a5bbb7bd1c) Отдых
++       div.set.bare
++        span.i 1
++        input#w-1-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
++        span.x ×
++        input#r-1-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
++        input#q-1-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="1")
++        span#rt-1-0.rest-c(hidden="")
++       div.set.bare
++        span.i 2
++        input#w-1-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
++        span.x ×
++        input#r-1-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
++        input#q-1-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
++        span#rt-1-1.rest-c(hidden="")
++       div.set.bare
++        span.i 3
++        input#w-1-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
++        span.x ×
++        input#r-1-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
++        input#q-1-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
++        span#rt-1-2.rest-c(hidden="")
++    span.plab(aria-hidden="true") 2. Бицепс бедра сидя в тре…
+
+=== 5. новое упражнение: форма
+шапка: правки к шагу 4
+@@ 17 -1 +1
+-  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:02
++  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:03
+поля: правки к шагу 4
+@@ 19 -1 +22
+- add-ex=pec_fly
++ xf-new-n=
++ xf-new-mode=dp
++ xf-new-pat=iso
++ xf-new-gear=
++ xf-new-lo=8
++ xf-new-hi=12
++ xf-new-uni=false
++ xf-new-m-chest=0
++ xf-new-m-lats=0
++ xf-new-m-upper_back=0
++ xf-new-m-delt_front=0
++ xf-new-m-delt_mid=0
++ xf-new-m-delt_rear=0
++ xf-new-m-biceps=0
++ xf-new-m-triceps=0
++ xf-new-m-forearms=0
++ xf-new-m-abs=0
++ xf-new-m-erectors=0
++ xf-new-m-quads=0
++ xf-new-m-hams=0
++ xf-new-m-glutes=0
++ xf-new-m-calves=0
+экран: правки к шагу 4
+@@ 4 -1 +1
+-   span#wk-clock.wk-clock-t 0:02
++   span#wk-clock.wk-clock-t 0:03
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 4:58
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 4:57
+@@ 10 -1 +1
+-     i#wk-tm-p(style="width: 99.3%;")
++     i#wk-tm-p(style="width: 99%;")
+@@ 109 -86 +137
++   h3(style="margin-bottom:10px") Новое упражнение
++   div.stack(style="gap:12px")
++    div.form-grid
++     label.f
++      span Название
++      input#xf-new-n(type="text")
++     label.f
++      span Прогрессия
++      select#xf-new-mode
++       option(value="dp" selected="") Двойная прогрессия
++       option(value="cycle") Волна от максимума
++     label.f
++      span Тип движения
++      select#xf-new-pat
++       option(value="h_push") Горизонтальный жим
++       option(value="v_push") Вертикальный жим
++       option(value="h_pull") Горизонтальная тяга
++       option(value="v_pull") Вертикальная тяга
++       option(value="knee") Присед и жим ногами
++       option(value="hinge") Тяга с наклоном
++       option(value="iso" selected="") Изолирующие
++     label.f
++      span Снаряд (шаг веса — от него)
++      select#xf-new-gear
++       option(value="" selected="") по названию
++       option(value="machine") Тренажёр · шаг 2.5 кг
++       option(value="cable") Блок · шаг 2.5 кг
++       option(value="barbell") Штанга · шаг 2.5 кг
++       option(value="dumbbell") Гантель · шаг 2 кг
++       option(value="g_small") Мелкая штанга · шаг 2.5 кг
++       option(value="g_pullup") Подтягивания · шаг 1 кг
++       option(value="none") без снаряда · шаг 2.5 кг
++     label.f
++      span Диапазон повторов по умолчанию
++      div.row
++       input#xf-new-lo.num.sm(type="text" inputmode="numeric" aria-label="Нижняя граница")
++       | –
++       input#xf-new-hi.num.sm(type="text" inputmode="numeric" aria-label="Верхняя граница")
++    label.row(style="font-size:13px")
++     input#xf-new-uni(type="checkbox")
++     | Правая и левая сторона записаны отдельными упражнениями (каждое считается за половину подхода)
++    div
++     div.eyebrow(style="margin-bottom:6px") Какие мышцы работают
++     div.mgrid
++      label
++       | Грудь
++       select#xf-new-m-chest
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Широчайшие
++       select#xf-new-m-lats
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Верх спины
++       select#xf-new-m-upper_back
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Передние дельты
++       select#xf-new-m-delt_front
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Средние дельты
++       select#xf-new-m-delt_mid
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Задние дельты
++       select#xf-new-m-delt_rear
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Бицепс
++       select#xf-new-m-biceps
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Трицепс
++       select#xf-new-m-triceps
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Предплечья
++       select#xf-new-m-forearms
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Пресс
++       select#xf-new-m-abs
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Разгибатели спины
++       select#xf-new-m-erectors
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Квадрицепс
++       select#xf-new-m-quads
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Бицепс бедра
++       select#xf-new-m-hams
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Ягодицы
++       select#xf-new-m-glutes
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++      label
++       | Икры
++       select#xf-new-m-calves
++        option(value="0" selected="") нет
++        option(value="0.5") помогает · 0.5
++        option(value="1") основная · 1
++    div.row
++     button.btn.primary Сохранить упражнение
++     button.btn Отмена
+
+=== 6. перезагрузка посреди тренировки
+шапка: как в шаге 2
+поля: как в шаге 2
+экран: правки к шагу 2
+@@ 8 -1 +1
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 5:00
++     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 5:02
+
+=== 7. отменить
+адрес: "#overview"
+шапка: правки к шагу 6
+@@ 14 -4 +2
+- a(href="#overview") Обзор
+- a(href="#workout" aria-current="page")
+-  | Тренировка
+-  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
++ a(href="#overview" aria-current="page") Обзор
++ a(href="#workout") Тренировка
+поля: —
+записи:
+  - workouts/2025-11-12
+черновик:
+  - td-draft
+  - td-timer
+экран: целиком
+  div.wrap.stack
+   section#onb.card(data-step="start" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
+    div.onb-steps(aria-hidden="true")
+     i.on.now
+     i
+     i
+     i
+     i
+     i
+     i
+    div.onb-top
+     span
+      b Готово на 14%
+     button#onb-skip.btn.ghost.sm(type="button") Пропустить
+    div.sec-h
+     div
+      div#onb-n.eyebrow Шаг 1 из 7
+      h2 С чего начнём?
+    p.note(style="margin-bottom:12px") Записи хранятся только на этом устройстве.
+    div.stack(style="gap:8px")
+     button#onb-build.ex-card(type="button")
+      span.nm Собрать программу
+      span.sub Под твою цель и время.
+     button#onb-own.ex-card(type="button")
+      span.nm Своя программа
+      span.sub Свои упражнения по дням.
+     button#onb-import.ex-card(type="button")
+      span.nm Загрузить резервную копию
+      span.sub Записи с другого устройства.
+    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
+     span
+     span
