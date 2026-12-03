@@ -27,7 +27,7 @@ export function vJournal() {
     if (no >= D.wi.cur - 2) det.setAttribute('open', '');
     det.appendChild(h('summary', null, h('h2', null, 'Неделя ' + no), h('span', { class: 'sub' }, C.fmtDate(a) + ' – ' + C.fmtDate(b) + ' · ' + (ws.length ? ws.length + ' ' + C.plural(ws.length, ['тренировка', 'тренировки', 'тренировок']) + ' · ' + C.fmt(v ? v.sets : 0, 1) + ' ' + 'рабочих подходов' : 'тренировок нет'))));
     const box = h('div', { class: 'stack', style: 'gap:10px;padding-bottom:14px' });
-    for (const w of ws) box.appendChild(workoutCard(w, prs));
+    for (const w of appRules() ? ws.slice().reverse() : ws) box.appendChild(workoutCard(w, prs));   // (в эталоне нет) с днями «День N» и внутри недели новые сверху: по дате тренировки, а не по порядку записи (просьба владельца, 3 декабря 2026)
     det.appendChild(box);
     out.push(det);
   }

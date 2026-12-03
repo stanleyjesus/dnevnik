@@ -14,6 +14,7 @@
   --display: "Inter", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, sans-serif;
   --r: 20px;
   --card: rgba(255, 255, 255, .88); --card-in: rgba(246, 247, 244, .8); --sunk: rgba(236, 236, 232, .8); --sil-o: .55;   /* блоки полупрозрачные, силуэт фоном виден сквозь них */
+  --hint: rgba(133, 131, 135, .62); --hint-line: rgba(214, 213, 211, .5);   /* план в пустом поле подхода: цифры и рамка полупрозрачные (просьба владельца, 3 декабря 2026) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -25,6 +26,7 @@
     --hz-lo-ink: #ffffff; --hz-hi-ink: #0f0f10;
     --zc-high: #5b95ee; --over: #5b95ee;
     --card: rgba(23, 23, 24, .88); --card-in: rgba(0, 0, 0, .55); --sunk: rgba(255, 255, 255, .08); --sil-o: .5;
+    --hint: rgba(142, 142, 147, .5); --hint-line: rgba(58, 58, 61, .5);
   }
 }
 :root[data-theme="dark"] {
@@ -36,6 +38,7 @@
   --hz-lo-ink: #ffffff; --hz-hi-ink: #0f0f10;
   --zc-high: #5b95ee; --over: #5b95ee;
   --card: rgba(23, 23, 24, .88); --card-in: rgba(0, 0, 0, .55); --sunk: rgba(255, 255, 255, .08); --sil-o: .5;
+  --hint: rgba(142, 142, 147, .5); --hint-line: rgba(58, 58, 61, .5);
 }
 
 body { font: 400 15px/1.45 var(--body); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
@@ -85,8 +88,11 @@ select.chip-sel { padding-left: 8px; padding-right: 22px; background-position: r
 textarea { border-radius: 16px; border-color: var(--line-2); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 input.num { font-weight: 500; }
-/* серым — подсказка в пустом поле подхода (запас и повторы по программе, разминка): светлее и тоньше вписанного, чтобы не спутать (просьба владельца, 1 декабря 2026) */
-.set input.num::placeholder, .cyc-sets input.num::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
+/* серым — подсказка в пустом поле подхода (запас и повторы по программе, разминка): светлее и тоньше вписанного, чтобы не спутать (просьба владельца, 1 декабря 2026).
+   С 3 декабря 2026 (просьба владельца: «чтобы пользователь точно понимал, что это не заранее введённые цифры») цифры плана и рамка пустого поля — полупрозрачные (--hint, --hint-line):
+   вписал число — рамка и цифры как у веса; в поле курсор — рамка акцента */
+.set input.num::placeholder, .cyc-sets input.num::placeholder { color: var(--hint); opacity: 1; font-weight: 400; }
+.set input.num:placeholder-shown:not(:focus), .cyc-sets input.num:placeholder-shown:not(:focus) { border-color: var(--hint-line); }
 .ex-meta input.num, .set input.num, .cyc-sets input.num, .kw-row input.num { padding-left: 8px; padding-right: 10px; }
 .seg { border: 0; border-radius: 999px; background: var(--sunken); padding: 3px; gap: 2px; }
 .seg button { border-right: 0; border-radius: 999px; font-weight: 500; min-height: 36px; padding: 0 14px; }

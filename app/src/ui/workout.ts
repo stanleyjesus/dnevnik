@@ -13,7 +13,7 @@ import { byButtons, okMin } from '../core/pace.ts';
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField } from './pace.ts';
 import { warmClear, warmPaint, warmRows } from './warmup.ts';
-import { cycLive, liveApply, liveLine, ownWeight, PICK, topRows } from './live.ts';
+import { cycLive, liveApply, ownWeight, PICK, topRows } from './live.ts';
 import { askSlow } from './slow.ts';
 import { dlBanner } from './deload.ts';   // (в эталоне нет) неделя разгрузки (решение владельца, 2 декабря 2026)
 import { askAfterWorkout } from './remind.ts';
@@ -244,8 +244,7 @@ export function dpBlock(card: HTMLElement, d: Workout, it: Item, prim: string[],
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать подход', 'aria-label': 'Убрать подход ' + (i + 1), onclick: () => { it.sets.splice(i, 1); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('x'))));   // (в эталоне нет) в идущей тренировке с днями «День N» — без крестика «Убрать подход» (просьба владельца, 29 ноября 2026)
     paint();
   });
-  card.appendChild(sets);
-  if (bare) card.appendChild(liveLine(it, idx, hh.step));   // (в эталоне нет) почему дневник поменял вес следующих подходов (live.ts)
+  card.appendChild(sets);   // (в эталоне нет) строки причины под подходами нет: новый вес — в полях следующих подходов (просьба владельца, 3 декабря 2026; live.ts)
   if (!bare) card.appendChild(h('button', { class: 'btn ghost sm', style: 'margin-top:6px', onclick: () => { const l = it.sets[it.sets.length - 1]; it.sets.push({ w: l ? l.w : null, r: null }); if (bare) liveApply(it, idx, hh.step); touch(); render(true); } }, icon('plus'), 'Подход'));   // (в эталоне нет) в идущей тренировке с днями «День N» — без «+ Подход» (просьба владельца, 29 ноября 2026)
 }
 export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string[]) {
@@ -287,13 +286,12 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     (appRules() && !!d.open) ? null : pc.prev ? h('span', null, 'прошлый раз ' + C.fmtDate(pc.prev.date) + ': ' + C.fmt(pc.prev.top.w) + ' × ' + pc.prev.item.cyc!.reps) : null,   // (в эталоне нет) в идущей тренировке с днями «День N» — без прошлого раза (просьба владельца, 26 ноября 2026)
     (appRules() && !!d.open) ? null : said || (lp && lp.verdict ? pill(lp.verdict === 'up' ? 'good' : lp.verdict === 'down' ? 'warn' : 'info', lightWhy(lp.verdict, lp.rz, lp.marked, lp.steps)) : null) || (pc.repeat ? pill('warn', 'в прошлый раз подходы не закрыты: неделя повторяется') : pc.hard ? pill('warn', 'в прошлый раз был подход в отказ: максимум не повышен') : null)));
   /* (в эталоне нет) идущая тренировка с днями «День N»: подходы строками, как у двойной прогрессии, — у подходов бывает разный вес: подход с большим
-     запасом делает следующие тяжелее (просьба владельца, 1 декабря 2026). Под подходами одна строка: подход ушёл ближе к отказу, чем задано, —
-     следующий остановить раньше; подход заметно легче — следующие тяжелее; после последнего подхода тяжёлого дня — вес следующего раза (выбор владельца,
-     1 декабря 2026; live.ts). Шаг — как у плана; поддержание — одним весом. Вес, вписанный руками, дневник не меняет, а следующие подходы без повторов
-     и без своего веса идут за ним */
+     запасом делает следующие тяжелее (просьба владельца, 1 декабря 2026; live.ts). Строки под подходами нет (просьба владельца, 3 декабря 2026): новый вес —
+     в полях следующих подходов, вес следующего раза — в плане следующей тренировки. Шаг — как у плана; поддержание — по ходу только легче. Вес, вписанный
+     руками, дневник не меняет, а следующие подходы без повторов и без своего веса идут за ним */
   if (bare || top) {
-    const q = step, still = { el: h('p', { class: 'sub live', hidden: true }, ''), apply: () => {}, own: (_i: number, _v: number | null) => {} };   // top set в законченной записи — строками, без веса по ходу
-    const cl = !bare ? still : top ? topRows(it, q, body) : cycLive(it, aim, q, auto ? { r0: A.reps } : light ? { r0: null } : null, !auto && !light);   // поддержание — по ходу только легче, вес следующего раза не считается
+    const q = step, still = { apply: () => {}, own: (_i: number, _v: number | null) => {} };   // top set в законченной записи — строками, без веса по ходу
+    const cl = !bare ? still : top ? topRows(it, q, body) : cycLive(it, aim, q, !auto && !light);   // поддержание — по ходу только легче
     const idx = d.items.indexOf(it);
     const sets = h('div', { class: bare ? 'sets cyc-rows timed' : 'sets cyc-rows' });   // timed — столбец «Отдых» справа в идущей тренировке (timer.ts)
     sets.appendChild(h('div', { class: 'set head bare' }, h('span'), h('span', null, 'Вес, кг'), h('span'), h('span', null, 'Повторы'), h('span', { title: 'Сколько повторов оставалось до отказа' }, 'Запас'), bare ? h('span', { title: REST_TIP }, 'Отдых') : null));
@@ -306,7 +304,6 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
       h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '0–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }),   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026)
       bare ? restCell(idx, i) : null)));   // (в эталоне нет) отдых и его отсчёт — ячейкой справа, когда в подходе записаны повторы и запас (просьба владельца, 2 декабря 2026; timer.ts)
     card.appendChild(sets);
-    card.appendChild(cl.el);
     return;
   }
   const repsRow = h('div', { class: 'cyc-sets' });
