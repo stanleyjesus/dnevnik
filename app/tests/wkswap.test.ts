@@ -22,7 +22,8 @@ const item = (ex: string, extra?: Partial<Item>): Item => Object.assign({ ex, ra
 /* тренировка дня slot по плану дневника: упражнение from заменено на to (once — только сегодня); part — в прежнем уже записано столько подходов,
    остальные ушли в замену. Всё сделано по нижней границе диапазона */
 function session(W: Workout[], cfg: Cfg, slot: string, date: string, from: string, to: string, once: boolean, part = 0): Workout {
-  const items: Item[] = Core.clone(planOf(W, cfg, slot, date).items);
+  const { A, items: plan0 } = planOf(W, cfg, slot, date), items: Item[] = Core.clone(plan0);
+  for (const d of A.adds) if (d.def && !cfg.ex[d.exId]) cfg.ex[d.exId] = Core.placed(cfg, Object.assign({ n: d.exId }, d.def));   // новое упражнение поправки плана — в справочник, как при «Начать тренировку» (ui/workout.ts)
   const i = items.findIndex(it => it.ex === from), it = items[i];
   assert.ok(i >= 0, from + ' нет в плане: ' + exs(items).join());
   assert.ok(Core.swapsFor(cfg, from, exs(items)).same.some(x => x.id === to), to + ' — не замена для ' + from);
@@ -106,12 +107,12 @@ test('«Заменить в программе»: после тренировк�
   assert.equal(slots.wed.findIndex(e => e.ex === 'tbar_row'), 3, 'шаблон дня до записи в программу — с прежним упражнением');
   const r = swapWeek(cfg, slots, 'wed', [{ of: 'tbar_row', ex: 'row_machine' }], null, () => assert.fail('своя программа: выравнивания нет'));
   assert.deepEqual(r, { done: [{ of: 'tbar_row', ex: 'row_machine' }], tail: '' });
-  assert.deepEqual(slots.wed[3], { ex: 'row_machine', n: 5 });
+  assert.deepEqual(slots.wed[3], { ex: 'row_machine', n: 4 });
   assert.deepEqual(Object.assign({}, slots, { wed: was.wed }), was, 'остальное в неделе — как было');
   const cfg2 = Core.mergeCfg(Object.assign({}, raw, { program: { name: 'Своя программа', focus: '', others: '', lean: true, since: Core.addDays(WED, 1), made: WED, slots } }));
   const next = planOf(W2, cfg2, 'wed', Core.addDays(WED, 7)).items;
   assert.equal(next[3].ex, 'row_machine');
-  assert.equal(next[3].sets.length, 5);
+  assert.equal(next[3].sets.length, 4);
   assert.ok(next[3].sets.every(s => s.w != null), 'вес — от сегодняшних подходов');
   assert.ok(!next.some(it => it.ex === 'tbar_row'));
   assert.deepEqual(swapWeek(cfg, Core.clone(slots), 'wed', [{ of: 'tbar_row', ex: 'row_machine' }], null, () => {}).done, [], 'прежнего в дне уже нет — замена пропускается');
@@ -122,16 +123,16 @@ test('часть подходов сделана в прежнем упражн�
   const cfg = Core.mergeCfg(seedRaw()), W = seedW();
   const w = Core.fromDoc(WED, JSON.parse(JSON.stringify(Core.toDoc(session(W, cfg, 'wed', WED, 'tbar_row', 'row_machine', true, 2)))));
   const t = w.items.find(it => it.ex === 'tbar_row')!, nu = w.items.find(it => it.ex === 'row_machine')!;
-  assert.deepEqual(t.sets.map(s => [s.r != null, !!s.skip]), [[true, false], [true, false], [false, true], [false, true], [false, true]]);
-  assert.equal(nu.sets.length, 3);
+  assert.deepEqual(t.sets.map(s => [s.r != null, !!s.skip]), [[true, false], [true, false], [false, true], [false, true]]);
+  assert.equal(nu.sets.length, 2);
   assert.equal(Core.work(t).length, 2, 'в объём по факту — два подхода прежнего');
   const W2 = Core.sortW(W.concat([w])), next = planOf(W2, cfg, 'wed', Core.addDays(WED, 7)).items;
   const t1 = next.find(it => it.ex === 'tbar_row')!;
   assert.equal(next.indexOf(t1), 3);
-  assert.equal(t1.sets.length, 5);
+  assert.equal(t1.sets.length, 4);
   assert.ok(t1.sets.every(s => s.w != null), 'у подходов без повторов — прежний вес');
   assert.ok(!next.some(it => it.ex === 'row_machine'));
-  assert.equal(Core.currentSlots(W2, cfg).wed[3].n, 5);
+  assert.equal(Core.currentSlots(W2, cfg).wed[3].n, 4);
 }));
 
 test('программа, которую собрал дневник: замена в программе возвращает мышцам недельный объём до замены, как «Заменить» при сборке', () => withDays(3, () => {
