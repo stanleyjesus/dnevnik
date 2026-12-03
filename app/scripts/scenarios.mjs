@@ -101,6 +101,11 @@ const TRIAD_DAYS = 'r.length === 3 && ["Приседания со штангой
   + ' && r.every(d => d[1].split(" — ")[0] !== d[0].replace(/(новое|сила по запасу|тяжёлый день)+$/, ""))';
 /* движение, которого ещё нет в журнале, — без веса: атлет вводит его сам (здесь 60 кг) */
 const NEW_W = 'for (const e of document.querySelectorAll("input[id^=\\"cw-\\"]")) if (!e.value) __t.type("#" + e.id, 0, 60);';
+/* в идущей тренировке цифры плана в пустом поле подхода («8–12», запас) и рамка такого поля полупрозрачные (theme.css, --hint и --hint-line),
+   а у вписанного веса рамка сплошная: план не спутать с введёнными числами (просьба владельца, 3 декабря 2026) */
+const HINT_FADED = '(() => { const r = [...document.querySelectorAll("#view input[id^=\\"r-\\"]")].find(e => !e.value && e.placeholder && e !== document.activeElement), w = [...document.querySelectorAll("#view input[id^=\\"w-\\"]")].find(e => e.value && e !== document.activeElement);'
+  + ' const a = c => { const m = /^rgba\\(.*,\\s*([\\d.]+)\\)$/.exec(c); return m ? +m[1] : 1; };'
+  + ' return !!r && !!w && a(getComputedStyle(r, "::placeholder").color) < 0.7 && a(getComputedStyle(r).borderTopColor) < 0.7 && a(getComputedStyle(w).borderTopColor) === 1; })()';
 /* памятка поверх начатой тренировки — те же три карточки, что в онбординге: карточек «Время пошло» и «Подбери вес» нет, у карточек — заголовок и одна строка текста, без серой подписи (просьбы владельца, 2 декабря 2026) */
 const MEMO3 = 'document.querySelectorAll("#memo-sheet .memo-i").length === 3 && [...document.querySelectorAll("#memo-sheet .memo-i b")].map(b => b.textContent).join() === "Растягивай мышцу,Опускай под контролем,Считай запас" && [...document.querySelectorAll("#memo-sheet .memo-i")].every(e => e.querySelectorAll("p").length === 1)';
 /* карточка дня силовой роли в идущей тренировке (просьба владельца, 28 ноября 2026, пункт 10): одна строка схемы и запаса — без списка схемы, числа подходов
@@ -164,6 +169,11 @@ const sameProg = '(' + AT('done') + '(e => e ? e.disabled : !document.getElement
 const accepted = expect('document.getElementById("toast").textContent.startsWith("Программа принята")', 'сообщение «Программа принята»');
 const cfgMain = '(JSON.parse(' + stored + ').find(x => x[0] === "config/main") || [0, {}])[1]';
 const journal = n => expect('document.querySelectorAll(".wo").length === ' + n, 'записей в журнале: ' + n);
+/* «Журнал» с днями «День N» (просьба владельца, 3 декабря 2026): недели от новых к старым, в каждой неделе тренировки от последней к первой — по дню недели
+   в заголовке записи (неделя — с понедельника по воскресенье); weekTops — заголовки первых записей недель */
+const newestFirst = '[...document.querySelectorAll("#view details.week")].every(d => { const n = [...d.querySelectorAll(".wo-h > .row > b")].map(b => ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"].indexOf(b.textContent.split(",")[0])); return n.every((x, i) => x >= 0 && (!i || x <= n[i - 1])); })'
+  + ' && [...document.querySelectorAll("#view details.week h2")].map(e => +e.textContent.split(" ")[1]).every((x, i, a) => !i || x < a[i - 1])';
+const weekTops = '[...document.querySelectorAll("#view details.week")].map(d => (d.querySelector(".wo-h > .row > b") || { textContent: "" }).textContent).filter(Boolean).slice(0, 2).join(" | ")';
 /* карточка упражнения в идущей тренировке по началу названия; тренировки из хранилища; строка плана «Разгибания ног» (поправка «Не делал два раза») */
 const exCard = name => '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent.startsWith(' + J(name) + '))';
 /* название упражнения i в идущей тренировке (карусель) */
@@ -316,7 +326,9 @@ export const SCENARIOS = [
     ['правка: вернуться к ней', press('Изменить', 1)],
     ['правка: сохранить', press('Сохранить изменения') + OUT],
     ['вторая правка: дата на сегодня', press('Изменить', 2) + settle + typeDay('#wk-date', 0)],
-    ['вторая правка: день программы', press('Пн')],
+    /* с днями «День N» в журнале и внутри недели новые сверху (просьба владельца, 3 декабря 2026): третья запись там — тренировка «Дня 1», и ей ставится «День 2»;
+       у эталона и с его днями — как было, «Пн» */
+    ['вторая правка: день программы', '__t.press([...document.querySelectorAll("button[aria-pressed=\\"true\\"]")].some(b => b.textContent.trim() === "День 1") ? "Ср" : "Пн", 0);'],
     ['вторая правка: убрать упражнение и подход', click('button[aria-label="Убрать упражнение"]', 1) + settle + click('button[aria-label="Убрать подход 1"]')],
     ['вторая правка: сохранить под новой датой', press('Сохранить изменения') + OUT],
     ['удалить запись, открытую на правку', press('Изменить') + settle + go('journal') + settle + press('Удалить') + settle + click('.wo .btn.sm.danger:not(.ghost)')],
@@ -1196,7 +1208,7 @@ export const SCENARIOS = [
     ['тренировка: дней два', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'выбора дня нет: новая программа начинается с «Дня 1»')
       + expect(cfgMain + '.program.day1 === __t.day(0)', 'программа помнит, с какой даты её дни идут с первого')],
     ...session('день 2', 'День 2', 1, 2),
-    ['журнал: новая запись — день 2, прежние — со своими днями', go('journal') + settle + journal(25) + 'const tags = [...document.querySelectorAll(".wo")].map(w => (w.querySelector(".wo-h .tag") || { textContent: "" }).textContent), fresh = [...document.querySelector("details.week").querySelectorAll(".wo")].pop();'
+    ['журнал: новая запись — день 2, прежние — со своими днями', go('journal') + settle + journal(25) + 'const tags = [...document.querySelectorAll(".wo")].map(w => (w.querySelector(".wo-h .tag") || { textContent: "" }).textContent), fresh = document.querySelector("details.week .wo");'
       + expect('fresh.querySelector(".wo-h .tag").textContent === "день 2" && tags.includes("день 3") && tags.includes("день 1") && tags.every(t => /^день [1-4]$/.test(t))', 'у новой записи «день 2», у прежних — «день 1», «день 2» и «день 3»; дней недели в метках нет')
       + expect('JSON.stringify(JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/") && JSON.parse(sessionStorage.getItem("w0")).some(y => y[0] === x[0]))) === sessionStorage.getItem("w0")', 'прежние записи по-прежнему те же')],
     ['правка прежней записи третьего дня: её день на месте', 'const card = [...document.querySelectorAll(".wo")].find(w => (w.querySelector(".wo-h .tag") || { textContent: "" }).textContent === "день 3"); [...card.querySelectorAll("button")].find(b => b.textContent.trim() === "Изменить").click();' + settle
@@ -1229,7 +1241,7 @@ export const SCENARIOS = [
     ['день 4: старт', press('Начать тренировку') + settle + expect('!document.querySelector(".cyc-sets, .cyc-rows") && document.querySelectorAll("input[id^=\'r-\']").length > 0', 'в четвёртом дне нет базового по процентам, есть подсобка')],
     ['день 4: подходы', typeAll('input[id^="r-"]', 10)],
     ['день 4: завершить', FINISH],
-    ['журнал: запись четвёртого дня', go('journal') + settle + journal(26) + expect('[...document.querySelector("details.week").querySelectorAll(".wo")].pop().querySelector(".wo-h .tag").textContent === "день 4"', 'у новой записи «день 4»')],
+    ['журнал: запись четвёртого дня', go('journal') + settle + journal(26) + expect('document.querySelector("details.week .wo").querySelector(".wo-h .tag").textContent === "день 4"', 'у новой записи «день 4»: она первая — журнал от последней тренировки')],
     ['обзор', go('overview')],
     ['мышцы', go('muscles')],
     ['после перезагрузки дней по-прежнему четыре', RELOAD],
@@ -1934,7 +1946,8 @@ export const SCENARIOS = [
         'у каждого упражнения строка «Цель: N × диапазон повторов, каждый подход — до запаса N», поля повторов и запаса пустые — в них пишется факт, серым — диапазон и запас из строки цели, у подхода до отказа — 0')
       + expect('[...document.querySelectorAll("#view .ex-meta .goal")].filter(g => g.textContent.endsWith(", последний подход — до отказа")).length === 1 && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".ex-meta .goal") && c.querySelector(".ex-meta .goal").textContent.endsWith(", последний подход — до отказа")).every(c => { const p = [...c.querySelectorAll("input[id^=\\"q-\\"]")].map(e => e.placeholder); return p.length > 1 && p.pop() === "0" && p.every(x => x === "1"); })',
         'проверка запаса, которая в плане была пометкой у названия, — в строке цели одного упражнения: «…, до запаса 1, последний подход — до отказа», без приписки «проверка запаса», а в поле «Запас» последнего подхода серым 0 (просьбы владельца, 2 декабря 2026)') + expect(MEMO3 + ' && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка из трёх карточек, как в онбординге (без «Время пошло» и «Подбери вес», просьба владельца 2 декабря 2026), кнопка «Понятно, начинаем» в фокусе')],
-    ['памятка: понятно, начинаем', click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0', 'памятка закрыта, под ней — идущая тренировка')],
+    ['памятка: понятно, начинаем', click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0', 'памятка закрыта, под ней — идущая тренировка')
+      + expect(HINT_FADED, 'цифры плана в пустом поле подхода и рамка этого поля полупрозрачные, а у вписанного веса — нет: план не спутать с введёнными числами (просьба владельца, 3 декабря 2026)')],
     /* просьба владельца 28 ноября 2026: идущая тренировка — карусель упражнений, без шапки с датой; дальше — кнопкой; в конце — карточка «Конец тренировки».
        Кнопки «не делал», которая сама листала дальше, с 3 декабря 2026 нет (просьба владельца): несделанное пропускают кнопкой «Следующее упражнение» */
     ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && ![...document.querySelectorAll("#view .eyebrow")].some(e => e.textContent === "Тренировка идёт") && document.querySelectorAll("#wk-ex .pslot").length === document.querySelectorAll("#view .ex").length && document.querySelectorAll(".wk-dots button").length === document.querySelectorAll("#wk-ex .pslot").length', 'шапки с датой и днём нет, каждое упражнение и «Конец тренировки» — карточки карусели')
@@ -2029,7 +2042,8 @@ export const SCENARIOS = [
       + expect('JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts_p2/")).map(x => x[1].old).join() === "true,true,true"', 'три тренировки второго профиля помечены прежним дневником')
       + expect('JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/") && !x[1].old).length === 24', 'тренировки первого профиля — как были')
       + expect('JSON.stringify(JSON.parse(' + stored + ').find(x => x[0] === "config/p2")[1]) === JSON.stringify(JSON.parse(__t.pack).profiles[1].config)', 'настройка и программа второго профиля не изменились')],
-    ['журнал: пометка «прежний дневник»', go('journal') + settle + expect('document.querySelectorAll(".wo.old").length === 3 && [...document.querySelectorAll(".wo.old .wo-h .tag")].map(t => t.textContent).join() === "прежний дневник,прежний дневник,прежний дневник"', 'три записи другим фоном с пометкой «прежний дневник»')],
+    ['журнал: пометка «прежний дневник»', go('journal') + settle + expect('document.querySelectorAll(".wo.old").length === 3 && [...document.querySelectorAll(".wo.old .wo-h .tag")].map(t => t.textContent).join() === "прежний дневник,прежний дневник,прежний дневник"', 'три записи другим фоном с пометкой «прежний дневник»')
+      + expect(newestFirst + ' && [...document.querySelectorAll("#view .wo-h > .row > b")].map(b => b.textContent.split(",")[0]).join() === "Пятница,Среда,Понедельник"', 'и они от последней к первой')],
     ['обзор: план тот же, что до загрузки', go('overview') + settle + expect('document.getElementById("view").innerText === sessionStorage.getItem("ov")', '«Обзор» второго профиля — тот же, что до загрузки: план идёт по программе')],
     ['прогресс: серым — прежний дневник', go('progress') + settle + expect('document.querySelectorAll("#ex-detail tr.old").length > 0 && document.getElementById("ex-old") && [...document.querySelectorAll("#ex-detail .legend span")].some(e => e.textContent === "Прежний дневник")', 'в истории упражнения серые строки и серая линия «Прежний дневник»')],
     ['повторная загрузка ничего не добавляет', go('profiles') + settle + loadCopy(OLD_COPY) + settle + expect('document.getElementById("import-add-note").textContent.includes("Не добавятся 27 тренировок")', 'все тренировки копии уже в журнале')
@@ -2082,5 +2096,21 @@ export const SCENARIOS = [
       + expect('(() => { const g = document.querySelectorAll(".chart svg g[tabindex]")[3], t = g.closest(".chart").querySelector(".tip"); return t.style.display === "block" && t.querySelector(".th").textContent.startsWith("Неделя " + g.getAttribute("aria-label").split(":")[0].slice(1)); })()', 'подсказка четвёртой недели видна и после того, как палец поднят')],
     ['мышь ушла со столбца — подсказки нет, как у эталона', point('.chart svg g[tabindex]', 'pointerleave', 3) + settle
       + expect('document.querySelectorAll(".chart svg g[tabindex]")[3].closest(".chart").querySelector(".tip").style.display === "none"', 'подсказка спрятана')]
+  ] },
+
+  /* «Журнал» от последней тренировки (просьба владельца, 3 декабря 2026): с днями «День N» и внутри недели тренировки от новых к старым — по дате тренировки,
+     а не по порядку записи: у записи понедельника 3 ноября дату перенесли на субботу 8 ноября — она встаёт первой в своей неделе. В примерном журнале
+     последняя неделя — понедельник 10 ноября, предпоследняя — понедельник, среда и пятница */
+  { name: 'журнал: от последней тренировки', data: 'seed', app: true, steps: [
+    ['журнал: новые сверху', go('journal') + settle + journal(24) + expect(newestFirst, 'недели и тренировки в каждой неделе — от последней к первой')
+      + expect(weekTops + ' === "Понедельник, 10 ноября | Пятница, 7 ноября"', 'первая запись — последняя тренировка, в прошлой неделе первая — пятница')],
+    ['правка: открыть запись 3 ноября', 'const card = [...document.querySelectorAll("#view .wo")].find(w => w.querySelector(".wo-h > .row > b").textContent === "Понедельник, 3 ноября"); [...card.querySelectorAll("button")].find(b => b.textContent.trim() === "Изменить").click();' + settle
+      + expect('document.getElementById("wk-date").value === "2025-11-03"', 'открыта запись 3 ноября')],
+    ['правка: дата — суббота 8 ноября', typeDay('#wk-date', -4) + settle + expect('document.getElementById("wk-date").value === "2025-11-08"', 'дата записи — 8 ноября')],
+    ['правка: сохранить', press('Сохранить изменения') + OUT],
+    ['журнал: запись встала по дате', go('journal') + settle + journal(24) + expect(newestFirst, 'порядок — по дате тренировки')
+      + expect(weekTops + ' === "Понедельник, 10 ноября | Суббота, 8 ноября"', 'в прошлой неделе первая — суббота 8 ноября, а не пятница')],
+    ['после перезагрузки то же', RELOAD],
+    ['журнал после перезагрузки', go('journal') + settle + expect(newestFirst + ' && ' + weekTops + ' === "Понедельник, 10 ноября | Суббота, 8 ноября"', 'порядок тот же')]
   ] }
 ];
