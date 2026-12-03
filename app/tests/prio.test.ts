@@ -104,14 +104,14 @@ test('«Масса», ягодицы и руки, три дня без врем�
   assert.equal(pr.name, 'Приоритет: ягодицы, руки');
   assert.equal(pr.prio, 'glutes,arms');
   /* с 3 декабря 2026 в упражнении не больше 4 подходов (rules.ts, SET_CAP), а без времени в дне не больше девяти упражнений: все 27 мест заняты,
-     и полподхода не добирают бицепс (14.5) и задние дельты (9.5) — заметка сборки так и пишет «на полподхода не дотягивают»; до того — от 15 и от 10 */
+     и полподхода не добирают задние дельты (9.5) — заметка сборки так и пишет «на полподхода не дотягивают»; до того — от 10 */
   const up = ['glutes', 'biceps', 'triceps'], pv = pr.after.pv;
   for (const m of tracked(cfg)) {
-    if (up.includes(m)) assert.ok((pv[m] || 0) >= 14.5 - 0.01 && (pv[m] || 0) <= cfg.zones.high - 2 + 0.01, m + ': ' + pv[m]);
+    if (up.includes(m)) assert.ok((pv[m] || 0) >= 15 - 0.01 && (pv[m] || 0) <= cfg.zones.high - 2 + 0.01, m + ': ' + pv[m]);
     else assert.ok((pv[m] || 0) >= cfg.zones.opt - 0.5 - 0.01, m + ': ' + pv[m]);
     assert.ok(daysOf(pr, m) >= 2, m + ': один день');
   }
-  /* до 3 декабря 2026 — ровно столько же (16): с пределом 4 подхода квадрицепс добирается выпадами, где ягодицы основные, — у ягодиц 18 */
+  /* ягодицам 16 — ровно столько же, сколько с одной группой */
   assert.ok(pv.glutes >= one.after.pv.glutes, 'ягодицам не меньше, чем с одной группой: ' + pv.glutes + ' и ' + one.after.pv.glutes);
   for (const g of GLUTE_WORK) assert.ok(ids(pr).some(id => g.is(pr.cfg.ex[id])), g.n);
   assert.match(pr.notes.find(n => /^Приоритет — /.test(n.t))!.x!, /бицепс, трицепс и ягодицы/);
@@ -124,10 +124,12 @@ test('с выбранным временем дни с мышцами в при�
     for (const sl of Core.SLOTS) assert.ok(inTime(Core.estMinutes(pr.cfg, pr.slots[sl.id]), time), n + ' дня, ' + time + ', ' + prio + ': ' + sl.id + ' — ' + Core.estMinutes(pr.cfg, pr.slots[sl.id]).toFixed(1) + ' мин');
   });
   withDays(3, () => {
-    /* три дня по 2 ч: обе группы — до верха уровня, остальные — выше начала рабочей зоны; после «Принять» — та же */
+    /* три дня по 2 ч: обе группы — в полтора раза выше остальных (15–15.5 при 10), остальные — в рабочей зоне; после «Принять» — та же.
+       До 3 декабря 2026 остальные были выше начала рабочей зоны (от 11): с отдыхом 3 мин в многосуставных на ноги и со штангой
+       (выбор владельца; rules.ts, REST) в 2 ч входит меньше подходов, от 11 у остальных — с 2 ч 15 мин */
     const raw = starter(), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes,arms', time: 120 }), pv = pr.after.pv, up = ['glutes', 'biceps', 'triceps'];
     const rest = tracked(cfg).filter(m => !up.includes(m)), low = Math.min(...rest.map(m => pv[m] || 0));
-    assert.ok(low >= cfg.zones.opt + 1, 'остальные ' + low);
+    assert.ok(low >= cfg.zones.opt, 'остальные ' + low);
     for (const m of up) assert.ok((pv[m] || 0) >= Math.round(low * 1.5) - 1 - 0.01, m + ': ' + pv[m] + ' при остальных от ' + low);
     for (const sl of Core.SLOTS) assert.ok(inTime(Core.estMinutes(pr.cfg, pr.slots[sl.id]), 120), sl.id);
     assert.equal(Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), { prio: 'glutes,arms', time: 120 }).same, true, 'после «Принять»');

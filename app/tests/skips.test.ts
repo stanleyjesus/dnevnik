@@ -59,7 +59,7 @@ test('«Не делал два раза»: перенос — упражнени
   const p = fixOf(A, 'pec_fly')!;
   assert.ok(p && p.drop, 'поправка в плане дня');
   assert.deepEqual([p.fix!.kind, p.fix!.to, p.fix!.n], ['move', 'mon', 2]);
-  assert.match(p.notes[0], /^два раза подряд не сделано \(14 ноя и 21 ноя\): переезжает в День 1 — с ним там ≈ 1 ч 10 мин, не дольше тренировок, которые ты успеваешь целиком$/);
+  assert.match(p.notes[0], /^два раза подряд не сделано \(14 ноя и 21 ноя\): переезжает в День 1 — с ним там ≈ 1 ч 15 мин, не дольше тренировок, которые ты успеваешь целиком$/);
   assert.ok(!Core.applyAdapt(A, A.off0).items.some(it => it.ex === 'pec_fly'), 'с поправкой упражнения в плане нет');
   assert.ok(Core.applyAdapt(A, { [p.key]: true }).items.some(it => it.ex === 'pec_fly'), 'поправка снимается галочкой');
   const before = pvOf(cfg, Core.currentSlots(W, cfg));
@@ -197,11 +197,13 @@ test('программа под выбранное время: прибавки 
   const free = withFit(null), A0 = Core.adapt(W, free, 'mon', date);
   const on0 = more(A0).filter(k => !A0.off0[k]);
   assert.equal(on0.length, 3, 'без выбранного времени в дне 1 включены три прибавки');
-  assert.equal(Math.round(Core.estMinutes(free, A0.base.items)), 76);
-  assert.equal(Math.round(Core.estMinutes(free, Core.applyAdapt(A0, A0.off0).items)), 90, 'с ними тренировка — 90 минут');
+  /* с 3 декабря 2026 отдых в многосуставных на ноги и со штангой 3 мин (выбор владельца; rules.ts, REST), а в упражнении не больше четырёх подходов
+     (выбор владельца; rules.ts, SET_CAP): день 1 — 80 минут, с прибавками — 96 (до того 81 и 96; с одним отдыхом 3 мин — 85 и 101) */
+  assert.equal(Math.round(Core.estMinutes(free, A0.base.items)), 80);
+  assert.equal(Math.round(Core.estMinutes(free, Core.applyAdapt(A0, A0.off0).items)), 96, 'с ними тренировка — 96 минут');
   const cut = withFit(85), A1 = Core.adapt(W, cut, 'mon', date);
   assert.deepEqual(more(A1), more(A0), 'прибавки те же и в плане остаются');
-  assert.ok(Core.fmtDur(Core.estMinutes(cut, Core.applyAdapt(A1, A1.off0).items)) === '1 ч 20 мин', 'под 1 ч 25 мин включено столько, сколько влезает');
+  assert.ok(Core.fmtDur(Core.estMinutes(cut, Core.applyAdapt(A1, A1.off0).items)) === '1 ч 25 мин', 'под 1 ч 25 мин включено столько, сколько влезает');
   assert.equal(more(A1).filter(k => !A1.off0[k]).length, 2, 'включены две из трёх, одна — галочкой');
   const wide = withFit(150), A2 = Core.adapt(W, wide, 'mon', date);
   assert.deepEqual(A2.off0, A0.off0, 'когда время с запасом, включено то же, что без него');

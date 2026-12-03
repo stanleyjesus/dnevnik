@@ -119,8 +119,7 @@ test('два дня, примерные данные: в «Массе» базо
        подтягивания из дня 3 встают в день 2 после жима ногами и помечены переносом, а не новым упражнением */
     const pr = Core.buildProgram(W, cfg, {});
     sound(cfg, pr, 100);
-    /* до 3 декабря 2026 — по 34 подхода, мышцы 8.5–11.5: с пределом подходов в упражнении (rules.ts, SET_CAP) в девять упражнений дня входит меньше */
-    assert.deepEqual(loads(pr), [31, 29]); assert.equal(span(cfg, pr), '8–10');
+    assert.deepEqual(loads(pr), [31, 29]); assert.equal(span(cfg, pr), '8–10');   // до 3 декабря 2026 — 34 / 34, 8.5–11.5: с пределом подходов в упражнении (rules.ts, SET_CAP) в девять упражнений дня входит меньше
     assert.deepEqual([daysWith(pr, 'bench'), daysWith(pr, 'leg_press'), daysWith(pr, 'pullup'), pr.dropped, pr.dropFrom], [['mon'], ['wed'], ['wed'], [], []]);
     const up = pr.slots.wed.find(e => e.ex === 'pullup')!;
     assert.deepEqual([up.isNew, up.from], [true, 'fri']);
@@ -168,10 +167,10 @@ test('два дня: у пауэрбилдинга отдельного дня �
     assert.ok(m && titles(pb).includes('Второй раз в неделю — в день 2: Жим лежа — лёгкий день'), titles(pb).join(' | '));
     /* «Сила: жим лежа»: тяжёлый и лёгкий день — в разных тренировках, среднего дня при двух днях нет. Другие базовые справочника под «Силой» —
        обычные упражнения (решение владельца, 24 ноября 2026, пункт 8): жертвовать нечем, подтягивания из дня 3 переехали в день 2, а ради второго дня мышц —
-       в день 1 (с пределом подходов в упражнении, 3 декабря 2026, rules.ts, SET_CAP; до него — 31 и 31 подход, 7.5–13, подтягивания в дне 2) */
+       в день 1 (с пределом подходов в упражнении и отдыхом 3 мин в многосуставных, 3 декабря 2026, rules.ts, SET_CAP и REST; до них — 31 и 31 подход, 7.5–13, подтягивания в дне 2) */
     const solo = Core.buildProgram(W, cfg, { focus: 'bench', strength: true, budget: 80 });
     sound(cfg, solo, 80);
-    assert.deepEqual([loads(solo), span(cfg, solo)], [[28, 30], '7–14']);
+    assert.deepEqual([loads(solo), span(cfg, solo)], [[29, 29], '7–14']);
     assert.deepEqual([daysWith(solo, 'bench'), daysWith(solo, 'bench_light'), daysWith(solo, 'bench_mid')], [['mon'], ['wed'], []]); assert.deepEqual(pinned(solo), []);
     assert.deepEqual([daysWith(solo, 'leg_press'), daysWith(solo, 'pullup'), solo.dropped, solo.dropFrom], [['wed'], ['mon'], [], []]);
     assert.ok(['Сила: Жим лежа — два раза в неделю', 'Подтягивания — в день 2', 'Подтягивания и Жим ногами — по двойной прогрессии'].every(t => titles(solo).includes(t)), titles(solo).join(' | '));
@@ -183,12 +182,12 @@ test('два дня: у пауэрбилдинга отдельного дня �
   });
 });
 
-test('четыре дня, примерные данные: «Масса» — сплит вокруг базовых, длинные дни разгружены — 21 / 20 / 18 / 21 подход, 1 ч 10 мин — 1 ч 20 мин, мышцы 10–12', () => {
+test('четыре дня, примерные данные: «Масса» — сплит вокруг базовых, длинные дни разгружены — 20 / 18 / 19 / 23 подхода, 1 ч 15 мин — 1 ч 30 мин, мышцы 10–12', () => {
   const cfg = appCfg(seedRaw()), W = seedW();
   withDays(4, () => {
     const pr = Core.buildProgram(W, cfg, {});
     sound(cfg, pr, 100);
-    assert.deepEqual(loads(pr), [21, 20, 18, 21]); assert.equal(span(cfg, pr), '10–12');   // до 3 декабря 2026 (предел подходов в упражнении, rules.ts, SET_CAP) — 20 / 19 / 19 / 22
+    assert.deepEqual(loads(pr), [20, 18, 19, 23]); assert.equal(span(cfg, pr), '10–12');   // до 3 декабря 2026 — 20 / 19 / 19 / 22: отдых в многосуставных был короче (rules.ts, REST), в упражнении бывало пять подходов (rules.ts, SET_CAP)
     assert.ok(!pr.slots.d4.some(e => LIFTS.includes(e.ex)), 'в четвёртом дне базового нет: их три');
     /* (1 декабря 2026) при четырёх днях «Масса» — сплит (rules.ts, splitDays): базовые стоят, где стояли, и решают, какая половина где —
        подтягивания в дне 3 и жим ногами в дне 2 перевешивают жим лежа в дне 1, поэтому грудь — в обеих половинах */
@@ -203,9 +202,12 @@ test('четыре дня, примерные данные: «Масса» — �
       const e = pr.slots[Core.SLOTS[+to - 1].id].find(x => Core.exName(cfg, x.ex) === name); assert.ok(e && e.isNew && e.from, name + ': не помечено переносом');
     }
     assert.ok(seen > 0, n!.x!);
-    /* дальше выравнивать незачем: дни отличаются по длине не больше чем на 10 минут (раздел 3.2, пункт 5; просьба владельца, 25 ноября 2026, rules.ts, EVEN) */
+    /* дальше выравнивать незачем: дни одной половины отличаются по длине не больше чем на 10 минут (раздел 3.2, пункт 5; просьба владельца, 25 ноября 2026, rules.ts, EVEN);
+       у сплита выравнивание двигает упражнения только внутри половины (1 декабря 2026), поэтому половины между собой — до 16 минут
+       (80 / 81 / 74 / 90 мин; до 3 декабря 2026, пока отдых в многосуставных был короче, разница всех четырёх дней укладывалась в 10) */
     const mins = Core.SLOTS.map(sl => Core.estMinutes(pr.cfg, pr.slots[sl.id]));
-    assert.ok(Math.max(...mins) - Math.min(...mins) <= EVEN.min, mins.join(' / '));
+    assert.ok(Math.abs(mins[0] - mins[2]) <= EVEN.min && Math.abs(mins[1] - mins[3]) <= EVEN.min, mins.join(' / '));
+    assert.ok(Math.max(...mins) - Math.min(...mins) <= 16, mins.join(' / '));
   });
 });
 
@@ -236,22 +238,21 @@ test('четыре дня: у пауэрбилдинга день на масс�
     sound(cfg, pb, 100);
     /* дни 19 / 19 / 19 / 23: прежние 19 / 18 / 21 / 22 были неустойчивы — сразу после «Принять» сборка переносила румынскую тягу из дня 3 в день 2
        (доводка поиска, 29 ноября 2026, задача «Починить повторную сборку той же программы»); с 29 ноября до 2 декабря 2026 — 19 / 20 / 19 / 22: дни ровняются
-       по длине (rules.ts, EVEN), а с 2 декабря 2026 разминка в оценке времени на минуту длиннее — перед рабочими отдых 2 мин (rules.ts, warmTime);
-       до 3 декабря 2026 (предел подходов в упражнении, rules.ts, SET_CAP) — 19 / 19 / 19 / 23 */
-    assert.deepEqual(loads(pb), [20, 19, 18, 23]); assert.equal(span(cfg, pb), '10–12');
+       по длине (rules.ts, EVEN), а с 2 декабря 2026 разминка в оценке времени на минуту длиннее — перед рабочими отдых 2 мин (rules.ts, warmTime) */
+    assert.deepEqual(loads(pb), [20, 19, 19, 22]); assert.equal(span(cfg, pb), '10–12');   // до 3 декабря 2026 — 19 / 19 / 19 / 23: отдых в многосуставных был короче (rules.ts, REST), в упражнении бывало пять подходов (rules.ts, SET_CAP)
     assert.deepEqual([daysWith(pb, 'bench'), daysWith(pb, 'bench_light')], [['mon'], ['d4']], 'лёгкий день — самый дальний от тяжёлого');
     assert.deepEqual(pinned(pb).map(v => v.split(':')[0]), ['fri'], 'день на массу один: не тяжёлый и не лёгкий');
     assert.ok(titles(pb).some(t => t.startsWith('День на массу — в день 3: ')) && titles(pb).includes('Второй раз в неделю — в день 4: Жим лежа — лёгкий день'), titles(pb).join(' | '));
     const solo = Core.buildProgram(W, cfg, { focus: 'bench', strength: true, budget: 80 });
     sound(cfg, solo, 80);
-    assert.deepEqual(loads(solo), [15, 19, 19, 16]); assert.equal(span(cfg, solo), '8–12');
+    assert.deepEqual(loads(solo), [16, 17, 19, 17]); assert.equal(span(cfg, solo), '8–12');   // (до 3 декабря 2026, пока отдых в многосуставных был короче, — 15 / 19 / 19 / 16; rules.ts, REST)
     /* «Сила: <движение>» — тяжёлый и лёгкий день, среднего нет (вывод 9 аудита, 25 ноября 2026): лёгкий — в самом дальнем от тяжёлого дне */
     assert.deepEqual([daysWith(solo, 'bench'), daysWith(solo, 'bench_light'), daysWith(solo, 'bench_mid')], [['mon'], ['d4'], []]);
     assert.ok(titles(solo).includes('Сила: Жим лежа — два раза в неделю'), titles(solo).join(' | '));
     /* «Сила: пауэрлифтерская тройка» (пункт 8): приседаний и становой в справочнике нет — сборка добавила их из встроенного */
     const tri = Core.buildProgram(W, cfg, { strength: true, triad: true, budget: 80 });
     sound(cfg, tri, 80);
-    assert.deepEqual(loads(tri), [17, 16, 20, 14]); assert.equal(span(cfg, tri), '8–12');
+    assert.deepEqual(loads(tri), [18, 16, 18, 15]); assert.equal(span(cfg, tri), '8–12');   // (до 3 декабря 2026, пока отдых в многосуставных был короче, — 17 / 16 / 20 / 14; rules.ts, REST)
     assert.deepEqual(tri.triad, ['squat', 'bench', 'deadlift']);
     for (const id of tri.triad!) { const h = daysWith(tri, id), l = daysWith(tri, id + '_light'); assert.equal(h.length, 1, id); assert.equal(l.length, 1, id + '_light'); assert.notEqual(h[0], l[0], id + ': тяжёлый и лёгкий день в одной тренировке'); }
   });
@@ -504,11 +505,12 @@ test('дневник неделей позже: два и четыре дня с
   const p = readJson('data/later.json').profiles.find((v: { id: string }) => v.id === 'me');
   const W: Workout[] = Core.sortW(p.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), cfg = appCfg(p.config);
   const modes: [BuildOpts, number][] = [[{}, 100], [{ focus: 'bench' }, 100], [{ focus: 'bench', strength: true, budget: 80 }, 80], [{ focus: 'barbell_curl', strength: true, budget: 80 }, 80], [{ prio: 'legs' }, 100]];
-  withDays(2, () => { for (const [opts, b] of modes) sound(cfg, Core.buildProgram(W, cfg, opts), b); assert.deepEqual(loads(Core.buildProgram(W, cfg, {})), [31, 29]); });   // до 3 декабря 2026 (предел подходов в упражнении) — 34 и 34
+  withDays(2, () => { for (const [opts, b] of modes) sound(cfg, Core.buildProgram(W, cfg, opts), b); assert.deepEqual(loads(Core.buildProgram(W, cfg, {})), [31, 29]); });   // до 3 декабря 2026 (предел подходов в упражнении, rules.ts, SET_CAP) — 34 и 34
   withDays(4, () => {
     for (const [opts, b] of modes.concat([[{ strength: true, triad: true, budget: 80 }, 80]])) sound(cfg, Core.buildProgram(W, cfg, opts), b);
-    assert.deepEqual(loads(Core.buildProgram(W, cfg, { focus: 'bench', strength: true, budget: 80 })), [16, 19, 19, 16]);
-    assert.deepEqual(loads(Core.buildProgram(W, cfg, { strength: true, triad: true, budget: 80 })), [17, 16, 20, 14]);
+    /* до 3 декабря 2026, пока отдых в многосуставных был короче (rules.ts, REST), — 16 / 19 / 19 / 16 и 17 / 16 / 20 / 14 */
+    assert.deepEqual(loads(Core.buildProgram(W, cfg, { focus: 'bench', strength: true, budget: 80 })), [16, 17, 19, 18]);
+    assert.deepEqual(loads(Core.buildProgram(W, cfg, { strength: true, triad: true, budget: 80 })), [18, 16, 18, 15]);
   });
 });
 
