@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { LIVE, liveOf, liveSets, rirOf } from '../src/core/rules.ts';
+import { LIVE, liveOf, liveSets, RIR_BAND, rirBand, rirOf, rirOver } from '../src/core/rules.ts';
 import type { SetRec, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
@@ -22,9 +22,20 @@ test('вес по ходу тренировки: что подход говор�
   assert.deepEqual(liveOf(S(40, 8), [8, 12], 1, 2.5), { w: 37.5, dir: -1 });
   /* 6 повторов в отказ — по Эпли 48 кг, на 9 с запасом 1 — 36, вниз до шага 35 */
   assert.deepEqual(liveOf(S(40, 6, 0), [8, 12], 1, 2.5), { w: 35, dir: -1 });
-  /* 9 повторов с запасом 1 и 8 с запасом 2 — в диапазоне: ничего не меняется */
+  /* 9 повторов с запасом 1 — в диапазоне: ничего не меняется */
   assert.equal(liveOf(S(40, 9, 1), [8, 12], 1, 2.5), null);
-  assert.equal(liveOf(S(40, 8, 2), [8, 12], 1, 2.5), null);
+  /* запас диапазоном (просьба владельца, 3 декабря 2026; rules.ts, RIR_BAND): запас 1–2 — в цели, повторы как есть. 8 с запасом 2 — нижняя граница:
+     легче, по Эпли от 8 + 2 = 10 повторов — 53.3 кг, на 9 с запасом 1 — 40, но не меньше чем на шаг: 37.5 (до 3 декабря 2026 это было как 9 с запасом 1 — без поправки);
+     9 с запасом 2 — в диапазоне; 8 с запасом 3 — выше диапазона на повтор: как 9, ничего не меняется */
+  assert.deepEqual(liveOf(S(40, 8, 2), [8, 12], 1, 2.5), { w: 37.5, dir: -1 });
+  assert.equal(liveOf(S(40, 9, 2), [8, 12], 1, 2.5), null);
+  assert.equal(liveOf(S(40, 8, 3), [8, 12], 1, 2.5), null);
+  /* со свободным весом запас 2–3: 80 × 7 с запасом 3 — в цели, в 6–10 ничего не меняется; 80 × 6 с запасом 3 — нижняя граница, легче */
+  assert.equal(liveOf(S(80, 7, 3), [6, 10], 2, 2.5), null);
+  assert.equal(liveOf(S(80, 6, 3), [6, 10], 2, 2.5)!.dir, -1);
+  /* легче верха на 2: 13 с запасом 2 — в цели, как 13: не тяжелее; 13 с запасом 3 — как 14: тяжелее */
+  assert.equal(liveOf(S(20, 13, 2), [8, 12], 1, 2.5), null);
+  assert.equal(liveOf(S(20, 13, 3), [8, 12], 1, 2.5)!.dir, 1);
   /* со свободным весом запас по методике 2: 80 × 6 с запасом 1 в 6–10 — это как 5; на 7 с запасом 2 — 75.9, вниз до 75 */
   assert.deepEqual(liveOf(S(80, 6, 1), [6, 10], 2, 2.5), { w: 75, dir: -1 });
   /* легче верха на 2 и больше: 20 × 14 с запасом 1 — на середину диапазона (10 с запасом 1) по Эпли 21.95, вниз до шага 20 — но не меньше чем на шаг вверх */
@@ -35,6 +46,14 @@ test('вес по ходу тренировки: что подход говор�
   assert.equal(liveOf(S(40, null), [8, 12], 1, 2.5), null);
   assert.equal(liveOf(S(null, 6), [8, 12], 1, 2.5), null);
   assert.equal(liveOf(S(2.5, 5, 0), [8, 12], 1, 2.5), null);
+});
+
+test('запас диапазоном: в диапазоне — в цели, выше и ниже — повторы сверх цели', () => {
+  /* просьба владельца, 3 декабря 2026 (docs/03, раздел 25.4): запас по методике 1 — «1–2», 2 — «2–3» */
+  assert.equal(RIR_BAND, 1);
+  assert.deepEqual([rirBand(1), rirBand(2)], ['1–2', '2–3']);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(q => rirOver(q, 1)), [-1, 0, 0, 1, 2, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(q => rirOver(q, 2)), [-2, -1, 0, 0, 1, 2]);
 });
 
 test('вес по ходу тренировки: веса подходов упражнения', () => {
