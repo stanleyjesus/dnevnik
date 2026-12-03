@@ -25,10 +25,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: целиком
   fav-add-0=
   fav-add-1=
@@ -969,6 +966,9 @@
   bw-kg=
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="true") Упражнения
+    button#half-muscles(type="button" aria-pressed="false") Мышцы
    div.grid2.even
     div.card
      div.sec-h
@@ -1194,16 +1194,12 @@
 
 === 6. muscles у второго профиля
 адрес: "#muscles"
-шапка: правки к шагу 5
-@@ 21 -2 +2
-- a(href="#progress" aria-current="page") Прогресс
-- a(href="#muscles") Мышцы
-+ a(href="#progress") Прогресс
-+ a(href="#muscles" aria-current="page") Мышцы
 поля: —
 экран: правки к шагу 5
-@@ 2 -209 +0
-@@ 214 -10 +263
+@@ 3 -211 +2
++   button#half-progress(type="button" aria-pressed="false") Упражнения
++   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 217 -10 +263
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю: среднее за недели 1.
 +    div.seg(role="group" aria-label="Что показать на теле")
@@ -1474,24 +1470,28 @@
 === 8. program у второго профиля
 адрес: "#program"
 шапка: правки к шагу 7
-@@ 22 -2 +2
-- a(href="#muscles" aria-current="page") Мышцы
-- a(href="#program") Программа
-+ a(href="#muscles") Мышцы
-+ a(href="#program" aria-current="page") Программа
+@@ 21 -2 +2
+- a(href="#progress" aria-current="page") Прогресс
+- a(href="#more") Ещё
++ a(href="#progress") Прогресс
++ a(href="#more" aria-current="page") Ещё
 экран: правки к шагу 7
-@@ 5 -22 +5
+@@ 2 -3 +0
+-  div.seg.halves(role="group" aria-label="Прогресс")
+-   button#half-progress(type="button" aria-pressed="false") Упражнения
+-   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 8 -22 +5
 +     div.eyebrow Действует сейчас
 +     h2 Приоритет: ягодицы
 +    span.sub 70 подходов в неделю
 +   p.sub Принята 13 ноября. Ещё не было по ней: день 2. Приоритет — ягодицы. Лимит недели — 70 подходов.
 +   div(style="margin-top:12px")
-@@ 28 -5 +4
+@@ 31 -5 +4
 +     button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
 +     button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
 +     button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
 +    div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-@@ 37 -78 +39
+@@ 40 -78 +39
 +         b День 1
 +         span.sub 25 подходов · ≈ 1 ч 30 мин
 +        div.prow
@@ -1531,7 +1531,7 @@
 +          div.pn Трицепс с косичкой на блоке
 +          div.sub 2 × 8–16
 +      span.plab(aria-hidden="true") День 1
-@@ 120 -45 +39
+@@ 123 -45 +39
 +         b День 2
 +         span.sub 26 подходов · ≈ 1 ч 35 мин
 +        div.prow
@@ -1571,7 +1571,7 @@
 +          div.pn Сгибания ног лежа
 +          div.sub 2 × 10–15
 +      span.plab(aria-hidden="true") День 2
-@@ 170 -34 +31
+@@ 173 -34 +31
 +         b День 3
 +         span.sub 19 подходов · ≈ 1 ч 15 мин
 +        div.prow
@@ -1603,7 +1603,7 @@
 +          div.pn Сгибания ног лежа
 +          div.sub 2 × 10–15
 +      span.plab(aria-hidden="true") День 3
-@@ 205 -63 +7
+@@ 208 -63 +7
 +  section#prog-new-box.card
 +   div.sec-h
 +    div
@@ -1614,12 +1614,6 @@
 
 === 9. setup у второго профиля
 адрес: "#setup"
-шапка: правки к шагу 8
-@@ 23 -2 +2
-- a(href="#program" aria-current="page") Программа
-- a(href="#setup") Упражнения
-+ a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Упражнения
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=bayesian_curl
@@ -2286,12 +2280,6 @@
 
 === 10. profiles у второго профиля
 адрес: "#profiles"
-шапка: правки к шагу 9
-@@ 24 -2 +2
-- a(href="#setup" aria-current="page") Упражнения
-- a(href="#profiles") Профили
-+ a(href="#setup") Упражнения
-+ a(href="#profiles" aria-current="page") Профили
 поля: целиком
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
@@ -2334,14 +2322,33 @@
 +   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
 +   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 11. план второго профиля
+=== 11. more у второго профиля
+адрес: "#more"
+поля: —
+экран: целиком
+  div.wrap.stack
+   section.card.more-list(aria-label="Ещё")
+    a#more-program.more-row(href="#program")
+     span.more-t
+      b Программа
+      span.sub Дни и упражнения, новая программа
+    a#more-setup.more-row(href="#setup")
+     span.more-t
+      b Упражнения
+      span.sub Снаряды, шаг веса, известные веса
+    a#more-profiles.more-row(href="#profiles")
+     span.more-t
+      b Профили
+      span.sub Профили, сохранить и загрузить копию
+
+=== 12. план второго профиля
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 12. старт
-шапка: правки к шагу 11
+=== 13. старт
+шапка: правки к шагу 12
 @@ 19 -1 +3
 - a(href="#workout" aria-current="page") Тренировка
 + a(href="#workout" aria-current="page")
@@ -2435,16 +2442,16 @@
   wk-note=
 курсор: "memo-ok"
 записи:
-  + workouts_p2/2025-11-19 {"date":"2025-11-19","slot":"wed","items":[{"ex":"squat","rng":"6-10","sets":"40x? 40x? 40x?"},{"ex":"lat_pulldown","rng":"6-10","sets":"32.5x? 30x? 32.5x?"},{"ex":"row_machine","rng":"6-10","sets":"27.5x? 25x? 25x? 25x?"},{"ex":"db_ohp","rng":"6-14","sets":"6x? 6x? 6x? 6x? 6x?"},{"ex":"tbar_row","rng":"6-10","sets":"0x? 0x?"},{"ex":"abduction","rng":"10-15","sets":"40x? 40x? 40x?"},{"ex":"lat_raise","rng":"10-30","sets":"4x? 4x?"},{"ex":"x_rear","rng":"8-18","sets":"10x? 10x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x?"}],"open":true,"began":1763546412000}
+  + workouts_p2/2025-11-19 {"date":"2025-11-19","slot":"wed","items":[{"ex":"squat","rng":"6-10","sets":"40x? 40x? 40x?"},{"ex":"lat_pulldown","rng":"6-10","sets":"32.5x? 30x? 32.5x?"},{"ex":"row_machine","rng":"6-10","sets":"27.5x? 25x? 25x? 25x?"},{"ex":"db_ohp","rng":"6-14","sets":"6x? 6x? 6x? 6x? 6x?"},{"ex":"tbar_row","rng":"6-10","sets":"0x? 0x?"},{"ex":"abduction","rng":"10-15","sets":"40x? 40x? 40x?"},{"ex":"lat_raise","rng":"10-30","sets":"4x? 4x?"},{"ex":"x_rear","rng":"8-18","sets":"10x? 10x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x?"}],"open":true,"began":1763546413000}
 черновик:
-  + td-draft-p2 {"id":"2025-11-19","date":"2025-11-19","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":32.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"row_machine","cyc":null,"range":[6,10],"sets":[{"w":27.5,"r":null},{"w":25,"r":null},{"w":25,"r":null},{"w":25,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,14],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abduction","cyc":null,"range":[10,15],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,30],"sets":[{"w":4,"r":null},{"w":4,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null}],"began":1763546412000}
-  + td-timer {"key":"p2/2025-11-19@1763546412000","k":"warm","end":1763547012000,"len":600}
+  + td-draft-p2 {"id":"2025-11-19","date":"2025-11-19","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":null,"range":[6,10],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":32.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"row_machine","cyc":null,"range":[6,10],"sets":[{"w":27.5,"r":null},{"w":25,"r":null},{"w":25,"r":null},{"w":25,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,14],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abduction","cyc":null,"range":[10,15],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,30],"sets":[{"w":4,"r":null},{"w":4,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null}],"began":1763546413000}
+  + td-timer {"key":"p2/2025-11-19@1763546413000","k":"warm","end":1763547013000,"len":600}
 экран: целиком
   div.wrap.stack
    div.wk-clock(role="timer" aria-label="Тренировка идёт: время от «Начать тренировку»")
     span.wk-clock-l Тренировка идёт
     span#wk-clock.wk-clock-t 0:00
-    div#wk-tm.wk-tm(role="status" data-s="warm11763547012000")
+    div#wk-tm.wk-tm(role="status" data-s="warm11763547013000")
      div.wk-tm-h
       span.wk-tm-l Разминка
       span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 10:00
@@ -2475,8 +2482,6 @@
          button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Приседания со штангой") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 6–10 повторов, каждый подход — до запаса 2
         span первая запись: подбери вес под эту цель
@@ -2540,8 +2545,6 @@
          button#howto-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 6–10 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2595,8 +2598,6 @@
          | " "
          button#howto-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2649,8 +2650,6 @@
          | " "
          button#howto-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 5 × 6–14 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2718,8 +2717,6 @@
          | " "
          button#howto-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 2 × 6–10 повторов, каждый подход — до запаса 2
         span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
@@ -2760,8 +2757,6 @@
          button#howto-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Отведение ног в тренажере") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 10–15 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2808,8 +2803,6 @@
          button#howto-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 2 × 10–30 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2848,8 +2841,6 @@
          | " "
          button#howto-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 2 × 8–18 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2889,8 +2880,6 @@
          button#howto-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-8.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Сгибания ног лежа") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 2 × 10–15 повторов, каждый подход — до запаса 2
        div.sets.timed
@@ -2991,8 +2980,8 @@
      button.btn.primary Завершить тренировку
      button.btn.ghost.danger(title="Удалить эту тренировку") Отменить
 
-=== 13. ввод
-поля: правки к шагу 12
+=== 14. ввод
+поля: правки к шагу 13
 @@ 4 -2 +2
 - r-0-0=
 - q-0-0=
@@ -3006,31 +2995,31 @@
 + w-0-2=42.5
 курсор: ""
 черновик:
-  + td-draft-p2 {"id":"2025-11-19","date":"2025-11-19","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":null,"range":[6,10],"sets":[{"w":40,"r":12,"q":2},{"w":40,"r":11},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":32.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"row_machine","cyc":null,"range":[6,10],"sets":[{"w":27.5,"r":null},{"w":25,"r":null},{"w":25,"r":null},{"w":25,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,14],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abduction","cyc":null,"range":[10,15],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,30],"sets":[{"w":4,"r":null},{"w":4,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null}],"began":1763546412000}
-  + td-timer {"key":"p2/2025-11-19@1763546412000","k":"rest","end":1763546563000,"len":150,"at":"0:1"}
-экран: правки к шагу 12
+  + td-draft-p2 {"id":"2025-11-19","date":"2025-11-19","slot":"wed","note":"","open":true,"items":[{"ex":"squat","cyc":null,"range":[6,10],"sets":[{"w":40,"r":12,"q":2},{"w":40,"r":11},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_pulldown","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":32.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"row_machine","cyc":null,"range":[6,10],"sets":[{"w":27.5,"r":null},{"w":25,"r":null},{"w":25,"r":null},{"w":25,"r":null}],"note":"","skip":false,"rir":null},{"ex":"db_ohp","cyc":null,"range":[6,14],"sets":[{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null},{"w":6,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null},{"ex":"abduction","cyc":null,"range":[10,15],"sets":[{"w":40,"r":null},{"w":40,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"lat_raise","cyc":null,"range":[10,30],"sets":[{"w":4,"r":null},{"w":4,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[10,15],"sets":[{"w":20,"r":null},{"w":20,"r":null}],"note":"","skip":false,"rir":null}],"began":1763546413000}
+  + td-timer {"key":"p2/2025-11-19@1763546413000","k":"rest","end":1763546564000,"len":150,"at":"0:1"}
+экран: правки к шагу 13
 @@ 5 -9 +1
 +   div#wk-tm.wk-tm(role="status" hidden="")
-@@ 71 -1 +1
+@@ 69 -1 +1
 -        span#rt-0-0.rest-c(hidden="")
 +        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 78 -1 +3
+@@ 76 -1 +3
 -        span#rt-0-1.rest-c(hidden="")
-+        span#rt-0-1.rest-c(data-s="11763546563000" aria-label="Отдых, до конца")
++        span#rt-0-1.rest-c(data-s="11763546564000" aria-label="Отдых, до конца")
 +         span.rest-t(role="timer") 2:30
 +         i.rest-p(aria-hidden="true" style="width: 100%;")
-@@ 86 -1 +1
+@@ 84 -1 +1
 -      p#live-0.sub.live(hidden="")
 +      p#live-0.sub.live Дальше тяжелее, 42.5 кг: в подходе 1 — 12 повторов с запасом 2
-@@ 495 -1 +1
+@@ 477 -1 +1
 -       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 +       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 20 мин
-@@ 497 -1 +1
+@@ 479 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
-=== 14. в первый профиль, не дожидаясь сохранения
-шапка: правки к шагу 13
+=== 15. в первый профиль, не дожидаясь сохранения
+шапка: правки к шагу 14
 @@ 10 -3 +3
 -     option(value="me") Мой дневник
 -     option(value="p2" selected="") Второй профиль
@@ -3049,7 +3038,7 @@
 поля: как в шаге 3
 сообщение: "Дневник: Мой дневник"
 записи:
-  + workouts_p2/2025-11-19 {"date":"2025-11-19","slot":"wed","items":[{"ex":"squat","rng":"6-10","sets":"40x12@2 40x11 42.5x?"},{"ex":"lat_pulldown","rng":"6-10","sets":"32.5x? 30x? 32.5x?"},{"ex":"row_machine","rng":"6-10","sets":"27.5x? 25x? 25x? 25x?"},{"ex":"db_ohp","rng":"6-14","sets":"6x? 6x? 6x? 6x? 6x?"},{"ex":"tbar_row","rng":"6-10","sets":"0x? 0x?"},{"ex":"abduction","rng":"10-15","sets":"40x? 40x? 40x?"},{"ex":"lat_raise","rng":"10-30","sets":"4x? 4x?"},{"ex":"x_rear","rng":"8-18","sets":"10x? 10x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x?"}],"open":true,"began":1763546412000}
+  + workouts_p2/2025-11-19 {"date":"2025-11-19","slot":"wed","items":[{"ex":"squat","rng":"6-10","sets":"40x12@2 40x11 42.5x?"},{"ex":"lat_pulldown","rng":"6-10","sets":"32.5x? 30x? 32.5x?"},{"ex":"row_machine","rng":"6-10","sets":"27.5x? 25x? 25x? 25x?"},{"ex":"db_ohp","rng":"6-14","sets":"6x? 6x? 6x? 6x? 6x?"},{"ex":"tbar_row","rng":"6-10","sets":"0x? 0x?"},{"ex":"abduction","rng":"10-15","sets":"40x? 40x? 40x?"},{"ex":"lat_raise","rng":"10-30","sets":"4x? 4x?"},{"ex":"x_rear","rng":"8-18","sets":"10x? 10x?"},{"ex":"leg_curl_lying","rng":"10-15","sets":"20x? 20x?"}],"open":true,"began":1763546413000}
 черновик:
   + td-profile me
 экран: правки к шагу 1
@@ -3067,9 +3056,9 @@
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
-=== 15. свой журнал
+=== 16. свой журнал
 адрес: "#journal"
-шапка: правки к шагу 14
+шапка: правки к шагу 15
 @@ 19 -2 +2
 - a(href="#workout" aria-current="page") Тренировка
 - a(href="#journal") Журнал
@@ -5370,8 +5359,9 @@
 +       span.chip 10 × 11
 +       span.chip 10 × 8
 
-=== 16. снова второй профиль
-шапка: правки к шагу 15
+=== 17. снова второй профиль
+адрес: "#workout"
+шапка: правки к шагу 16
 @@ 10 -3 +3
 -     option(value="me" selected="") Мой дневник
 -     option(value="p2") Второй профиль
@@ -5382,156 +5372,61 @@
 @@ 17 -1 +1
 - | " профиль=me"
 + | " профиль=p2"
-@@ 19 -1 +3
+@@ 19 -2 +4
 - a(href="#workout") Тренировка
-+ a(href="#workout")
+- a(href="#journal" aria-current="page") Журнал
++ a(href="#workout" aria-current="page")
 +  | Тренировка
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:04
-сообщение: "Дневник: Второй профиль"
-черновик:
-  + td-profile p2
-экран: правки к шагу 4
-@@ 5 -1 +1
--    span.sub 17 ноя – 23 ноя · 1 тренировка · 25 рабочих подходов
-+    span.sub 17 ноя – 23 ноя · 2 тренировки · 27 рабочих подходов
-@@ 135 -0 +82
-+    div.wo
-+     div.wo-h
-+      div.row
-+       b Среда, 19 ноября
-+       span.tag день 2
-+       span.tag.accent идёт
-+      div.row
-+       button.btn.ghost.sm Продолжить
-+       button.btn.ghost.sm.danger Удалить
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Приседания со штангой
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip(title="в запасе повторов: 2")
-+        | 40 × 12
-+        small r2
-+       span.chip 40 × 11
-+       span.chip.hole(title="повторы не записаны") 42.5 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Вертикальная тяга в тренажере
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 32.5 × ?
-+       span.chip.hole(title="повторы не записаны") 30 × ?
-+       span.chip.hole(title="повторы не записаны") 32.5 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Горизонтальная тяга в тренажере
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 27.5 × ?
-+       span.chip.hole(title="повторы не записаны") 25 × ?
-+       span.chip.hole(title="повторы не записаны") 25 × ?
-+       span.chip.hole(title="повторы не записаны") 25 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Жим гантелей сидя
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 6 × ?
-+       span.chip.hole(title="повторы не записаны") 6 × ?
-+       span.chip.hole(title="повторы не записаны") 6 × ?
-+       span.chip.hole(title="повторы не записаны") 6 × ?
-+       span.chip.hole(title="повторы не записаны") 6 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Горизонтальная тяга Т-бар
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 0 × ?
-+       span.chip.hole(title="повторы не записаны") 0 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Отведение ног в тренажере
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 40 × ?
-+       span.chip.hole(title="повторы не записаны") 40 × ?
-+       span.chip.hole(title="повторы не записаны") 40 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Махи гантелями в стороны
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 4 × ?
-+       span.chip.hole(title="повторы не записаны") 4 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Обратная бабочка
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 10 × ?
-+       span.chip.hole(title="повторы не записаны") 10 × ?
-+     details.wo-row.wo-fold
-+      summary.wo-sum
-+       span.n Сгибания ног лежа
-+       span.wo-more(aria-hidden="true")
-+      div.chips
-+       span.chip.hole(title="повторы не записаны") 20 × ?
-+       span.chip.hole(title="повторы не записаны") 20 × ?
-
-=== 17. тренировка второго профиля на месте
-адрес: "#workout"
-шапка: правки к шагу 16
-@@ 19 -1 +1
-- a(href="#workout")
-+ a(href="#workout" aria-current="page")
-@@ 21 -2 +2
--  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:04
-- a(href="#journal" aria-current="page") Журнал
-+  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:05
 + a(href="#journal") Журнал
-поля: правки к шагу 13
+поля: правки к шагу 14
 @@ 50 -1 +1
 - w-4-0=
 + w-4-0=0
 @@ 53 -1 +1
 - w-4-1=
 + w-4-1=0
-сообщение: ""
-экран: правки к шагу 13
+сообщение: "Дневник: Второй профиль"
+черновик:
+  + td-profile p2
+экран: правки к шагу 14
 @@ 4 -1 +1
 -   span#wk-clock.wk-clock-t 0:00
-+   span#wk-clock.wk-clock-t 0:05
-@@ 63 -1 +1
++   span#wk-clock.wk-clock-t 0:04
+@@ 61 -1 +1
 -        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
 +        span#rt-0-0.rest-c(hidden="")
-@@ 71 -2 +2
+@@ 69 -2 +2
 -         span.rest-t(role="timer") 2:30
 -         i.rest-p(aria-hidden="true" style="width: 100%;")
-+         span.rest-t(role="timer") 2:26
-+         i.rest-p(aria-hidden="true" style="width: 97.3%;")
-@@ 80 -1 +1
++         span.rest-t(role="timer") 2:27
++         i.rest-p(aria-hidden="true" style="width: 98%;")
+@@ 78 -1 +1
 -      p#live-0.sub.live Дальше тяжелее, 42.5 кг: в подходе 1 — 12 повторов с запасом 2
 +      p#live-0.sub.live(hidden="")
-@@ 277 -1 +1
+@@ 267 -1 +1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span первая запись: подбери вес под эту цель
-@@ 491 -1 +1
+@@ 473 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
-=== 18. после перезагрузки открыт второй профиль
-шапка: как в шаге 12
-экран: правки к шагу 17
+=== 18. тренировка второго профиля на месте
+сообщение: ""
+
+=== 19. после перезагрузки открыт второй профиль
+шапка: как в шаге 13
+экран: правки к шагу 18
 @@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:05
+-   span#wk-clock.wk-clock-t 0:04
 +   span#wk-clock.wk-clock-t 0:00
-@@ 71 -2 +2
--         span.rest-t(role="timer") 2:26
--         i.rest-p(aria-hidden="true" style="width: 97.3%;")
-+         span.rest-t(role="timer") 2:43
+@@ 69 -2 +2
+-         span.rest-t(role="timer") 2:27
+-         i.rest-p(aria-hidden="true" style="width: 98%;")
++         span.rest-t(role="timer") 2:44
 +         i.rest-p(aria-hidden="true" style="width: 100%;")
 
-=== 19. завершить
+=== 20. завершить
 адрес: "#overview"
 шапка: как в шаге 2
 поля: как в шаге 1
@@ -5609,17 +5504,17 @@
 +       span.chip 10.5
 +       span.chip 10.5
 
-=== 20. после завершения — перезагрузка
+=== 21. после завершения — перезагрузка
 сообщение: ""
-экран: правки к шагу 19
+экран: правки к шагу 20
 @@ 2 -5 +0
 
-=== 21. workout у второго профиля после первой тренировки
+=== 22. workout у второго профиля после первой тренировки
 адрес: "#workout"
 шапка: как в шаге 3
 поля: целиком
   np-date=2025-11-20
-экран: правки к шагу 20
+экран: правки к шагу 21
 @@ 2 -84 +0
 @@ 89 -1 +1
 -     div.eyebrow Следующая тренировка
@@ -5634,66 +5529,74 @@
 +   div.row(style="margin-top:14px")
 +    button.btn.primary Начать тренировку
 
-=== 22. journal у второго профиля после первой тренировки
+=== 23. journal у второго профиля после первой тренировки
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
-экран: правки к шагу 16
-@@ 140 -1 +0
--       span.tag.accent идёт
-@@ 142 -1 +1
--       button.btn.ghost.sm Продолжить
+экран: правки к шагу 4
+@@ 5 -1 +1
+-    span.sub 17 ноя – 23 ноя · 1 тренировка · 25 рабочих подходов
++    span.sub 17 ноя – 23 ноя · 2 тренировки · 27 рабочих подходов
+@@ 135 -0 +49
++    div.wo
++     div.wo-h
++      div.row
++       b Среда, 19 ноября
++       span.tag день 2
++      div.row
 +       button.btn.ghost.sm Изменить
-@@ 153 -3 +2
--       span.chip.hole(title="повторы не записаны") 42.5 × ?
--     details.wo-row.wo-fold
--      summary.wo-sum
++       button.btn.ghost.sm.danger Удалить
++     details.wo-row.wo-fold
++      summary.wo-sum
++       span.n Приседания со штангой
++       span.wo-more(aria-hidden="true")
++      div.chips
++       span.chip(title="в запасе повторов: 2")
++        | 40 × 12
++        small r2
++       span.chip 40 × 11
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 157 -7 +3
++       span.n Вертикальная тяга в тренажере
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 165 -8 +3
++       span.n Горизонтальная тяга в тренажере
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 174 -9 +3
++       span.n Жим гантелей сидя
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 184 -6 +3
++       span.n Горизонтальная тяга Т-бар
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 191 -7 +3
++       span.n Отведение ног в тренажере
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 199 -6 +3
++       span.n Махи гантелями в стороны
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 206 -6 +3
++       span.n Обратная бабочка
 +       span.tag не делал
 +     div.wo-row.wo-fold
 +      div.wo-sum
-@@ 213 -4 +1
--       span.wo-more(aria-hidden="true")
--      div.chips
--       span.chip.hole(title="повторы не записаны") 20 × ?
--       span.chip.hole(title="повторы не записаны") 20 × ?
++       span.n Сгибания ног лежа
 +       span.tag не делал
 
-=== 23. progress у второго профиля после первой тренировки
+=== 24. progress у второго профиля после первой тренировки
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
 экран: правки к шагу 5
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#bf0fde7209
 +     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#d35743c93b
-@@ 205 -0 +10
+@@ 208 -0 +10
 +      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#da39a3ee5e
 +     div.ln
 +      span.tag 0% за 1 тренировку
@@ -5705,22 +5608,21 @@
 +     div.ln
 +      span.big 40 × 12
 
-=== 24. muscles у второго профиля после первой тренировки
+=== 25. muscles у второго профиля после первой тренировки
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: правки к шагу 6
-@@ 225 -1 +1
+@@ 228 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 2: 3") 3
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 2: 5") 5
-@@ 247 -1 +1
+@@ 250 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 2: 4") 4
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 2: 6") 6
 
-=== 25. coach у второго профиля после первой тренировки
+=== 26. coach у второго профиля после первой тренировки
 пропущен: кнопки шага на этих записях нет
 
-=== 26. program у второго профиля после первой тренировки
+=== 27. program у второго профиля после первой тренировки
 адрес: "#program"
 шапка: как в шаге 8
 экран: правки к шагу 8
@@ -5742,9 +5644,8 @@
 -          div.sub 3 × 10–20
 +          div.sub 3 × 10–30
 
-=== 27. setup у второго профиля после первой тренировки
+=== 28. setup у второго профиля после первой тренировки
 адрес: "#setup"
-шапка: как в шаге 9
 поля: правки к шагу 9
 @@ 19 -6 +0
 экран: правки к шагу 9
@@ -5782,17 +5683,21 @@
 -       div.kw-log.sub Есть в журнале: 4 кг × 18, 14 ноя — веса берутся из него.
 +       div.kw-log.sub Есть в журнале: 4 кг, 19 ноя — веса берутся из него.
 
-=== 28. profiles у второго профиля после первой тренировки
+=== 29. profiles у второго профиля после первой тренировки
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: правки к шагу 10
 @@ 29 -1 +1
 -     p.note Записей в дневнике: 2. Они хранятся на этом устройстве и никуда не отправляются.
 +     p.note Записей в дневнике: 3. Они хранятся на этом устройстве и никуда не отправляются.
 
-=== 29. в первый профиль
-шапка: правки к шагу 28
+=== 30. more у второго профиля после первой тренировки
+адрес: "#more"
+поля: —
+экран: как в шаге 11
+
+=== 31. в первый профиль
+шапка: правки к шагу 30
 @@ 10 -3 +3
 -     option(value="me") Мой дневник
 -     option(value="p2" selected="") Второй профиль
@@ -5806,24 +5711,12 @@
 сообщение: "Дневник: Мой дневник"
 черновик:
   + td-profile me
-экран: правки к шагу 28
-@@ 10 -2 +1
--     button.btn.sm Открыть
--     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
-+     span.tag.accent открыт
-@@ 14 -1 +2
--     span.tag.accent открыт
-+     button.btn.sm Открыть
-+     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
-@@ 29 -1 +1
--     p.note Записей в дневнике: 3. Они хранятся на этом устройстве и никуда не отправляются.
-+     p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
 
-=== 30. свой обзор прежний
+=== 32. свой обзор прежний
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 сообщение: ""
 экран: как в шаге 1
 
-=== 31. после перезагрузки то же
+=== 33. после перезагрузки то же

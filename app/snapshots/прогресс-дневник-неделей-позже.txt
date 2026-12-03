@@ -25,10 +25,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress" aria-current="page") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: целиком
   bw-date=2025-11-19
   bw-kg=
@@ -76,6 +73,9 @@
   td-profile me
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="true") Упражнения
+    button#half-muscles(type="button" aria-pressed="false") Мышцы
    div.grid2.even
     div.card
      div.sec-h
@@ -423,12 +423,12 @@
 
 === 2. все упражнения
 экран: правки к шагу 1
-@@ 22 -2 +2
+@@ 25 -2 +2
 -     button(aria-pressed="true") В программе
 -     button(aria-pressed="false") Все
 +     button(aria-pressed="false") В программе
 +     button(aria-pressed="true") Все
-@@ 208 -0 +16
+@@ 211 -0 +16
 +     span.nm Горизонтальная тяга в тренажере
 +     div.ln
 +      span.big 45 × 8
@@ -445,7 +445,7 @@
 +      span.tag −9% за 4 тренировки
 +      span.tag не в программе
 +    button.ex-card(aria-pressed="false")
-@@ 287 -0 +8
+@@ 290 -0 +8
 +    button.ex-card(aria-pressed="false")
 +     span.nm Пресс
 +     div.ln
@@ -460,90 +460,90 @@
 
 === 4. второе упражнение
 экран: правки к шагу 3
-@@ 27 -2 +2
+@@ 30 -2 +2
 -      h3(style="font-size:18px") Жим лежа
 -      p.sub Грудь, Передние дельты ½, Трицепс ½
 +      h3(style="font-size:18px") Вертикальная тяга в тренажере
 +      p.sub Широчайшие, Бицепс ½, Верх спины ½, Предплечья ½
-@@ 38 -1 +1
+@@ 41 -1 +1
 -      b 85 × 5
 +      b 57.5 × 11
-@@ 41 -1 +1
+@@ 44 -1 +1
 -      b 102 кг
 +      b 78.6 кг
-@@ 44 -2 +2
+@@ 47 -2 +2
 -      b +12%
 -      span с 8 сен (70 × 5)
 +      b +10%
 +      span с 8 сен (52.5 × 10)
-@@ 53 -1 +1
+@@ 56 -1 +1
 -       | 5 повт. · 77%
 +       | Самый тяжёлый подход
-@@ 55 -6 +3
+@@ 58 -6 +3
 +       i.sw
 +       | Остальные подходы
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#d585634aef
-@@ 75 -5 +5
+@@ 78 -5 +5
 +          span.chip(title="в запасе повторов: 0")
 +           | 57.5 × 11
 +           small r0
 +        td 78.6
 +        td −0.3%
-@@ 84 -3 +3
+@@ 87 -3 +3
 -          span.chip 95 × 3
 -        td 107.7
 -        td −0.2%
 +          span.chip 55 × 12
 +        td 78.8
 +        td +2.4%
-@@ 91 -3 +3
+@@ 94 -3 +3
 -          span.chip 87.5 × 4
 -        td 107.9
 -        td +3.8%
 +          span.chip 55 × 11
 +        td 77
 +        td +2.4%
-@@ 98 -3 +3
+@@ 101 -3 +3
 -          span.chip 80 × 5
 -        td 104
 -        td +4.9%
 +          span.chip 55 × 10
 +        td 75.2
 +        td −0.1%
-@@ 105 -3 +3
+@@ 108 -3 +3
 -          span.chip 87.5 × 3
 -        td 99.2
 -        td +0.5%
 +          span.chip 52.5 × 12
 +        td 75.3
 +        td +2.4%
-@@ 112 -3 +3
+@@ 115 -3 +3
 -          span.chip 80 × 4
 -        td 98.7
 -        td +4.7%
 +          span.chip 52.5 × 11
 +        td 73.5
 +        td +2.4%
-@@ 117 -1 +1
+@@ 120 -1 +1
 -    button.ex-card(aria-pressed="true")
 +    button.ex-card(aria-pressed="false")
-@@ 127 -1 +1
+@@ 130 -1 +1
 -    button.ex-card(aria-pressed="false")
 +    button.ex-card(aria-pressed="true")
 
 === 5. график: максимум
 экран: правки к шагу 4
-@@ 34 -2 +2
+@@ 37 -2 +2
 -       button(aria-pressed="true") Рабочий вес
 -       button(aria-pressed="false") Максимум
 +       button(aria-pressed="false") Рабочий вес
 +       button(aria-pressed="true") Максимум
-@@ 50 -8 +1
+@@ 53 -8 +1
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Расчётный максимум") …#f655cca53f
 
 === 6. вся история
 экран: правки к шагу 5
-@@ 105 -1 +29
+@@ 108 -1 +29
 -    button.btn.ghost.sm(style="margin-top:6px") Вся история: 10
 +       tr
 +        td 29 сен
@@ -580,79 +580,79 @@
 
 === 8. пятое упражнение
 экран: правки к шагу 6
-@@ 27 -2 +2
+@@ 30 -2 +2
 -      h3(style="font-size:18px") Вертикальная тяга в тренажере
 -      p.sub Широчайшие, Бицепс ½, Верх спины ½, Предплечья ½
 +      h3(style="font-size:18px") Трицепс из за головы на блоке с косичкой
 +      p.sub Трицепс
-@@ 38 -1 +1
+@@ 41 -1 +1
 -      b 57.5 × 11
 +      b 20 × 8
-@@ 41 -1 +1
+@@ 44 -1 +1
 -      b 78.6 кг
 +      b 27.3 кг
-@@ 44 -2 +2
+@@ 47 -2 +2
 -      b +10%
 -      span с 8 сен (52.5 × 10)
 +      b +12%
 +      span с 8 сен (17.5 × 11)
-@@ 50 -1 +1
+@@ 53 -1 +1
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Расчётный максимум") …#f655cca53f
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Расчётный максимум") …#a56c7149fd
-@@ 65 -5 +5
+@@ 68 -5 +5
 +          span.chip(title="в запасе повторов: 3")
 +           | 20 × 8
 +           small r3
 +        td 27.3
 +        td +2.5%
-@@ 74 -3 +3
+@@ 77 -3 +3
 -          span.chip 55 × 12
 -        td 78.8
 -        td +2.4%
 +          span.chip 20 × 9
 +        td 26.7
 +        td 0%
-@@ 81 -3 +3
+@@ 84 -3 +3
 -          span.chip 55 × 11
 -        td 77
 -        td +2.4%
 +          span.chip 20 × 9
 +        td 26.7
 +        td +3.9%
-@@ 88 -3 +3
+@@ 91 -3 +3
 -          span.chip 55 × 10
 -        td 75.2
 -        td −0.1%
 +          span.chip 17.5 × 13
 +        td 25.7
 +        td +2.3%
-@@ 95 -3 +3
+@@ 98 -3 +3
 -          span.chip 52.5 × 12
 -        td 75.3
 -        td +2.4%
 +          span.chip 17.5 × 12
 +        td 25.1
 +        td 0%
-@@ 102 -23 +2
+@@ 105 -23 +2
 +          span.chip 17.5 × 12
 +        td 25.1
-@@ 126 -8 +1
+@@ 129 -8 +1
 +    button.btn.ghost.sm(style="margin-top:6px") Вся история: 10
-@@ 145 -1 +1
+@@ 148 -1 +1
 -    button.ex-card(aria-pressed="true")
 +    button.ex-card(aria-pressed="false")
-@@ 175 -1 +1
+@@ 178 -1 +1
 -    button.ex-card(aria-pressed="false")
 +    button.ex-card(aria-pressed="true")
 
 === 9. график: рабочий вес
 экран: правки к шагу 8
-@@ 34 -2 +2
+@@ 37 -2 +2
 -       button(aria-pressed="false") Рабочий вес
 -       button(aria-pressed="true") Максимум
 +       button(aria-pressed="true") Рабочий вес
 +       button(aria-pressed="false") Максимум
-@@ 50 -1 +8
+@@ 53 -1 +8
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Расчётный максимум") …#a56c7149fd
 +     div.legend
 +      span
@@ -665,7 +665,7 @@
 
 === 10. подсказка на графике: указатель
 экран: правки к шагу 9
-@@ 57 -2 +15
+@@ 60 -2 +15
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#f9bf159ab6
 -     div.tip(style="display: none;")
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#2a89ea1060
@@ -687,23 +687,23 @@
 === 11. подсказка: стрелка влево
 курсор: "rect"
 экран: правки к шагу 10
-@@ 57 -3 +3
+@@ 60 -3 +3
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#2a89ea1060
 -     div.tip(style="display: block; left: 122px; top: 35.3906px;")
 -      div.th пн, 29 сентября
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#f2029786fe
 +     div.tip(style="display: block; left: 98px; top: 35.3906px;")
 +      div.th пн, 22 сентября
-@@ 66 -1 +1
+@@ 69 -1 +1
 -       b 17.5 × 11
 +       b 17.5 × 10
-@@ 70 -1 +1
+@@ 73 -1 +1
 -       b 17.5 × 9
 +       b 17.5 × 10
 
 === 12. подсказка: убрать
 экран: правки к шагу 11
-@@ 57 -2 +2
+@@ 60 -2 +2
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#f2029786fe
 -     div.tip(style="display: block; left: 98px; top: 35.3906px;")
 +     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#eff645a7fe
@@ -711,7 +711,7 @@
 
 === 13. подсказка у столбца недели
 экран: правки к шагу 12
-@@ 16 -1 +5
+@@ 19 -1 +5
 -     div.tip(style="display: none;")
 +     div.tip(style="display: block; left: 135.727px; top: 1.75px;")
 +      div.th Неделя 4
@@ -732,16 +732,16 @@
 записи:
   + body/2025-11-19 {"date":"2025-11-19","kg":75.2}
 экран: правки к шагу 9
-@@ 318 -1 +1
+@@ 321 -1 +1
 -     p.sub Последняя запись: 70.1 кг, 17 ноября · +0.35 кг в неделю (+0.5%)
 +     p.sub Последняя запись: 75.2 кг, 19 ноября · +1.83 кг в неделю (+2.44%)
-@@ 325 -1 +1
+@@ 328 -1 +1
 -     input#bw-kg.num(type="text" inputmode="decimal" placeholder="70.1")
 +     input#bw-kg.num(type="text" inputmode="decimal" placeholder="75.2")
-@@ 328 -1 +1
+@@ 331 -1 +1
 -    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#ac11c412c7
 +    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#5615364898
-@@ 331 -0 +4
+@@ 334 -0 +4
 +    span.chip
 +     | 19.11 · 75.2
 +     button.icon-btn(style="width:20px;height:20px" title="Удалить запись" aria-label="Удалить запись 19.11")
@@ -751,13 +751,13 @@
 записи:
   + body/2025-11-12 {"date":"2025-11-12","kg":74.8}
 экран: правки к шагу 15
-@@ 318 -1 +1
+@@ 321 -1 +1
 -     p.sub Последняя запись: 75.2 кг, 19 ноября · +1.83 кг в неделю (+2.44%)
 +     p.sub Последняя запись: 75.2 кг, 19 ноября · +1.8 кг в неделю (+2.39%)
-@@ 328 -1 +1
+@@ 331 -1 +1
 -    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#5615364898
 +    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#8cd92945fa
-@@ 338 -0 +4
+@@ 341 -0 +4
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
 +    span.chip
 +     | 12.11 · 74.8
@@ -767,13 +767,13 @@
 записи:
   + body/2025-11-05 {"date":"2025-11-05","kg":74.5}
 экран: правки к шагу 16
-@@ 318 -1 +1
+@@ 321 -1 +1
 -     p.sub Последняя запись: 75.2 кг, 19 ноября · +1.8 кг в неделю (+2.39%)
 +     p.sub Последняя запись: 75.2 кг, 19 ноября · +0.87 кг в неделю (+1.15%)
-@@ 328 -1 +1
+@@ 331 -1 +1
 -    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#8cd92945fa
 +    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#0fe9070bbe
-@@ 346 -0 +4
+@@ 349 -0 +4
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
 +    span.chip
 +     | 05.11 · 74.5
@@ -784,13 +784,13 @@
 записи:
   - body/2025-11-17
 экран: правки к шагу 17
-@@ 318 -1 +1
+@@ 321 -1 +1
 -     p.sub Последняя запись: 75.2 кг, 19 ноября · +0.87 кг в неделю (+1.15%)
 +     p.sub Последняя запись: 75.2 кг, 19 ноября · +1.8 кг в неделю (+2.39%)
-@@ 328 -1 +1
+@@ 331 -1 +1
 -    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#0fe9070bbe
 +    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#0519f450e3
-@@ 334 -4 +0
+@@ 337 -4 +0
 -      svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
 -    span.chip
 -     | 17.11 · 70.1
@@ -801,16 +801,16 @@
 
 === 20. большой экран
 экран: правки к шагу 19
-@@ 8 -1 +1
+@@ 11 -1 +1
 -     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Индекс силы по неделям") …#7b44d3cde3
 +     svg(viewBox="0 0 500 210" height="210" role="img" aria-label="Индекс силы по неделям") …#03a4a472b9
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 324 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#43954098bb
 +     svg(viewBox="0 0 500 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#82deb2445f
-@@ 57 -1 +1
+@@ 60 -1 +1
 -     svg(viewBox="0 0 324 220" height="220" role="img" aria-label="Рабочий вес") …#f9bf159ab6
 +     svg(viewBox="0 0 1054 220" height="220" role="img" aria-label="Рабочий вес") …#45fe82e0d0
-@@ 328 -1 +1
+@@ 331 -1 +1
 -    svg(viewBox="0 0 324 180" height="180" role="img" aria-label="Вес тела") …#0519f450e3
 +    svg(viewBox="0 0 1054 180" height="180" role="img" aria-label="Вес тела") …#7da4e1a0e9
 
@@ -819,24 +819,24 @@
 
 === 22. после перезагрузки то же
 экран: правки к шагу 21
-@@ 27 -2 +2
+@@ 30 -2 +2
 -      h3(style="font-size:18px") Трицепс из за головы на блоке с косичкой
 -      p.sub Трицепс
 +      h3(style="font-size:18px") Жим лежа
 +      p.sub Грудь, Передние дельты ½, Трицепс ½
-@@ 38 -1 +1
+@@ 41 -1 +1
 -      b 20 × 8
 +      b 85 × 5
-@@ 41 -1 +1
+@@ 44 -1 +1
 -      b 27.3 кг
 +      b 102 кг
-@@ 45 -1 +1
+@@ 48 -1 +1
 -      span с 8 сен (17.5 × 11)
 +      span с 8 сен (70 × 5)
-@@ 53 -1 +1
+@@ 56 -1 +1
 -       | Самый тяжёлый подход
 +       | 5 повт. · 77%
-@@ 55 -3 +6
+@@ 58 -3 +6
 -       i.sw
 -       | Остальные подходы
 -     svg(viewBox="0 0 1054 220" height="220" role="img" aria-label="Рабочий вес") …#45fe82e0d0
@@ -846,50 +846,50 @@
 +       i.key(style="border-top-color: var(--s3);")
 +       | 3 повт. · 87%
 +     svg(viewBox="0 0 1054 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#b7d978bd20
-@@ 72 -5 +5
+@@ 75 -5 +5
 +          span.chip(title="в запасе повторов: 1")
 +           | 85 × 5
 +           small r1
 +        td 102
 +        td −5.3%
-@@ 81 -3 +3
+@@ 84 -3 +3
 -          span.chip 20 × 9
 -        td 26.7
 -        td 0%
 +          span.chip 95 × 3
 +        td 107.7
 +        td −0.2%
-@@ 88 -3 +3
+@@ 91 -3 +3
 -          span.chip 20 × 9
 -        td 26.7
 -        td +3.9%
 +          span.chip 87.5 × 4
 +        td 107.9
 +        td +3.8%
-@@ 95 -3 +3
+@@ 98 -3 +3
 -          span.chip 17.5 × 13
 -        td 25.7
 -        td +2.3%
 +          span.chip 80 × 5
 +        td 104
 +        td +4.9%
-@@ 102 -3 +3
+@@ 105 -3 +3
 -          span.chip 17.5 × 12
 -        td 25.1
 -        td 0%
 +          span.chip 87.5 × 3
 +        td 99.2
 +        td +0.5%
-@@ 109 -3 +3
+@@ 112 -3 +3
 -          span.chip 17.5 × 12
 -        td 25.1
 -        td 0%
 +          span.chip 80 × 4
 +        td 98.7
 +        td +4.7%
-@@ 114 -1 +1
+@@ 117 -1 +1
 -    button.ex-card(aria-pressed="false")
 +    button.ex-card(aria-pressed="true")
-@@ 154 -1 +1
+@@ 157 -1 +1
 -    button.ex-card(aria-pressed="true")
 +    button.ex-card(aria-pressed="false")

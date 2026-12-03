@@ -24,11 +24,8 @@
   a(href="#overview") Обзор
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
-  a(href="#progress") Прогресс
-  a(href="#muscles" aria-current="page") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#progress" aria-current="page") Прогресс
+  a(href="#more") Ещё
 поля: —
 сообщение: ""
 курсор: ""
@@ -66,6 +63,9 @@
   td-profile me
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="false") Упражнения
+    button#half-muscles(type="button" aria-pressed="true") Мышцы
    section.card
     div.sec-h
      div
@@ -412,10 +412,10 @@
 
 === 2. мышца вне расчёта в «Среднем»: без кнопки «+»
 экран: правки к шагу 1
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#29e5d2f56c
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#32398bdfae
-@@ 21 -1 +5
+@@ 24 -1 +5
 -   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 +   div.why
 +    div.row
@@ -425,21 +425,21 @@
 
 === 3. эта неделя: сделанное, цветами зон
 экран: правки к шагу 1
-@@ 6 -1 +1
+@@ 9 -1 +1
 -     p.note Подходов в неделю: среднее за недели 7, 8, 9.
 +     p.note Подходов за эту неделю: 1 тренировка из 3.
-@@ 8 -2 +2
+@@ 11 -2 +2
 -     button#bm-fact(aria-pressed="true") Среднее
 -     button#bm-week(aria-pressed="false") Эта неделя
 +     button#bm-fact(aria-pressed="false") Среднее
 +     button#bm-week(aria-pressed="true") Эта неделя
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#29e5d2f56c
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#816b1984b9
-@@ 16 -1 +1
+@@ 19 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#d5165068da
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8fb5fc5034
-@@ 21 -1 +5
+@@ 24 -1 +5
 -   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 +   div.why
 +    div.row
@@ -449,10 +449,10 @@
 
 === 4. эта неделя: грудь — из каких упражнений
 экран: правки к шагу 3
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#816b1984b9
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#360abe7b13
-@@ 23 -3 +9
+@@ 26 -3 +9
 -     b#bm-sel Пресс: 0 подходов за эту неделю
 -     span.pill вне расчёта
 -    p.sub(style="margin-top:4px") На этой неделе мышца ещё не работала.
@@ -468,10 +468,10 @@
 
 === 5. эта неделя: мышца, которая ещё не работала
 экран: правки к шагу 4
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#360abe7b13
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#84ae6a5405
-@@ 23 -9 +5
+@@ 26 -9 +5
 +     b#bm-sel Квадрицепс: 0 подходов за эту неделю
 +     span.pill.crit
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#bc815448c3
@@ -484,9 +484,9 @@
 @@ 19 -1 +1
 - a(href="#workout") Тренировка
 + a(href="#workout" aria-current="page") Тренировка
-@@ 22 -1 +1
-- a(href="#muscles" aria-current="page") Мышцы
-+ a(href="#muscles") Мышцы
+@@ 21 -1 +1
+- a(href="#progress" aria-current="page") Прогресс
++ a(href="#progress") Прогресс
 поля: целиком
   np-date=2025-11-12
 экран: целиком
@@ -725,8 +725,6 @@
          | " "
          button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -780,8 +778,6 @@
          | " "
          button#howto-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -851,8 +847,6 @@
          button#howto-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -914,8 +908,6 @@
          button#howto-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal
          | Цель: 5 × 6–10 повторов, каждый подход — до запаса 2
@@ -994,8 +986,6 @@
          button#howto-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
        div.sets.timed
@@ -1042,8 +1032,6 @@
          button#howto-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке правая") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–15 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -1090,8 +1078,6 @@
          button#howto-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке левая") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–16 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -1137,8 +1123,6 @@
          | " "
          button#howto-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
         span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
@@ -1330,45 +1314,45 @@
 +   button#wk-dot-5(type="button" aria-label="6. Кисть на блоке правая" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Кисть на блоке левая" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Обратная бабочка" aria-current="false" data-done="")
-@@ 60 -1 +1
+@@ 58 -1 +1
 -        span#rt-0-0.rest-c(hidden="")
 +        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 67 -1 +1
+@@ 65 -1 +1
 -        span#rt-0-1.rest-c(hidden="")
 +        span#rt-0-1.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 74 -1 +3
+@@ 72 -1 +3
 -        span#rt-0-2.rest-c(hidden="")
 +        span#rt-0-2.rest-c(data-s="11762941728000" aria-label="Отдых, до конца")
 +         span.rest-t(role="timer") 2:00
 +         i.rest-p(aria-hidden="true" style="width: 100%;")
-@@ 77 -1 +1
+@@ 75 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 147 -1 +1
+@@ 143 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 210 -1 +1
+@@ 204 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 290 -1 +1
+@@ 282 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 338 -1 +1
+@@ 328 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 386 -1 +1
+@@ 374 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 434 -1 +1
+@@ 420 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 482 -1 +1
+@@ 466 -1 +1
 -       button#wk-next-7.btn(type="button") К завершению
 +       button#wk-next-7.btn.primary(type="button") К завершению
-@@ 491 -1 +1
+@@ 475 -1 +1
 -       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 +       span#eta по плану ≈ 1 ч 35 мин · все подходы записаны
-@@ 493 -1 +1
+@@ 477 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -1717,54 +1701,54 @@
 поля: —
 сообщение: ""
 экран: правки к шагу 4
-@@ 6 -1 +1
+@@ 9 -1 +1
 -     p.note Подходов за эту неделю: 1 тренировка из 3.
 +     p.note Подходов за эту неделю: 2 тренировки из 3.
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#360abe7b13
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#ae58ca1ca3
-@@ 16 -1 +1
+@@ 19 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#8fb5fc5034
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#c2a97111f4
-@@ 23 -1 +1
+@@ 26 -1 +1
 -     b#bm-sel Грудь: 4 подхода за эту неделю (сила 4)
 +     b#bm-sel Квадрицепс: 7 подходов за эту неделю
-@@ 29 -1 +1
+@@ 32 -1 +1
 -      span.n Жим лежа
 +      span.n Жим ногами
-@@ 32 -0 +4
+@@ 35 -0 +4
 +     div.plan-row
 +      span.n Разгибания ног в тренажере
 +      span.sub "3 подхода, основная мышца = "
 +      b 3
-@@ 69 -1 +1
+@@ 72 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 4") 4
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 8") 8
-@@ 85 -1 +1
+@@ 88 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 4") 4
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 6.5") 6.5
-@@ 101 -1 +1
+@@ 104 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 2") 2
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 8.5") 8.5
-@@ 117 -1 +1
+@@ 120 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 2") 2
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 4") 4
-@@ 148 -1 +1
+@@ 151 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
-@@ 182 -1 +1
+@@ 185 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 5") 5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 10.5") 10.5
-@@ 198 -1 +1
+@@ 201 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 5") 5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 7") 7
-@@ 214 -1 +1
+@@ 217 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 3.5") 3.5
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 10.5") 10.5
-@@ 298 -1 +1
+@@ 301 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 7") 7
-@@ 329 -1 +1
+@@ 332 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 0") 0
 +             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
 
@@ -1910,16 +1894,16 @@
 +        h3 Подтягивания
 @@ 34 -0 +1
 +        button#wsw-0.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 37 -1 +1
+@@ 35 -1 +1
 -       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
-@@ 48 -1 +1
+@@ 46 -1 +1
 -        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
 +        input#ww-0-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="легче")
-@@ 50 -1 +1
+@@ 48 -1 +1
 -        span#wr-0-0.warm-r(title="Повторы разминочного подхода заданы") 5
 +        span#wr-0-0.warm-r(title="Повторы разминочного подхода заданы") 6
-@@ 53 -1 +9
+@@ 51 -1 +9
 -        span#rt-0-w70.rest-c(hidden="")
 +        span#rt-0-w50.rest-c(hidden="")
 +       div.set.bare.warm
@@ -1930,16 +1914,16 @@
 +        button#wo-0-1.warm-ok(type="button" aria-pressed="false" aria-label="Разминочный подход 2 сделан" title="Сделал — отсчёт отдыха")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#d39b434c7a
 +        span#rt-0-w80.rest-c(hidden="")
-@@ 58 -1 +1
+@@ 56 -1 +1
 -        input#r-0-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
 +        input#r-0-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="6–10")
-@@ 65 -1 +1
+@@ 63 -1 +1
 -        input#r-0-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
 +        input#r-0-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6–10")
-@@ 72 -1 +1
+@@ 70 -1 +1
 -        input#r-0-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
 +        input#r-0-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6–10")
-@@ 75 -0 +7
+@@ 73 -0 +7
 +       div.set.bare
 +        span.i 4
 +        input#w-0-3.num(type="text" inputmode="decimal" aria-label="Вес, подход 4")
@@ -1947,137 +1931,137 @@
 +        input#r-0-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="6–10")
 +        input#q-0-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="1")
 +        span#rt-0-3.rest-c(hidden="")
-@@ 78 -1 +1
+@@ 76 -1 +1
 -    span.plab(aria-hidden="true") 1. Разгибания ног в тренаж…
 +    span.plab(aria-hidden="true") 1. Подтягивания
-@@ 85 -1 +1
+@@ 83 -1 +1
 -        h3 Жим ногами
 +        h3 Бабочка
-@@ 89 -0 +1
+@@ 87 -0 +1
 +        button#wsw-1.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 92 -1 +1
+@@ 88 -1 +1
 -       span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
-@@ 105 -1 +1
+@@ 101 -1 +1
 -        span#wr-1-0.warm-r(title="Повторы разминочного подхода заданы") 6
 +        span#wr-1-0.warm-r(title="Повторы разминочного подхода заданы") 5
-@@ 108 -9 +1
+@@ 104 -9 +1
 +        span#rt-1-w70.rest-c(hidden="")
-@@ 121 -1 +1
+@@ 117 -1 +1
 -        input#r-1-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="6–10")
 +        input#r-1-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
-@@ 128 -1 +1
+@@ 124 -1 +1
 -        input#r-1-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6–10")
 +        input#r-1-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
-@@ 135 -1 +1
+@@ 131 -1 +1
 -        input#r-1-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6–10")
 +        input#r-1-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
-@@ 142 -1 +1
+@@ 138 -1 +1
 -        input#r-1-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="6–10")
 +        input#r-1-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="8–12")
-@@ 148 -1 +1
+@@ 144 -1 +1
 -    span.plab(aria-hidden="true") 2. Жим ногами
 +    span.plab(aria-hidden="true") 2. Бабочка
-@@ 155 -1 +1
+@@ 151 -1 +1
 -        h3 Жим гантелей под углом 45
 +        h3 Бицепс бедра на тренажере лежа на животе
-@@ 159 -1 +1
+@@ 155 -1 +1
 -        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +        button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 163 -1 +1
+@@ 157 -1 +1
 -       span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
-@@ 184 -1 +1
+@@ 178 -1 +1
 -        input#r-2-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="6–10")
 +        input#r-2-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
-@@ 191 -1 +1
+@@ 185 -1 +1
 -        input#r-2-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6–10")
 +        input#r-2-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
-@@ 198 -1 +1
+@@ 192 -1 +1
 -        input#r-2-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6–10")
 +        input#r-2-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
-@@ 205 -1 +1
+@@ 199 -1 +1
 -        input#r-2-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="6–10")
 +        input#r-2-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="8–12")
-@@ 211 -1 +1
+@@ 205 -1 +1
 -    span.plab(aria-hidden="true") 3. Жим гантелей под углом…
 +    span.plab(aria-hidden="true") 3. Бицепс бедра на тренаже…
-@@ 218 -1 +1
+@@ 212 -1 +1
 -        h3 Горизонтальная тяга Т-бар
 +        h3 Трицепс с косичкой на блоке
-@@ 222 -1 +1
+@@ 216 -1 +1
 -        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +        button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 226 -3 +1
+@@ 218 -3 +1
 -       span.goal
 -        | Цель: 5 × 6–10 повторов, каждый подход — до запаса 2
 -        span.why : со свободным весом отказ опасен
 +       span.goal Цель: 4 × 8–12 повторов, до запаса 1, последний подход — до отказа
-@@ 235 -1 +1
+@@ 227 -1 +1
 -        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 2") Запас
 +        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
-@@ 241 -1 +1
+@@ 233 -1 +1
 -        span#wr-3-0.warm-r(title="Повторы разминочного подхода заданы") 6
 +        span#wr-3-0.warm-r(title="Повторы разминочного подхода заданы") 5
-@@ 244 -9 +1
+@@ 236 -9 +1
 +        span#rt-3-w70.rest-c(hidden="")
-@@ 257 -2 +2
+@@ 249 -2 +2
 -        input#r-3-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="6–10")
 -        input#q-3-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="2")
 +        input#r-3-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
 +        input#q-3-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="1")
-@@ 264 -2 +2
+@@ 256 -2 +2
 -        input#r-3-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="6–10")
 -        input#q-3-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="2")
 +        input#r-3-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
 +        input#q-3-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
-@@ 271 -2 +2
+@@ 263 -2 +2
 -        input#r-3-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="6–10")
 -        input#q-3-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="2")
 +        input#r-3-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
 +        input#q-3-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
-@@ 278 -2 +2
+@@ 270 -2 +2
 -        input#r-3-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="6–10")
 -        input#q-3-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="2")
 +        input#r-3-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="8–12")
 +        input#q-3-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="0")
-@@ 281 -7 +0
-@@ 291 -1 +1
+@@ 273 -7 +0
+@@ 283 -1 +1
 -    span.plab(aria-hidden="true") 4. Горизонтальная тяга Т-б…
 +    span.plab(aria-hidden="true") 4. Трицепс с косичкой на б…
-@@ 298 -1 +1
+@@ 290 -1 +1
 -        h3 Бицепс со штангой стоя
 +        h3 Бицепс Bayesian curl
-@@ 302 -1 +1
+@@ 294 -1 +1
 -        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
 +        button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 306 -1 +1
+@@ 296 -1 +1
 -       span.goal Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
 +       span.goal Цель: 3 × 8–18 повторов, каждый подход — до запаса 1
-@@ 319 -1 +1
+@@ 309 -1 +1
 -        input#r-4-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
 +        input#r-4-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–18")
-@@ 326 -1 +1
+@@ 316 -1 +1
 -        input#r-4-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
 +        input#r-4-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–18")
-@@ 333 -2 +2
+@@ 323 -2 +2
 -        input#r-4-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
 -        input#q-4-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="0")
 +        input#r-4-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–18")
 +        input#q-4-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
-@@ 339 -1 +1
+@@ 329 -1 +1
 -    span.plab(aria-hidden="true") 5. Бицепс со штангой стоя
 +    span.plab(aria-hidden="true") 5. Бицепс Bayesian curl
-@@ 346 -1 +1
+@@ 336 -1 +1
 -        h3 Кисть на блоке правая
 +        h3 Разгибания ног в тренажере
-@@ 350 -1 +1
+@@ 340 -1 +1
 -        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке правая") Заменить
 +        button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 354 -1 +1
+@@ 342 -1 +1
 -       span.goal Цель: 3 × 8–15 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
-@@ 363 -0 +8
+@@ 351 -0 +8
 +       div.set.bare.warm
 +        span.i(title="Разминочный подход: только на экране, в журнал и расчёты не идёт") Р
 +        input#ww-5-0.num(type="text" inputmode="decimal" aria-label="Вес, разминочный подход 1" placeholder="")
@@ -2086,63 +2070,63 @@
 +        button#wo-5-0.warm-ok(type="button" aria-pressed="false" aria-label="Разминочный подход 1 сделан" title="Сделал — отсчёт отдыха")
 +         svg(viewBox="0 0 24 24" aria-hidden="true") …#d39b434c7a
 +        span#rt-5-w70.rest-c(hidden="")
-@@ 367 -1 +1
+@@ 355 -1 +1
 -        input#r-5-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–15")
 +        input#r-5-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
-@@ 374 -1 +1
+@@ 362 -1 +1
 -        input#r-5-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–15")
 +        input#r-5-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
-@@ 381 -1 +1
+@@ 369 -1 +1
 -        input#r-5-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–15")
 +        input#r-5-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
-@@ 387 -1 +1
+@@ 375 -1 +1
 -    span.plab(aria-hidden="true") 6. Кисть на блоке правая
 +    span.plab(aria-hidden="true") 6. Разгибания ног в тренаж…
-@@ 394 -1 +1
+@@ 382 -1 +1
 -        h3 Кисть на блоке левая
 +        h3 Кисть с гантелью правая рука
-@@ 398 -1 +1
+@@ 386 -1 +1
 -        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке левая") Заменить
 +        button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть с гантелью правая рука") Заменить
-@@ 402 -1 +1
+@@ 388 -1 +1
 -       span.goal Цель: 3 × 8–16 повторов, каждый подход — до запаса 1
 +       span.goal Цель: 3 × 8–15 повторов, каждый подход — до запаса 1
-@@ 415 -1 +1
+@@ 401 -1 +1
 -        input#r-6-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–16")
 +        input#r-6-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–15")
-@@ 422 -1 +1
+@@ 408 -1 +1
 -        input#r-6-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–16")
 +        input#r-6-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–15")
-@@ 429 -1 +1
+@@ 415 -1 +1
 -        input#r-6-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–16")
 +        input#r-6-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–15")
-@@ 435 -1 +1
+@@ 421 -1 +1
 -    span.plab(aria-hidden="true") 7. Кисть на блоке левая
 +    span.plab(aria-hidden="true") 7. Кисть с гантелью правая…
-@@ 442 -1 +1
+@@ 428 -1 +1
 -        h3 Обратная бабочка
 +        h3 Кисть с гантелью левая рука
-@@ 446 -0 +1
+@@ 432 -0 +1
 +        button#wsw-7.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть с гантелью левая рука") Заменить
-@@ 449 -2 +1
+@@ 433 -2 +1
 -       span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span.goal Цель: 3 × 8–16 повторов, каждый подход — до запаса 1
-@@ 463 -1 +1
+@@ 447 -1 +1
 -        input#r-7-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
 +        input#r-7-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–16")
-@@ 470 -1 +1
+@@ 454 -1 +1
 -        input#r-7-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
 +        input#r-7-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–16")
-@@ 477 -1 +1
+@@ 461 -1 +1
 -        input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
 +        input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–16")
-@@ 483 -1 +1
+@@ 467 -1 +1
 -    span.plab(aria-hidden="true") 8. Обратная бабочка
 +    span.plab(aria-hidden="true") 8. Кисть с гантелью левая…
-@@ 514 -0 +1
+@@ 498 -0 +1
 +           option(value="x_rear") Обратная бабочка
-@@ 522 -1 +0
+@@ 506 -1 +0
 -           option(value="x_rear") Обратная бабочка
 
 === 13. день 3: подходы
@@ -2246,48 +2230,48 @@
 +   button#wk-dot-5(type="button" aria-label="6. Разгибания ног в тренаж…" aria-current="false" data-done="")
 +   button#wk-dot-6(type="button" aria-label="7. Кисть с гантелью правая…" aria-current="false" data-done="")
 +   button#wk-dot-7(type="button" aria-label="8. Кисть с гантелью левая…" aria-current="false" data-done="")
-@@ 69 -1 +1
+@@ 67 -1 +1
 -        span#rt-0-0.rest-c(hidden="")
 +        span#rt-0-0.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 76 -1 +1
+@@ 74 -1 +1
 -        span#rt-0-1.rest-c(hidden="")
 +        span#rt-0-1.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 83 -1 +1
+@@ 81 -1 +1
 -        span#rt-0-2.rest-c(hidden="")
 +        span#rt-0-2.rest-c(aria-label="Отдых, до конца" hidden="")
-@@ 90 -1 +3
+@@ 88 -1 +3
 -        span#rt-0-3.rest-c(hidden="")
 +        span#rt-0-3.rest-c(data-s="11762941733000" aria-label="Отдых, до конца")
 +         span.rest-t(role="timer") 2:00
 +         i.rest-p(aria-hidden="true" style="width: 100%;")
-@@ 93 -1 +1
+@@ 91 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 156 -1 +1
+@@ 152 -1 +1
 -       button#wk-next-1.btn(type="button") Следующее упражнение
 +       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 219 -1 +1
+@@ 213 -1 +1
 -       button#wk-next-2.btn(type="button") Следующее упражнение
 +       button#wk-next-2.btn.primary(type="button") Следующее упражнение
-@@ 282 -1 +1
+@@ 274 -1 +1
 -       button#wk-next-3.btn(type="button") Следующее упражнение
 +       button#wk-next-3.btn.primary(type="button") Следующее упражнение
-@@ 330 -1 +1
+@@ 320 -1 +1
 -       button#wk-next-4.btn(type="button") Следующее упражнение
 +       button#wk-next-4.btn.primary(type="button") Следующее упражнение
-@@ 386 -1 +1
+@@ 374 -1 +1
 -       button#wk-next-5.btn(type="button") Следующее упражнение
 +       button#wk-next-5.btn.primary(type="button") Следующее упражнение
-@@ 434 -1 +1
+@@ 420 -1 +1
 -       button#wk-next-6.btn(type="button") Следующее упражнение
 +       button#wk-next-6.btn.primary(type="button") Следующее упражнение
-@@ 482 -1 +1
+@@ 466 -1 +1
 -       button#wk-next-7.btn(type="button") К завершению
 +       button#wk-next-7.btn.primary(type="button") К завершению
-@@ 491 -1 +1
+@@ 475 -1 +1
 -       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
 +       span#eta по плану ≈ 1 ч 35 мин · все подходы записаны
-@@ 493 -1 +1
+@@ 477 -1 +1
 -       span#save-state сохранено
 +       span#save-state есть несохранённые изменения
 
@@ -2493,16 +2477,16 @@
 поля: —
 сообщение: ""
 экран: правки к шагу 10
-@@ 6 -1 +1
+@@ 9 -1 +1
 -     p.note Подходов за эту неделю: 2 тренировки из 3.
 +     p.note Подходов за эту неделю: все 3 тренировки.
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#ae58ca1ca3
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#1c040554d6
-@@ 16 -1 +1
+@@ 19 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#c2a97111f4
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#ced25a8fe2
-@@ 23 -4 +4
+@@ 26 -4 +4
 -     b#bm-sel Квадрицепс: 7 подходов за эту неделю
 -     span.pill.warn
 -      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
@@ -2511,122 +2495,122 @@
 +     span.pill.good
 +      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
 +      | рабочая зона
-@@ 29 -0 +4
+@@ 32 -0 +4
 +      span.n Разгибания ног в тренажере
 +      span.sub "6 подходов, основная мышца = "
 +      b 6
 +     div.plan-row
-@@ 32 -4 +0
+@@ 35 -4 +0
 -     div.plan-row
 -      span.n Разгибания ног в тренажере
 -      span.sub "3 подхода, основная мышца = "
 -      b 3
-@@ 73 -1 +1
+@@ 76 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Грудь, неделя 10: 8") 8
 +             button.hc.z-opt(aria-pressed="false" aria-label="Грудь, неделя 10: 12") 12
-@@ 89 -1 +1
+@@ 92 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Широчайшие, неделя 10: 6.5") 6.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Широчайшие, неделя 10: 10.5") 10.5
-@@ 91 -2 +2
+@@ 94 -2 +2
 -             b 8.7
 -             span#mavg-lats.msplit (сила 2.7)
 +             b 8.8
 +             span#mavg-lats.msplit (сила 1.3)
-@@ 105 -1 +1
+@@ 108 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Верх спины, неделя 10: 8.5") 8.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Верх спины, неделя 10: 10.5") 10.5
-@@ 107 -2 +2
+@@ 110 -2 +2
 -             b 7.3
 -             span#mavg-upper_back.msplit (сила 1.3)
 +             b 8.2
 +             span#mavg-upper_back.msplit (сила 0.7)
-@@ 121 -1 +1
+@@ 124 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Передние дельты, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Передние дельты, неделя 10: 6") 6
-@@ 137 -1 +1
+@@ 140 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Средние дельты, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Средние дельты, неделя 10: 4") 4
-@@ 152 -1 +1
+@@ 155 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
 +             button.hc.z-base(aria-pressed="false" aria-label="Задние дельты, неделя 10: 5.5") 5.5
-@@ 154 -1 +1
+@@ 157 -1 +1
 -             b 2
 +             b 3.2
-@@ 186 -1 +1
+@@ 189 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс, неделя 10: 10.5") 10.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Бицепс, неделя 10: 15.5") 15.5
-@@ 188 -2 +2
+@@ 191 -2 +2
 -             b 13
 -             span#mavg-biceps.msplit (сила 1.3)
 +             b 13.2
 +             span#mavg-biceps.msplit (сила 0.7)
-@@ 202 -1 +1
+@@ 205 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Трицепс, неделя 10: 7") 7
 +             button.hc.z-opt(aria-pressed="false" aria-label="Трицепс, неделя 10: 11") 11
-@@ 204 -1 +1
+@@ 207 -1 +1
 -             b 8.8
 +             b 10.2
-@@ 207 -2 +2
+@@ 210 -2 +2
 -             span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
 -              svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
 +             span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
 +              svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-@@ 218 -1 +1
+@@ 221 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Предплечья, неделя 10: 10.5") 10.5
 +             button.hc.z-opt(aria-pressed="false" aria-label="Предплечья, неделя 10: 17") 17
-@@ 220 -2 +2
+@@ 223 -2 +2
 -             b 14.2
 -             span#mavg-forearms.msplit (сила 1.3)
 +             b 14.3
 +             span#mavg-forearms.msplit (сила 0.7)
-@@ 253 -1 +1
+@@ 256 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Пресс, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Пресс, неделя 10: 0") 0
-@@ 268 -1 +1
+@@ 271 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Разгибатели спины, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Разгибатели спины, неделя 10: 0") 0
-@@ 302 -1 +1
+@@ 305 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 7") 7
 +             button.hc.z-opt(aria-pressed="false" aria-label="Квадрицепс, неделя 10: 10") 10
-@@ 304 -2 +2
+@@ 307 -2 +2
 -             b 8.7
 -             span#mavg-quads.msplit (сила 2.7)
 +             b 9.3
 +             span#mavg-quads.msplit (сила 2)
-@@ 318 -1 +1
+@@ 321 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Бицепс бедра, неделя 10: 4") 4
 +             button.hc.z-base(aria-pressed="false" aria-label="Бицепс бедра, неделя 10: 8") 8
-@@ 320 -1 +1
+@@ 323 -1 +1
 -             b 7
 +             b 7.3
-@@ 333 -1 +1
+@@ 336 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
 +             button.hc.z-low(aria-pressed="false" aria-label="Ягодицы, неделя 10: 2") 2
-@@ 335 -2 +2
+@@ 338 -2 +2
 -             b 1.3
 -             span#mavg-glutes.msplit (сила 1.3)
 +             b 1.7
 +             span#mavg-glutes.msplit (сила 1)
-@@ 349 -1 +1
+@@ 352 -1 +1
 -             button.hc.z-cur.cur(aria-pressed="false" aria-label="Икры, неделя 10: 0") 0
 +             button.hc.z-off(aria-pressed="false" aria-label="Икры, неделя 10: 0") 0
 
 === 16. неделя сделана: у груди — упражнения трёх тренировок
 экран: правки к шагу 15
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#1c040554d6
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#016b2f7c18
-@@ 23 -1 +1
+@@ 26 -1 +1
 -     b#bm-sel Квадрицепс: 10 подходов за эту неделю
 +     b#bm-sel Грудь: 12 подходов за эту неделю (сила 4)
-@@ 29 -3 +3
+@@ 32 -3 +3
 -      span.n Разгибания ног в тренажере
 -      span.sub "6 подходов, основная мышца = "
 -      b 6
 +      span.n Жим лежа
 +      span.sub "4 подхода, основная мышца = "
 +      b 4
-@@ 33 -1 +5
+@@ 36 -1 +5
 -      span.n Жим ногами
 +      span.n Жим гантелей под углом 45
 +      span.sub "4 подхода, основная мышца = "
@@ -2636,22 +2620,22 @@
 
 === 17. среднее снова
 экран: правки к шагу 15
-@@ 6 -1 +1
+@@ 9 -1 +1
 -     p.note Подходов за эту неделю: все 3 тренировки.
 +     p.note Подходов в неделю: среднее за недели 8, 9, 10.
-@@ 8 -2 +2
+@@ 11 -2 +2
 -     button#bm-fact(aria-pressed="false") Среднее
 -     button#bm-week(aria-pressed="true") Эта неделя
 +     button#bm-fact(aria-pressed="true") Среднее
 +     button#bm-week(aria-pressed="false") Эта неделя
-@@ 13 -1 +1
+@@ 16 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#1c040554d6
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#dd911b4a65
-@@ 16 -1 +1
+@@ 19 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#ced25a8fe2
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#7ba87c6aed
-@@ 23 -1 +1
+@@ 26 -1 +1
 -     b#bm-sel Квадрицепс: 10 подходов за эту неделю
 +     b#bm-sel Грудь: 10.3 подхода в неделю (сила 2.7)
-@@ 27 -9 +1
+@@ 30 -9 +1
 +    div.sub В рабочей зоне 10–20. Менять ничего не нужно.

@@ -10,6 +10,7 @@ import { vMuscles } from './muscles.ts';
 import { vCoach } from './coach.ts';
 import { vSetup } from './setup.ts';
 import { vProfiles } from './proftab.ts';
+import { halves, vMore } from './more.ts';
 import type { View } from './types.ts';
 
-export const VIEW_FN: Record<string, () => View> = { overview: vOverview, workout: vWorkout, journal: vJournal, progress: vProgress, muscles: vMuscles, coach: vCoach, program: vProgram, setup: vSetup, profiles: vProfiles };   // (в эталоне нет) с днями «День N» «Профили» — своя вкладка (proftab.ts)
+export const VIEW_FN: Record<string, () => View> = { overview: vOverview, workout: vWorkout, journal: vJournal, progress: () => halves('progress', vProgress()), muscles: () => halves('muscles', vMuscles()), coach: vCoach, program: vProgram, setup: vSetup, profiles: vProfiles, more: vMore };   // (в эталоне нет) с днями «День N» «Профили» — своя вкладка (proftab.ts); «Ещё» — список вкладок, которых нет в меню, над «Прогрессом» и «Мышцами» — переключатель «Упражнения | Мышцы» (просьба владельца, 3 декабря 2026; more.ts)

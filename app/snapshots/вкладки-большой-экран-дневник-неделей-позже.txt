@@ -25,10 +25,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: целиком
   fav-add-0=
   fav-add-1=
@@ -2716,6 +2713,9 @@
   bw-kg=
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="true") Упражнения
+    button#half-muscles(type="button" aria-pressed="false") Мышцы
    div.grid2.even
     div.card
      div.sec-h
@@ -3063,16 +3063,12 @@
 
 === 5. muscles
 адрес: "#muscles"
-шапка: правки к шагу 4
-@@ 21 -2 +2
-- a(href="#progress" aria-current="page") Прогресс
-- a(href="#muscles") Мышцы
-+ a(href="#progress") Прогресс
-+ a(href="#muscles" aria-current="page") Мышцы
 поля: —
 экран: правки к шагу 4
-@@ 2 -315 +0
-@@ 320 -26 +340
+@@ 3 -317 +2
++   button#half-progress(type="button" aria-pressed="false") Упражнения
++   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 323 -26 +340
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю: среднее за недели 8, 9, 10.
 +    div.seg(role="group" aria-label="Что показать на теле")
@@ -3420,24 +3416,28 @@
 === 7. program
 адрес: "#program"
 шапка: правки к шагу 6
-@@ 22 -2 +2
-- a(href="#muscles" aria-current="page") Мышцы
-- a(href="#program") Программа
-+ a(href="#muscles") Мышцы
-+ a(href="#program" aria-current="page") Программа
+@@ 21 -2 +2
+- a(href="#progress" aria-current="page") Прогресс
+- a(href="#more") Ещё
++ a(href="#progress") Прогресс
++ a(href="#more" aria-current="page") Ещё
 экран: правки к шагу 6
-@@ 5 -22 +5
+@@ 2 -3 +0
+-  div.seg.halves(role="group" aria-label="Прогресс")
+-   button#half-progress(type="button" aria-pressed="false") Упражнения
+-   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 8 -22 +5
 +     div.eyebrow Действует сейчас
 +     h2 Своя программа
 +    span.sub 67 подходов в неделю
 +   p.sub Она ведётся по тренировкам: дневник берёт за основу последнюю тренировку каждого дня и строит по ней следующую.
 +   div(style="margin-top:12px")
-@@ 28 -5 +4
+@@ 31 -5 +4
 +     button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
 +     button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
 +     button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
 +    div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-@@ 37 -108 +27
+@@ 40 -108 +27
 +         b День 1
 +         span.sub 22 подхода · ≈ 1 ч 20 мин
 +        div.prow
@@ -3465,7 +3465,7 @@
 +          div.pn Молотки с гантелями
 +          div.sub 3 × 8–13
 +      span.plab(aria-hidden="true") День 1
-@@ 150 -62 +31
+@@ 153 -62 +31
 +         b День 2
 +         span.sub 21 подход · ≈ 1 ч 25 мин
 +        div.prow
@@ -3497,7 +3497,7 @@
 +          div.pn Кисть на блоке левая
 +          div.sub 3 × 8–16
 +      span.plab(aria-hidden="true") День 2
-@@ 217 -44 +35
+@@ 220 -44 +35
 +         b День 3
 +         span.sub 24 подхода · ≈ 1 ч 35 мин
 +        div.prow
@@ -3533,7 +3533,7 @@
 +          div.pn Кисть с гантелью левая рука
 +          div.sub 3 × 8–16
 +      span.plab(aria-hidden="true") День 3
-@@ 262 -83 +7
+@@ 265 -83 +7
 +  section#prog-new-box.card
 +   div.sec-h
 +    div
@@ -3544,12 +3544,6 @@
 
 === 8. setup
 адрес: "#setup"
-шапка: правки к шагу 7
-@@ 23 -2 +2
-- a(href="#program" aria-current="page") Программа
-- a(href="#setup") Упражнения
-+ a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Упражнения
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=pec_fly
@@ -4211,12 +4205,6 @@
 
 === 9. profiles
 адрес: "#profiles"
-шапка: правки к шагу 8
-@@ 24 -2 +2
-- a(href="#setup" aria-current="page") Упражнения
-- a(href="#profiles") Профили
-+ a(href="#setup") Упражнения
-+ a(href="#profiles" aria-current="page") Профили
 поля: целиком
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
@@ -4258,3 +4246,22 @@
 +   p.note(style="margin-top:8px") «Сохранить» — файл со всеми профилями, программами, тренировками и весом тела. «Загрузить» — записи из такого файла: так их переносят на другое устройство и возвращают, если что-то сломается.
 +   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
 +   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
+
+=== 10. more
+адрес: "#more"
+поля: —
+экран: целиком
+  div.wrap.stack
+   section.card.more-list(aria-label="Ещё")
+    a#more-program.more-row(href="#program")
+     span.more-t
+      b Программа
+      span.sub Дни и упражнения, новая программа
+    a#more-setup.more-row(href="#setup")
+     span.more-t
+      b Упражнения
+      span.sub Снаряды, шаг веса, известные веса
+    a#more-profiles.more-row(href="#profiles")
+     span.more-t
+      b Профили
+      span.sub Профили, сохранить и загрузить копию

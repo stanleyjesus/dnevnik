@@ -24,11 +24,8 @@
   a(href="#overview") Обзор
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
-  a(href="#progress") Прогресс
-  a(href="#muscles" aria-current="page") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#progress" aria-current="page") Прогресс
+  a(href="#more") Ещё
 поля: —
 сообщение: ""
 курсор: ""
@@ -66,6 +63,9 @@
   td-profile me
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="false") Упражнения
+    button#half-muscles(type="button" aria-pressed="true") Мышцы
    section.card
     div.sec-h
      div
@@ -412,10 +412,10 @@
 
 === 2. ягодицы на рисунке
 экран: правки к шагу 1
-@@ 16 -1 +1
+@@ 19 -1 +1
 -      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#d5165068da
 +      svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#e04556edcb
-@@ 21 -1 +7
+@@ 24 -1 +7
 -   p.sub Нажми на мышцу или подпись, чтобы увидеть оценку и что с ней делать.
 +   div.why
 +    div.row
@@ -431,317 +431,318 @@
 @@ 18 -1 +1
 - a(href="#overview") Обзор
 + a(href="#overview" aria-current="page") Обзор
-@@ 22 -1 +1
-- a(href="#muscles" aria-current="page") Мышцы
-+ a(href="#muscles") Мышцы
+@@ 21 -1 +1
+- a(href="#progress" aria-current="page") Прогресс
++ a(href="#progress") Прогресс
 поля: целиком
   fav-add-0=
   fav-add-1=
   fav-add-2=
-экран: правки к шагу 2
-@@ 2 -1 +12
--  section.card
-+  div.tiles.two
-+   div.tile
-+    span.l Тренировок записано
-+    span.v 24
-+    span.d с 8 сентября · пропущено недель: 1
-+   div.tile
-+    span.l Индекс силы
-+    div.tile-top
-+     span.v 117
-+     svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#de7525cdb7
-+    span.d +17% к первой неделе
-+  section#fav
-@@ 4 -0 +97
-+    h2 Топ упражнения
-+   div.grid3
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-0(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-1(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-+    label.ex-card.fav-add
-+     span.fav-plus(aria-hidden="true")
-+      svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+     span.nm Добавь любимое упражнение
-+     select#fav-add-2(aria-label="Добавь любимое упражнение")
-+      option(value="" selected="") Выбери упражнение
-+      optgroup(label="В программе")
-+       option(value="bench") Жим лежа
-+       option(value="lat_pulldown") Вертикальная тяга в тренажере
-+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-+       option(value="lat_raise_machine") Средние дельты в тренажере
-+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-+       option(value="hammer") Молотки с гантелями
-+       option(value="leg_ext") Разгибания ног в тренажере
-+       option(value="leg_press") Жим ногами
-+       option(value="incline_db") Жим гантелей под углом 45
-+       option(value="tbar_row") Горизонтальная тяга Т-бар
-+       option(value="barbell_curl") Бицепс со штангой стоя
-+       option(value="wrist_cable_r") Кисть на блоке правая
-+       option(value="wrist_cable_l") Кисть на блоке левая
-+       option(value="pullup") Подтягивания
-+       option(value="pec_fly") Бабочка
-+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-+       option(value="tri_pushdown") Трицепс с косичкой на блоке
-+       option(value="bayesian_curl") Бицепс Bayesian curl
-+       option(value="wrist_db_r") Кисть с гантелью правая рука
-+       option(value="wrist_db_l") Кисть с гантелью левая рука
-+      optgroup(label="Ещё в журнале")
-+       option(value="row_machine") Горизонтальная тяга в тренажере
-+       option(value="lat_raise_db") Махи с гантелями на плечи
-+       option(value="abs") Пресс
-+  div.card
-+   div.sec-h
-@@ 5 -23 +85
-+     div.eyebrow Следующая тренировка
-+     h2 Среда, 12 ноября
-+    a.btn.primary(href="#workout") Открыть план
-+   div.pday.plan-day
-+    div.pday-h
-+     b День 2
-+     span.sub
-+      | "25 подходов · "
-+      span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
-+    div.plan-row
-+     span.n Разгибания ног в тренажере
-+     div.psub
-+      span.psch 3 × 8–12
-+      div.chips
-+       span.chip 50
-+       span.chip.up 50 ↑
-+       span.chip.down 42.5 ↓
-+    div.plan-row
-+     span.n Жим ногами
-+     div.psub
-+      span.psch 4 × 6–10
-+      div.chips
-+       span.chip.adj 192.5
-+       span.chip.adj 192.5
-+       span.chip.adj 192.5
-+       span.chip.adj 192.5
-+    div.plan-row
-+     span.n Жим гантелей под углом 45
-+     div.psub
-+      span.psch 4 × 6–10
-+      div.chips
-+       span.chip 24
-+       span.chip.up 24 ↑
-+       span.chip 22
-+       span.chip.up 22 ↑
-+    div.plan-row
-+     span.n Горизонтальная тяга Т-бар
-+     div.psub
-+      span.psch 5 × 6–10
-+      div.chips
-+       span.chip.up 32.5 ↑
-+       span.chip 30
-+       span.chip.up 30 ↑
-+       span.chip.up 30 ↑
-+       span.chip.adj 30
-+    div.plan-row
-+     span.n Бицепс со штангой стоя
-+     div.psub
-+      span.psch 3 × 8–12
-+      div.chips
-+       span.chip 30.5
-+       span.chip 28
-+       span.chip 28
-+    div.plan-row
-+     span.n Кисть на блоке правая
-+     div.psub
-+      span.psch 3 × 8–15
-+      div.chips
-+       span.chip 15
-+       span.chip.up 15 ↑
-+       span.chip.up 15 ↑
-+    div.plan-row
-+     span.n Кисть на блоке левая
-+     div.psub
-+      span.psch 3 × 8–16
-+      div.chips
-+       span.chip 12.5
-+       span.chip 12.5
-+       span.chip 12.5
-+    div.plan-row
-+     span.n Обратная бабочка
-+     div.psub
-+      div.chips
-+       span.chip.adj 3 × 8–12
-+       span.chip.soon Вес подберём
-+   div.legend-line
-+    span
-+     span.chip.up 40 ↑
-+     | " прошлый раз взят верх диапазона, вес повышен"
-+    span
-+     span.chip.down 40 ↓
-+     | " было ниже диапазона"
-+    span
-+     span.chip.adj 40
-+     | " поправка дневника"
-@@ 31 -320 +107
-+     h2 Нагрузка по мышцам
-+     p.sub Подходов в неделю, среднее за недели 7–9. Подсвеченный участок шкалы — рабочая зона 10–20, риска — минимум 4.
-+   div.row(style="justify-content:space-between;margin-bottom:8px")
-+    div.seg(role="group" aria-label="Что показать в нагрузке по мышцам")
-+     button#ov-fact(aria-pressed="true") Среднее
-+     button#ov-week(aria-pressed="false") Эта неделя
-+    a.btn.ghost.sm(href="#muscles") По неделям
-+   div.meters.marks
-+    div.grp.eyebrow Верх
-+    span.mn Грудь
-+    div.meter(role="img" aria-label="10.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 43.0556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 10.3
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    span.mn Широчайшие
-+    div.meter(role="img" aria-label="8.7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.1111%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Верх спины
-+    div.meter(role="img" aria-label="7.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 30.5556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 7.3
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Передние дельты
-+    div.meter(role="img" aria-label="5.2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 21.5278%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 5.2
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Средние дельты
-+    div.meter(role="img" aria-label="4 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 16.6667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 4
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Задние дельты
-+    div.meter(role="img" aria-label="2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-low(style="width: 8.33333%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 2
-+    span.pill.mark.serious(role="img" title="мало" aria-label="мало")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
-+    div.grp.eyebrow Руки
-+    span.mn Бицепс
-+    div.meter(role="img" aria-label="13 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 54.1667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 13
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    span.mn Трицепс
-+    div.meter(role="img" aria-label="8.8 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.8056%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.8
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Предплечья
-+    div.meter(role="img" aria-label="14.2 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-opt(style="width: 59.0278%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 14.2
-+    span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
-+    div.grp.eyebrow Ноги
-+    span.mn Квадрицепс
-+    div.meter(role="img" aria-label="8.7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 36.1111%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 8.7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Бицепс бедра
-+    div.meter(role="img" aria-label="7 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-base(style="width: 29.1667%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 7
-+    span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
-+    span.mn Ягодицы
-+    div.meter(role="img" aria-label="1.3 подходов в неделю")
-+     i.zone(style="left: 41.6667%; width: 41.6667%;")
-+     i.fill.z-low(style="width: 5.55556%;")
-+     i.tick(style="left: 16.6667%;")
-+    span.mv 1.3
-+    span.pill.mark.serious(role="img" title="мало" aria-label="мало")
-+     svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
+экран: целиком
+  div.wrap.stack
+   div.tiles.two
+    div.tile
+     span.l Тренировок записано
+     span.v 24
+     span.d с 8 сентября · пропущено недель: 1
+    div.tile
+     span.l Индекс силы
+     div.tile-top
+      span.v 117
+      svg.spark(viewBox="0 0 96 30" aria-hidden="true") …#de7525cdb7
+     span.d +17% к первой неделе
+   section#fav
+    div.sec-h
+     h2 Топ упражнения
+    div.grid3
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-0(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-1(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+     label.ex-card.fav-add
+      span.fav-plus(aria-hidden="true")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
+      span.nm Добавь любимое упражнение
+      select#fav-add-2(aria-label="Добавь любимое упражнение")
+       option(value="" selected="") Выбери упражнение
+       optgroup(label="В программе")
+        option(value="bench") Жим лежа
+        option(value="lat_pulldown") Вертикальная тяга в тренажере
+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+        option(value="lat_raise_machine") Средние дельты в тренажере
+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+        option(value="hammer") Молотки с гантелями
+        option(value="leg_ext") Разгибания ног в тренажере
+        option(value="leg_press") Жим ногами
+        option(value="incline_db") Жим гантелей под углом 45
+        option(value="tbar_row") Горизонтальная тяга Т-бар
+        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="wrist_cable_r") Кисть на блоке правая
+        option(value="wrist_cable_l") Кисть на блоке левая
+        option(value="pullup") Подтягивания
+        option(value="pec_fly") Бабочка
+        option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+        option(value="tri_pushdown") Трицепс с косичкой на блоке
+        option(value="bayesian_curl") Бицепс Bayesian curl
+        option(value="wrist_db_r") Кисть с гантелью правая рука
+        option(value="wrist_db_l") Кисть с гантелью левая рука
+       optgroup(label="Ещё в журнале")
+        option(value="row_machine") Горизонтальная тяга в тренажере
+        option(value="lat_raise_db") Махи с гантелями на плечи
+        option(value="abs") Пресс
+   div.card
+    div.sec-h
+     div
+      div.eyebrow Следующая тренировка
+      h2 Среда, 12 ноября
+     a.btn.primary(href="#workout") Открыть план
+    div.pday.plan-day
+     div.pday-h
+      b День 2
+      span.sub
+       | "25 подходов · "
+       span#np-eta(title="Примерное время тренировки: разминка, подходы и отдых.") ≈ 1 ч 35 мин
+     div.plan-row
+      span.n Разгибания ног в тренажере
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 50
+        span.chip.up 50 ↑
+        span.chip.down 42.5 ↓
+     div.plan-row
+      span.n Жим ногами
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+        span.chip.adj 192.5
+     div.plan-row
+      span.n Жим гантелей под углом 45
+      div.psub
+       span.psch 4 × 6–10
+       div.chips
+        span.chip 24
+        span.chip.up 24 ↑
+        span.chip 22
+        span.chip.up 22 ↑
+     div.plan-row
+      span.n Горизонтальная тяга Т-бар
+      div.psub
+       span.psch 5 × 6–10
+       div.chips
+        span.chip.up 32.5 ↑
+        span.chip 30
+        span.chip.up 30 ↑
+        span.chip.up 30 ↑
+        span.chip.adj 30
+     div.plan-row
+      span.n Бицепс со штангой стоя
+      div.psub
+       span.psch 3 × 8–12
+       div.chips
+        span.chip 30.5
+        span.chip 28
+        span.chip 28
+     div.plan-row
+      span.n Кисть на блоке правая
+      div.psub
+       span.psch 3 × 8–15
+       div.chips
+        span.chip 15
+        span.chip.up 15 ↑
+        span.chip.up 15 ↑
+     div.plan-row
+      span.n Кисть на блоке левая
+      div.psub
+       span.psch 3 × 8–16
+       div.chips
+        span.chip 12.5
+        span.chip 12.5
+        span.chip 12.5
+     div.plan-row
+      span.n Обратная бабочка
+      div.psub
+       div.chips
+        span.chip.adj 3 × 8–12
+        span.chip.soon Вес подберём
+    div.legend-line
+     span
+      span.chip.up 40 ↑
+      | " прошлый раз взят верх диапазона, вес повышен"
+     span
+      span.chip.down 40 ↓
+      | " было ниже диапазона"
+     span
+      span.chip.adj 40
+      | " поправка дневника"
+   section.card
+    div.sec-h
+     div
+      h2 Нагрузка по мышцам
+      p.sub Подходов в неделю, среднее за недели 7–9. Подсвеченный участок шкалы — рабочая зона 10–20, риска — минимум 4.
+    div.row(style="justify-content:space-between;margin-bottom:8px")
+     div.seg(role="group" aria-label="Что показать в нагрузке по мышцам")
+      button#ov-fact(aria-pressed="true") Среднее
+      button#ov-week(aria-pressed="false") Эта неделя
+     a.btn.ghost.sm(href="#muscles") По неделям
+    div.meters.marks
+     div.grp.eyebrow Верх
+     span.mn Грудь
+     div.meter(role="img" aria-label="10.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 43.0556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 10.3
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     span.mn Широчайшие
+     div.meter(role="img" aria-label="8.7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.1111%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Верх спины
+     div.meter(role="img" aria-label="7.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 30.5556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 7.3
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Передние дельты
+     div.meter(role="img" aria-label="5.2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 21.5278%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 5.2
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Средние дельты
+     div.meter(role="img" aria-label="4 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 16.6667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 4
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Задние дельты
+     div.meter(role="img" aria-label="2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-low(style="width: 8.33333%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 2
+     span.pill.mark.serious(role="img" title="мало" aria-label="мало")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
+     div.grp.eyebrow Руки
+     span.mn Бицепс
+     div.meter(role="img" aria-label="13 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 54.1667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 13
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     span.mn Трицепс
+     div.meter(role="img" aria-label="8.8 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.8056%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.8
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Предплечья
+     div.meter(role="img" aria-label="14.2 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-opt(style="width: 59.0278%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 14.2
+     span.pill.mark.good(role="img" title="рабочая зона" aria-label="рабочая зона")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
+     div.grp.eyebrow Ноги
+     span.mn Квадрицепс
+     div.meter(role="img" aria-label="8.7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 36.1111%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 8.7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Бицепс бедра
+     div.meter(role="img" aria-label="7 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-base(style="width: 29.1667%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 7
+     span.pill.mark.warn(role="img" title="ниже рабочей зоны" aria-label="ниже рабочей зоны")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#329b428526
+     span.mn Ягодицы
+     div.meter(role="img" aria-label="1.3 подходов в неделю")
+      i.zone(style="left: 41.6667%; width: 41.6667%;")
+      i.fill.z-low(style="width: 5.55556%;")
+      i.tick(style="left: 16.6667%;")
+     span.mv 1.3
+     span.pill.mark.serious(role="img" title="мало" aria-label="мало")
+      svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8

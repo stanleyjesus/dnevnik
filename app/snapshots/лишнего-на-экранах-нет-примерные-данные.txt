@@ -1,7 +1,7 @@
 Снимок сценария «лишнего на экранах нет · примерные данные» с днями приложения «День 1…N».
 Сверяет: npm run screens -- --дни. Переписать (только намеренно): npm run screens -- --переписать. Как устроен — app/scripts/snapshots.mjs.
 
-=== 1. меню: восемь вкладок, «Советов» и «Настройки» нет
+=== 1. меню: пять вкладок, «Советов» и «Настройки» нет
 адрес: "#overview"
 шапка: целиком
   div.wrap
@@ -25,10 +25,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: целиком
   fav-add-0=
   fav-add-1=
@@ -376,15 +373,15 @@
      span.pill.mark.serious(role="img" title="мало" aria-label="мало")
       svg(viewBox="0 0 24 24" aria-hidden="true") …#b3e659f1e8
 
-=== 2. профили: вкладка видна в меню
+=== 2. профили: из «Ещё»
 адрес: "#profiles"
 шапка: правки к шагу 1
 @@ 18 -1 +1
 - a(href="#overview" aria-current="page") Обзор
 + a(href="#overview") Обзор
-@@ 25 -1 +1
-- a(href="#profiles") Профили
-+ a(href="#profiles" aria-current="page") Профили
+@@ 22 -1 +1
+- a(href="#more") Ещё
++ a(href="#more" aria-current="page") Ещё
 поля: целиком
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
@@ -427,7 +424,7 @@
     p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
     p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 3. упражнения: вкладка видна в меню
+=== 3. упражнения: из «Ещё»
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
@@ -479,12 +476,15 @@
 @@ 18 -1 +1
 - a(href="#overview" aria-current="page") Обзор
 + a(href="#overview") Обзор
-@@ 22 -1 +1
-- a(href="#muscles") Мышцы
-+ a(href="#muscles" aria-current="page") Мышцы
+@@ 21 -1 +1
+- a(href="#progress") Прогресс
++ a(href="#progress" aria-current="page") Прогресс
 поля: —
 экран: правки к шагу 9
-@@ 2 -12 +1
+@@ 2 -12 +4
++  div.seg.halves(role="group" aria-label="Прогресс")
++   button#half-progress(type="button" aria-pressed="false") Упражнения
++   button#half-muscles(type="button" aria-pressed="true") Мышцы
 +  section.card
 @@ 15 -97 +0
 @@ 113 -85 +17
@@ -830,12 +830,11 @@
 === 11. журнал: подходы свёрнуты
 адрес: "#journal"
 шапка: правки к шагу 10
-@@ 20 -1 +1
+@@ 20 -2 +2
 - a(href="#journal") Журнал
+- a(href="#progress" aria-current="page") Прогресс
 + a(href="#journal" aria-current="page") Журнал
-@@ 22 -1 +1
-- a(href="#muscles" aria-current="page") Мышцы
-+ a(href="#muscles") Мышцы
++ a(href="#progress") Прогресс
 экран: правки к шагу 8
 @@ 2 -124 +17
 +  details.week(open="")
@@ -2733,17 +2732,15 @@
 
 === 13. прогресс: только лучший подход
 адрес: "#progress"
-шапка: правки к шагу 12
-@@ 20 -2 +2
-- a(href="#journal" aria-current="page") Журнал
-- a(href="#progress") Прогресс
-+ a(href="#journal") Журнал
-+ a(href="#progress" aria-current="page") Прогресс
+шапка: как в шаге 10
 поля: целиком
   bw-date=2025-11-12
   bw-kg=
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="true") Упражнения
+    button#half-muscles(type="button" aria-pressed="false") Мышцы
    div.grid2.even
     div.card
      div.sec-h
@@ -3073,16 +3070,10 @@
 
 === 14. программа: дни каруселью
 адрес: "#program"
-шапка: правки к шагу 13
-@@ 21 -1 +1
-- a(href="#progress" aria-current="page") Прогресс
-+ a(href="#progress") Прогресс
-@@ 23 -1 +1
-- a(href="#program") Программа
-+ a(href="#program" aria-current="page") Программа
+шапка: как в шаге 2
 поля: —
 экран: правки к шагу 13
-@@ 2 -314 +12
+@@ 2 -317 +12
 +  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +   div.onb-steps(aria-hidden="true")
 +    i.on
@@ -3095,7 +3086,7 @@
 +    span
 +     b Готово на 67%
 +    button#onb-cancel.btn.ghost.sm(type="button") Отмена
-@@ 318 -10 +208
+@@ 321 -10 +208
 +     div#onb-n.eyebrow Шаг 4 из 6
 +     h2 Программа
 +   div.row(style="align-items:flex-end;margin-bottom:10px")
@@ -3314,24 +3305,24 @@
 
 === 17. мышцы: открыть «Ноги»
 экран: правки к шагу 16
-@@ 28 -1 +1
+@@ 31 -1 +1
 -     button#mg-dot-0(type="button" aria-label="Верх" aria-current="true")
 +     button#mg-dot-0(type="button" aria-label="Верх" aria-current="false")
-@@ 31 -1 +1
+@@ 34 -1 +1
 -     button#mg-dot-3(type="button" aria-label="Ноги" aria-current="false")
 +     button#mg-dot-3(type="button" aria-label="Ноги" aria-current="true")
-@@ 33 -2 +2
+@@ 36 -2 +2
 -     div.pslot(data-off="0")
 -      div.pclip
 +     div.pslot(data-off="-2")
 +      div.pclip(inert="")
-@@ 146 -1 +1
+@@ 149 -1 +1
 -     div.pslot(data-off="1")
 +     div.pslot(data-off="-2")
-@@ 213 -1 +1
+@@ 216 -1 +1
 -     div.pslot(data-off="2")
 +     div.pslot(data-off="-1")
-@@ 262 -2 +2
+@@ 265 -2 +2
 -     div.pslot(data-off="2")
 -      div.pclip(inert="")
 +     div.pslot(data-off="0")
@@ -3347,9 +3338,9 @@
 + a(href="#workout" aria-current="page")
 +  | Тренировка
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
-@@ 22 -1 +1
-- a(href="#muscles" aria-current="page") Мышцы
-+ a(href="#muscles") Мышцы
+@@ 21 -1 +1
+- a(href="#progress" aria-current="page") Прогресс
++ a(href="#progress") Прогресс
 поля: целиком
   ww-0-0=35
   w-0-0=50
@@ -3484,8 +3475,6 @@
          | " "
          button#howto-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -3539,8 +3528,6 @@
          | " "
          button#howto-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -3610,8 +3597,6 @@
          button#howto-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-2.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 4 × 6–10 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -3673,8 +3658,6 @@
          button#howto-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-3.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal
          | Цель: 5 × 6–10 повторов, каждый подход — до запаса 2
@@ -3753,8 +3736,6 @@
          button#howto-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-4.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, до запаса 1, последний подход — до отказа
        div.sets.timed
@@ -3801,8 +3782,6 @@
          button#howto-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-5.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке правая") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–15 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -3849,8 +3828,6 @@
          button#howto-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
          button#wsw-6.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Кисть на блоке левая") Заменить
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–16 повторов, каждый подход — до запаса 1
        div.sets.timed
@@ -3896,8 +3873,6 @@
          | " "
          button#howto-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
         div.ex-tools
-         button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#6774d1a4ec
        div.ex-meta
         span.goal Цель: 3 × 8–12 повторов, каждый подход — до запаса 1
         span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
@@ -4011,28 +3986,17 @@
 -    div.pclip
 +   div.pslot(data-off="-1")
 +    div.pclip(inert="")
-@@ 80 -2 +2
+@@ 78 -2 +2
 -   div.pslot(data-off="1")
 -    div.pclip(inert="")
 +   div.pslot(data-off="0")
 +    div.pclip
-@@ 150 -1 +1
+@@ 146 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="1")
 
-=== 23. не делал: сразу следующее
-шапка: правки к шагу 22
-@@ 21 -1 +1
--  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
-+  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:04
-поля: правки к шагу 22
-@@ 11 -14 +0
-черновик:
-  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":null},{"w":50,"r":null},{"w":42.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true}],"note":"","skip":true,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":null},{"w":24,"r":null},{"w":22,"r":null},{"w":22,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30.5,"r":null},{"w":28,"r":null},{"w":28,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":null},{"w":15,"r":null},{"w":15,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":null},{"w":12.5,"r":null},{"w":12.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941619000}
+=== 23. не сделал второе: дальше кнопкой
 экран: правки к шагу 22
-@@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:00
-+   span#wk-clock.wk-clock-t 0:04
 @@ 8 -1 +1
 -     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:27
 +     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:26
@@ -4042,46 +4006,24 @@
 @@ 16 -2 +2
 -   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="true")
 -   button#wk-dot-2(type="button" aria-label="3. Жим гантелей под углом…" aria-current="false")
-+   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false" data-done="")
++   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false")
 +   button#wk-dot-2(type="button" aria-label="3. Жим гантелей под углом…" aria-current="true")
 @@ 25 -1 +1
 -   div.pslot(data-off="-1")
 +   div.pslot(data-off="-2")
-@@ 80 -3 +3
+@@ 78 -2 +2
 -   div.pslot(data-off="0")
 -    div.pclip
--     div.ex
 +   div.pslot(data-off="-1")
 +    div.pclip(inert="")
-+     div.ex.skipped
-@@ 84 -4 +1
--       div.ex-title
--        h3 Жим ногами
--        | " "
--        button#howto-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+       h3 Жим ногами
-@@ 89 -1 +1
--        button.icon-btn(title="Не делал" aria-label="Отметить «не делал»" aria-pressed="false")
-+        button.icon-btn(title="Вернуть в тренировку" aria-label="Вернуть в тренировку" aria-pressed="true")
-@@ 91 -55 +1
-+      p.sub Отмечено «не делал». План: 192.5 · 192.5 · 192.5 · 192.5 кг.
-@@ 147 -1 +1
--       button#wk-next-1.btn(type="button") Следующее упражнение
-+       button#wk-next-1.btn.primary(type="button") Следующее упражнение
-@@ 150 -2 +2
+@@ 146 -2 +2
 -   div.pslot(data-off="1")
 -    div.pclip(inert="")
 +   div.pslot(data-off="0")
 +    div.pclip
-@@ 213 -1 +1
+@@ 207 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="1")
-@@ 491 -1 +1
--       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-+       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
-@@ 493 -1 +1
--       span#save-state сохранено
-+       span#save-state есть несохранённые изменения
 
 === 24. подходы первого: полоса отмечена
 поля: правки к шагу 23
@@ -4095,17 +4037,20 @@
 - r-0-2=
 + r-0-2=10
 черновик:
-  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true},{"w":192.5,"r":null,"skip":true}],"note":"","skip":true,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":null},{"w":24,"r":null},{"w":22,"r":null},{"w":22,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30.5,"r":null},{"w":28,"r":null},{"w":28,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":null},{"w":15,"r":null},{"w":15,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":null},{"w":12.5,"r":null},{"w":12.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941619000}
+  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"wed","note":"","open":true,"items":[{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":50,"r":10},{"w":50,"r":10},{"w":42.5,"r":10}],"note":"","skip":false,"rir":null},{"ex":"leg_press","cyc":null,"range":[6,10],"sets":[{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null},{"w":192.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"incline_db","cyc":null,"range":[6,10],"sets":[{"w":24,"r":null},{"w":24,"r":null},{"w":22,"r":null},{"w":22,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tbar_row","cyc":null,"range":[6,10],"sets":[{"w":32.5,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"barbell_curl","cyc":null,"range":[8,12],"sets":[{"w":30.5,"r":null},{"w":28,"r":null},{"w":28,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_cable_r","cyc":null,"range":[8,15],"sets":[{"w":15,"r":null},{"w":15,"r":null},{"w":15,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_cable_l","cyc":null,"range":[8,16],"sets":[{"w":12.5,"r":null},{"w":12.5,"r":null},{"w":12.5,"r":null}],"note":"","skip":false,"rir":null},{"ex":"x_rear","cyc":null,"range":[8,12],"sets":[{"w":null,"r":null},{"w":null,"r":null},{"w":null,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941619000}
 экран: правки к шагу 23
 @@ 15 -1 +1
 -   button#wk-dot-0(type="button" aria-label="1. Разгибания ног в тренаж…" aria-current="false")
 +   button#wk-dot-0(type="button" aria-label="1. Разгибания ног в тренаж…" aria-current="false" data-done="")
-@@ 77 -1 +1
+@@ 75 -1 +1
 -       button#wk-next-0.btn(type="button") Следующее упражнение
 +       button#wk-next-0.btn.primary(type="button") Следующее упражнение
-@@ 434 -1 +1
--       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 15 мин
-+       span#eta по плану ≈ 1 ч 20 мин · осталось ≈ 1 ч 5 мин
+@@ 475 -1 +1
+-       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
++       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 20 мин
+@@ 477 -1 +1
+-       span#save-state сохранено
++       span#save-state есть несохранённые изменения
 
 === 25. конец тренировки
 экран: правки к шагу 24
@@ -4121,48 +4066,65 @@
 @@ 23 -1 +1
 -   button#wk-dot-8(type="button" aria-label="Конец" aria-current="false")
 +   button#wk-dot-8(type="button" aria-label="Конец" aria-current="true")
-@@ 80 -1 +1
+@@ 78 -1 +1
 -   div.pslot(data-off="-1")
 +   div.pslot(data-off="-2")
-@@ 93 -2 +2
+@@ 146 -2 +2
 -   div.pslot(data-off="0")
 -    div.pclip
 +   div.pslot(data-off="-2")
 +    div.pclip(inert="")
-@@ 156 -1 +1
+@@ 207 -1 +1
 -   div.pslot(data-off="1")
 +   div.pslot(data-off="-2")
-@@ 236 -1 +1
+@@ 285 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 284 -1 +1
+@@ 331 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 332 -1 +1
+@@ 377 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-2")
-@@ 380 -1 +1
+@@ 423 -1 +1
 -   div.pslot(data-off="2")
 +   div.pslot(data-off="-1")
-@@ 428 -2 +2
+@@ 469 -2 +2
 -   div.pslot(data-off="2")
 -    div.pclip(inert="")
 +   div.pslot(data-off="0")
 +    div.pclip
 
 === 26. перезагрузка посреди тренировки
-шапка: как в шаге 19
 экран: правки к шагу 24
-@@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:04
-+   span#wk-clock.wk-clock-t 0:00
 @@ 8 -1 +1
 -     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:26
 +     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:49
 @@ 10 -1 +1
 -     i#wk-tm-p(style="width: 99.2%;")
 +     i#wk-tm-p(style="width: 100%;")
-@@ 436 -1 +1
+@@ 16 -2 +2
+-   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="false")
+-   button#wk-dot-2(type="button" aria-label="3. Жим гантелей под углом…" aria-current="true")
++   button#wk-dot-1(type="button" aria-label="2. Жим ногами" aria-current="true")
++   button#wk-dot-2(type="button" aria-label="3. Жим гантелей под углом…" aria-current="false")
+@@ 25 -1 +1
+-   div.pslot(data-off="-2")
++   div.pslot(data-off="-1")
+@@ 78 -2 +2
+-   div.pslot(data-off="-1")
+-    div.pclip(inert="")
++   div.pslot(data-off="0")
++    div.pclip
+@@ 146 -2 +2
+-   div.pslot(data-off="0")
+-    div.pclip
++   div.pslot(data-off="1")
++    div.pclip(inert="")
+@@ 207 -1 +1
+-   div.pslot(data-off="1")
++   div.pslot(data-off="2")
+@@ 477 -1 +1
 -       span#save-state есть несохранённые изменения
 +       span#save-state сохранено
 
