@@ -1,5 +1,5 @@
 /* Схема тяжёлого дня по шагу веса и top set + backoff (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день», решения
-   по всем 11 вопросам — «как рекомендовано»; docs/03, раздел 25.3; rules.ts, TOP, schemeOf, schemePlan, backOf, topSets, topLive).
+   по всем 11 вопросам — «как рекомендовано»; docs/03, раздел 25.3; rules.ts, TOP, schemeOf, schemePlan, backOf, topSets).
    Схему выбирает шаг веса к максимуму по подходам: не больше 2.5% — у жима лежа, приседаний и становой top set + backoff (1 × 4 с запасом 1, потом
    2 × 6 с запасом 2 — легче, от сегодняшнего тяжёлого), подтягивания — так всегда, лёгкие не легче тела; от 2.5% до 5% — прямые подходы 3 × 4;
    больше 5% — двойная прогрессия 3 × 4–6 и лёгкий 3 × 8–10. Назад — когда максимум ниже порога больше чем на 5%. Числа выдуманы */
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { BODY, backOf, dpRange, isTop, schemeOf, TOP, topLive, topSets } from '../src/core/rules.ts';
+import { BODY, backOf, cycleNext, dpRange, isTop, schemeOf, TOP, topSets } from '../src/core/rules.ts';
 import type { Cfg, ExDef, ItemDoc, SetRec, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; gear?: Record<string, { n: string; step: number }> };
@@ -70,7 +70,7 @@ test('лёгкие подходы — от сегодняшнего тяжёло
   assert.deepEqual([backOf(S(92, 4, 1), 1, 80), backOf(S(84, 4, 1), 1, 80), backOf(S(82, 4, 0), 1, 80)], [{ w: 85, reps: 6 }, { w: 80, reps: 4 }, { w: 80, reps: 3 }]);
 });
 
-test('по ходу тренировки: лёгкие — от тяжёлого, между ними таблица по ходу, вес, вписанный руками, не меняется; строка под подходами', () => {
+test('по ходу тренировки: лёгкие — от тяжёлого, между ними таблица по ходу, вес, вписанный руками, не меняется; вес тяжёлого на следующий раз', () => {
   const P = [102.5, 95, 95], no = [false, false, false], at = (sets: SetRec[], fixed = no, body?: number) => topSets(sets, sets.map((s, j) => s.w != null ? s.w : P[j]), fixed, 2.5, body);
   assert.deepEqual(at([S(102.5, null), S(95, null), S(95, null)]).w, [102.5, 95, 95]);
   assert.deepEqual(at([S(102.5, 4, 3), S(95, null), S(95, null)]).w, [102.5, 100, 100], 'тяжёлый с запасом 3 — лёгкие 100');
@@ -84,22 +84,11 @@ test('по ходу тренировки: лёгкие — от тяжёлого
   /* подтягивания, тело 80: лёгкие с весом тела, 4 повтора; отказ в лёгком — легче тела не бывает */
   const pull = topSets([S(84, 4, 1), S(80, 4, 0), S(80, null)], [84, 80, 80], no, 1, 80);
   assert.deepEqual([pull.w, pull.reps, pull.why], [[84, 80, 80], 4, null]);
-  /* строка: после тяжёлого — вес лёгких; запаса нет — просит отметить; лёгкий сдвинул вес; в последнем лёгком запас не отмечен; всё записано — вес тяжёлого на следующий раз */
-  const L = (sets: SetRec[]) => { const x = topLive(sets, 2.5); return x && [x.kind, x.i, x.w, x.reps, x.marked]; };
-  assert.equal(L([S(102.5, null), S(95, null), S(95, null)]), null);
-  assert.deepEqual(L([S(102.5, 4, 1), S(95, null), S(95, null)]), ['back', 0, 95, 6, true]);
-  assert.deepEqual(L([S(102.5, 4), S(95, null), S(95, null)]), ['back', 0, 95, 6, false]);
-  assert.deepEqual(L([S(102.5, 4, 1), S(95, 6, 4), S(95, null)]), ['up', 1, 100, 6, true]);
-  /* экран уже поставил следующему лёгкому новый вес — строка та же: решает записанный подход, а не разница с весом на экране */
-  assert.deepEqual(L([S(102.5, 4, 1), S(95, 6, 4), S(100, null)]), ['up', 1, 100, 6, true]);
-  assert.deepEqual(L([S(92.5, 4, 1), S(85, 6, 0), S(85, null)]), ['down', 1, 82.5, 6, true]);
-  assert.deepEqual(L([S(92.5, 4, 1), S(85, 6, 0), S(82.5, null)]), ['down', 1, 82.5, 6, true]);
-  assert.deepEqual(L([S(102.5, 4, 1), S(95, 6), S(95, null)]), ['mark', 1, null, 6, false]);
-  assert.deepEqual(L([S(102.5, 4, 1), S(95, 6, 2), S(95, null)]), null);
-  const next = (q?: number, r = 4) => { const x = topLive([S(102.5, r, q), S(95, 6, 2), S(95, 6, 2)], 2.5)!; return [x.kind, x.next!.w, x.next!.verdict, x.next!.steps, x.next!.marked]; };
+  /* вес тяжёлого подхода на следующий раз — тем же правилом, что план (cycleNext по тяжёлому подходу) */
+  const next = (q?: number, r = 4) => { const x = cycleNext([S(102.5, r, q)], TOP.reps, TOP.aim, 2.5, TOP.reps)!; return [x.w, x.verdict, x.steps, x.marked]; };
   /* запас тяжёлого подхода: 2 и больше — выше (4 — два шага), 1 и не отмечен — тот же, 0 и не все повторы — на 5% ниже */
   assert.deepEqual([next(3), next(4), next(1), next(), next(0), next(undefined, 3)],
-    [['end', 105, 'up', 1, true], ['end', 107.5, 'up', 2, true], ['end', 102.5, 'hold', 0, true], ['end', 102.5, 'hold', 0, false], ['end', 97.5, 'down', -1, true], ['end', 97.5, 'down', -1, true]]);
+    [[105, 'up', 1, true], [107.5, 'up', 2, true], [102.5, 'hold', 0, true], [102.5, 'hold', 0, false], [97.5, 'down', -1, true], [97.5, 'down', -1, true]]);
 });
 
 test('план: переход на top set — 86% того же максимума, лёгкие от тяжёлого; дальше вес тяжёлого — по его запасу; назад к прямым — при спаде', () => withDays(3, () => {
