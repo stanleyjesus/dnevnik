@@ -93,8 +93,11 @@ export function workoutEditor() {
   const d = S.draft as Workout, out: Kid[] = [], ro = !S.canWrite;
   const wk = C.weekNo(d.date, D.cfg.start!);
   /* (в эталоне нет) идущая тренировка с днями «День N» — каруселью, без шапки с датой, днём и неделей (просьба владельца, 28 ноября 2026; workcar.ts):
-     упражнения — карточками, остальное — в последней карточке «Конец тренировки» */
-  const car = appRules() && !!d.open, tail: Kid[] = [], dst = car ? tail : out;
+     упражнения — карточками. Карточки «Конец тренировки» с 3 декабря 2026 нет (просьба владельца): завершают кнопки внизу экрана, а «Дневник убрал»,
+     «Дневник предлагает добавить», заметка, время по плану и «сохранено» в идущей тренировке не показываются — заметку пишут в правке записи в «Журнале».
+     «Добавить упражнение» осталось только у тренировки, для дня которой плана не было («Начни тренировку и добавь упражнения»): иначе в ней нечего делать */
+  const car = appRules() && !!d.open;
+  let add: Kid = null;
   if (!car) out.push(h('div', { class: 'card' },
     h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, d.open ? 'Тренировка идёт' : 'Правка записи'), h('h2', null, dayTitle(d.date))),
       h('span', { class: 'sub' }, 'Неделя ' + wk + ' · ', h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, ''))),
@@ -106,20 +109,22 @@ export function workoutEditor() {
 
   const A = d.open ? C.adapt(D.W, D.cfg, d.slot!, d.date) : null;
   const cards = d.items.map((it, idx) => exerciseCard(d, it, idx, A));
+  const free = car && !!A && !A.base.items.length;                     // (в эталоне нет) у дня не было плана: упражнения добавляет атлет
   if (!car) out.push(...cards);
   /* (в эталоне нет) упражнения, которые поправка «Не делал два раза» убрала из плана (core/skips.ts): их можно вернуть */
-  const gone = goneOf(d, A);
-  if (gone.length && !ro) dst.push(h('div', { class: 'adj-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Дневник убрал из плана'),
+  const gone = car ? [] : goneOf(d, A);
+  if (gone.length && !ro) out.push(h('div', { class: 'adj-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Дневник убрал из плана'),
     h('div', { class: 'plan-list' }, gone.map(p => h('div', { class: 'plan-row', style: 'align-items:center' }, h('div', { class: 'grow' }, h('b', { text: C.exName(D.cfg, p.ex) }), h('div', { class: 'sub', text: p.notes[0].charAt(0).toUpperCase() + p.notes[0].slice(1) + '.' })),
       h('button', { class: 'btn sm', id: 'back-' + p.ex, onclick: () => { d.items.splice(Math.min(p.idx, d.items.length), 0, C.clone(A!.base.items[p.idx])); touch(); render(true); } }, 'Вернуть'))))));
-  if (A && !ro) {
+  if (A && !ro && !car) {
     const adds = A.adds.filter(a => !d.items.some(it => it.ex === a.exId || a.a.cover(D.cfg.ex[it.ex])));
-    if (adds.length) dst.push(h('div', { class: 'adj-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Дневник предлагает добавить сегодня'),
+    if (adds.length) out.push(h('div', { class: 'adj-box' }, h('div', { class: 'eyebrow', style: 'margin-bottom:2px' }, 'Дневник предлагает добавить сегодня'),
       h('div', { class: 'plan-list' }, adds.map(a => h('div', { class: 'plan-row', style: 'align-items:center' }, h('div', { class: 'grow' }, h('b', { text: a.name }), h('div', { class: 'sub', text: setWord(a.sets) + (appRules() ? '' : ' по ' + a.range[0] + '–' + a.range[1]) + ': ' + a.why })), h('button', { class: 'btn sm', onclick: () => addProposed(a) }, icon('plus'), 'Добавить'))))));
   }
 
   /* add exercise */
-  if (S.ui.exForm === 'new-in-workout') dst.push(h('div', { class: car ? 'wk-new' : 'card' }, h('h3', { style: 'margin-bottom:10px' }, 'Новое упражнение'), exForm(null, id => { S.ui.exForm = null; if (id) addExercise(id); else render(true); })));
+  if (car && !free) add = null;                                          // (в эталоне нет) в идущей тренировке с днями «День N» по плану упражнений не добавляют
+  else if (S.ui.exForm === 'new-in-workout') add = h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:10px' }, 'Новое упражнение'), exForm(null, id => { S.ui.exForm = null; if (id) addExercise(id); else render(true); }));
   else {
     const ids = Object.keys(D.cfg.ex).sort((a, b) => C.exName(D.cfg, a).localeCompare(C.exName(D.cfg, b), 'ru'));
     const inP = ids.filter(i => D.prog.has(i)), rest = ids.filter(i => !D.prog.has(i));
@@ -127,13 +132,13 @@ export function workoutEditor() {
       inP.length ? h('optgroup', { label: 'Сейчас в программе' }, inP.map(i => h('option', { value: i, text: C.exName(D.cfg, i) }))) : null,
       rest.length ? h('optgroup', { label: 'Остальные' }, rest.map(i => h('option', { value: i, text: C.exName(D.cfg, i) }))) : null,
       h('option', { value: '__new', text: '+ Новое упражнение…' }));
-    dst.push(h('div', { class: 'row' }, h('div', { class: 'grow' }, sel), h('button', { class: 'btn', onclick: () => { const v = $('add-ex')!.value; if (v === '__new') { S.ui.exForm = 'new-in-workout'; render(true); } else addExercise(v); } }, icon('plus'), 'Добавить упражнение')));
+    add = h('div', { class: 'row' }, h('div', { class: 'grow' }, sel), h('button', { class: 'btn', onclick: () => { const v = $('add-ex')!.value; if (v === '__new') { S.ui.exForm = 'new-in-workout'; render(true); } else addExercise(v); } }, icon('plus'), 'Добавить упражнение'));
   }
-  dst.push(h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
+  if (!car) out.push(add, h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
   if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки (timer.ts); отдых — в строке подхода
-  if (car) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex)), h('div', { class: 'ex wk-end' }, h('div', { class: 'ex-h' }, h('h3', null, 'Конец тренировки')),
-    h('p', { class: 'sub' }, h('span', { id: 'eta' }, ''), ' · ', h('span', { id: 'save-state' }, '')), h('div', { class: 'stack' }, tail))));
+  if (car && cards.length) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex))));
+  if (free) out.push(S.ui.exForm === 'new-in-workout' ? add : h('div', { class: 'card' }, add));   // (в эталоне нет) тренировка без плана: «Добавить упражнение» под упражнениями
 
   /* bottom bar */
   let empty = 0, skipEx = 0;
