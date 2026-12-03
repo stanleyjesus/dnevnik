@@ -8,7 +8,7 @@
       не пропадает день), из таких — самый короткий;
    2. если такого дня нет — раздать его подходы по одному упражнениям других дней на ту же основную мышцу: сначала тому же упражнению,
       потом с теми же мышцами, потом с большим числом общих мышц, в самый короткий день; с тем же условием о времени, лимитом на мышцу
-      за тренировку и не больше MAX_SETS подходов в упражнении;
+      за тренировку и не больше предела подходов в упражнении (SET_CAP, rules.ts);
    3. если и так некуда — просто убрать: заметка называет настоящую причину (время или место в днях) и сколько подходов у мышцы останется
       по программе, а когда причина — время, подсказывает, что дни короче делает выбор времени на тренировку на «Программе».
    Пара сторон (одна рука, другая) идёт вместе, как одно упражнение. Время дня — оценка дневника с темпом атлета (pace.ts). Базовые по проценту
@@ -22,7 +22,7 @@ import { exName, isCycle, isLight } from './config.ts';
 import { dayStale } from './days.ts';
 import { planned, tally } from './tally.ts';
 import { estMinutes, fmtDur } from './time.ts';
-import { appRules, byPct, MAX_EX, MAX_SETS, PACE, sameMuscles, shown, TIME_EX } from './rules.ts';
+import { appRules, byPct, MAX_EX, PACE, sameMuscles, setCap, shown, TIME_EX } from './rules.ts';
 import type { Cfg, ExDef, Item, MuscleMap, ProgEntry, ProgSlots, SkipFix, Workout } from './types.ts';
 
 export const SKIP = { times: 2, tag: 'Не делал два раза' };
@@ -103,7 +103,7 @@ export function skipFixes(workouts: Workout[], cfg: Cfg, slot: string, date: str
       for (const sl of SLOTS) {
         if (sl.id === slot) continue;
         for (const e of W[sl.id]) {
-          if (e.n == null || !plain(e.ex) || f(e.ex) < 1 || e.n >= MAX_SETS) continue;
+          if (e.n == null || !plain(e.ex) || f(e.ex) < 1 || e.n >= setCap(cfg.ex[e.ex])) continue;
           const sh = M.filter(m => (mOf(e.ex)[m] || 0) >= 1).length;
           if (!sh || !okDay(sl.id, e.ex, 1)) continue;
           const t = est(W[sl.id].map(x => x === e ? { ex: x.ex, n: x.n! + 1 } : x));
