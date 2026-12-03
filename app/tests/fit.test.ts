@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
-import { TIMES, fitBudget, shown, timeOf } from '../src/ui/fit.ts';
+import { TIMES, TIME_HINTS, fitBudget, shown, timeHint, timeOf } from '../src/ui/fit.ts';
 import { useDays } from '../src/core/days.ts';
 import type { BuildOpts, Workout } from '../src/core/types.ts';
 
@@ -24,6 +24,16 @@ test('список времени — от часа до двух с полов�
   assert.equal(timeOf(null), 0); assert.equal(timeOf(undefined), 0); assert.equal(timeOf({}), 0);
   assert.equal(timeOf({ time: 90 }), 90); assert.equal(timeOf({ time: 0 }), 0); assert.equal(timeOf({ time: -15 }), 0);
   assert.equal(timeOf({ time: 'полтора часа' as unknown as number }), 0);
+});
+
+/* подсказка у времени в мастере (просьба владельца, 3 декабря 2026): кому какое время подходит; выбор и сборку она не меняет */
+test('подсказка у времени: до 1 ч 15 мин — первый год, 1 ч 30 и 1 ч 45 — больше года, от 2 ч — после 2–3 лет; «не ограничено» — своя', () => {
+  assert.deepEqual(TIMES.map(timeHint), [TIME_HINTS[0], TIME_HINTS[0], TIME_HINTS[1], TIME_HINTS[1], TIME_HINTS[2], TIME_HINTS[2], TIME_HINTS[2]]);
+  assert.equal(TIME_HINTS[0], 'Хватит для роста — лучший выбор в первый год');
+  assert.equal(TIME_HINTS[1], 'Для большинства, кто тренируется больше года');
+  assert.equal(TIME_HINTS[2], 'Максимум объёма — имеет смысл после 2–3 лет');
+  assert.equal(timeHint(0), '');                                       // «не ограничено»: подсказку с длиной тренировки пишет мастер (onboard.ts)
+  assert.equal(timeHint(100), TIME_HINTS[1]);                          // время из записей не из списка — по тем же границам
 });
 
 test('берётся самый большой лимит, при котором самая длинная тренировка укладывается', () => {
