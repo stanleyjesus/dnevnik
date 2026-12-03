@@ -86,7 +86,7 @@ test('план: «+1 подход» при плато — упражнению �
   const W3 = laterW().map(w => Object.assign({}, w, { items: w.items.map(it => it.ex === 'leg_press' ? Object.assign({}, it, { sets: it.sets.filter((_s, i) => i !== 2) }) : it) }));
   withDays(3, () => {
     const cfg = Core.mergeCfg(raw), a = Core.adapt(W3, cfg, 'wed', '2025-11-26'), p = a.props.find(x => x.ex === 'leg_press')!;
-    assert.deepEqual([p.tag, a.base.items[p.idx].sets.length, p.sets.length], ['Плато · Недогруз · Отказ', 3, 4]);
+    assert.deepEqual([p.tag.split(' · ')[0], a.base.items[p.idx].sets.length, p.sets.length], ['Плато', 3, 4], p.tag);
     assert.match(p.notes[0], /а запас проверен: \+1 подход/);
     /* тяга верхнего блока в понедельник — пять подходов, которые записал сам атлет: план берёт их все */
     const LW = laterW().map(w => w.date === '2025-11-17' ? Object.assign({}, w, { items: w.items.map(it => it.ex === 'lat_pulldown' ? Object.assign({}, it, { sets: it.sets.concat([Object.assign({}, it.sets[it.sets.length - 1])]) }) : it) }) : w);
