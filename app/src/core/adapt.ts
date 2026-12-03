@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_BAND, RIR_CHECK, rirOf, rirOver, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -253,7 +253,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
         const nw = Math.max(0, +(p.w! - step).toFixed(3));
         sets[i] = { w: nw, tg: [lo, hi] };
         const kept = appRules() && p.q != null && p.q > 0;            // (в эталоне нет) запас был, а повторов с запасом этого упражнения меньше нижней границы (вывод 10 аудита)
-        notes.push('подход ' + (i + 1) + ': ' + fmt(p.w) + ' → ' + fmt(nw) + ' кг — ' + (kept ? 'в прошлый раз ' + p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q + (rirOver(p.q!, aim) ? ', а с запасом ' + (p.q! < aim ? aim : aim + RIR_BAND) + ' это меньше ' + lo : ' — меньше ' + lo) : p.r + ' повторов получились только в отказ'));
+        notes.push('подход ' + (i + 1) + ': ' + fmt(p.w) + ' → ' + fmt(nw) + ' кг — ' + (kept ? 'в прошлый раз ' + p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q + (rirOver(p.q!, aim) ? ', а с запасом ' + aim + ' это меньше ' + lo : ' — меньше ' + lo) : p.r + ' повторов получились только в отказ'));
         tag(kept ? 'Перегруз' : 'Отказ');
       }
     });
