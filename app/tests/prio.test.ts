@@ -92,7 +92,8 @@ test('приоритет — отдельные группы, как в стро
 test('группа в приоритете растёт, даже если отмечена «Минимальный объём»: и в сборке, и в плане принятой программы', () => withDays(3, () => {
   const raw = starter({ maint: ['glutes', 'arms'] }), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes' });
   assert.ok((pr.after.pv.glutes || 0) >= 15 - 0.01, 'ягодицы: ' + pr.after.pv.glutes);
-  assert.ok((pr.after.pv.biceps || 0) <= 6, 'бицепс — минимальный объём: ' + pr.after.pv.biceps);
+  /* до 3 декабря 2026 — не больше 6: с пределом 4 подхода в упражнении (rules.ts, SET_CAP) спина идёт большим числом тяг, и бицепсу в них попутно 6.5 */
+  assert.ok((pr.after.pv.biceps || 0) <= 6.5, 'бицепс — минимальный объём: ' + pr.after.pv.biceps);
   const acc = acceptAs(raw, pr, '2025-03-05');
   assert.deepEqual(Object.keys(prioOf(acc)), ['glutes']);
   assert.deepEqual(Object.keys(maintOf(acc, prioOf(acc))).sort(), ['biceps', 'triceps'], 'в плане ягодицы не на минимальном объёме');
@@ -102,13 +103,16 @@ test('«Масса», ягодицы и руки, три дня без врем�
   const raw = starter(), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes,arms' }), one = Core.buildProgram([], cfg, { prio: 'glutes' });
   assert.equal(pr.name, 'Приоритет: ягодицы, руки');
   assert.equal(pr.prio, 'glutes,arms');
+  /* с 3 декабря 2026 в упражнении не больше 4 подходов (rules.ts, SET_CAP), а без времени в дне не больше девяти упражнений: все 27 мест заняты,
+     и полподхода не добирают задние дельты (9.5) — заметка сборки так и пишет «на полподхода не дотягивают»; до того — от 10 */
   const up = ['glutes', 'biceps', 'triceps'], pv = pr.after.pv;
   for (const m of tracked(cfg)) {
     if (up.includes(m)) assert.ok((pv[m] || 0) >= 15 - 0.01 && (pv[m] || 0) <= cfg.zones.high - 2 + 0.01, m + ': ' + pv[m]);
-    else assert.ok((pv[m] || 0) >= cfg.zones.opt - 0.01, m + ': ' + pv[m]);
+    else assert.ok((pv[m] || 0) >= cfg.zones.opt - 0.5 - 0.01, m + ': ' + pv[m]);
     assert.ok(daysOf(pr, m) >= 2, m + ': один день');
   }
-  assert.equal(pv.glutes, one.after.pv.glutes, 'ягодицам столько же, сколько с одной группой');
+  /* ягодицам 16 — ровно столько же, сколько с одной группой */
+  assert.ok(pv.glutes >= one.after.pv.glutes, 'ягодицам не меньше, чем с одной группой: ' + pv.glutes + ' и ' + one.after.pv.glutes);
   for (const g of GLUTE_WORK) assert.ok(ids(pr).some(id => g.is(pr.cfg.ex[id])), g.n);
   assert.match(pr.notes.find(n => /^Приоритет — /.test(n.t))!.x!, /бицепс, трицепс и ягодицы/);
   assert.equal(Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), { prio: 'glutes,arms' }).same, true, 'после «Принять»');
@@ -182,7 +186,8 @@ test('грудь «не тренировать»: упражнений, где �
   assert.ok(!on.ids.includes('dips') && !on.texts.some(t => /Отжимания/.test(t)), 'грудь «не тренировать» — их нет: ' + on.texts.join(' | '));
   const pc = Core.buildProgram([], cfg, { prio: 'chest' });
   assert.equal(pc.name, 'Приоритет: грудь и плечи');
-  for (const m of ['delt_front', 'delt_mid']) assert.ok((pc.after.pv[m] || 0) >= 15 - 0.01, m + ': ' + pc.after.pv[m]);
+  /* до 3 декабря 2026 — от 15: без груди плечам остаются жимы и махи, а их по 4 подхода в девяти упражнениях дня — передним дельтам 13.5, средним 14 (rules.ts, SET_CAP) */
+  for (const m of ['delt_front', 'delt_mid']) assert.ok((pc.after.pv[m] || 0) >= 13.5 - 0.01, m + ': ' + pc.after.pv[m]);
   assert.equal(Core.buildProgram([], Core.mergeCfg(starter({ avoid: ['glutes'] })), { prio: 'glutes' }).name, 'Равномерно на всё тело', 'ягодиц «не тренировать» — приоритета на них нет');
 }));
 

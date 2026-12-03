@@ -15,8 +15,9 @@ const iso = (d0: string, add: number) => { const d = new Date(d0 + 'T00:00:00Z')
 
 /** Атлет на тяге верхнего блока: перед каждой тренировкой берёт план с поправками дневника, делает повторы по своему максимуму.
     log — отмечает запас, когда повторов больше верха диапазона; иначе останавливается на верхе диапазона и запас не пишет.
-    С заметкой «Проверка запаса» последний подход — до отказа, запас 0. swap — соглашается на замену упражнения; extra — поля настройки поверх примерной */
-function athlete(perWeek: number, growWeek: number, n: number, log: boolean, swap = false, extra?: Record<string, unknown>) {
+    С заметкой «Проверка запаса» последний подход — до отказа, запас 0. swap — соглашается на замену упражнения; extra — поля настройки поверх примерной;
+    sets0 — подходов в первой тренировке */
+function athlete(perWeek: number, growWeek: number, n: number, log: boolean, swap = false, extra?: Record<string, unknown>, sets0 = 4) {
   const raw = Object.assign(readJson('data/config.json'), extra || {});
   if (swap) raw.ex.x_pulldown_narrow = { n: 'Тяга верхнего блока узким хватом', gear: raw.ex[EX].gear, pat: raw.ex[EX].pat, m: { lats: 1, upper_back: 0.5, biceps: 0.5 } };   // замена на те же мышцы
   const cfg = Core.mergeCfg(raw), W: Workout[] = [], tags: string[] = [], slots = perWeek === 1 ? ['mon'] : ['mon', 'fri'], off: Record<string, number> = { mon: 0, fri: 4 };
@@ -24,7 +25,7 @@ function athlete(perWeek: number, growWeek: number, n: number, log: boolean, swa
     if (k >= n) break;
     const date = iso('2025-09-01', wk * 7 + off[sl]), E = E0 * Math.pow(1 + growWeek / perWeek, k);
     let it: Item, tag = '';
-    if (!W.length) it = { ex: EX, range: [6, 10], cyc: null, note: '', skip: false, rir: null, sets: [100, 100, 100, 100].map(w => ({ w, r: null })) } as unknown as Item;
+    if (!W.length) it = { ex: EX, range: [6, 10], cyc: null, note: '', skip: false, rir: null, sets: Array.from({ length: sets0 }, () => ({ w: 100, r: null })) } as unknown as Item;
     else {
       const a = Core.adapt(W, cfg, sl, date), off = Object.assign({}, a.off0);
       if (swap) for (const p of a.props) if (p.swap) delete off[p.key];
@@ -55,9 +56,11 @@ test('растущий атлет не получает «Плато»: и ра�
 
 test('настоящее плато: вес не снижается — сначала проверка запаса, через восемь недель с проверенным запасом — замена; без каскада', () => withDays(3, () => {
   /* до пунктов 3–5: «Плато» −10% на 7-й, 15-й и 23-й тренировке, вес падал до 90 кг. Теперь вес стоит на 100 кг: «Плато» просит последний подход до отказа,
-     подход прибавлен «Мало объёма» на пятой тренировке (у стоящего упражнения тоже, пункт 4), пятого подхода дальше не бывает, а замены в справочнике нет —
-     проверка повторяется раз в восемь недель */
-  assert.deepEqual(athlete(1, 0, 30, false), { at: ['7:Плато (проверка)', '16:Плато (проверка)', '25:Плато (проверка)'], minW: 100, last: 100, sets: '4444' + '5'.repeat(26), ex: EX });
+     подход прибавлен «Мало объёма» на пятой тренировке (у стоящего упражнения тоже, пункт 4), подхода сверх четырёх дальше не бывает (предел подходов
+     в упражнении, 3 декабря 2026, rules.ts, SET_CAP), а замены в справочнике нет — проверка повторяется раз в восемь недель. Начинает атлет с трёх подходов,
+     чтобы прибавке было куда расти; с четырьмя — их четыре до конца */
+  assert.deepEqual(athlete(1, 0, 30, false, false, undefined, 3), { at: ['7:Плато (проверка)', '16:Плато (проверка)', '25:Плато (проверка)'], minW: 100, last: 100, sets: '3333' + '4'.repeat(26), ex: EX });
+  assert.equal(athlete(1, 0, 30, false).sets, '4'.repeat(30));
   assert.deepEqual(athlete(1, 0, 30, true).at, ['7:Плато (проверка)', '16:Плато (проверка)', '25:Плато (проверка)']);
   /* два раза в неделю — окна те же четыре недели; каждый день оценивается отдельно (просьба владельца, 29 ноября 2026; perday.test.ts):
      тренировок дня в окне вдвое меньше, и тренд виден неделей позже — на 13-й тренировке, а не на 11-й */
@@ -117,19 +120,20 @@ test('остановка каскада: после снижения веса в
   assert.equal(plateauOf(two, '2025-10-27', 1)!.tag, 'Плато');
 });
 
-test('«Неделей позже»: жим ногами — «Плато» через четыре недели после рекорда, +1 подход квадрицепсу; средние дельты и бицепс бедра лёжа больше не «Плато»', () => {
+test('«Неделей позже»: средние дельты и бицепс бедра лёжа больше не «Плато»; жим ногами через четыре недели после рекорда — плато, но подхода сверх четырёх нет', () => {
   const later = readJson('data/later.json').profiles[0], LW: Workout[] = Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d)));
   const tags = (cfg: Cfg, sl: string, date: string) => Core.adapt(LW, cfg, sl, date).props.filter(p => /Плато|Откат/.test(p.tag)).map(p => p.ex + ':' + p.tag);
   withDays(3, () => {
     const cfg = Core.mergeCfg(later.config);
     /* среда десятой недели: рекорд 22 октября (180 × 4) ровно четыре недели назад — ещё в окне; прежнее правило давало «Плато» трём упражнениям */
     assert.deepEqual(['mon', 'wed', 'fri'].flatMap(sl => tags(cfg, sl, '2025-11-19')), []);
-    /* последний подход 175 × 5 был до отказа — запас проверен; квадрицепсу по программе 10 подходов в неделю — пятый подход, вес не снижается,
+    /* последний подход 175 × 5 был до отказа — запас проверен, квадрицепсу по программе 10 подходов в неделю: до 3 декабря 2026 здесь был пятый подход.
+       Теперь в жиме ногами уже 4 — предел подходов в упражнении (rules.ts, SET_CAP): прибавить нечего, и плато в плане не отмечено; вес не снижается,
        а подходы меньше нижней границы — на шаг ниже, как без плато: 175 × 5 с запасом 2 и 1 — запас в диапазоне 1–2, повторы как есть, меньше 6
-       (запас диапазоном, 3 декабря 2026; до него 5 с запасом 2 считались как 6 с запасом 1, и первые два подхода оставались на 175) */
+       (запас диапазоном, 3 декабря 2026; до него первые два подхода оставались на 175). Прибавка при плато в упражнении на три подхода — setcap.test.ts */
     const p = Core.adapt(LW, cfg, 'wed', '2025-11-26').props.find(x => x.ex === 'leg_press')!;
-    assert.deepEqual([p.tag, p.sets.map(x => x.w), p.notes[0]], ['Плато · Перегруз · Отказ', [172.5, 172.5, 172.5, 172.5, 172.5],
-      '4 недели без прибавки ни в одном подходе (лучший — 180 × 4, 22 октября), а запас проверен: +1 подход — квадрицепс по программе 10 подходов в неделю, меньше 12']);
+    assert.deepEqual([p.tag, p.sets.map(x => x.w)], ['Перегруз · Отказ', [172.5, 172.5, 172.5, 172.5]]);
+    assert.ok(!p.notes.some(n => /без прибавки/.test(n)), p.notes.join(' / '));
   });
   /* с таблицей дней эталона — как у эталона: три тренировки без рекорда; жим ногами там идёт волной */
   const cfg0 = Core.mergeCfg(later.config);
@@ -137,14 +141,19 @@ test('«Неделей позже»: жим ногами — «Плато» че
   assert.match(Core.adapt(LW, cfg0, 'mon', '2025-11-19').props.find(x => x.tag === 'Плато')!.notes[0], /^3 тренировки без рекорда \(лучший — 22\.5 × 11, 27 октября\)/);
 });
 
+/* «неделей позже», где махи в тренажёре — по три подхода (первые три каждой тренировки): с четырьмя прибавлять некуда — предел подходов в упражнении
+   (3 декабря 2026, rules.ts, SET_CAP). plus — ещё подход махов гантелями в пятницу 15 ноября: средним дельтам по программе тогда 4 */
+const raise3 = (LW: Workout[], plus = false) => LW.map(w => Object.assign({}, w, { items: w.items.map(it => it.ex === 'lat_raise_machine' ? Object.assign({}, it, { sets: it.sets.slice(0, 3) }) : it)
+  .concat(plus && w.date === '2025-11-15' ? [{ ex: 'lat_raise', range: [8, 12], cyc: null, note: '', skip: false, rir: null, sets: [{ w: 10, r: 12, q: 1 }] } as unknown as Item] : []) }));
+
 test('«Мало объёма» и у стоящего упражнения: подход прибавляется, а не только растущему (пункт 4)', () => {
-  const later = readJson('data/later.json').profiles[0], LW: Workout[] = Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d)));
+  const later = readJson('data/later.json').profiles[0], LW: Workout[] = raise3(Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))));
   withDays(3, () => {
     const cfg = Core.mergeCfg(later.config), past = LW.filter(w => w.date < '2025-11-19');
-    /* махи в тренажёре три тренировки без рекорда («застой»), но плато по тренду нет; средним дельтам мало подходов — пятый подход */
+    /* махи в тренажёре три тренировки без рекорда («застой»), но плато по тренду нет; средним дельтам мало подходов — четвёртый подход */
     assert.equal(Core.exStats(past, cfg, 'lat_raise_machine', Core.program(past, cfg))!.status, 'flat');
     const a = Core.adapt(LW, cfg, 'mon', '2025-11-19'), p = a.props.find(x => x.ex === 'lat_raise_machine')!;
-    assert.deepEqual([p.tag, p.sets.length, a.base.items[p.idx].sets.length, !!a.off0[p.key]], ['Мало объёма', 5, 4, false]);
+    assert.deepEqual([p.tag, p.sets.length, a.base.items[p.idx].sets.length, !!a.off0[p.key]], ['Мало объёма', 4, 3, false]);
   });
 });
 
@@ -185,12 +194,13 @@ test('статус на «Прогрессе» — по тому же тренд
 });
 
 test('мышца на поддержании: «Мало объёма» — только ниже четырёх в неделю, подхода при плато нет (пункт 11 вопросов владельца, 28 ноября 2026)', () => withDays(3, () => {
-  /* тот же атлет на плато, спина на поддержании: пятого подхода «Мало объёма» нет — у широчайших 4 по программе, это не меньше четырёх; при плато подход не прибавляется
-     (без поддержания, но с четырьмя подходами было бы «8:Плато +1») */
+  /* тот же атлет на плато, спина на поддержании: подхода «Мало объёма» нет — у широчайших 4 по программе, это не меньше четырёх; при плато подход не прибавляется
+     (до 3 декабря 2026 без поддержания было бы «8:Плато +1», теперь четыре подхода — предел в упражнении, rules.ts, SET_CAP) */
   const r = athlete(1, 0, 30, false, false, { maint: ['back'] });
   assert.deepEqual([r.at, r.sets], [['7:Плато (проверка)', '16:Плато (проверка)', '25:Плато (проверка)'], '4'.repeat(30)]);
-  /* «неделей позже»: средним дельтам мало подходов — пятый подход у махов; с плечами на поддержании — нет */
-  const later = readJson('data/later.json').profiles[0], LW: Workout[] = Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d)));
+  /* «неделей позже» с махами по три подхода и ещё одним подходом махов в пятницу: средним дельтам по программе 4 — мало для рабочей зоны, четвёртый подход
+     у махов; с плечами на поддержании — нет, 4 — не меньше четырёх */
+  const later = readJson('data/later.json').profiles[0], LW: Workout[] = raise3(Core.sortW(later.workouts.map((d: Record<string, unknown>) => Core.fromDoc(String(d.id), d))), true);
   const find = (extra: Record<string, unknown>) => { const a = Core.adapt(LW, Core.mergeCfg(Object.assign({}, later.config, extra)), 'mon', '2025-11-19'); return (a.props.find(x => x.ex === 'lat_raise_machine') || { tag: '' }).tag; };
   assert.equal(find({}), 'Мало объёма');
   assert.equal(find({ maint: ['delts'] }), '');
