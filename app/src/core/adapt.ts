@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -259,7 +259,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     });
     /* (в эталоне нет) плато, запас проверен: +1 подход мышце ниже 12 в неделю — в пределах лимитов дня и недели; «Мало объёма» ей в этот раз уже не прибавляет */
     if (stuck && stuck.kind === 'add') {
-      if (sets.length < 5 && room >= (ex.uni ? 0.5 : 1) - 0.01 && fitsDay(ex, 1)) { room -= ex.uni ? 0.5 : 1; sets.push({ w: sets[sets.length - 1].w, tg: [lo, hi] }); used[stuck.m!] = true; }
+      if (sets.length < setCap(ex) && room >= (ex.uni ? 0.5 : 1) - 0.01 && fitsDay(ex, 1)) { room -= ex.uni ? 0.5 : 1; sets.push({ w: sets[sets.length - 1].w, tg: [lo, hi] }); used[stuck.m!] = true; }
       else { notes.shift(); if (!notes.length) tags.length = 0; else tags.splice(tags.indexOf('Плато'), 1); }
     }
     /* weekly volume of the main muscle: one more set below the working zone, one less above it */
@@ -273,7 +273,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       }
       /* (в эталоне нет) с днями «День N» подход прибавляется и упражнению, которое стоит («застой», «откат» по трём тренировкам), а не только растущему:
          общей усталости нет — при ней разгрузка (решение владельца 26 ноября 2026, пункт 4 разбора «Сила, масса и плато») */
-      if (short[m] != null && sets.length < 5 && s && (s.status === 'up' || (appRules() && (s.status === 'flat' || s.status === 'down'))) && (!used[m] || ex.uni) && room >= (ex.uni ? 0.5 : 1) - 0.01 && fitsDay(ex, 1)) {
+      if (short[m] != null && sets.length < setCap(ex) && s && (s.status === 'up' || (appRules() && (s.status === 'flat' || s.status === 'down'))) && (!used[m] || ex.uni) && room >= (ex.uni ? 0.5 : 1) - 0.01 && fitsDay(ex, 1)) {
         room -= ex.uni ? 0.5 : 1;
         const l = sets[sets.length - 1];
         sets.push({ w: l.w, tg: [lo, hi] });
