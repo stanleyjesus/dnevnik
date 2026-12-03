@@ -1067,17 +1067,24 @@ export function liveOf(s: SetRec, range: Range, aim: number, step: number, bar =
     Записанный подход (с повторами) остаётся как есть. why — поправка, которая изменила вес хотя бы одного подхода после неё: номер подхода,
     который её дал (i), новый вес (w) и направление (dir); нет такой — null */
 export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number, bar = 0) {
-  let push: { i: number; w: number; dir: number } | null = null, why: { i: number; w: number; dir: number } | null = null;
-  const w: (number | null)[] = [];
+  /* Поправки складываются по порядку подходов: каждая — поверх веса, который поставили поправки перед ней, а не поверх плана
+     (ошибка, найдена владельцем 3 декабря 2026: 82.5 × 12 с запасом 3 подняло подходы 3 и 4 до 90, а 90 × 8 с запасом 1 вернуло их к плану 65 и 62.5
+     вместо 87.5 по Эпли). Подход в диапазоне поправку не даёт — те, что перед ним, остаются */
+  const pushes: { i: number; w: number; dir: number }[] = [], w: (number | null)[] = [];
+  let why: { i: number; w: number; dir: number } | null = null;
   sets.forEach((s, j) => {
     if (s.r != null || own[j]) w.push(s.w == null ? null : s.w);
     else {
       const b = base[j] != null ? base[j] : j ? w[j - 1] : null;
-      const v = !push ? b : b == null ? push.w : push.dir < 0 ? Math.min(b, push.w) : Math.max(b, push.w);
+      let v = b, by: { i: number; w: number; dir: number } | null = null;
+      for (const p of pushes) {
+        const u = v == null ? p.w : p.dir < 0 ? Math.min(v, p.w) : Math.max(v, p.w);
+        if (u !== v) { v = u; by = p; }
+      }
       w.push(v);
-      if (push && v !== b && (!why || why.i !== push.i)) why = { i: push.i, w: v!, dir: push.dir };
+      if (by && (!why || by.i > why.i)) why = { i: by.i, w: v!, dir: by.dir };   // причина — самая поздняя поправка, которая изменила вес
     }
-    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) push = { i: j, w: t.w, dir: t.dir }; }
+    if (s.r != null) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) pushes.push({ i: j, w: t.w, dir: t.dir }); }
   });
   return { w, why };
 }
