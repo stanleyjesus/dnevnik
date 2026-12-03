@@ -7,9 +7,9 @@
    не меньше четырёх подходов в неделю (core/rules.ts, maintOf). muscleRows — они и «Не тренировать» (просьба владельца, 29 ноября 2026;
    core/rules.ts, avoidOf) на шаге «Цель и время» мастера, рядом с мышцами в приоритете: всё, что решает объём мышц, на одном шаге (выбор владельца,
    29 ноября 2026); до того «Поддерживать» стояло здесь, в «Что беречь».
-   (выбор владельца «Выбор атлета», 1 декабря 2026) Отмечена поясница — под местами кнопка «Гиперэкстензия для поясницы», по умолчанию выключена:
-   включил — сборка ставит её в два дня без веса (core/rules.ts, BACK_EX). Только у программы, которую собирает дневник: свою программу атлет раскладывает сам.
-   Сняли отметку с поясницы — кнопка выключается */
+   Гиперэкстензия (с 1 декабря 2026 — кнопка «Гиперэкстензия для поясницы» при отмеченной пояснице, выключена; с 3 декабря 2026, владелец: «сделай как предлагаешь», —
+   всем по умолчанию): у программы, которую собирает дневник, под местами — кнопка «Гиперэкстензия», включена; выключил (противопоказано, нет станка) — сборка её
+   не ставит (core/rules.ts, BACK_EX, backOn; в настройке backEx: false). При больной пояснице под кнопкой — «сначала к врачу». Свою программу атлет раскладывает сам */
 import { C, h } from './dom.ts';
 import { S } from './state.ts';
 import { saveCfg } from './storage.ts';
@@ -22,16 +22,17 @@ import { BACK_EX, MAINT_GROUPS, ZONES, dayLinks, pairsOf, prioRows, splitDays, s
    атлет раскладывает сам — её черновик с правками остаётся. Больное место сборку не меняет: пилюли считаются при показе (builtday.ts, carePills) */
 const fresh = () => { S.ui.plan = null; if (S.ui.prog && S.ui.prog.focus !== 'manual') S.ui.prog.draft = null; render(true); };
 
-/** Больные места и стоп-упражнения; built — программу собирает дневник: при больной пояснице есть кнопка гиперэкстензии */
+/** Больные места, гиперэкстензия и стоп-упражнения; built — программу собирает дневник: только тогда есть кнопка гиперэкстензии */
 export function careBox(ro?: boolean, built?: boolean) {
   const cfg = D.cfg, care = cfg.care || [];
   const zone = async (id: string) => {
-    const off = care.includes(id), back = off && id === 'lowback' && !!cfg.backEx;
-    if (!(await saveCfg(raw => { const L = Array.isArray(raw.care) ? raw.care.filter((x: string) => x !== id) : []; if (!off) L.push(id); if (L.length) raw.care = L; else delete raw.care; if (off && id === 'lowback') delete raw.backEx; }))) return;
-    if (back) fresh(); else render(true);   // поясница с гиперэкстензией меняет сборку, остальное — только пилюли
+    const off = care.includes(id);
+    if (!(await saveCfg(raw => { const L = Array.isArray(raw.care) ? raw.care.filter((x: string) => x !== id) : []; if (!off) L.push(id); if (L.length) raw.care = L; else delete raw.care; }))) return;
+    render(true);   // больное место сборку не меняет — только пилюли
   };
+  const back = cfg.backEx !== false;
   const backFlip = async () => {
-    if (!(await saveCfg(raw => { if (raw.backEx) delete raw.backEx; else raw.backEx = true; }))) return;
+    if (!(await saveCfg(raw => { if (back) raw.backEx = false; else delete raw.backEx; }))) return;
     fresh();
   };
   const stop = async (id: string, on: boolean) => {
@@ -44,9 +45,11 @@ export function careBox(ro?: boolean, built?: boolean) {
     h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Что болит'),
     h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Упражнения на это место останутся с красной пометкой — заменишь сам.'),
     h('div', { class: 'picks', role: 'group', 'aria-label': 'Что болит' }, ZONES.map(z => h('button', { type: 'button', class: 'btn sm', id: 'care-' + z.id, disabled: !!ro, 'aria-pressed': String(care.includes(z.id)), onclick: () => zone(z.id) }, z.n))),
-    built && care.includes('lowback') ? h('div', { id: 'care-back', style: 'margin-top:10px' },
-      h('div', { class: 'picks' }, h('button', { type: 'button', class: 'btn sm', id: 'care-backex', disabled: !!ro, 'aria-pressed': String(!!cfg.backEx), onclick: backFlip }, 'Гиперэкстензия для поясницы')),
-      h('p', { class: 'note', style: 'margin-top:6px' }, 'Без веса, ' + BACK_EX.sets + ' × ' + BACK_EX.lo + '–' + BACK_EX.hi + ' два раза в неделю. Острая боль, отдаёт в ногу, немеет — сначала к врачу.')) : null,
+    built ? h('div', { id: 'care-back' },
+      h('div', { class: 'eyebrow', style: 'margin:14px 0 4px' }, 'Разгибатели спины'),
+      h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Без веса в конце двух тренировок: по ' + BACK_EX.sets + ' подхода, без становой и румынской тяги — по ' + BACK_EX.solo + '. Нет станка или нельзя — выключи.'),
+      h('div', { class: 'picks' }, h('button', { type: 'button', class: 'btn sm', id: 'care-backex', disabled: !!ro, 'aria-pressed': String(back), onclick: backFlip }, 'Гиперэкстензия')),
+      care.includes('lowback') ? h('p', { class: 'note', style: 'margin-top:6px' }, 'Острая боль, отдаёт в ногу, немеет — сначала к врачу.') : null) : null,
     h('div', { class: 'eyebrow', style: 'margin:14px 0 4px' }, 'Стоп-упражнения'),
     h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Их не будет в программе и в заменах.'),
     stops.length ? h('div', { class: 'picks', id: 'stop-list', style: 'margin-bottom:8px' }, stops.map(id => h('span', { class: 'tag crit stop' }, C.exName(cfg, id),

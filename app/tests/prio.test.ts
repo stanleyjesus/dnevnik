@@ -5,7 +5,7 @@
    нет ни в программе, ни в заменах. С таблицей дней эталона — одна группа, как в эталоне, отметки «Не тренировать» нет. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, readJson } from './helpers.ts';
+import { plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -15,7 +15,7 @@ import type { Cfg, ExDef, ProgSlots, Workout } from '../src/core/types.ts';
 type Raw = { ex: Record<string, ExDef>; maint?: string[]; avoid?: string[]; program?: unknown };
 type Built = ReturnType<typeof Core.buildProgram>;
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
-const starter = (extra?: Partial<Raw>): Raw => Object.assign(withStarter(null) as Raw, extra || {});
+const starter = (extra?: Partial<Raw>): Raw => Object.assign(noBack(withStarter(null)) as Raw, extra || {});   // сборка без гиперэкстензии: её цену держит backext.test.ts
 const tracked = (cfg: Cfg) => Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id);
 const daysOf = (pr: Built, m: string) => Core.SLOTS.filter(sl => ((pr.after.day[sl.id] || {})[m] || 0) >= 2 - 0.01).length;
 const ids = (pr: Built) => Core.SLOTS.flatMap(sl => pr.slots[sl.id].map(e => e.ex));

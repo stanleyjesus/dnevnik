@@ -4,7 +4,7 @@
    при двух и трёх днях и под «Силой» и «Гибридом» — всё тело, как было. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain } from './helpers.ts';
+import { plain, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -48,7 +48,7 @@ function accept(raw: Raw, pr: Built, time: number, mode: string): Raw {
   r.program = p;
   return r;
 }
-const rawOf = (extra?: Partial<Raw>) => Object.assign(withStarter(null) as Raw, extra || {});
+const rawOf = (extra?: Partial<Raw>) => Object.assign(noBack(withStarter(null)) as Raw, extra || {});
 /** Основные мышцы (доля 1, в расчёте) по дням */
 const mainByDay = (cfg: Cfg, S: ProgSlots) => Object.fromEntries(Core.SLOTS.map(sl => [sl.id, new Set(S[sl.id].flatMap(e => Object.entries(cfg.ex[e.ex].m).filter(([m, c]) => c >= 1 && !cfg.ignore[m]).map(([m]) => m)))]));
 /** Мышца в дне тренируется, когда получает от двух подходов (как в правиле частоты сборки) */
