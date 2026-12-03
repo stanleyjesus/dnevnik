@@ -13,6 +13,7 @@ import { backupAsk } from './remind.ts';
 import { slowAsk } from './slow.ts';
 import { saveBackup } from './setup.ts';
 import { liveOn, menu, routes, tabOf } from './more.ts';
+import { verMark } from './appver.ts';
 import type { Derived } from './types.ts';
 
 export let D = null as unknown as Derived;
@@ -61,6 +62,7 @@ export function paintTop() {
     ps.textContent = '';
     if (S.profiles.length > 1 && S.db) ps.appendChild(h('select', { id: 'prof', class: 'prof', 'aria-label': 'Чей дневник открыт', onchange: e => switchProfile(e.target.value) }, S.profiles.map(p => h('option', { value: p.id, selected: p.id === S.profile, text: p.n }))));
   }
+  if (appRules()) verMark();                                            // (в эталоне нет) с днями «День N» справа в шапке — номер версии приложения (просьба владельца, 3 декабря 2026; appver.ts)
   document.body.classList.toggle('wk-live', liveOn());                  // (в эталоне нет) идёт тренировка — меню нет, внизу только «Завершить тренировку» и «Отменить» (просьба владельца, 3 декабря 2026; theme.css)
   const tabs = $('tabs');
   tabs!.textContent = '';
