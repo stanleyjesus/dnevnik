@@ -293,7 +293,7 @@ function vGoal(): View {
    у собранной после «Цели и времени», у своей — сразу после первого шага, у программы текстом — после разбора текста */
 function vCare(): View {
   const path = O!.path;
-  return [frame('Что беречь', 'Нечего отмечать — жми «Дальше».', [careBox(false, path === 'build')],   // гиперэкстензия для поясницы — у программы, которую собирает дневник (1 декабря 2026)
+  return [frame('Что беречь', 'Нечего отмечать — жми «Дальше».', [careBox(false, path === 'build')],   // выключатель гиперэкстензии — у программы, которую собирает дневник (с 3 декабря 2026 — включена по умолчанию)
     () => to(path === 'own' ? 'start' : path === 'paste' ? 'paste' : 'goal'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('prog') }, 'Дальше'))];
 }
 
@@ -342,7 +342,7 @@ function look(fin: Built): Cfg {
   return Object.assign(C.mergeCfg(raw), { start: D.cfg.start });
 }
 /* программа, как её примут: упражнения, которым нужен вес, по порядку дней — без лёгких и средних дней (их вес — доля максимума тяжёлого)
-   и без гиперэкстензии для поясницы: она без веса (выбор владельца, 1 декабря 2026; core/rules.ts, backEx) */
+   и без гиперэкстензии: она без веса (core/rules.ts, backEx) */
 function progIds(cfg: Cfg) {
   const cur = C.currentSlots(D.W, cfg);
   return [...new Set(C.SLOTS.flatMap(sl => cur[sl.id].map(e => e.ex)))].filter(id => cfg.ex[id] && cfg.ex[id].mode !== 'light' && !backEx(cfg, id));

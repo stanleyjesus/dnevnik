@@ -5,7 +5,7 @@
    вторая — с днями «День 1…3», как в приложении. Сам список на экране проверяет сценарий «программа: время на тренировку». */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readJson } from './helpers.ts';
+import { readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { TIMES, TIME_HINTS, fitBudget, shown, timeHint, timeOf } from '../src/ui/fit.ts';
 import { useDays } from '../src/core/days.ts';
@@ -69,7 +69,7 @@ test('сборки-примерки идут сверху вниз и тольк
 });
 
 test('примерные данные: лимит по времени на настоящих сборках — «Равномерно», гибрид, сила; отдых 2 минуты и полторы', () => {
-  const cfg = Core.mergeCfg(readJson('data/config.json'));
+  const cfg = Core.mergeCfg(noBack(readJson('data/config.json')));
   const W: Workout[] = Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
   const cases: [string, BuildOpts, number, Record<number, number | null>][] = [
     ['Равномерно, отдых 2:00', {}, 120, { 60: null, 75: 50, 90: 70, 105: 80, 120: 100, 135: 100, 150: 100 }],
@@ -125,7 +125,7 @@ test('дни «День 1…3»: сборка сама укладывает ка
       ['Сила: становая тяга', { focus: 'deadlift', strength: true }, { 60: [36, 6], 75: [50, 7], 90: [63, 8], 105: [71, 9], 120: [71, 10], 135: [71, 10], 150: [71, 10] }]
     ];
     for (const [name, opts, want] of cases) {
-      const cfg = Core.mergeCfg(readJson('data/config.json'));
+      const cfg = Core.mergeCfg(noBack(readJson('data/config.json')));
       for (const t of TIMES) {
         const memo: Record<number, ReturnType<typeof Core.buildProgram>> = {}, at = (b: number) => memo[b] ?? (memo[b] = Core.buildProgram(W, cfg, Object.assign({ budget: b, time: t }, opts)));
         const longest = (b: number) => Math.max(...Core.SLOTS.map(sl => Core.estMinutes(at(b).cfg, at(b).slots[sl.id])));
@@ -135,7 +135,7 @@ test('дни «День 1…3»: сборка сама укладывает ка
         assert.deepEqual([+Core.SLOTS.reduce((a, sl) => a + pr.after.load[sl.id], 0).toFixed(1), Math.max(...Core.SLOTS.map(sl => pr.slots[sl.id].length))], want[t], name + ', время ' + t);
       }
       /* отдых профиля — прежняя настройка: с днями «День N» он ни на что не влияет */
-      const fast = Core.mergeCfg(readJson('data/config.json')); fast.rest = 60;
+      const fast = Core.mergeCfg(noBack(readJson('data/config.json'))); fast.rest = 60;
       const a = Core.buildProgram(W, cfg, Object.assign({ budget: 100, time: 90 }, opts)), b = Core.buildProgram(W, fast, Object.assign({ budget: 100, time: 90 }, opts));
       assert.deepEqual(Core.SLOTS.map(sl => b.slots[sl.id].map(e => e.ex + ':' + e.n)), Core.SLOTS.map(sl => a.slots[sl.id].map(e => e.ex + ':' + e.n)), name + ': отдых профиля изменил сборку');
     }

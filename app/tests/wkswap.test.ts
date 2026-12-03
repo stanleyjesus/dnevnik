@@ -3,7 +3,7 @@
    пишется в принятую программу (balance.ts, swapWeek). Примерные данные из data/ с днями «День 1…3»; профиль со встроенным справочником — для выравнивания. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readJson } from './helpers.ts';
+import { noBack, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { planView, useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
@@ -136,7 +136,7 @@ test('часть подходов сделана в прежнем упражн�
 }));
 
 test('программа, которую собрал дневник: замена в программе возвращает мышцам недельный объём до замены, как «Заменить» при сборке', () => withDays(3, () => {
-  const cfg = Core.mergeCfg(withStarter(null) as never), pr = Core.buildProgram([], cfg, {});
+  const cfg = Core.mergeCfg(noBack(withStarter(null)) as never), pr = Core.buildProgram([], cfg, {});
   const d = Core.SLOTS.map(sl => sl.id).find(id => pr.slots[id].some(e => e.ex === 'squat'))!;
   const vol = (s: ProgSlots) => { const pv = Core.progTally(pr.cfg, s).pv; return Object.fromEntries(Core.MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => [m.id, pv[m.id] || 0])); };
   const was = vol(pr.slots), alone: ProgSlots = Core.clone(pr.slots);

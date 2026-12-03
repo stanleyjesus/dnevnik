@@ -4,7 +4,7 @@
    Цели, которой нет в справочнике, сборка берёт из встроенного. Числа на примерных данных — те же, что в docs/04, раздел 3.3в. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plain, readJson } from './helpers.ts';
+import { plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD, TRIAD_DAYS } from '../src/core/strength.ts';
@@ -15,7 +15,7 @@ import type { BuildOpts, Cfg, ExDef, ProgSlots, Workout } from '../src/core/type
 
 type Raw = { ex: Record<string, ExDef>; gear?: Record<string, { n: string; step: number }>; program?: Record<string, unknown> };
 type Built = ReturnType<typeof Core.buildProgram>;
-const seedRaw = (): Raw => readJson('data/config.json');
+const seedRaw = (): Raw => noBack(readJson('data/config.json'));
 const seedW = (): Workout[] => Core.sortW(readJson('data/workouts.json').map((d: { date: string }) => Core.fromDoc(d.date, d)));
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
 /* справочник так, как его читает приложение — с днями «День N»: предплечья вне расчёта (вывод 2 аудита) и другие правила mergeCfg. Не вызывать внутри withDays */
