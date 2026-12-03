@@ -120,10 +120,12 @@ test('с выбранным временем дни с мышцами в при�
     for (const sl of Core.SLOTS) assert.ok(inTime(Core.estMinutes(pr.cfg, pr.slots[sl.id]), time), n + ' дня, ' + time + ', ' + prio + ': ' + sl.id + ' — ' + Core.estMinutes(pr.cfg, pr.slots[sl.id]).toFixed(1) + ' мин');
   });
   withDays(3, () => {
-    /* три дня по 2 ч: обе группы — до верха уровня, остальные — выше начала рабочей зоны; после «Принять» — та же */
+    /* три дня по 2 ч: обе группы — в полтора раза выше остальных (15–15.5 при 10), остальные — в рабочей зоне; после «Принять» — та же.
+       До 3 декабря 2026 остальные были выше начала рабочей зоны (от 11): с отдыхом 3 мин в многосуставных на ноги и со штангой
+       (выбор владельца; rules.ts, REST) в 2 ч входит меньше подходов, от 11 у остальных — с 2 ч 15 мин */
     const raw = starter(), cfg = Core.mergeCfg(raw), pr = Core.buildProgram([], cfg, { prio: 'glutes,arms', time: 120 }), pv = pr.after.pv, up = ['glutes', 'biceps', 'triceps'];
     const rest = tracked(cfg).filter(m => !up.includes(m)), low = Math.min(...rest.map(m => pv[m] || 0));
-    assert.ok(low >= cfg.zones.opt + 1, 'остальные ' + low);
+    assert.ok(low >= cfg.zones.opt, 'остальные ' + low);
     for (const m of up) assert.ok((pv[m] || 0) >= Math.round(low * 1.5) - 1 - 0.01, m + ': ' + pv[m] + ' при остальных от ' + low);
     for (const sl of Core.SLOTS) assert.ok(inTime(Core.estMinutes(pr.cfg, pr.slots[sl.id]), 120), sl.id);
     assert.equal(Core.buildProgram([], acceptAs(raw, pr, '2025-11-20'), { prio: 'glutes,arms', time: 120 }).same, true, 'после «Принять»');
