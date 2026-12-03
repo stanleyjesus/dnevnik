@@ -873,7 +873,8 @@ export const SCENARIOS = [
       + expect(goals + ' === "Масса,Сила,Гибрид"', 'кнопки цели без «Вручную»: своя программа выбирается на старте')
       + expect('!document.getElementById("pp")', 'дней подряд на этом шаге нет: их спрашивает шаг 4, у дней программы')
       + expect('["maint", "avoid"].every(k => [...document.querySelectorAll("#pv-" + k + " button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы") && !document.querySelector("#pv button[aria-pressed=true]")', '«Минимальный объём» и «Не тренировать» — по шесть групп, ничего не отмечено (просьба владельца, 29 ноября 2026; название — 1 декабря 2026)')
-      + expect('[...document.querySelectorAll("#pv .pf > span")].map(x => x.textContent).join() === "Минимальный объём,Не тренировать"', 'подписи строк')],
+      + expect('[...document.querySelectorAll("#pv .pf > span")].map(x => x.textContent).join() === "Минимальный объём,Не тренировать"', 'подписи строк')
+      + expect('/^Если время не важно: тренировки до \\d ч( \\d+ мин)?$/.test(document.getElementById("pt-hint").textContent)', 'под «не ограничено» — самая долгая тренировка черновика (просьба владельца, 3 декабря 2026)')],
     /* дни подряд — на шаге 4, у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026) */
     ['три дня: дальше, что беречь', click('#onb-next') + settle + expect(onbAt(3, 7), 'шаг 3 из 7')],
     ['дальше: программа и дни подряд', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
@@ -894,8 +895,13 @@ export const SCENARIOS = [
     ['назад: цель и время', click('#onb-back') + settle + expect(onbAt(2, 7), 'шаг 2 из 7')],
     ['гибрид вокруг жима лежа', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:bench'), 'цель «Гибрид», жим лежа')],
     ['два дня в неделю', click('#pd-2') + settle + expect('(__t.at("days"), document).getElementById("pd-2").getAttribute("aria-pressed") === "true" && ' + cfgMain + '.days === 2', 'два дня, число дней в настройке профиля')],
+    /* (просьба владельца, 3 декабря 2026) под временем — кому оно подходит; пункты списка прежние */
+    ['время на тренировку: час — первый год', pick('#pt', 60) + settle + expect(cfgMain + '.time === 60 && document.getElementById("pt-hint").textContent === "Хватит для роста — лучший выбор в первый год"', 'час: подсказка про первый год')
+      + expect('[...document.getElementById("pt").options].map(o => o.textContent).join("|") === "не ограничено|до 1 ч|до 1 ч 15 мин|до 1 ч 30 мин|до 1 ч 45 мин|до 2 ч|до 2 ч 15 мин|до 2 ч 30 мин"', 'пункты списка — только время')],
+    ['время: два часа — после 2–3 лет', pick('#pt', 120) + settle + expect(cfgMain + '.time === 120 && document.getElementById("pt-hint").textContent === "Максимум объёма — имеет смысл после 2–3 лет"', 'два часа: максимум объёма')],
     ['время на тренировку: полтора часа', pick('#pt', 90) + settle + expect(cfgMain + '.time === 90', 'время 90 минут в настройке профиля')
-      + expect('!document.getElementById("onb-sum") && !document.querySelector("#onb > .note")', 'под выбором ни итога, ни пояснения: текст убран (просьба владельца, 25 ноября 2026)')],
+      + expect('document.getElementById("pt-hint").textContent === "Для большинства, кто тренируется больше года"', 'полтора часа: для большинства после первого года')
+      + expect('!document.getElementById("onb-sum") && !document.querySelector("#onb > .note")', 'под выбором ни итога, ни пояснения цели: текст убран (просьба владельца, 25 ноября 2026)')],
     ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(3, 7), 'шаг 3 из 7') + expect('[...document.querySelectorAll("#care .picks[aria-label=\'Что болит\'] button")].map(b => b.textContent).join() === "Плечо,Локоть,Запястье,Поясница,Тазобедренный сустав,Колено"', 'шесть мест')
       + expect('!document.querySelector("#care [id^=maint-], #care [id^=avoid-], #pv")', '«Минимальный объём» и «Не тренировать» — не здесь, а на шаге «Цель и время» (выбор владельца, 29 ноября 2026)')],
     ['болит плечо', click('#care-shoulder') + settle + expect('document.getElementById("care-shoulder").getAttribute("aria-pressed") === "true" && JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\'', 'плечо отмечено и сохранено в настройке профиля')],
