@@ -476,8 +476,6 @@
   w-7-2=10
   r-7-2=
   q-7-2=
-  add-ex=pec_fly
-  wk-note=
 курсор: "memo-ok"
 записи:
   + workouts/2025-11-12 {"date":"2025-11-12","slot":"fri","items":[{"ex":"pullup","rng":"6-10","sets":"90x? 90x? 90x? 90x?"},{"ex":"pec_fly","rng":"8-12","sets":"47.5x? 42.5x? 42.5x? 40x?"},{"ex":"leg_curl_lying","rng":"8-12","sets":"30x? 27.5x? 30x? 30x?"},{"ex":"tri_pushdown","rng":"8-12","sets":"22.5x? 22.5x? 22.5x? 20x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"bayesian_curl","rng":"8-18","sets":"10x? 10x? 10x?"},{"ex":"leg_ext","rng":"8-12","sets":"52.5x? 50x? 47.5x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_db_r","rng":"8-15","sets":"12x? 12x? 10x?"},{"ex":"wrist_db_l","rng":"8-16","sets":"10x? 10x? 10x?"}],"open":true,"began":1762941613000}
@@ -507,7 +505,6 @@
     button#wk-dot-5(type="button" aria-label="6. Разгибания ног в тренаж…" aria-current="false")
     button#wk-dot-6(type="button" aria-label="7. Кисть с гантелью правая…" aria-current="false")
     button#wk-dot-7(type="button" aria-label="8. Кисть с гантелью левая…" aria-current="false")
-    button#wk-dot-8(type="button" aria-label="Конец" aria-current="false")
    div#wk-ex.pcar.wk-car(role="group" aria-roledescription="карусель" aria-label="Упражнения тренировки" tabindex="0")
     div.pslot(data-off="0")
      div.pclip
@@ -941,56 +938,7 @@
          input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–16")
          input#q-7-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
          span#rt-7-2.rest-c(hidden="")
-       div.row.wk-next
-        button#wk-next-7.btn(type="button") К завершению
      span.plab(aria-hidden="true") 8. Кисть с гантелью левая…
-     span.pnotch(aria-hidden="true")
-    div.pslot(data-off="2")
-     div.pclip(inert="")
-      div.ex.wk-end
-       div.ex-h
-        h3 Конец тренировки
-       p.sub
-        span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-        | " · "
-        span#save-state сохранено
-       div.stack
-        div.row
-         div.grow
-          select#add-ex(aria-label="Упражнение")
-           optgroup(label="Сейчас в программе")
-            option(value="pec_fly") Бабочка
-            option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-            option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-            option(value="barbell_curl") Бицепс со штангой стоя
-            option(value="bayesian_curl") Бицепс Bayesian curl
-            option(value="lat_pulldown") Вертикальная тяга в тренажере
-            option(value="tbar_row") Горизонтальная тяга Т-бар
-            option(value="incline_db") Жим гантелей под углом 45
-            option(value="bench") Жим лежа
-            option(value="leg_press") Жим ногами
-            option(value="wrist_cable_l") Кисть на блоке левая
-            option(value="wrist_cable_r") Кисть на блоке правая
-            option(value="wrist_db_l") Кисть с гантелью левая рука
-            option(value="wrist_db_r") Кисть с гантелью правая рука
-            option(value="hammer") Молотки с гантелями
-            option(value="pullup") Подтягивания
-            option(value="leg_ext") Разгибания ног в тренажере
-            option(value="lat_raise_machine") Средние дельты в тренажере
-            option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-            option(value="tri_pushdown") Трицепс с косичкой на блоке
-           optgroup(label="Остальные")
-            option(value="row_machine") Горизонтальная тяга в тренажере
-            option(value="lat_raise_db") Махи с гантелями на плечи
-            option(value="abs") Пресс
-           option(value="__new") + Новое упражнение…
-         button.btn
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | Добавить упражнение
-        label.f
-         span Заметка к тренировке
-         textarea#wk-note(placeholder="Самочувствие, сон, что мешало")
-     span.plab(aria-hidden="true") Конец
      span.pnotch(aria-hidden="true")
    div.wk-bar
     div.row.between
@@ -998,119 +946,24 @@
      button.btn.ghost.danger(title="Удалить эту тренировку") Отменить
 
 === 14. упражнение в пустой лист
-шапка: правки к шагу 13
-@@ 21 -1 +1
--  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
-+  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:01
-поля: правки к шагу 13
-@@ 91 -0 +12
-+ w-8-0=47.5
-+ r-8-0=
-+ q-8-0=
-+ w-8-1=42.5
-+ r-8-1=
-+ q-8-1=
-+ w-8-2=42.5
-+ r-8-2=
-+ q-8-2=
-+ w-8-3=40
-+ r-8-3=
-+ q-8-3=
-черновик:
-  + td-draft {"id":"2025-11-12","date":"2025-11-12","slot":"fri","note":"","open":true,"items":[{"ex":"pullup","cyc":null,"range":[6,10],"sets":[{"w":90,"r":null},{"w":90,"r":null},{"w":90,"r":null},{"w":90,"r":null}],"note":"","skip":false,"rir":null},{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":47.5,"r":null},{"w":42.5,"r":null},{"w":42.5,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_curl_lying","cyc":null,"range":[8,12],"sets":[{"w":30,"r":null},{"w":27.5,"r":null},{"w":30,"r":null},{"w":30,"r":null}],"note":"","skip":false,"rir":null},{"ex":"tri_pushdown","cyc":null,"range":[8,12],"sets":[{"w":22.5,"r":null},{"w":22.5,"r":null},{"w":22.5,"r":null},{"w":20,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"bayesian_curl","cyc":null,"range":[8,18],"sets":[{"w":10,"r":null},{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"leg_ext","cyc":null,"range":[8,12],"sets":[{"w":52.5,"r":null},{"w":50,"r":null},{"w":47.5,"r":null}],"note":"Проверка запаса: последний подход — до отказа","skip":false,"rir":null},{"ex":"wrist_db_r","cyc":null,"range":[8,15],"sets":[{"w":12,"r":null},{"w":12,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"wrist_db_l","cyc":null,"range":[8,16],"sets":[{"w":10,"r":null},{"w":10,"r":null},{"w":10,"r":null}],"note":"","skip":false,"rir":null},{"ex":"pec_fly","cyc":null,"range":[8,12],"sets":[{"w":47.5,"r":null},{"w":42.5,"r":null},{"w":42.5,"r":null},{"w":40,"r":null}],"note":"","skip":false,"rir":null}],"began":1762941613000}
-экран: правки к шагу 13
-@@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:00
-+   span#wk-clock.wk-clock-t 0:01
-@@ 8 -1 +1
--     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 10:00
-+     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 9:59
-@@ 10 -1 +1
--     i#wk-tm-p(style="width: 100%;")
-+     i#wk-tm-p(style="width: 99.8%;")
-@@ 23 -1 +2
--   button#wk-dot-8(type="button" aria-label="Конец" aria-current="false")
-+   button#wk-dot-8(type="button" aria-label="9. Бабочка" aria-current="false")
-+   button#wk-dot-9(type="button" aria-label="Конец" aria-current="false")
-@@ 458 -1 +1
--       button#wk-next-7.btn(type="button") К завершению
-+       button#wk-next-7.btn(type="button") Следующее упражнение
-@@ 463 -0 +52
-+     div.ex
-+      div.ex-h
-+       div.ex-title
-+        h3 Бабочка
-+        | " "
-+        button#howto-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-+       div.ex-tools
-+        button#wsw-8.btn.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-+      div.ex-meta
-+       span.goal Цель: 4 × 8–12 повторов, каждый подход — до запаса 1
-+      div.sets.timed
-+       div.set.head.bare
-+        span
-+        span Вес, кг
-+        span
-+        span Повторы
-+        span(title="Сколько повторов оставалось до отказа. Пусто — как по методике: 1") Запас
-+        span(title=#a5bbb7bd1c) Отдых
-+       div.set.bare
-+        span.i 1
-+        input#w-8-0.num(type="text" inputmode="decimal" aria-label="Вес, подход 1")
-+        span.x ×
-+        input#r-8-0.num(type="text" inputmode="numeric" aria-label="Повторы, подход 1" placeholder="8–12")
-+        input#q-8-0.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 1" placeholder="1")
-+        span#rt-8-0.rest-c(hidden="")
-+       div.set.bare
-+        span.i 2
-+        input#w-8-1.num(type="text" inputmode="decimal" aria-label="Вес, подход 2")
-+        span.x ×
-+        input#r-8-1.num(type="text" inputmode="numeric" aria-label="Повторы, подход 2" placeholder="8–12")
-+        input#q-8-1.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 2" placeholder="1")
-+        span#rt-8-1.rest-c(hidden="")
-+       div.set.bare
-+        span.i 3
-+        input#w-8-2.num(type="text" inputmode="decimal" aria-label="Вес, подход 3")
-+        span.x ×
-+        input#r-8-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
-+        input#q-8-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1")
-+        span#rt-8-2.rest-c(hidden="")
-+       div.set.bare
-+        span.i 4
-+        input#w-8-3.num(type="text" inputmode="decimal" aria-label="Вес, подход 4")
-+        span.x ×
-+        input#r-8-3.num(type="text" inputmode="numeric" aria-label="Повторы, подход 4" placeholder="8–12")
-+        input#q-8-3.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 4" placeholder="1")
-+        span#rt-8-3.rest-c(hidden="")
-+      div.row.wk-next
-+       button#wk-next-8.btn(type="button") К завершению
-+    span.plab(aria-hidden="true") 9. Бабочка
-+    span.pnotch(aria-hidden="true")
-+   div.pslot(data-off="2")
-+    div.pclip(inert="")
-@@ 467 -1 +1
--       span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-+       span#eta по плану ≈ 1 ч 45 мин · осталось ≈ 1 ч 40 мин
-@@ 469 -1 +1
--       span#save-state сохранено
-+       span#save-state есть несохранённые изменения
+пропущен: кнопки шага на этих записях нет
 
 === 15. отменить: вопрос
 шапка: правки к шагу 14
 @@ 21 -1 +1
--  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:01
+-  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:00
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:02
 экран: правки к шагу 14
 @@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:01
+-   span#wk-clock.wk-clock-t 0:00
 +   span#wk-clock.wk-clock-t 0:02
 @@ 8 -1 +1
--     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 9:59
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 10:00
 +     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 9:58
 @@ 10 -1 +1
--     i#wk-tm-p(style="width: 99.8%;")
+-     i#wk-tm-p(style="width: 100%;")
 +     i#wk-tm-p(style="width: 99.7%;")
-@@ 562 -3 +5
+@@ 459 -3 +5
 -   div.row.between
 -    button.btn.primary Завершить тренировку
 -    button.btn.ghost.danger(title="Удалить эту тренировку") Отменить
@@ -1125,15 +978,15 @@
 @@ 21 -1 +1
 -  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:02
 +  span#wk-timer.timer(title="тренировка идёт: время от «Начать тренировку»") 0:03
-экран: правки к шагу 14
+экран: правки к шагу 13
 @@ 4 -1 +1
--   span#wk-clock.wk-clock-t 0:01
+-   span#wk-clock.wk-clock-t 0:00
 +   span#wk-clock.wk-clock-t 0:03
 @@ 8 -1 +1
--     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 9:59
+-     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 10:00
 +     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 9:57
 @@ 10 -1 +1
--     i#wk-tm-p(style="width: 99.8%;")
+-     i#wk-tm-p(style="width: 100%;")
 +     i#wk-tm-p(style="width: 99.5%;")
 
 === 17. отменить: да
