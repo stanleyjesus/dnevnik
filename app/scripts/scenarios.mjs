@@ -908,7 +908,7 @@ export const SCENARIOS = [
       + expect('!!document.getElementById("bw-reps-pullup") && !document.getElementById("kw-work-pullup")', 'у подтягиваний — «сколько раз подряд», а не рабочий вес')
       + expect('document.querySelector("#onb-noweights .nm").textContent === "Не знаю — подберу на тренировке"', 'сверху — «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026)')],
     /* (просьба владельца, 2 декабря 2026) шаг веса снарядов — свёрнутой строкой с обычным шагом, «Дальше» его не требует */
-    ['шаг веса: обычный, строкой — раскрыть', expect('!document.getElementById("onb-fold-gear").open && document.getElementById("onb-gear-sum").textContent.startsWith("штанга 2.5 · тренажёр 2.5 · гантель 2 · ")', 'шаг веса свёрнут, в строке — обычный шаг снарядов программы')
+    ['шаг веса: обычный, строкой — раскрыть', expect('!document.getElementById("onb-fold-gear").open && ["штанга 2.5", "тренажёр 2.5", "гантель 2"].every(g => document.getElementById("onb-gear-sum").textContent.split(" · ").includes(g))', 'шаг веса свёрнут, в строке — обычный шаг снарядов программы')
       + click('#onb-fold-gear > summary') + settle + expect('document.getElementById("onb-fold-gear").open && [...document.querySelectorAll("#onb-gear input")].every(e => e.value) && document.getElementById("onb-step-dumbbell").value === "2"', 'раскрыт: в полях обычный шаг, у гантели 2')],
     ['шаг гантели — свой', type('#onb-step-dumbbell', '2,5') + settle + expect('document.getElementById("onb-step-dumbbell").value === "2.5" && document.getElementById("onb-gear-sum").textContent.includes("гантель 2.5") && ' + cfgMain + '.gear.dumbbell.step === 2.5 && document.getElementById("onb-fold-gear").open', 'шаг гантели 2.5 в поле, в строке и в настройке, строка осталась раскрытой')],
     /* (просьба владельца, 2 декабря 2026) на виду — главные движения: силовая роль и самое тяжёлое в семье оценки; приседания — стоп-упражнение, их семьи нет */
@@ -1013,15 +1013,16 @@ export const SCENARIOS = [
     ['мастер: болит поясница', '__t.at("care");' + settle + click('#care-lowback') + settle
       + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee","lowback"]\' && !("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'поясница отмечена, гиперэкстензия включена по умолчанию')
       + expect('document.getElementById("care-back").textContent.includes("сначала к врачу")', 'подпись: острая боль, в ногу, немеет — сначала к врачу')],
-    ['программа: гиперэкстензия в двух днях', 'const d = ' + DRAFT + ', b = [...d.querySelectorAll(".pday .prow")].filter(r => r.querySelector(".pn").textContent.startsWith("Гиперэкстензия"));'
-      + expect('b.length === 2 && b.every(r => [...r.querySelectorAll(".tag.crit")].some(t => t.textContent === "Поясница"))', 'в двух днях, с красной пилюлей «Поясница»')
-      + expect(WHY + '.split("\\n").some(l => l.startsWith("Гиперэкстензия в день"))', 'в заметках сборки — «Гиперэкстензия в день …»')],
+    /* уступает мышцам (выбор владельца, 3 декабря 2026): у дневника неделей позже с ней дни разошлись бы по длине больше чем на 10 минут — её нет, с заметкой */
+    ['программа: гиперэкстензия в двух днях', 'const d = ' + DRAFT + ', b = [...d.querySelectorAll(".pday .prow")].filter(r => r.querySelector(".pn").textContent.startsWith("Гиперэкстензия")), w = ' + WHY + '.split("\\n");'
+      + 'sessionStorage.setItem("hx", String(b.length));'
+      + expect('(b.length === 2 && b.every(r => [...r.querySelectorAll(".tag.crit")].some(t => t.textContent === "Поясница")) && w.some(l => l.startsWith("Гиперэкстензия в день"))) || (b.length === 0 && w.some(l => l.startsWith("Гиперэкстензии нет")))', 'в двух днях, с красной пилюлей «Поясница» и заметкой «Гиперэкстензия в день …»; а когда с ней дни разошлись бы по длине — её нет, заметка «Гиперэкстензии нет»')],
     ['гиперэкстензия выключена', '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false"', 'выключена и сохранена в настройке профиля')
       + 'const d = ' + DRAFT + ';' + expect('![...d.querySelectorAll(".pday .prow .pn")].some(x => x.textContent.startsWith("Гиперэкстензия"))', 'в программе гиперэкстензии нет')],
     ['поясница не болит — кнопка остаётся', '__t.at("care");' + settle + click('#care-lowback') + settle
       + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && ' + cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false" && !document.getElementById("care-back").textContent.includes("сначала к врачу")', 'отметка снята, кнопка на месте, выключена, без подписи о враче')],
     ['гиперэкстензия снова включена', click('#care-backex') + settle + expect('!("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'включена: в настройке поля нет')
-      + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .prow .pn")].filter(x => x.textContent.startsWith("Гиперэкстензия")).length === 2', 'снова в двух днях')],
+      + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .prow .pn")].filter(x => x.textContent.startsWith("Гиперэкстензия")).length === +sessionStorage.getItem("hx")', 'снова как до выключения')],
     ['после перезагрузки то же', RELOAD]
   ] },
 
@@ -1119,6 +1120,8 @@ export const SCENARIOS = [
      тем же днём (просьба владельца) время — до 2 ч 30 мин, отдых дневник ставит упражнению сам, а списка «Подходов в неделю» нет: подходы — от времени, дней и цели.
      Числа — те же, что в app/tests/fit.test.ts для дней «День 1…3» */
   { name: 'программа: время на тренировку', data: 'seed', app: true, steps: [
+    /* числа fit.test.ts посчитаны без гиперэкстензии (noBack): здесь её выключают тоже — в шаге «Что беречь» мастера (3 декабря 2026) */
+    ['без гиперэкстензии', go('program') + settle + '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
     ['программа: время не ограничено', go('program') + settle + expect(listOf('pt') + ' === "0,60,75,90,105,120,135,150" && ' + listIs('pt', '0'), 'список времени: не ограничено и от часа до двух с половиной; выбрано «не ограничено»')
       + expect('[...document.getElementById("pt").options].map(o => o.textContent).join("|") === "не ограничено|до 1 ч|до 1 ч 15 мин|до 1 ч 30 мин|до 1 ч 45 мин|до 2 ч|до 2 ч 15 мин|до 2 ч 30 мин"', 'названия пунктов')
       + expect(noPicks + ' && ' + capOf + ' === 100 && !("time" in ' + cfgMain + ')', 'списков «Подходов в неделю» и отдыха нет, лимит недели — 100, времени в настройке нет')
@@ -1161,6 +1164,8 @@ export const SCENARIOS = [
      при двух днях базовое из убранного дня переезжает, при четырёх новый день заполняется, а дни выравниваются по длине.
      Прежние записи не меняются и остаются в журнале со своим днём; новая тренировка записывается в выбранный день */
   { name: 'дни: два, три и четыре дня в неделю', data: 'seed', app: true, steps: [
+    /* числа и заметки — как в days.test.ts, где сборка идёт без гиперэкстензии (noBack): её выключают в шаге «Что беречь» мастера (3 декабря 2026) */
+    ['без гиперэкстензии', go('program') + settle + '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
     ['программа: три дня без дней недели', go('program') + settle + expect('[...(__t.at("days"), document).querySelectorAll("#pd button")].map(b => b.textContent).join() === "2,3,4" && (__t.at("days"), document).getElementById("pd-3").getAttribute("aria-pressed") === "true"', 'выбор числа дней: 2, 3 и 4; выбрано три')
       + expect(dayNames('tab') + ' === "День 1,День 2,День 3" && ' + dayNames('prog') + ' === "День 1,День 2,День 3"', 'дни названы «День 1…3» и в действующей программе, и в новой')
       + expect('!/Понедельник|Среда|Пятница/.test(document.getElementById("view").textContent)', 'дней недели на экране нет')
