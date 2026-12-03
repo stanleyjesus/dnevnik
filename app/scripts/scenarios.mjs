@@ -231,7 +231,8 @@ export const SCENARIOS = [
        на «Обзор», ещё без законченной записи, и у той страницы, где это случилось, план остался бы прежним (среда вместо пятницы). Кнопка дня берёт план заново */
     ['новый план', go('workout') + settle + press('Пятница')],
     ['вторая тренировка в тот же день', typeDay('#np-date', 0) + settle + startBlank],
-    ['автосохранение второй', type('#wk-note', 'вторая за день') + wait(AUTOSAVE)],
+    /* с днями «День N» в идущей тренировке нет карточки «Конец тренировки» с заметкой и «Добавить упражнение» (просьба владельца, 3 декабря 2026): такие шаги там пропускаются */
+    ['автосохранение второй', maybe(type('#wk-note', 'вторая за день') + wait(AUTOSAVE))],
     ['отменить вторую: вопрос', press('Отменить')],
     ['отменить вторую: да', press('Удалить тренировку')],
     ['после перезагрузки то же', RELOAD]
@@ -251,7 +252,7 @@ export const SCENARIOS = [
     ['отдых 3 минуты', maybe(pick('#np-rest', 180))],                                  // с днями «День N» выбора отдыха нет: его ставит дневник
     ['пятница', press('Пятница')],
     ['пустой лист', startBlank],
-    ['упражнение в пустой лист', pickAt('#add-ex', 0) + press('Добавить упражнение')],
+    ['упражнение в пустой лист', maybe(pickAt('#add-ex', 0) + press('Добавить упражнение'))],   // с днями «День N» — по плану, без «Добавить упражнение» (3 декабря 2026)
     ['отменить: вопрос', press('Отменить')],
     ['отменить: вернуться', press('Вернуться')],
     ['отменить: да', press('Отменить') + settle + press('Удалить тренировку')],
@@ -287,18 +288,19 @@ export const SCENARIOS = [
     ['вернуть в тренировку', maybe(click('button[aria-label="Вернуть в тренировку"]'))],
     ['не делал: оставить', maybe(click('button[aria-label="Отметить «не делал»"]', 2))],
     ['убрать упражнение', maybe(click('button[aria-label="Убрать упражнение"]', 4))],
-    ['упражнение из списка', pick('#add-ex', 'pec_fly') + press('Добавить упражнение')],
-    ['базовое из списка', pick('#add-ex', 'bench') + press('Добавить упражнение')],
-    ['новое упражнение: форма', pick('#add-ex', '__new') + press('Добавить упражнение')],
-    ['новое упражнение: без названия', press('Сохранить упражнение')],
-    ['новое упражнение: без мышц', type('#xf-new-n', 'Фермерская прогулка') + press('Сохранить упражнение')],
-    ['новое упражнение: сохранить', pick('#xf-new-m-forearms', '1') + pick('#xf-new-m-upper_back', '0.5') + type('#xf-new-lo', 10) + type('#xf-new-hi', 15) + click('#xf-new-uni') + press('Сохранить упражнение')],
+    /* с днями «День N» в идущей тренировке по плану нет «Добавить упражнение» и заметки — карточки «Конец тренировки» нет (просьба владельца, 3 декабря 2026): эти шаги там пропускаются */
+    ['упражнение из списка', maybe(pick('#add-ex', 'pec_fly') + press('Добавить упражнение'))],
+    ['базовое из списка', maybe(pick('#add-ex', 'bench') + press('Добавить упражнение'))],
+    ['новое упражнение: форма', maybe(pick('#add-ex', '__new') + press('Добавить упражнение'))],
+    ['новое упражнение: без названия', maybe(press('Сохранить упражнение'))],
+    ['новое упражнение: без мышц', maybe(type('#xf-new-n', 'Фермерская прогулка') + press('Сохранить упражнение'))],
+    ['новое упражнение: сохранить', maybe(pick('#xf-new-m-forearms', '1') + pick('#xf-new-m-upper_back', '0.5') + type('#xf-new-lo', 10) + type('#xf-new-hi', 15) + click('#xf-new-uni') + press('Сохранить упражнение'))],
     /* с днями «День N» у идущей тренировки нет шапки с датой и днём программы — упражнения идут каруселью (просьба владельца, 28 ноября 2026): эти шаги там пропускаются */
     ['дата тренировки: вчера', maybe(typeDay('#wk-date', -1))],
     ['день программы: пятница', maybe(press('Пт'))],
     ['отдых 2 минуты', maybe(pick('#wk-rest', 120))],
     ['заметка к упражнению', maybe(type('input[id^="ex-note-"]', 'хват уже'))],
-    ['заметка к тренировке', type('#wk-note', 'мало спал')],
+    ['заметка к тренировке', maybe(type('#wk-note', 'мало спал'))],
     ['автосохранение', wait(AUTOSAVE)],
     ['после перезагрузки всё на месте', RELOAD],
     ['завершить: вопрос с подсчётом', press('Завершить тренировку')],
@@ -435,6 +437,22 @@ export const SCENARIOS = [
     ['после перезагрузки записи на месте', RELOAD],
     ['журнал после перезагрузки', go('journal') + settle + journal(1)],
     ['справочник после перезагрузки тот же', go('setup') + settle + expect(chips + ' === 78', '78 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')]
+  ] },
+
+  /* только в приложении: тренировка, для дня которой плана нет («Начни тренировку и добавь упражнения»). Карточки «Конец тренировки» с 3 декабря 2026 нет
+     (просьба владельца), а «Добавить упражнение» у такой тренировки осталось — под упражнениями: иначе в ней нечего делать */
+  { name: 'тренировка без плана: добавить упражнение', data: 'empty', app: true, steps: [
+    ['пустой дневник: плана нет', go('overview') + settle + click('#onb-skip') + settle + go('workout') + settle
+      + expect('document.querySelector("#view .plan-day .empty").textContent.startsWith("Для этого дня ещё нет плана")', 'для дня плана нет')],
+    ['начать: только «Добавить упражнение»', press('Начать тренировку') + settle + 'if (document.getElementById("memo-ok")) ' + click('#memo-ok') + settle
+      + expect('!document.querySelector("#view .ex") && !document.getElementById("wk-ex") && !!document.getElementById("add-ex") && !document.getElementById("wk-note") && !document.querySelector("#view .wk-end")', 'упражнений нет, под часами — «Добавить упражнение», заметки и карточки «Конец тренировки» нет')],
+    ['добавить упражнение', pickAt('#add-ex', 0) + press('Добавить упражнение') + settle
+      + expect('document.querySelectorAll("#view .ex").length === 1 && !!document.getElementById("add-ex") && !document.getElementById("wk-next-0")', 'упражнение — карточкой, «Добавить упражнение» осталось под ним')],
+    ['второе упражнение', pickAt('#add-ex', 1) + press('Добавить упражнение') + settle
+      + expect('document.querySelectorAll("#view .ex").length === 2 && document.querySelectorAll(".wk-dots button").length === 2 && !!document.getElementById("wk-next-0") && !document.getElementById("wk-next-1")', 'два упражнения — карусель из двух карточек, у последнего нет кнопки «дальше»')],
+    ['новое упражнение: форма', pick('#add-ex', '__new') + press('Добавить упражнение') + settle + expect('!!document.getElementById("xf-new-n") && !document.getElementById("add-ex")', 'форма нового упражнения — под упражнениями')],
+    ['перезагрузка посреди тренировки', RELOAD],
+    ['отменить', press('Отменить') + settle + press('Удалить тренировку') + settle + expect('!' + stored + '.includes("workouts/")', 'тренировки нет')]
   ] },
 
   { name: 'мышцы', steps: [
@@ -1289,12 +1307,10 @@ export const SCENARIOS = [
       + expect('document.getElementById("np-eta").title.includes("Оценка — по твоему темпу")', 'время плана — по темпу атлета: так сказано в подсказке у времени в шапке плана (строки «Время: …» над планом нет, просьба владельца, 1 декабря 2026)')],
     /* галочек у поправок нет (просьба владельца, 26 ноября 2026): план выставляет дневник */
     ['поправка без галочки', expect('!document.getElementById("pp-leg_ext") && !document.querySelector("#view .adj-box input[type=checkbox]")', 'у поправки нет галочки, карточки «Что дневник меняет» нет')],
-    ['старт: убранное — отдельным блоком', press('Начать тренировку') + settle + expect('!!document.getElementById("back-leg_ext") && !' + exCard('Разгибания ног'), 'карточки нет, в блоке «Дневник убрал из плана» — «Вернуть»')],
-    ['вернуть упражнение', click('#back-leg_ext') + settle + expect('!document.getElementById("back-leg_ext") && !!' + exCard('Разгибания ног'), 'карточка на месте')],
+    /* карточки «Конец тренировки» с блоком «Дневник убрал из плана» и кнопкой «Вернуть» нет (просьба владельца, 3 декабря 2026): убранного упражнения в идущей тренировке нет совсем */
+    ['старт: убранного нет', press('Начать тренировку') + settle + expect('!document.getElementById("back-leg_ext") && !' + exCard('Разгибания ног') + ' && !document.getElementById("view").textContent.includes("Дневник убрал")', 'ни карточки разгибаний ног, ни блока «Дневник убрал из плана» с «Вернуть»')],
     /* в идущей тренировке крестика «убрать» нет (просьба владельца, 26 ноября 2026): передумал — тренировка начинается заново; с 3 декабря 2026 нет и «не делал» */
-    ['крестика «убрать» нет', expect('!' + exCard('Разгибания ног') + '.querySelector("button[aria-label=\'Убрать упражнение\']") && !' + exCard('Разгибания ног') + '.querySelector("button[aria-label=\'Отметить «не делал»\']")', 'у вернувшегося упражнения нет ни «убрать», ни «не делал»')],
-    ['передумал: отменить и начать снова', press('Отменить') + settle + press('Удалить тренировку') + settle + go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 14) + settle + press('Начать тренировку') + settle
-      + expect('!!document.getElementById("back-leg_ext") && !' + exCard('Разгибания ног'), 'упражнение снова в блоке «Дневник убрал из плана»')],
+    ['крестика «убрать» нет', expect('!document.querySelector("#view button[aria-label=\'Убрать упражнение\']") && !document.querySelector("#view button[aria-label=\'Отметить «не делал»\']")', 'у упражнений нет ни «убрать», ни «не делал»')],
     ['подходы', typeAll('input[id^="r-"]', 10)],
     ['завершить без него', FINISH + settle + expect('document.getElementById("toast").textContent === "Тренировка сохранена. Программа поправлена: Разгибания ног в тренажере — в День 1"', 'сообщение называет перенос')],
     ['программа: разгибания ног в дне 1', go('program') + settle + 'const P = ' + cfgMain + '.program;'
@@ -1428,7 +1444,7 @@ export const SCENARIOS = [
     ['план дня 2: кнопки ещё нет', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0)
       + expect('!document.querySelector("#view .howto-btn")', 'до старта «Как делать» нет')],
     ['старт: «Как делать» в строку с названием', press('Начать тренировку') + settle + click('#memo-ok') + settle
-      + expect('!!document.getElementById("howto-0") && [...document.querySelectorAll("#view .ex:not(.wk-end)")].every(c => c.querySelector(".ex-h > .ex-title > h3 + .howto-btn"))', 'у каждого упражнения дня — все из встроенного справочника; кнопка — следом за названием (просьба владельца, 2 декабря 2026)')],
+      + expect('!!document.getElementById("howto-0") && [...document.querySelectorAll("#view .ex")].every(c => c.querySelector(".ex-h > .ex-title > h3 + .howto-btn"))', 'у каждого упражнения дня — все из встроенного справочника; кнопка — следом за названием (просьба владельца, 2 декабря 2026)')],
     ['разгибания ног: рисунок и три строки', click('#howto-0') + settle
       + expect('document.getElementById("howto-h").textContent === "Разгибания ног в тренажере" && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'название и три строки о технике')
       + expect('document.querySelectorAll("#howto-sheet .howto-fig img").length === 2 && document.querySelector("#howto-sheet .howto-src").textContent.startsWith("Рисунки: Everkinetic")', 'два рисунка и автор')],
@@ -1523,10 +1539,9 @@ export const SCENARIOS = [
          рядом с «День 2» и числом подходов, под названием упражнения — схема «N × от–до» и веса подходов (просьба владельца, 2 декабря 2026) */
       + expect('(e => !!e && !!e.closest(".plan-day > .pday-h") && /^≈ \\d/.test(e.textContent))(document.getElementById("np-eta")) && !document.querySelector("#view").innerText.includes("Основа —") && !document.querySelector("#view").innerText.includes("Время:")', 'в шапке карточки дня — примерное время тренировки, описания над планом нет')
       + expect('document.querySelector("#view .plan-day > .pday-h b").textContent === "День 2" && /^\\d+(\\.5)? подход\\S* · $/.test(document.querySelector("#view .plan-day > .pday-h .sub").firstChild.textContent) && !document.querySelector("#view .sec-h #np-eta")', 'шапка карточки: «День 2», подходы и время; над датой времени больше нет')
-      + expect('(r => !!r && /^\\d+ × \\d+–\\d+$/.test(r.querySelector(".psub .psch").textContent) && r.querySelectorAll(".psub .chip").length > 0)([...document.querySelectorAll("#view .plan-day .plan-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере"))', 'под названием упражнения — схема «N × от–до» и веса подходов')
-      + 'window.__eta = document.getElementById("np-eta").textContent;'],
+      + expect('(r => !!r && /^\\d+ × \\d+–\\d+$/.test(r.querySelector(".psub .psch").textContent) && r.querySelectorAll(".psub .chip").length > 0)([...document.querySelectorAll("#view .plan-day .plan-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере"))', 'под названием упражнения — схема «N × от–до» и веса подходов')],
     ['старт: отсчёт разминки', press('Начать тренировку') + settle
-      + expect('document.getElementById("eta").textContent.startsWith("по плану " + window.__eta + " · ")', 'в тренировке «по плану» — то же время, что в шапке плана до старта')
+      + expect('!document.getElementById("eta") && !document.getElementById("save-state")', 'времени «по плану» и «сохранено» в идущей тренировке нет: карточки «Конец тренировки» нет (просьба владельца, 3 декабря 2026)')
       + expect(MEMO3, 'в памятке три карточки, без «Время пошло»: отсчёт разминки — в карточке часов')
       + click('#memo-ok') + settle
       + expect('(e => !!e && !e.hidden && e.parentElement.classList.contains("wk-clock") && e.querySelector(".wk-tm-l").textContent === "Разминка" && document.getElementById("wk-tm-t").textContent === "8:30")(document.getElementById("wk-tm"))', 'в карточке часов — разминка 8 мин 30 с: общая 5 мин, минута на снаряд, разминочный подход разгибаний ног 1 мин 30 с и ещё минута отдыха перед рабочими (2 декабря 2026)')
@@ -1564,11 +1579,11 @@ export const SCENARIOS = [
      отмеченный подход начинает отдых в своей строке: между разминочными 1 мин, после последнего перед рабочими 2 мин (выбор владельца «Перед рабочими 2 мин»);
      строки — только у упражнения, рабочий вес которого известен до тренировки: у нового упражнения без веса их нет, и вписанный вес их не добавляет */
   { name: 'тренировка: разминка строками подходов', data: 'seed', app: true, steps: [
-    ['своё упражнение без веса', go('setup') + settle + click('#ex-new') + settle + type('#nx-n', 'Сгибание ног на блоке стоя') + click('#nx-save') + settle
-      + expect('Object.values(' + cfgMain + '.ex).some(e => e.n === "Сгибание ног на блоке стоя")', 'в справочнике — новое упражнение: ни журнала, ни названного веса, ни оценки (блок не оценивается)')],
+    ['своё упражнение без веса', go('setup') + settle + click('#ex-new') + settle + type('#nx-n', 'Разгибание ног на блоке стоя') + click('#nx-save') + settle
+      + expect('Object.values(' + cfgMain + '.ex).some(e => e.n === "Разгибание ног на блоке стоя")', 'в справочнике — новое упражнение: ни журнала, ни названного веса, ни оценки (блок не оценивается)')],
     ['день 2: старт', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
       + expect(warmIs('Разгибания ног', '5') + ' && ' + warmIs('Жим ногами', '6,3'), 'над рабочими подходами — строки разминки: «Р», вес уже стоит, повторы заданы числом, рядом кружок с галкой, поля повторов и запаса нет')
-      + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка" && !' + exCard('Сгибание ног на блоке стоя'), 'под часами — отсчёт разминки; нового упражнения в плане нет')],
+      + expect('document.querySelector("#wk-tm .wk-tm-l").textContent === "Разминка" && !' + exCard('Разгибание ног на блоке стоя'), 'под часами — отсчёт разминки; нового упражнения в плане нет')],
     ['разминочный подход сделан — отдых 2 мин в строке', click('#wo-0-0') + settle
       + expect('(b => b.getAttribute("aria-pressed") === "true" && b.closest(".set").classList.contains("done"))(document.getElementById("wo-0-0"))', 'галка отмечена, строка — сделанная')
       + expect('(e => !e.hidden && e.textContent === "2:00" && e.closest(".set").classList.contains("warm"))(document.getElementById("rt-0-w70")) && document.getElementById("wk-tm").hidden', 'у разгибаний ног разминочный подход один — после него отдых 2 мин перед рабочими, справа в его строке; отсчёт разминки под часами он сменил')
@@ -1593,15 +1608,17 @@ export const SCENARIOS = [
       + expect('!' + exCard('Жим ногами') + '.querySelector(".set.warm")', 'веса нет — и разминки нет')],
     ['вес вписан снова — строки вернулись', type('#w-1-0', '200') + settle
       + expect(warmIs('Жим ногами', '6,3', false) + ' && document.getElementById("wo-1-1").getAttribute("aria-pressed") === "true"', 'строки разминки снова над рабочими, отметки на месте')],
-    ['новое упражнение в тренировку — без разминки', click('.wk-dots button', -1) + settle + pick('#add-ex', 'Сгибание ног на блоке стоя') + press('Добавить упражнение') + settle
-      + expect('(c => !!c && !c.querySelector(".set.warm"))(' + exCard('Сгибание ног на блоке стоя') + ')', 'рабочий вес нужно найти на этой тренировке — строк разминки нет')],
-    ['вписал вес — разминки всё равно нет', 'for (const e of ' + exCard('Сгибание ног на блоке стоя') + '.querySelectorAll("input[id^=\\"w-\\"]")) { e.focus(); e.value = "30"; e.dispatchEvent(new Event("input", { bubbles: true })); e.blur(); }' + settle
-      + expect('!' + exCard('Сгибание ног на блоке стоя') + '.querySelector(".set.warm")', 'вес найден на этой тренировке — разминка появится со следующей')],
+    /* «Добавить упражнение» в идущей тренировке по плану с 3 декабря 2026 нет — карточки «Конец тренировки» нет (просьба владельца): новое упражнение приходит заменой «в программе» */
+    ['новое упражнение заменой — без разминки', click('#wk-dot-0') + settle + click('#wsw-0') + settle
+      + '[...document.querySelectorAll("#wsw-list .ex-card")].find(b => b.querySelector(".nm").firstChild.textContent === "Разгибание ног на блоке стоя").click();' + settle + click('#wsw-prog') + settle
+      + expect('(c => !!c && !c.querySelector(".set.warm"))(' + exCard('Разгибание ног на блоке стоя') + ')', 'рабочий вес нужно найти на этой тренировке — строк разминки нет')],
+    ['вписал вес — разминки всё равно нет', 'for (const e of ' + exCard('Разгибание ног на блоке стоя') + '.querySelectorAll("input[id^=\\"w-\\"]")) { e.focus(); e.value = "30"; e.dispatchEvent(new Event("input", { bubbles: true })); e.blur(); }' + settle
+      + expect('!' + exCard('Разгибание ног на блоке стоя') + '.querySelector(".set.warm")', 'вес найден на этой тренировке — разминка появится со следующей')],
     ['завершить', typeAll('input[id^="r-"]', 10) + ifAny('input[id^="cr-"]', typeAll('input[id^="cr-"]', 5)) + settle + FINISH + settle
       + expect('!localStorage.getItem("td-warm")', 'тренировка закончена — вписанное в строки разминки забыто')
       + expect('!' + savedW + '.some(w => w.date === __t.day(0) && (w.items || []).some(it => /x[\\d?-]+w/.test(it.sets || "")))', 'в записи тренировки разминочных подходов нет: только на экране')],
     ['день 2 через неделю: у нового упражнения — разминка', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
-      + expect(warmIs('Сгибание ног на блоке стоя', '5'), 'рабочий вес известен из прошлой тренировки — над рабочими подходами строка разминки')]
+      + expect(warmIs('Разгибание ног на блоке стоя', '5'), 'рабочий вес известен из прошлой тренировки — над рабочими подходами строка разминки')]
   ] },
 
   /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): две тяжёлые тренировки подряд —
@@ -1948,20 +1965,24 @@ export const SCENARIOS = [
        29 ноября 2026: цель — диапазон повторов и запас — строкой под упражнением, поля повторов и запаса пустые */
     ['шапка без названия и «записи на устройстве»', expect('getComputedStyle(document.querySelector(".top .brand")).display === "none" && getComputedStyle(document.getElementById("sync")).display === "none"', 'названия приложения и статуса «записи на устройстве» не видно')],
     ['идущая тренировка: без ориентиров', go('workout') + settle + press('Начать тренировку') + settle + expect('document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0 && !document.querySelector("#view button[aria-label=\\"Отметить «не делал»\\"]") && !document.querySelector("#view input[id^=\\"rng-\\"], #view .set .track, #view .set .prev, #view .adj-box, #view button[aria-label=\\"Переместить выше\\"], #view button[aria-label=\\"Переместить ниже\\"], #view button[aria-label=\\"Убрать упражнение\\"]") && !document.getElementById("view").innerText.includes("прошлый раз") && [...document.querySelectorAll("#view input[id^=\\"r-\\"]")].every(e => /^\\d+–\\d+$/.test(e.placeholder))', 'у подходов только вес, повторы и запас, у упражнения нет «не делал» (просьба владельца, 3 декабря 2026), диапазона, прошлого раза, ориентиров «N+», стрелок, «убрать» и поправок; в поле повторов серым — диапазон цели')
-      + expect('[...document.querySelectorAll("#view .ex")].filter(c => !c.querySelector(".cyc, .cyc-rows") && c.querySelector(".set.bare")).every(c => { const g = c.querySelector(".ex-meta .goal"), n = c.querySelectorAll(".set.bare:not(.head):not(.warm)").length; const m = g && new RegExp("^Цель: " + n + " × (\\\\d+–\\\\d+) повторов, (каждый подход — )?до запаса (1–2|2–3)(: со свободным весом отказ опасен|, последний подход — до отказа)?$").exec(g.textContent), q = [...c.querySelectorAll("input[id^=\\"q-\\"]")], r = [...c.querySelectorAll("input[id^=\\"r-\\"]")]; return m && !m[2] === (m[4] || "").startsWith(", последний") && r.length === n && r.every(e => !e.value && e.placeholder === m[1]) && q.length === n && q.every((e, i) => !e.value && e.placeholder === (m[4] && m[4].startsWith(", последний") && i === n - 1 ? "0" : m[3])); }) && document.querySelectorAll("#view .ex-meta .goal").length === document.querySelectorAll("#view .ex:not(.wk-end)").length',
+      + expect('[...document.querySelectorAll("#view .ex")].filter(c => !c.querySelector(".cyc, .cyc-rows") && c.querySelector(".set.bare")).every(c => { const g = c.querySelector(".ex-meta .goal"), n = c.querySelectorAll(".set.bare:not(.head):not(.warm)").length; const m = g && new RegExp("^Цель: " + n + " × (\\\\d+–\\\\d+) повторов, (каждый подход — )?до запаса (1–2|2–3)(: со свободным весом отказ опасен|, последний подход — до отказа)?$").exec(g.textContent), q = [...c.querySelectorAll("input[id^=\\"q-\\"]")], r = [...c.querySelectorAll("input[id^=\\"r-\\"]")]; return m && !m[2] === (m[4] || "").startsWith(", последний") && r.length === n && r.every(e => !e.value && e.placeholder === m[1]) && q.length === n && q.every((e, i) => !e.value && e.placeholder === (m[4] && m[4].startsWith(", последний") && i === n - 1 ? "0" : m[3])); }) && document.querySelectorAll("#view .ex-meta .goal").length === document.querySelectorAll("#view .ex").length',
         'у каждого упражнения строка «Цель: N × диапазон повторов, каждый подход — до запаса 1–2» (со свободным весом — 2–3, просьба владельца 3 декабря 2026), поля повторов и запаса пустые — в них пишется факт, серым — диапазон и запас из строки цели, у подхода до отказа — 0')
       + expect('[...document.querySelectorAll("#view .ex-meta .goal")].filter(g => g.textContent.endsWith(", последний подход — до отказа")).length === 1 && [...document.querySelectorAll("#view .ex")].filter(c => c.querySelector(".ex-meta .goal") && c.querySelector(".ex-meta .goal").textContent.endsWith(", последний подход — до отказа")).every(c => { const p = [...c.querySelectorAll("input[id^=\\"q-\\"]")].map(e => e.placeholder); return p.length > 1 && p.pop() === "0" && p.every(x => x === "1–2"); })',
         'проверка запаса, которая в плане была пометкой у названия, — в строке цели одного упражнения: «…, до запаса 1–2, последний подход — до отказа», без приписки «проверка запаса», а в поле «Запас» последнего подхода серым 0 (просьбы владельца, 2 декабря 2026)') + expect(MEMO3 + ' && document.activeElement.id === "memo-ok"', 'поверх начатой тренировки — памятка из трёх карточек, как в онбординге (без «Время пошло» и «Подбери вес», просьба владельца 2 декабря 2026), кнопка «Понятно, начинаем» в фокусе')],
     ['памятка: понятно, начинаем', click('#memo-ok') + settle + expect('!document.getElementById("memo-sheet") && document.querySelectorAll("#view input[id^=\\"w-\\"]").length > 0', 'памятка закрыта, под ней — идущая тренировка')
       + expect(HINT_FADED, 'цифры плана в пустом поле подхода и рамка этого поля полупрозрачные, а у вписанного веса — нет: план не спутать с введёнными числами (просьба владельца, 3 декабря 2026)')],
-    /* просьба владельца 28 ноября 2026: идущая тренировка — карусель упражнений, без шапки с датой; дальше — кнопкой; в конце — карточка «Конец тренировки».
-       Кнопки «не делал», которая сама листала дальше, с 3 декабря 2026 нет (просьба владельца): несделанное пропускают кнопкой «Следующее упражнение» */
-    ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && ![...document.querySelectorAll("#view .eyebrow")].some(e => e.textContent === "Тренировка идёт") && document.querySelectorAll("#wk-ex .pslot").length === document.querySelectorAll("#view .ex").length && document.querySelectorAll(".wk-dots button").length === document.querySelectorAll("#wk-ex .pslot").length', 'шапки с датой и днём нет, каждое упражнение и «Конец тренировки» — карточки карусели')
+    /* просьба владельца 28 ноября 2026: идущая тренировка — карусель упражнений, без шапки с датой; дальше — кнопкой.
+       Кнопки «не делал», которая сама листала дальше, с 3 декабря 2026 нет (просьба владельца): несделанное пропускают кнопкой «Следующее упражнение».
+       Карточки «Конец тренировки» с 3 декабря 2026 нет (просьба владельца): последняя карточка — последнее упражнение, завершают кнопки внизу */
+    ['тренировка каруселью, без шапки', expect('!document.getElementById("wk-date") && ![...document.querySelectorAll("#view .eyebrow")].some(e => e.textContent === "Тренировка идёт") && (n => document.querySelectorAll("#wk-ex .pslot").length === n && document.querySelectorAll("#view .ex").length === n && document.querySelectorAll(".wk-dots button").length === n)(window.__dnevnik.S.draft.items.length)', 'шапки с датой и днём нет, каждое упражнение — карточка карусели, других карточек нет')
       + expect(open + ' === 0 && document.querySelectorAll("#wk-ex .pslot")[0].querySelector("#wk-next-0")', 'открыто первое упражнение, под ним — «Следующее упражнение»')],
     ['следующее упражнение', click('#wk-next-0') + settle + expect(open + ' === 1', 'открыто второе упражнение')],
     ['не сделал второе: дальше кнопкой', click('#wk-next-1') + settle + expect(open + ' === 2 && !document.getElementById("wk-dot-1").hasAttribute("data-done") && !document.getElementById("wk-dot-0").hasAttribute("data-done") && !document.querySelector("#view button[aria-label=\\"Отметить «не делал»\\"]")', 'кнопки «не делал» нет: открыто третье, второе без подходов на полосе не отмечено')],
     ['подходы первого: полоса отмечена', typeAll('input[id^="r-0-"]', 10) + settle + expect('document.getElementById("wk-dot-0").hasAttribute("data-done") && document.getElementById("wk-next-0").classList.contains("primary")', 'все подходы первого записаны: полоса отмечена, «Следующее упражнение» — главная кнопка')],
-    ['конец тренировки', click('.wk-dots button', -1) + settle + expect('!!document.querySelector("#wk-ex .pslot[data-off=\\"0\\"] .wk-end #wk-note") && !!document.querySelector("#wk-ex .pslot[data-off=\\"0\\"] #add-ex") && /по плану ≈/.test(document.getElementById("eta").textContent)', 'в карточке «Конец тренировки» — добавить упражнение, заметка и время по плану')],
+    ['последнее упражнение — последняя карточка', click('.wk-dots button', -1) + settle
+      + expect('(c => !!c && !c.querySelector(".wk-next"))(document.querySelector("#wk-ex .pslot[data-off=\\"0\\"]")) && ' + open + ' === window.__dnevnik.S.draft.items.length - 1', 'открыто последнее упражнение, под ним нет кнопки «К завершению»')
+      + expect('!document.querySelector("#view .wk-end") && !document.getElementById("add-ex") && !document.getElementById("wk-note") && !document.getElementById("eta") && ![...document.querySelectorAll("#view h3")].some(e => e.textContent === "Конец тренировки")', 'карточки «Конец тренировки» нет: ни «Добавить упражнение», ни заметки, ни времени по плану')
+      + expect('[...document.querySelectorAll(".wk-bar button")].map(b => b.textContent.trim()).join() === "Завершить тренировку,Отменить"', 'завершают кнопки внизу экрана')],
     ['перезагрузка посреди тренировки', RELOAD],
     ['после перезагрузки — первое несделанное', settle + expect(open + ' === 1', 'открыто второе упражнение: первое сделано, у второго подходов нет')],
     /* замечание владельца 29 ноября 2026: новая тренировка того же дня открывалась на карточке, до которой долистали в отменённой */

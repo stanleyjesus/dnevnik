@@ -981,8 +981,6 @@
   w-7-2=
   r-7-2=
   q-7-2=
-  add-ex=pec_fly
-  wk-note=
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5}}}}
   + workouts/2025-11-12 {"date":"2025-11-12","slot":"wed","items":[{"ex":"leg_ext","rng":"8-12","sets":"50x? 50x? 42.5x?"},{"ex":"leg_press","rng":"6-10","sets":"192.5x? 192.5x? 192.5x? 192.5x?"},{"ex":"incline_db","rng":"6-10","sets":"24x? 24x? 22x? 22x?"},{"ex":"tbar_row","rng":"6-10","sets":"32.5x? 30x? 30x? 30x? 30x?"},{"ex":"barbell_curl","rng":"8-12","sets":"30.5x? 28x? 28x?","note":"Проверка запаса: последний подход — до отказа"},{"ex":"wrist_cable_r","rng":"8-15","sets":"15x? 15x? 15x?"},{"ex":"wrist_cable_l","rng":"8-16","sets":"12.5x? 12.5x? 12.5x?"},{"ex":"x_rear","rng":"8-12","sets":"0x? 0x? 0x?"}],"open":true,"began":1762941605000}
@@ -1012,7 +1010,6 @@
     button#wk-dot-5(type="button" aria-label="6. Кисть на блоке правая" aria-current="false")
     button#wk-dot-6(type="button" aria-label="7. Кисть на блоке левая" aria-current="false")
     button#wk-dot-7(type="button" aria-label="8. Обратная бабочка" aria-current="false")
-    button#wk-dot-8(type="button" aria-label="Конец" aria-current="false")
    div#wk-ex.pcar.wk-car(role="group" aria-roledescription="карусель" aria-label="Упражнения тренировки" tabindex="0")
     div.pslot(data-off="0")
      div.pclip
@@ -1446,57 +1443,7 @@
          input#r-7-2.num(type="text" inputmode="numeric" aria-label="Повторы, подход 3" placeholder="8–12")
          input#q-7-2.num.rir(type="text" inputmode="numeric" aria-label="Запас повторов до отказа (RIR), подход 3" placeholder="1–2")
          span#rt-7-2.rest-c(hidden="")
-       div.row.wk-next
-        button#wk-next-7.btn(type="button") К завершению
      span.plab(aria-hidden="true") 8. Обратная бабочка
-     span.pnotch(aria-hidden="true")
-    div.pslot(data-off="2")
-     div.pclip(inert="")
-      div.ex.wk-end
-       div.ex-h
-        h3 Конец тренировки
-       p.sub
-        span#eta по плану ≈ 1 ч 35 мин · осталось ≈ 1 ч 30 мин
-        | " · "
-        span#save-state сохранено
-       div.stack
-        div.row
-         div.grow
-          select#add-ex(aria-label="Упражнение")
-           optgroup(label="Сейчас в программе")
-            option(value="pec_fly") Бабочка
-            option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-            option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-            option(value="barbell_curl") Бицепс со штангой стоя
-            option(value="bayesian_curl") Бицепс Bayesian curl
-            option(value="lat_pulldown") Вертикальная тяга в тренажере
-            option(value="tbar_row") Горизонтальная тяга Т-бар
-            option(value="incline_db") Жим гантелей под углом 45
-            option(value="bench") Жим лежа
-            option(value="leg_press") Жим ногами
-            option(value="wrist_cable_l") Кисть на блоке левая
-            option(value="wrist_cable_r") Кисть на блоке правая
-            option(value="wrist_db_l") Кисть с гантелью левая рука
-            option(value="wrist_db_r") Кисть с гантелью правая рука
-            option(value="hammer") Молотки с гантелями
-            option(value="pullup") Подтягивания
-            option(value="leg_ext") Разгибания ног в тренажере
-            option(value="lat_raise_machine") Средние дельты в тренажере
-            option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-            option(value="tri_pushdown") Трицепс с косичкой на блоке
-           optgroup(label="Остальные")
-            option(value="row_machine") Горизонтальная тяга в тренажере
-            option(value="lat_raise_db") Махи с гантелями на плечи
-            option(value="x_rear") Обратная бабочка
-            option(value="abs") Пресс
-           option(value="__new") + Новое упражнение…
-         button.btn
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | Добавить упражнение
-        label.f
-         span Заметка к тренировке
-         textarea#wk-note(placeholder="Самочувствие, сон, что мешало")
-     span.plab(aria-hidden="true") Конец
      span.pnotch(aria-hidden="true")
    div.wk-bar
     div.row.between
@@ -1539,7 +1486,7 @@
 @@ 8 -1 +1
 -     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:30
 +     span#wk-tm-t.wk-tm-t(role="timer" aria-label="До конца разминки") 8:35
-@@ 427 -1 +1
+@@ 426 -1 +1
 -       span.pick Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход
 +       span первая запись: подбери вес под эту цель
 
