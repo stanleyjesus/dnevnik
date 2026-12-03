@@ -25,10 +25,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: целиком
   fav-add-0=
   fav-add-1=
@@ -2719,6 +2716,9 @@
   bw-kg=
 экран: целиком
   div.wrap.stack
+   div.seg.halves(role="group" aria-label="Прогресс")
+    button#half-progress(type="button" aria-pressed="true") Упражнения
+    button#half-muscles(type="button" aria-pressed="false") Мышцы
    div.grid2.even
     div.card
      div.sec-h
@@ -3066,16 +3066,12 @@
 
 === 6. muscles при ширине 360
 адрес: "#muscles"
-шапка: правки к шагу 5
-@@ 21 -2 +2
-- a(href="#progress" aria-current="page") Прогресс
-- a(href="#muscles") Мышцы
-+ a(href="#progress") Прогресс
-+ a(href="#muscles" aria-current="page") Мышцы
 поля: —
 экран: правки к шагу 5
-@@ 2 -315 +0
-@@ 320 -26 +340
+@@ 3 -317 +2
++   button#half-progress(type="button" aria-pressed="false") Упражнения
++   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 323 -26 +340
 +     h2 Нагрузка на теле
 +     p.note Подходов в неделю: среднее за недели 8, 9, 10.
 +    div.seg(role="group" aria-label="Что показать на теле")
@@ -3423,24 +3419,28 @@
 === 8. program при ширине 360
 адрес: "#program"
 шапка: правки к шагу 7
-@@ 22 -2 +2
-- a(href="#muscles" aria-current="page") Мышцы
-- a(href="#program") Программа
-+ a(href="#muscles") Мышцы
-+ a(href="#program" aria-current="page") Программа
+@@ 21 -2 +2
+- a(href="#progress" aria-current="page") Прогресс
+- a(href="#more") Ещё
++ a(href="#progress") Прогресс
++ a(href="#more" aria-current="page") Ещё
 экран: правки к шагу 7
-@@ 5 -22 +5
+@@ 2 -3 +0
+-  div.seg.halves(role="group" aria-label="Прогресс")
+-   button#half-progress(type="button" aria-pressed="false") Упражнения
+-   button#half-muscles(type="button" aria-pressed="true") Мышцы
+@@ 8 -22 +5
 +     div.eyebrow Действует сейчас
 +     h2 Своя программа
 +    span.sub 67 подходов в неделю
 +   p.sub Она ведётся по тренировкам: дневник берёт за основу последнюю тренировку каждого дня и строит по ней следующую.
 +   div(style="margin-top:12px")
-@@ 28 -5 +4
+@@ 31 -5 +4
 +     button#pc-dot-mon(type="button" aria-label="День 1" aria-current="true")
 +     button#pc-dot-wed(type="button" aria-label="День 2" aria-current="false")
 +     button#pc-dot-fri(type="button" aria-label="День 3" aria-current="false")
 +    div#pc-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-@@ 37 -108 +27
+@@ 40 -108 +27
 +         b День 1
 +         span.sub 22 подхода · ≈ 1 ч 20 мин
 +        div.prow
@@ -3468,7 +3468,7 @@
 +          div.pn Молотки с гантелями
 +          div.sub 3 × 8–13
 +      span.plab(aria-hidden="true") День 1
-@@ 150 -62 +31
+@@ 153 -62 +31
 +         b День 2
 +         span.sub 21 подход · ≈ 1 ч 25 мин
 +        div.prow
@@ -3500,7 +3500,7 @@
 +          div.pn Кисть на блоке левая
 +          div.sub 3 × 8–16
 +      span.plab(aria-hidden="true") День 2
-@@ 217 -44 +35
+@@ 220 -44 +35
 +         b День 3
 +         span.sub 24 подхода · ≈ 1 ч 35 мин
 +        div.prow
@@ -3536,7 +3536,7 @@
 +          div.pn Кисть с гантелью левая рука
 +          div.sub 3 × 8–16
 +      span.plab(aria-hidden="true") День 3
-@@ 262 -83 +7
+@@ 265 -83 +7
 +  section#prog-new-box.card
 +   div.sec-h
 +    div
@@ -3547,12 +3547,6 @@
 
 === 9. setup при ширине 360
 адрес: "#setup"
-шапка: правки к шагу 8
-@@ 23 -2 +2
-- a(href="#program" aria-current="page") Программа
-- a(href="#setup") Упражнения
-+ a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Упражнения
 поля: целиком
   gear-step-machine=2.5
   gear-add-machine=pec_fly
@@ -4214,12 +4208,6 @@
 
 === 10. profiles при ширине 360
 адрес: "#profiles"
-шапка: правки к шагу 9
-@@ 24 -2 +2
-- a(href="#setup" aria-current="page") Упражнения
-- a(href="#profiles") Профили
-+ a(href="#setup") Упражнения
-+ a(href="#profiles" aria-current="page") Профили
 поля: целиком
   pr-n-me=Мой дневник
   pr-n-p2=Второй профиль
@@ -4262,322 +4250,351 @@
 +   p#device-note.note(style="margin-top:6px") Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию. Сборка для разработки.
 +   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 
-=== 11. ширина 414
+=== 11. more при ширине 360
+адрес: "#more"
+поля: —
+экран: целиком
+  div.wrap.stack
+   section.card.more-list(aria-label="Ещё")
+    a#more-program.more-row(href="#program")
+     span.more-t
+      b Программа
+      span.sub Дни и упражнения, новая программа
+    a#more-setup.more-row(href="#setup")
+     span.more-t
+      b Упражнения
+      span.sub Снаряды, шаг веса, известные веса
+    a#more-profiles.more-row(href="#profiles")
+     span.more-t
+      b Профили
+      span.sub Профили, сохранить и загрузить копию
 
-=== 12. overview при ширине 414
+=== 12. ширина 414
+
+=== 13. overview при ширине 414
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 экран: как в шаге 1
 
-=== 13. workout при ширине 414
+=== 14. workout при ширине 414
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 14. journal при ширине 414
+=== 15. journal при ширине 414
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
 экран: как в шаге 4
 
-=== 15. progress при ширине 414
+=== 16. progress при ширине 414
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
 экран: правки к шагу 5
-@@ 8 -1 +1
+@@ 11 -1 +1
 -     svg(viewBox="0 0 294 210" height="210" role="img" aria-label="Индекс силы по неделям") …#f3f7249b98
 +     svg(viewBox="0 0 348 210" height="210" role="img" aria-label="Индекс силы по неделям") …#364d94b798
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 294 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#c131353b3c
 +     svg(viewBox="0 0 348 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#bd4b8df203
-@@ 60 -1 +1
+@@ 63 -1 +1
 -     svg(viewBox="0 0 294 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#94990c1e84
 +     svg(viewBox="0 0 348 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#2b35e7c99f
-@@ 331 -1 +1
+@@ 334 -1 +1
 -    svg(viewBox="0 0 294 180" height="180" role="img" aria-label="Вес тела") …#2f7ea40835
 +    svg(viewBox="0 0 348 180" height="180" role="img" aria-label="Вес тела") …#f189457404
 
-=== 16. muscles при ширине 414
+=== 17. muscles при ширине 414
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: как в шаге 6
 
-=== 17. coach при ширине 414
+=== 18. coach при ширине 414
 пропущен: кнопки шага на этих записях нет
 
-=== 18. program при ширине 414
+=== 19. program при ширине 414
 адрес: "#program"
 шапка: как в шаге 8
 экран: как в шаге 8
 
-=== 19. setup при ширине 414
+=== 20. setup при ширине 414
 адрес: "#setup"
-шапка: как в шаге 9
 поля: как в шаге 9
 экран: как в шаге 9
 
-=== 20. profiles при ширине 414
+=== 21. profiles при ширине 414
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: как в шаге 10
 
-=== 21. ширина 600
+=== 22. more при ширине 414
+адрес: "#more"
+поля: —
+экран: как в шаге 11
 
-=== 22. overview при ширине 600
+=== 23. ширина 600
+
+=== 24. overview при ширине 600
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 экран: как в шаге 1
 
-=== 23. workout при ширине 600
+=== 25. workout при ширине 600
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 24. journal при ширине 600
+=== 26. journal при ширине 600
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
 экран: как в шаге 4
 
-=== 25. progress при ширине 600
+=== 27. progress при ширине 600
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
-экран: правки к шагу 15
-@@ 8 -1 +1
+экран: правки к шагу 16
+@@ 11 -1 +1
 -     svg(viewBox="0 0 348 210" height="210" role="img" aria-label="Индекс силы по неделям") …#364d94b798
 +     svg(viewBox="0 0 534 210" height="210" role="img" aria-label="Индекс силы по неделям") …#476c98c133
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 348 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#bd4b8df203
 +     svg(viewBox="0 0 534 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#fcba9f598a
-@@ 60 -1 +1
+@@ 63 -1 +1
 -     svg(viewBox="0 0 348 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#2b35e7c99f
 +     svg(viewBox="0 0 534 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#9bf3061214
-@@ 331 -1 +1
+@@ 334 -1 +1
 -    svg(viewBox="0 0 348 180" height="180" role="img" aria-label="Вес тела") …#f189457404
 +    svg(viewBox="0 0 534 180" height="180" role="img" aria-label="Вес тела") …#c21fffd974
 
-=== 26. muscles при ширине 600
+=== 28. muscles при ширине 600
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: как в шаге 6
 
-=== 27. coach при ширине 600
+=== 29. coach при ширине 600
 пропущен: кнопки шага на этих записях нет
 
-=== 28. program при ширине 600
+=== 30. program при ширине 600
 адрес: "#program"
 шапка: как в шаге 8
 экран: как в шаге 8
 
-=== 29. setup при ширине 600
+=== 31. setup при ширине 600
 адрес: "#setup"
-шапка: как в шаге 9
 поля: как в шаге 9
 экран: как в шаге 9
 
-=== 30. profiles при ширине 600
+=== 32. profiles при ширине 600
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: как в шаге 10
 
-=== 31. ширина 768
+=== 33. more при ширине 600
+адрес: "#more"
+поля: —
+экран: как в шаге 11
 
-=== 32. overview при ширине 768
+=== 34. ширина 768
+
+=== 35. overview при ширине 768
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 экран: как в шаге 1
 
-=== 33. workout при ширине 768
+=== 36. workout при ширине 768
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 34. journal при ширине 768
+=== 37. journal при ширине 768
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
 экран: как в шаге 4
 
-=== 35. progress при ширине 768
+=== 38. progress при ширине 768
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
-экран: правки к шагу 25
-@@ 8 -1 +1
+экран: правки к шагу 27
+@@ 11 -1 +1
 -     svg(viewBox="0 0 534 210" height="210" role="img" aria-label="Индекс силы по неделям") …#476c98c133
 +     svg(viewBox="0 0 687 210" height="210" role="img" aria-label="Индекс силы по неделям") …#16d100588c
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 534 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#fcba9f598a
 +     svg(viewBox="0 0 687 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#e37512c3f6
-@@ 60 -1 +1
+@@ 63 -1 +1
 -     svg(viewBox="0 0 534 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#9bf3061214
 +     svg(viewBox="0 0 687 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#ae9ce06f53
-@@ 331 -1 +1
+@@ 334 -1 +1
 -    svg(viewBox="0 0 534 180" height="180" role="img" aria-label="Вес тела") …#c21fffd974
 +    svg(viewBox="0 0 687 180" height="180" role="img" aria-label="Вес тела") …#31e62c9b31
 
-=== 36. muscles при ширине 768
+=== 39. muscles при ширине 768
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: как в шаге 6
 
-=== 37. coach при ширине 768
+=== 40. coach при ширине 768
 пропущен: кнопки шага на этих записях нет
 
-=== 38. program при ширине 768
+=== 41. program при ширине 768
 адрес: "#program"
 шапка: как в шаге 8
 экран: как в шаге 8
 
-=== 39. setup при ширине 768
+=== 42. setup при ширине 768
 адрес: "#setup"
-шапка: как в шаге 9
 поля: как в шаге 9
 экран: как в шаге 9
 
-=== 40. profiles при ширине 768
+=== 43. profiles при ширине 768
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: как в шаге 10
 
-=== 41. ширина 1024
+=== 44. more при ширине 768
+адрес: "#more"
+поля: —
+экран: как в шаге 11
 
-=== 42. overview при ширине 1024
+=== 45. ширина 1024
+
+=== 46. overview при ширине 1024
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 экран: как в шаге 1
 
-=== 43. workout при ширине 1024
+=== 47. workout при ширине 1024
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 44. journal при ширине 1024
+=== 48. journal при ширине 1024
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
 экран: как в шаге 4
 
-=== 45. progress при ширине 1024
+=== 49. progress при ширине 1024
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
-экран: правки к шагу 35
-@@ 8 -1 +1
+экран: правки к шагу 38
+@@ 11 -1 +1
 -     svg(viewBox="0 0 687 210" height="210" role="img" aria-label="Индекс силы по неделям") …#16d100588c
 +     svg(viewBox="0 0 445 210" height="210" role="img" aria-label="Индекс силы по неделям") …#39c4ec9978
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 687 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#e37512c3f6
 +     svg(viewBox="0 0 445 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#ba2ce75b68
-@@ 60 -1 +1
+@@ 63 -1 +1
 -     svg(viewBox="0 0 687 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#ae9ce06f53
 +     svg(viewBox="0 0 943 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#594dc172a3
-@@ 331 -1 +1
+@@ 334 -1 +1
 -    svg(viewBox="0 0 687 180" height="180" role="img" aria-label="Вес тела") …#31e62c9b31
 +    svg(viewBox="0 0 943 180" height="180" role="img" aria-label="Вес тела") …#3f02d10105
 
-=== 46. muscles при ширине 1024
+=== 50. muscles при ширине 1024
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: как в шаге 6
 
-=== 47. coach при ширине 1024
+=== 51. coach при ширине 1024
 пропущен: кнопки шага на этих записях нет
 
-=== 48. program при ширине 1024
+=== 52. program при ширине 1024
 адрес: "#program"
 шапка: как в шаге 8
 экран: как в шаге 8
 
-=== 49. setup при ширине 1024
+=== 53. setup при ширине 1024
 адрес: "#setup"
-шапка: как в шаге 9
 поля: как в шаге 9
 экран: как в шаге 9
 
-=== 50. profiles при ширине 1024
+=== 54. profiles при ширине 1024
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: как в шаге 10
 
-=== 51. ширина 1440
+=== 55. more при ширине 1024
+адрес: "#more"
+поля: —
+экран: как в шаге 11
 
-=== 52. overview при ширине 1440
+=== 56. ширина 1440
+
+=== 57. overview при ширине 1440
 адрес: "#overview"
 шапка: как в шаге 1
 поля: как в шаге 1
 экран: как в шаге 1
 
-=== 53. workout при ширине 1440
+=== 58. workout при ширине 1440
 адрес: "#workout"
 шапка: как в шаге 3
 поля: как в шаге 3
 экран: как в шаге 3
 
-=== 54. journal при ширине 1440
+=== 59. journal при ширине 1440
 адрес: "#journal"
 шапка: как в шаге 4
 поля: —
 экран: как в шаге 4
 
-=== 55. progress при ширине 1440
+=== 60. progress при ширине 1440
 адрес: "#progress"
 шапка: как в шаге 5
 поля: как в шаге 5
-экран: правки к шагу 45
-@@ 8 -1 +1
+экран: правки к шагу 49
+@@ 11 -1 +1
 -     svg(viewBox="0 0 445 210" height="210" role="img" aria-label="Индекс силы по неделям") …#39c4ec9978
 +     svg(viewBox="0 0 500 210" height="210" role="img" aria-label="Индекс силы по неделям") …#03a4a472b9
-@@ 15 -1 +1
+@@ 18 -1 +1
 -     svg(viewBox="0 0 445 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#ba2ce75b68
 +     svg(viewBox="0 0 500 210" height="210" role="img" aria-label="Рабочие подходы по неделям") …#82deb2445f
-@@ 60 -1 +1
+@@ 63 -1 +1
 -     svg(viewBox="0 0 943 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#594dc172a3
 +     svg(viewBox="0 0 1054 220" height="220" role="img" aria-label="Рабочий вес по неделям волны") …#b7d978bd20
-@@ 331 -1 +1
+@@ 334 -1 +1
 -    svg(viewBox="0 0 943 180" height="180" role="img" aria-label="Вес тела") …#3f02d10105
 +    svg(viewBox="0 0 1054 180" height="180" role="img" aria-label="Вес тела") …#f9ce127e5f
 
-=== 56. muscles при ширине 1440
+=== 61. muscles при ширине 1440
 адрес: "#muscles"
-шапка: как в шаге 6
 поля: —
 экран: как в шаге 6
 
-=== 57. coach при ширине 1440
+=== 62. coach при ширине 1440
 пропущен: кнопки шага на этих записях нет
 
-=== 58. program при ширине 1440
+=== 63. program при ширине 1440
 адрес: "#program"
 шапка: как в шаге 8
 экран: как в шаге 8
 
-=== 59. setup при ширине 1440
+=== 64. setup при ширине 1440
 адрес: "#setup"
-шапка: как в шаге 9
 поля: как в шаге 9
 экран: как в шаге 9
 
-=== 60. profiles при ширине 1440
+=== 65. profiles при ширине 1440
 адрес: "#profiles"
-шапка: как в шаге 10
 поля: как в шаге 10
 экран: как в шаге 10
+
+=== 66. more при ширине 1440
+адрес: "#more"
+поля: —
+экран: как в шаге 11

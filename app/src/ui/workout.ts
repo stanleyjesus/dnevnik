@@ -17,7 +17,7 @@ import { cycLive, liveApply, liveLine, ownWeight, PICK, topRows } from './live.t
 import { askSlow } from './slow.ts';
 import { dlBanner } from './deload.ts';   // (в эталоне нет) неделя разгрузки (решение владельца, 2 декабря 2026)
 import { askAfterWorkout } from './remind.ts';
-import { workCar, wkNext } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
+import { workCar } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
 import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в эталоне нет) замена упражнения на тренировке (просьба владельца, 29 ноября 2026)
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
 import { REST_TIP, restCell, stopTimer, timerBar } from './timer.ts';   // (в эталоне нет) таймеры разминки и отдыха (решение владельца, 1 декабря 2026)
@@ -187,14 +187,14 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   const prim = Object.entries(ex.m || {}).filter(e => e[1] >= 1).map(e => (C.MUSCLE[e[0]] || {}).n).filter(Boolean);
   const move = (k: number) => { const j = idx + k; if (j < 0 || j >= d.items.length) return; d.items.splice(j, 0, d.items.splice(idx, 1)[0]); touch(); render(true); };
   const card = h('div', { class: 'ex' + (it.skip ? ' skipped' : '') });
-  const bare = appRules() && !!d.open;   // (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 26 ноября 2026): каждая тренировка сама по себе — из инструментов упражнения только «не делал», поправки под упражнением нет; вес и подходы ставит алгоритм. Правка законченной записи — как была
+  const bare = appRules() && !!d.open;   // (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 26 ноября 2026): каждая тренировка сама по себе — из инструментов упражнения только «не делал» (с 3 декабря 2026 и его нет), поправки под упражнением нет; вес и подходы ставит алгоритм. Правка законченной записи — как была
   const hb = bare && !it.skip ? howBtn(it.ex, ex.n, idx) : null;   // (в эталоне нет) «Как делать» — в строку с названием, а если не помещается, следом под ним (просьбы владельца, 29 ноября и 2 декабря 2026; howto.ts)
   card.appendChild(h('div', { class: 'ex-h' }, hb ? h('div', { class: 'ex-title' }, h('h3', { text: ex.n }), ' ', hb) : h('h3', { text: ex.n }),
     h('div', { class: 'ex-tools' },
       bare ? null : h('button', { class: 'icon-btn', title: 'Выше', 'aria-label': 'Переместить выше', onclick: () => move(-1) }, icon('arrowU')),
       bare ? null : h('button', { class: 'icon-btn', title: 'Ниже', 'aria-label': 'Переместить ниже', onclick: () => move(1) }, icon('arrowD')),
       bare ? swapBtn(d, it, idx) : null,   // (в эталоне нет) «Заменить» в идущей тренировке (wkswap.ts)
-      h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); if (it.skip && bare) wkNext(d, idx); render(true); } }, icon('skip')),   // (в эталоне нет) в карусели идущей тренировки «не делал» открывает следующее упражнение (workcar.ts)
+      bare && !it.skip ? null : h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); render(true); } }, icon('skip')),   // (в эталоне нет) в идущей тренировке с днями «День N» кнопки «не делал» нет (просьба владельца, 3 декабря 2026): упражнение без подходов отмечается «не делал» при «Завершить»; «Вернуть» — только у отмеченного раньше
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
   const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)

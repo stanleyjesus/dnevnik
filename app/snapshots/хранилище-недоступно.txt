@@ -21,10 +21,7 @@
   a(href="#workout") Тренировка
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
-  a(href="#muscles") Мышцы
-  a(href="#program") Программа
-  a(href="#setup") Упражнения
-  a(href="#profiles") Профили
+  a(href="#more") Ещё
 поля: —
 сообщение: ""
 курсор: ""
@@ -64,19 +61,24 @@
 - a(href="#progress") Прогресс
 + a(href="#journal") Журнал
 + a(href="#progress" aria-current="page") Прогресс
+экран: правки к шагу 3
+@@ 5 -0 +3
++  div.seg.halves(role="group" aria-label="Прогресс")
++   button#half-progress(type="button" aria-pressed="true") Упражнения
++   button#half-muscles(type="button" aria-pressed="false") Мышцы
 
 === 5. muscles: открывается с тем же сообщением
 адрес: "#muscles"
-шапка: правки к шагу 4
-@@ 17 -2 +2
-- a(href="#progress" aria-current="page") Прогресс
-- a(href="#muscles") Мышцы
-+ a(href="#progress") Прогресс
-+ a(href="#muscles" aria-current="page") Мышцы
+экран: правки к шагу 1
+@@ 5 -0 +3
++  div.seg.halves(role="group" aria-label="Прогресс")
++   button#half-progress(type="button" aria-pressed="false") Упражнения
++   button#half-muscles(type="button" aria-pressed="true") Мышцы
 
 === 6. coach: открывается с тем же сообщением
 адрес: "#coach"
 шапка: как в шаге 1
+экран: как в шаге 1
 
 === 7. program: открывается с тем же сообщением
 адрес: "#program"
@@ -84,24 +86,30 @@
 @@ 14 -1 +1
 - a(href="#overview" aria-current="page") Обзор
 + a(href="#overview") Обзор
-@@ 19 -1 +1
-- a(href="#program") Программа
-+ a(href="#program" aria-current="page") Программа
+@@ 18 -1 +1
+- a(href="#more") Ещё
++ a(href="#more" aria-current="page") Ещё
 
 === 8. setup: открывается с тем же сообщением
 адрес: "#setup"
-шапка: правки к шагу 7
-@@ 19 -2 +2
-- a(href="#program" aria-current="page") Программа
-- a(href="#setup") Упражнения
-+ a(href="#program") Программа
-+ a(href="#setup" aria-current="page") Упражнения
 
 === 9. profiles: открывается с тем же сообщением
 адрес: "#profiles"
-шапка: правки к шагу 8
-@@ 20 -2 +2
-- a(href="#setup" aria-current="page") Упражнения
-- a(href="#profiles") Профили
-+ a(href="#setup") Упражнения
-+ a(href="#profiles" aria-current="page") Профили
+
+=== 10. more: открывается с тем же сообщением
+адрес: "#more"
+экран: правки к шагу 9
+@@ 5 -0 +13
++  section.card.more-list(aria-label="Ещё")
++   a#more-program.more-row(href="#program")
++    span.more-t
++     b Программа
++     span.sub Дни и упражнения, новая программа
++   a#more-setup.more-row(href="#setup")
++    span.more-t
++     b Упражнения
++     span.sub Снаряды, шаг веса, известные веса
++   a#more-profiles.more-row(href="#profiles")
++    span.more-t
++     b Профили
++     span.sub Профили, сохранить и загрузить копию

@@ -12,12 +12,12 @@ import { appRules } from '../core/rules.ts';
 import { backupAsk } from './remind.ts';
 import { slowAsk } from './slow.ts';
 import { saveBackup } from './setup.ts';
-import { menu } from './proftab.ts';
+import { liveOn, menu, routes, tabOf } from './more.ts';
 import type { Derived } from './types.ts';
 
 export let D = null as unknown as Derived;
 /* ---------- routing + render loop ---------- */
-export function route() { const v = (location.hash || '').replace('#', ''); S.view = menu().some(x => x[0] === v) ? v : 'overview'; }   // (в эталоне нет) с днями «День N» вкладки «Советы» нет (решение владельца, 25 ноября 2026), а вместо «Настройки» — «Упражнения» и «Профили» (просьба владельца, 1 декабря 2026; proftab.ts)
+export function route() { const v = (location.hash || '').replace('#', ''); S.view = routes().includes(v) ? v : 'overview'; }   // (в эталоне нет) с днями «День N» вкладки «Советы» нет (решение владельца, 25 ноября 2026), а вместо «Настройки» — «Упражнения» и «Профили» (просьба владельца, 1 декабря 2026); в меню пять вкладок, остальные открываются из «Прогресса» и «Ещё» (просьба владельца, 3 декабря 2026; more.ts)
 export let stale = false, raf = 0;
 export function softRender() {
   const a = document.activeElement;
@@ -28,6 +28,7 @@ export function softRender() {
 export function render(force?: boolean) {
   stale = false;
   D = derive();
+  if (liveOn() && S.view !== 'workout') { S.view = 'workout'; history.replaceState(null, '', '#workout'); }   // (в эталоне нет) пока идёт тренировка, с днями «День N» открыта только она: меню нет (просьба владельца, 3 декабря 2026; more.ts)
   document.body.classList.toggle('onb-on', (S.view === 'overview' && onbOn()) || (S.view === 'program' && newOn()));   // (в эталоне нет) онбординг и мастер новой программы — на весь экран, без вкладок (onboard.ts)
   paintTop();
   const v = $('view');
@@ -59,9 +60,10 @@ export function paintTop() {
     ps.textContent = '';
     if (S.profiles.length > 1 && S.db) ps.appendChild(h('select', { id: 'prof', class: 'prof', 'aria-label': 'Чей дневник открыт', onchange: e => switchProfile(e.target.value) }, S.profiles.map(p => h('option', { value: p.id, selected: p.id === S.profile, text: p.n }))));
   }
+  document.body.classList.toggle('wk-live', liveOn());                  // (в эталоне нет) идёт тренировка — меню нет, внизу только «Завершить тренировку» и «Отменить» (просьба владельца, 3 декабря 2026; theme.css)
   const tabs = $('tabs');
   tabs!.textContent = '';
   const crit = d.ins.some(i => i.sev === 'crit');
-  for (const [id, name] of menu()) tabs!.appendChild(h('a', { href: '#' + id, 'aria-current': S.view === id ? 'page' : null }, name, id === 'workout' && S.draft && S.draft.open ? (S.draft.began && appRules() ? workoutClock(S.draft.began) : h('span', { class: 'dot', title: 'тренировка идёт' })) : null, id === 'coach' && crit ? h('span', { class: 'dot', title: 'есть важные замечания' }) : null));
+  for (const [id, name] of menu()) tabs!.appendChild(h('a', { href: '#' + id, 'aria-current': tabOf(S.view) === id ? 'page' : null }, name, id === 'workout' && S.draft && S.draft.open ? (S.draft.began && appRules() ? workoutClock(S.draft.began) : h('span', { class: 'dot', title: 'тренировка идёт' })) : null, id === 'coach' && crit ? h('span', { class: 'dot', title: 'есть важные замечания' }) : null));
 }
 export function go(v: string) { if (location.hash === '#' + v) { route(); render(); } else location.hash = v; }
