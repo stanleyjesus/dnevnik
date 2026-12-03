@@ -1131,7 +1131,10 @@ export const SCENARIOS = [
       + expect(progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания" && (' + AT('goal') + 'document.getElementById("po-plain").getAttribute("aria-pressed") === "true")', 'два движения, остальные базовые — как подсобка')],
     ['принять гибрид', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
       + expect('JSON.stringify(c.program.lifts) === \'["ohp","pullup"]\' && !c.program.strength && c.program.others === "plain"', 'программа — гибрид вокруг двух движений')
-      + ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Приоритет — «Жим штанги стоя» и «Подтягивания» — каждое два раза в неделю, остальные базовые идут как подсобка.")', 'строка о действующей программе')]
+      + ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Приоритет — «Жим штанги стоя» и «Подтягивания» — каждое два раза в неделю, остальные базовые идут как подсобка.")', 'строка о действующей программе')],
+    /* фигура под днями (3 декабря 2026): у мышцы движения цели — сколько из её подходов силовые */
+    ['фигура: передние дельты — с силовыми', click('#prog-body path.bm.art[aria-label^="Передние дельты"]') + settle
+      + expect('/^Передние дельты: [\\d.]+ подход\\S* в неделю \\(сила [\\d.]+\\)$/.test(document.getElementById("prog-body-sel").textContent)', 'в скобках — силовые подходы')]
   ] },
 
   /* только в приложении: время на тренировку. Атлет называет время — сборка ставит в каждый день столько упражнений и подходов, сколько в него помещается
@@ -1852,6 +1855,22 @@ export const SCENARIOS = [
     ['ягодицы на рисунке', click('#view path.bm.art[aria-label^="Ягодицы"]') + settle
       + expect('document.getElementById("bm-sel").textContent.startsWith("Ягодицы: ") && document.querySelector("#view path.bm.art[aria-label^=\\"Ягодицы\\"]").classList.contains("sel") && document.querySelector("#view text.bm-t.sel").firstChild.textContent.trim() === "Ягодицы"', 'нажатие на мышцу выбирает её: оценка под фигурой, контур и подпись выделены')],
     ['«Обзор»: силуэт на месте', go('overview') + settle + expect('!document.body.classList.contains("no-sil") && getComputedStyle(document.body, "::before").display !== "none"', 'на других вкладках фоновый силуэт есть')],
+  ] },
+
+  /* только в приложении: под днями действующей программы на «Программе» — фигура с подходами мышц в неделю, которые она даёт (просьба владельца,
+     3 декабря 2026). Мышца вне расчёта без подходов не закрашена и не подписана, как на «Обзоре»; нажатие на мышцу — из каких упражнений каких дней
+     сложилась цифра (progbody.ts) */
+  { name: 'программа: нагрузка мышц на фигуре', app: true, steps: [
+    ['под днями — фигура', go('program') + settle
+      + expect('(b => !!b && b.closest("section") === document.getElementById("pc-days").closest("section") && !!(document.getElementById("pc-days").compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && b.querySelectorAll("svg.bm-art").length === 2 && b.querySelector(".eyebrow").textContent === "Нагрузка мышц за неделю")(document.getElementById("prog-body"))', 'фигура — под днями «Действует сейчас», спереди и сзади')
+      + expect('document.body.classList.contains("no-sil") && getComputedStyle(document.body, "::before").display === "none"', 'фонового силуэта на «Программе» нет: фигура и так на виду')
+      + expect('[...document.querySelectorAll("#prog-body path.bm.art")].every(p => !/: 0 в неделю — вне расчёта$/.test(p.getAttribute("aria-label"))) && [...document.querySelectorAll("#prog-body svg.bm-art")].every(s => [...s.querySelectorAll("text.bm-t")].every(t => !!s.querySelector("path.bm.art[aria-label^=\\"" + t.firstChild.textContent.trim() + ":\\"]")))', 'мышц вне расчёта без подходов на фигуре нет — ни контура, ни подписи')],
+    ['нажатие на грудь — из каких упражнений', click('#prog-body path.bm.art[aria-label^="Грудь"]') + settle
+      + expect('(s => s.startsWith("Грудь: ") && Math.abs(parseFloat(s.slice(7)) - [...document.querySelectorAll("#prog-body-from b")].reduce((a, b) => a + parseFloat(b.textContent), 0)) < 0.3)(document.getElementById("prog-body-sel").textContent)', 'число груди — сумма упражнений программы')
+      + expect('document.querySelectorAll("#prog-body-from .plan-row").length > 0 && [...document.querySelectorAll("#prog-body-from .plan-row .sub")].every(s => /^День \\d(, помогает)?$/.test(s.textContent)) && document.querySelector("#prog-body path.bm.art.sel").getAttribute("aria-label").startsWith("Грудь")', 'у каждого упражнения — его день')],
+    ['снова на грудь — выбор снят', click('#prog-body path.bm.art[aria-label^="Грудь"]') + settle
+      + expect('!document.getElementById("prog-body-sel") && !document.querySelector("#prog-body path.bm.art.sel")', 'выбора нет')],
+    ['фигура: вид сзади', click('#prog-body .bm-flip') + settle + expect('document.querySelector("#prog-body .bodymap.flip").classList.contains("back")', 'карточка перевёрнута')],
   ] },
 
   /* только в приложении: новый профиль без копии упражнений получает встроенный справочник, а не пустой список */

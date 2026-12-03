@@ -30,7 +30,7 @@ export function render(force?: boolean) {
   D = derive();
   if (liveOn() && S.view !== 'workout') { S.view = 'workout'; history.replaceState(null, '', '#workout'); }   // (в эталоне нет) пока идёт тренировка, с днями «День N» открыта только она: меню нет (просьба владельца, 3 декабря 2026; more.ts)
   document.body.classList.toggle('onb-on', (S.view === 'overview' && onbOn()) || (S.view === 'program' && newOn()));   // (в эталоне нет) онбординг и мастер новой программы — на весь экран, без вкладок (onboard.ts)
-  document.body.classList.toggle('no-sil', S.view === 'muscles' && appRules());   // (в эталоне нет) на «Мышцах» с днями «День N» нет фонового силуэта: фигура мышц и так на виду (theme.css, просьба владельца 3 декабря 2026)
+  document.body.classList.toggle('no-sil', (S.view === 'muscles' || S.view === 'program') && appRules());   // (в эталоне нет) на «Мышцах» с днями «День N» нет фонового силуэта: фигура мышц и так на виду (theme.css, просьба владельца 3 декабря 2026); на «Программе» — тоже, под днями та же фигура (progbody.ts, 3 декабря 2026)
   paintTop();
   const v = $('view');
   const y = window.scrollY;

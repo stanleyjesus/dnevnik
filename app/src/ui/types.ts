@@ -127,7 +127,9 @@ export type Marked = (e: ProgEntry) => boolean;
 /** Фигура человека: зоны, мышцы вне расчёта, выбранная мышца и что делать по нажатию */
 export interface BodyOpts { z: Zones; ignore: Record<string, number>; sel: string | null; pick: ((m: string) => void) | null;
   /** (в эталоне нет) числа — за текущую неделю, а не в неделю («Эта неделя», bodyweek.ts, 2 декабря 2026) */
-  week?: boolean }
+  week?: boolean;
+  /** (в эталоне нет) мышца вне расчёта без подходов не закрашена и не подписана, как на «Обзоре» (нагрузка программы на «Программе», progbody.ts, 3 декабря 2026) */
+  bare?: boolean }
 
 /* ---------- графики ---------- */
 
