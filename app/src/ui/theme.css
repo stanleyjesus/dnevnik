@@ -377,3 +377,15 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 body.wk-live .tabs { display: none; }
 body.wk-live .wk-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: 560px; margin: 0 auto; }
 body.wk-live #toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---- 3.12, просьба владельца: в меню только значки, подписей под ними не видно. Название вкладки остаётся текстом ссылки: его читает
+   экранный диктор (VoiceOver) и по нему находят вкладку проверки, разметка та же. На экране подпись уходит за нижний край вкладки
+   и обрезается — так прячут подписи для диктора (обрезка, а не нулевой размер шрифта: обрезанный текст диктор читает).
+   Вкладка 48 px в высоту — не меньше 44 pt для нажатия (Apple HIG), значок крупнее — 26 px вместо 24 ---- */
+.tabs .wrap:has(> a[href="#more"]) a { justify-content: flex-start; height: 48px; padding-top: 11px; padding-bottom: 0; overflow: hidden; }
+.tabs .wrap:has(> a[href="#more"]) a::before { flex: none; width: 26px; height: 26px; margin-bottom: 24px; -webkit-mask-size: 26px; mask-size: 26px; }
+
+/* ---- 3.12, просьба владельца: в шапке нет переключателя профиля («Мой дневник ⌄»). Профиль открывают в «Ещё» → «Профили»;
+   список остаётся в разметке спрятанным — разметка, сверка с эталоном и снимки «День N» те же. Только с днями «День N»
+   (в меню есть «Ещё»); с таблицей дней эталона переключатель в шапке, как у эталона ---- */
+body:has(#tabs > a[href="#more"]) #prof-slot { display: none; }
