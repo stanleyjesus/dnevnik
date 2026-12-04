@@ -8,13 +8,16 @@
    изменённого и без «было N» в заголовке дня.
    Что беречь (решение владельца, 25 ноября 2026): у упражнения, которое нагружает больное место атлета, — красная пилюля с названием места,
    и в программе, и в списке замен, чтобы было видно, на что менять (rules.ts, careOf).
-   «Как делать» (просьба владельца, 1 декабря 2026): в мастере на шаге «Программа» (how) под упражнением — та же кнопка, что в идущей тренировке (howto.ts) */
+   «Как делать» (просьба владельца, 1 декабря 2026): в мастере на шаге «Программа» (how) у упражнения — та же кнопка, что в идущей тренировке (howto.ts).
+   Вид — как у дня везде (просьба владельца, 4 декабря 2026: карточки дней мастера выглядели иначе, чем на «Программе», «Тренировке» и «Обзоре»):
+   строка упражнения — название, под ним серая схема подходов; «Как делать» и «Заменить» — словами в строке схемы, как веса у плана карточкой дня,
+   а не кнопкой справа (название из-за неё шло в две строки) и не своей строкой */
 import { C, h } from './dom.ts';
 import { D } from './render.ts';
 import { loadText, progScheme } from './program.ts';
 import { appRules, careOf, swappable, zoneName } from '../core/rules.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
-import { howRow } from './howto.ts';
+import { howBtn } from './howto.ts';
 import type { Cfg, ProgEntry, Slot, Swap } from '../core/types.ts';
 import type { ProgEdit } from './types.ts';
 
@@ -44,14 +47,13 @@ export function builtDay(cfg: Cfg, sl: Slot, list: ProgEntry[], load: number, ed
       !alts!.near.length ? null : alts!.same.length
         ? h('details', null, h('summary', { class: 'sub', style: 'cursor:pointer' }, 'Ещё похожие: ' + alts!.near.length), h('div', { class: 'stack', style: 'gap:6px;margin-top:6px' }, alts!.near.map(near)))
         : alts!.near.map(near)) : null;
+    const swap = can ? h('button', { type: 'button', class: 'btn ghost sm', id: sid, 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? 'Не заменять: ' : 'Заменить упражнение: ') + nm,
+      onclick: () => edit.swapOpen(open ? null : sl.id, i) }, open ? 'Отмена' : 'Заменить') : null;
     return h('div', { class: 'prow' + (e.was ? ' changed' : '') + (open ? ' swapping' : '') },
       h('div', { class: 'grow' },
         h('div', { class: 'pn' }, nm, goal ? h('span', { class: 'tag' + (['strength', 'auto'].includes(C.goalOf(cfg, e.ex)!) ? ' accent' : '') }, goal) : null, carePills(cfg, e.ex)),
-        h('div', { class: 'sub' }, progScheme(cfg, e), e.was ? ' · вместо «' + C.exName(cfg, e.was) + '»' : ''),
-        how ? howRow(e.ex, nm, sl.id + '-' + i) : null,
+        h('div', { class: 'sub pact' }, h('span', null, progScheme(cfg, e), e.was ? ' · вместо «' + C.exName(cfg, e.was) + '»' : ''), how ? howBtn(e.ex, nm, sl.id + '-' + i) : null, swap),
         e.lack ? h('div', { class: 'sub', style: 'color:var(--warn)' }, 'Не хватает: ' + e.lack) : null),   // (в эталоне нет) объём, который после замены вернуть не вышло (balance.ts)
-      can ? h('button', { type: 'button', class: 'btn sm' + (open ? ' ghost' : ''), id: sid, 'aria-expanded': open ? 'true' : 'false', 'aria-label': (open ? 'Не заменять: ' : 'Заменить упражнение: ') + nm,
-        onclick: () => edit.swapOpen(open ? null : sl.id, i) }, open ? 'Отмена' : 'Заменить') : null,
       pick);
   });
   return h('div', { class: 'pday' },
