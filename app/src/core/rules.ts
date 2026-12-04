@@ -9,7 +9,7 @@ import { pct } from './format.ts';
 import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, STARTER_GEAR, exKey, starterOf } from './starter.ts';
-import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD } from './strength.ts';
+import { DAY_E, DAY_H, DAY_L, DL_LIGHT, EASY_AIM, ISO, ISO_LIGHT, LIGHT_AIM, SOLO, TARGETS, TRIAD } from './strength.ts';
 import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec, Workout } from './types.ts';
 
 /** Цель запаса и спад тяжёлого дня — как у силы по запасу первой версии (goals.ts, AUTO.aim и AUTO.down) */
@@ -446,11 +446,18 @@ export function isoLift(cfg: Cfg, id: string) {
 }
 /** Это становая тяга, а не румынская: по названию */
 export const isDeadlift = (name: string | null | undefined) => { const s = ' ' + String(name || '').toLowerCase().replace(/\s+/g, ' ').trim() + ' '; return DEADLIFT_NAME.test(s) && !isRdl(s); };
-/** Числа лёгкого дня силовой роли для движения id: у изоляции 3 × 8 на 75%, у остальных 3 × 6 на 79% (strength.ts; до 4 декабря 2026 — 3 × 10 на 71% и 3 × 8 на 75%, у становой 3 × 6) */
+/** Числа лёгкого дня силовой роли для движения id: у изоляции 3 × 8 на 75%, у остальных 3 × 6 на 79% (strength.ts; до 4 декабря 2026 — 3 × 10 на 71% и 3 × 8 на 75%, у становой 3 × 6);
+    у дня техники «Силы: <движение>» — 3 × 8 на 73% (DAY_E, 4 декабря 2026) */
 export function lightFor(cfg: Cfg, id: string) {
   const e = cfg.ex[id], x = e && e.mode === 'light' ? cfg.ex[e.of!] : e;
-  return isoLift(cfg, id) ? ISO_LIGHT : x && isDeadlift(x.n) ? DL_LIGHT : DAY_L;
+  return appRules() && e && e.easy ? DAY_E : isoLift(cfg, id) ? ISO_LIGHT : x && isDeadlift(x.n) ? DL_LIGHT : DAY_L;
 }
+/** Цель лёгкого дня в последнем подходе — от неё вес следующего раза (cycleNext): у дня техники запас 3, у лёгкого и среднего — 2 (4 декабря 2026) */
+export const lightAim = (cfg: Cfg, id: string) => (cfg.ex[id] || {} as ExDef).easy ? EASY_AIM : LIGHT_AIM;
+/** «Сила: <движение>» идёт три дня — тяжёлый, лёгкий и день техники — при трёх и четырёх тренировках у многосуставных, кроме становой и упражнений,
+    где в вес входит тело (просьба владельца, 4 декабря 2026; strength.ts, SOLO); иначе два дня. n — сколько дней в неделе */
+export const soloWide = (cfg: Cfg, id: string) => appRules() && !!cfg.ex[id] && cfg.ex[id].pat !== 'iso' && !isDeadlift(cfg.ex[id].n) && !withBody(cfg, id);   // изоляция — по типу движения, а не по роли: до «Принять» цель ещё не в силовой роли
+export const soloDaysOf = (cfg: Cfg, id: string, n: number) => soloWide(cfg, id) && n >= SOLO.from ? SOLO.wide : SOLO.days;
 /** Тяжёлый день силовой роли: 3 × 4 одним весом на 83%, у изоляции 3 × 6 на 79%; вес решает запас в последнем подходе («Новая схема»,
     решение владельца 24 ноября 2026; strength.ts, DAY_H и ISO). С таблицей дней эталона тяжёлый день — 4 × 4 (AUTO, goals.ts) */
 export const heavyOf = (cfg: Cfg, id: string) => isoLift(cfg, id) ? ISO : DAY_H;
@@ -1187,7 +1194,7 @@ export function cycleNext(sets: SetRec[], reps: number, aim: number, step: numbe
     return out(H.verdict === 'back' ? H : Object.assign({}, H, { w: fix(Math.max(barLow(step, bar), Math.min(H.w, lw))) }));
   }
   if (r0 != null) return out(heavyStep(lw, step, reps, r0, verdict, z, bar));
-  const k = verdict === 'hold' ? 0 : Math.max(1, z >= HEAVY.fast ? Math.min(Math.round((z - AUTO_AIM) * HEAVY.per * lw / step), Math.floor(HEAVY.max * lw / step + 1e-9)) : 1);
+  const k = verdict === 'hold' ? 0 : Math.max(1, z >= HEAVY.fast ? Math.min(Math.round((z - Math.max(AUTO_AIM, hold)) * HEAVY.per * lw / step), Math.floor(HEAVY.max * lw / step + 1e-9)) : 1);   // у дня техники (цель — запас 3) шаги — от запаса сверх трёх (4 декабря 2026)
   return out({ w: fix(lw + k * step), reps, verdict, steps: k });
 }
 /* Схема тяжёлого дня по шагу веса и top set + backoff (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»,

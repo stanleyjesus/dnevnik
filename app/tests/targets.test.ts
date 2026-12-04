@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { DAY_H, DAY_L, DL_LIGHT, ISO, ISO_LIGHT, TARGETS, TRIAD, TRIAD_DAYS } from '../src/core/strength.ts';
-import { asStored, canTarget, isoLift, programRoles, targetIds, targetName, targetOf, triadIds } from '../src/core/rules.ts';
-import { STARTER_GEAR } from '../src/core/starter.ts';
+import { DAY_E, DAY_H, DAY_L, DL_LIGHT, EASY_AIM, ISO, ISO_LIGHT, SOLO, TARGETS, TRIAD, TRIAD_DAYS } from '../src/core/strength.ts';
+import { asStored, canTarget, isoLift, programRoles, soloDaysOf, soloWide, targetIds, targetName, targetOf, triadIds } from '../src/core/rules.ts';
+import { STARTER_GEAR, withStarter } from '../src/core/starter.ts';
 import { forceMode, lostMode, mixText, modeAfter, modeKey, soloText, triadOk } from '../src/ui/goal.ts';
 import type { BuildOpts, Cfg, ExDef, ProgSlots, Workout } from '../src/core/types.ts';
 
@@ -128,14 +128,18 @@ test('все восемь движений «Силы», три дня, лими
   const want: Record<string, [number, number[], string, string, string]> = {
     /* с 3 декабря 2026 отдых в многосуставных на ноги и со штангой — 3 мин (выбор владельца; rules.ts, REST): подходов в неделю столько же, тренировки
        на 5 минут длиннее (до того 1 ч 35 мин, у становой 1 ч 40 мин), у жима лежа и бицепса дни выровнены иначе (были 22 / 24 / 23 и 24 / 24 / 23).
-       С того же дня в упражнении не больше четырёх подходов (выбор владельца; rules.ts, SET_CAP): у жима стоя 68 подходов вместо 67 (дни были 24 / 20 / 23) */
-    bench: [69, [22, 23, 24], '12–12', '8–10', '1 ч 40 мин'],
-    squat: [71, [24, 21, 26], '12–14', '8–10', '1 ч 45 мин'],
-    leg_press: [70, [23, 22, 25], '12–12', '8–10', '1 ч 40 мин'],
+       С того же дня в упражнении не больше четырёх подходов (выбор владельца; rules.ts, SET_CAP): у жима стоя 68 подходов вместо 67 (дни были 24 / 20 / 23).
+       С 4 декабря 2026 у многосуставных, кроме становой и подтягиваний, третий день — день техники 3 × 8 на 73% (просьба владельца; rules.ts, soloDaysOf):
+       подходов в неделе на 1–3 больше, мышцам цели — на полподхода больше, тренировки — до 1 ч 45 мин. У жима лежа груди 15.5: поиск не снимает подход
+       в жиме гантелей — передним дельтам стало бы меньше 8. До того — жим лежа 69, 22 / 23 / 24, 12–12, 8–10, 1 ч 40 мин; приседания 71, 24 / 21 / 26, 12–14;
+       жим ногами 70, 23 / 22 / 25, 12–12, 1 ч 40 мин; ягодичный мост 71, 25 / 21 / 25, 12–12, 8–10, 1 ч 40 мин; жим стоя 68, 23 / 20 / 25, 1 ч 40 мин */
+    bench: [71, [22, 23, 26], '15.5–15.5', '7.8–10', '1 ч 45 мин'],
+    squat: [72, [26, 22, 24], '12.5–14.5', '8–10', '1 ч 45 мин'],
+    leg_press: [72, [25, 23, 24], '13.5–13.5', '7.8–10', '1 ч 45 мин'],
     pullup: [69, [24, 25, 20], '12–12', '8–12', '1 ч 40 мин'],
     deadlift: [71, [24, 21, 26], '12–13', '8–10', '1 ч 45 мин'],
-    hip_thrust: [71, [25, 21, 25], '12–12', '8–10', '1 ч 40 мин'],
-    ohp: [68, [23, 20, 25], '12.5–12.5', '8–10', '1 ч 40 мин'],
+    hip_thrust: [72, [25, 21, 26], '12.5–12.5', '8–10.8', '1 ч 45 мин'],
+    ohp: [70, [24, 22, 24], '12.5–12.5', '8–10', '1 ч 45 мин'],
     barbell_curl: [71, [22, 24, 25], '14–14', '8–10', '1 ч 45 мин']
   };
   withDays(3, () => {
@@ -145,9 +149,74 @@ test('все восемь движений «Силы», три дня, лими
       const aims = Object.keys(pr.cfg.ex[t].m).filter(m => pr.cfg.ex[t].m[m] === 1 && ms.includes(m));
       const longest = Core.fmtDur(Math.max(...Core.SLOTS.map(sl => Core.estMinutes(pr.cfg, pr.slots[sl.id]))));
       assert.deepEqual([total(pr), loads(pr), span(pr, aims), span(pr, ms.filter(m => !aims.includes(m))), longest], want[t], t);
-      assert.deepEqual([daysWith(pr, t).length, daysWith(pr, t + '_light').length, daysWith(pr, t + '_mid').length], [1, 1, 0], t + ': тяжёлый и лёгкий день, среднего нет');
+      /* среднего дня нет; день техники — у многосуставных, кроме становой и подтягиваний (4 декабря 2026) */
+      const wide = !['deadlift', 'pullup', 'barbell_curl'].includes(t);
+      assert.deepEqual([daysWith(pr, t).length, daysWith(pr, t + '_light').length, daysWith(pr, t + '_easy').length, daysWith(pr, t + '_mid').length], [1, 1, wide ? 1 : 0, 0], t + ': тяжёлый, лёгкий и день техники, среднего нет');
+      assert.equal(soloWide(pr.cfg, t), wide, t);
     }
   });
+});
+
+test('день техники (4 декабря 2026): «Сила» с одним движением при трёх и четырёх тренировках — тяжёлый, лёгкий 3 × 6 на 79% и день техники 3 × 8 на 73% до тяжёлого; при двух тренировках, у становой, подтягиваний и изоляции, у тройки и двух движений — два дня', () => {
+  /* просьба владельца: «в программе на силу, там, где 3 и 4 дня, … третий день … 3 на 8, но с хорошим запасом»; «только если выбирает конкретное движение»,
+     тройка — по-прежнему два дня; у двух движений — тоже два (выбор владельца тем же днём). Становая, подтягивания и бицепс — два дня (strength.ts, SOLO) */
+  assert.deepEqual([SOLO, DAY_E, EASY_AIM, Core.estRir(DAY_E.pct, DAY_E.reps)], [{ days: 2, wide: 3, from: 3 }, { pct: 73, reps: 8, sets: 3 }, 3, 3]);
+  const raw = seedRaw(), cfg = appCfg(raw), W = seedW();
+  withDays(3, () => {
+    const full = Core.mergeCfg(noBack(withStarter(null)) as Raw);   // встроенный справочник: в нём все восемь движений
+    assert.deepEqual(TARGETS.map(t => soloWide(full, t)), [true, true, true, false, false, true, true, false], 'день техники — у жима лежа, приседаний, жима ногами, моста и жима стоя');
+    assert.deepEqual([2, 3, 4].map(n => soloDaysOf(full, 'bench', n)), [2, 3, 3]);
+  });
+  assert.equal(soloWide(Core.mergeCfg(noBack(withStarter(null)) as Raw), 'bench'), false, 'с таблицей дней эталона дня техники нет');
+  /* дни: тяжёлый, лёгкий — в самом дальнем от тяжёлого, день техники — последним по кругу, то есть перед тяжёлым */
+  const where: Record<number, [string[], string[], string[]]> = { 3: [['mon'], ['wed'], ['fri']], 4: [['mon'], ['fri'], ['d4']] }, accepted: Record<number, Raw> = {};
+  for (const n of [3, 4]) withDays(n, () => {
+    const pr = Core.buildProgram(W, cfg, Object.assign({ focus: 'bench' }, STRONG80));
+    sound(pr, 80);
+    assert.deepEqual([daysWith(pr, 'bench'), daysWith(pr, 'bench_light'), daysWith(pr, 'bench_easy'), daysWith(pr, 'bench_mid')], [...where[n], []], n + ' дня');
+    assert.deepEqual(plain(pr.create.bench_easy), { n: 'Жим лежа — день техники', mode: 'light', of: 'bench', easy: true, pat: 'h_push', m: { chest: 1, triceps: 0.5, delt_front: 0.5 } });
+    assert.deepEqual([plain(Core.lightOf(pr.cfg, 'bench_easy')), plain(Core.lightOf(pr.cfg, 'bench_light'))], [DAY_E, DAY_L]);
+    const note = pr.notes.find(v => v.t === 'Сила: Жим лежа — три раза в неделю')!;
+    assert.ok(note.x!.startsWith('Тяжёлый день — в день 1: 3 × 4 одним весом, вес решает запас в последнем подходе. Лёгкий день — в ' + (n === 3 ? 'день 2' : 'день 3') + ': 3 × 6 на 79%, запас около 2. День техники — в ' + (n === 3 ? 'день 3' : 'день 4') + ': 3 × 8 на 73%, запас около 3, до тяжёлого дня. Всего 9 подходов движения в неделю.'), String(note.x));
+    assert.ok(!titles(pr).includes('Сила: Жим лежа — два раза в неделю'));
+    for (const sl of Core.SLOTS) assert.ok(pr.slots[sl.id].filter(e => e.ex.startsWith('bench')).length <= 1, sl.id + ': два дня движения в одной тренировке');
+    /* день техники идёт первым в своём дне, как лёгкий (docs/03, раздел 15.3) */
+    assert.equal(pr.slots[where[n][2][0]][0].ex, 'bench_easy');
+    /* три дня: до тяжёлого дня — день техники; дни принятой программы при двух тренировках — тяжёлый и лёгкий, день техники уходит с заметкой */
+    const acc = acceptAs(raw, pr, '2025-11-20');
+    accepted[n] = acc;
+  });
+  for (const n of [3, 4]) withDays(2, () => {
+    const two = Core.buildProgram(W, Core.mergeCfg(accepted[n]), Object.assign({ focus: 'bench' }, STRONG80));
+    assert.deepEqual([daysWith(two, 'bench_easy'), Core.SLOTS.flatMap(sl => two.slots[sl.id]).filter(e => e.ex.startsWith('bench')).map(e => e.ex).sort()], [[], ['bench', 'bench_light']], n + ' → 2');
+  });
+  /* та же программа под «Гибридом» с жимом лежа — день техники уходит с заметкой */
+  withDays(3, () => {
+    const mix = Core.buildProgram(W, Core.mergeCfg(accepted[3]), { focus: 'bench', others: 'plain' });
+    const gone = mix.notes.find(v => v.t === 'Убрано: Жим лежа — день техники');
+    assert.ok(gone && gone.x === 'День техники — третий день «Силы» с одним движением при трёх и четырёх тренировках в неделе.', mix.notes.map(v => v.t).join(' | '));
+    assert.deepEqual([daysWith(mix, 'bench_easy'), daysWith(mix, 'bench').length, daysWith(mix, 'bench_light').length], [[], 1, 1]);
+  });
+  withDays(2, () => {
+    const pr = Core.buildProgram(W, cfg, Object.assign({ focus: 'bench' }, STRONG80));
+    assert.deepEqual([daysWith(pr, 'bench_easy'), pr.create.bench_easy], [[], undefined]);
+    assert.ok(titles(pr).includes('Сила: Жим лежа — два раза в неделю'), titles(pr).join(' | '));
+  });
+  /* становая, подтягивания, изоляция, тройка и два движения — без дня техники и при четырёх тренировках */
+  withDays(4, () => {
+    for (const t of ['deadlift', 'pullup', 'barbell_curl']) {
+      const pr = Core.buildProgram(W, cfg, Object.assign({ focus: t }, STRONG80));
+      assert.deepEqual([daysWith(pr, t).length, daysWith(pr, t + '_light').length, daysWith(pr, t + '_easy').length, pr.create[t + '_easy']], [1, 1, 0, undefined], t);
+    }
+    for (const o of [TRI, { strength: true, budget: 80, lifts: ['bench', 'squat'] }, { strength: true, budget: 80, lifts: ['bench', 'ohp'] }] as BuildOpts[]) {
+      const pr = Core.buildProgram(W, cfg, o);
+      assert.ok(Core.SLOTS.every(sl => pr.slots[sl.id].every(e => !e.ex.endsWith('_easy'))) && !Object.keys(pr.create).some(id => id.endsWith('_easy')), JSON.stringify(o));
+    }
+  });
+  /* экран: строка о программе и пояснение новой программы */
+  withDays(3, () => assert.deepEqual([soloText(3, false, true), soloText(4, false, true), soloText(3, false, false), soloText(2, false, true)], [
+    'Оно идёт в каждой тренировке: тяжёлый день 3 × 4 с весом по запасу, лёгкий день и день техники.', 'Оно идёт три дня из четырёх: тяжёлый день 3 × 4 с весом по запасу, лёгкий день и день техники.',
+    'Оно идёт два дня из трёх: тяжёлый день 3 × 4 с весом по запасу и лёгкий день.', 'Оно идёт в каждой тренировке: тяжёлый день 3 × 4 с весом по запасу и лёгкий день.']));
 });
 
 test('изоляция в силовой роли, бицепс со штангой: два дня — тяжёлый 3 × 6 на 79% по запасу и лёгкий 3 × 8 на 75%; бицепс 14, остальные 8–10', () => {

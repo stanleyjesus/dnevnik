@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { cycleMove, cycleNext, cycleSets, cycRir } from '../src/core/rules.ts';
+import { cycleMove, cycleNext, cycleSets, cycRir, lightAim } from '../src/core/rules.ts';
 import type { BuildOpts, ExDef, ItemDoc, ProgSlots, SetRec, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; program?: Record<string, unknown> };
@@ -130,6 +130,29 @@ test('лёгкий день: план — от своего последнего
   for (const [sets, want] of cases) {
     const rec = one('2025-11-13', day('bench_light'), { ex: 'bench_light', cyc: '79/6', sets, tm });
     const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_light', null), x = cycleNext(rec.items[0].sets, 6, 2, 2.5, null, false, 0, 2)!;
+    assert.deepEqual([L.w, L.steps, L.verdict], want, sets);
+    assert.deepEqual([x.w, x.verdict], [want[0], want[2]], sets + ': cycleNext');
+  }
+}));
+
+test('день техники «Силы» с одним движением: первый раз — 73% от расчётного максимума, дальше от своего последнего подхода, цель — запас 3', () => benchDay((acc, day, W) => {
+  /* с 4 декабря 2026 (просьба владельца) при трёх и четырёх тренировках у жима лежа третий день — 3 × 8 на 73%, цель — запас 3 (strength.ts, DAY_E, EASY_AIM):
+     4 и больше — выше, 3, 2 и 1 — тот же, 0 или не все повторы — ниже; запас не отмечен — как 3, тот же. По ходу тренировки — та же таблица от цели:
+     запас 5 и больше — следующие тяжелее, 2 и меньше — легче */
+  assert.deepEqual([cycleMove(S(87.5, 8, 5), 8, 3, 2.5), cycleMove(S(87.5, 8, 4), 8, 3, 2.5), cycleMove(S(87.5, 8, 3), 8, 3, 2.5), cycleMove(S(87.5, 8, 2), 8, 3, 2.5)], [90, null, null, 85]);
+  assert.deepEqual([acc.ex.bench_easy.easy, acc.ex.bench_easy.of, acc.ex.bench_easy.mode, plain(Core.lightOf(acc, 'bench_easy'))], [true, 'bench', 'light', { pct: 73, reps: 8, sets: 3 }]);
+  assert.deepEqual([lightAim(acc, 'bench_easy'), lightAim(acc, 'bench_light'), Core.estRir(73, 8)], [3, 2, 3]);
+  const W1 = Core.sortW(W.concat(one('2025-11-12', day('bench'), { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
+  const E0 = Core.planLight(W1, acc, 'bench_easy', null), tm = +E0.tm!.toFixed(2);
+  assert.deepEqual([E0.w, E0.steps, E0.verdict], [87.5, 0, null], 'первый раз — 73% от расчётного максимума');
+  const cases: [string, [number, number, string]][] = [
+    ['87.5x8@3 87.5x8@3 87.5x8@3', [87.5, 0, 'hold']], ['87.5x8@3 87.5x8@3 87.5x8@4', [90, 1, 'up']], ['87.5x8@3 87.5x8@3 87.5x8@1', [87.5, 0, 'hold']],
+    ['87.5x8 87.5x8 87.5x8', [87.5, 0, 'hold']], ['87.5x8@3 87.5x8@3 87.5x8@0', [82.5, -1, 'down']], ['87.5x8@3 87.5x7@2 87.5x6@2', [82.5, -1, 'down']],
+    /* запас 4 — один шаг, а не два, как у лёгкого дня: шаги — от запаса сверх цели (около 2.5% на повтор); запас 6 — три шага */
+    ['87.5x8@3 87.5x8@3 87.5x8@6', [95, 3, 'up']]];
+  for (const [sets, want] of cases) {
+    const rec = one('2025-11-14', day('bench_easy'), { ex: 'bench_easy', cyc: '73/8', sets, tm });
+    const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_easy', null), x = cycleNext(rec.items[0].sets, 8, 3, 2.5, null, false, 0, 3)!;
     assert.deepEqual([L.w, L.steps, L.verdict], want, sets);
     assert.deepEqual([x.w, x.verdict], [want[0], want[2]], sets + ': cycleNext');
   }

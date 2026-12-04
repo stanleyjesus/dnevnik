@@ -16,7 +16,7 @@ import { builtDay, carePills, dayGoal } from './builtday.ts';
 import { pairsRow } from './care.ts';
 import { weekDays } from './platform.ts';
 import { DAY_COUNTS, awayDays, daysOf, useDays } from '../core/days.ts';
-import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isDl, isoLift, prioGroups, stopOf, swappable } from '../core/rules.ts';
+import { BASE_SETS, HOLD, appRules, byPct, heavyOf, isDl, isoLift, prioGroups, soloWide, stopOf, swappable } from '../core/rules.ts';
 import { DAY_H } from '../core/strength.ts';
 import type { Cfg, Muscle, ProgEntry, ProgSlots, Slot, Swap, Workout } from '../core/index.ts';
 import type { Built, Marked, ProgEdit, ProgTally, VolRow } from './types.ts';
@@ -205,7 +205,7 @@ export function vProgram() {
     h('p', { class: 'note', style: 'margin-bottom:12px' }, manual ? 'Собери или поправь программу сам: добавляй упражнения в дни, меняй порядок и число подходов. Упражнений, которых нет в списке, сначала заведи в «Настройке». Записи в журнале не меняются.'
       : triad && pr.strength ? 'Сила в тройке: ' + C.list((pr.triad || []).map(id => C.exName(pr.cfg, id).toLowerCase())) + '. Каждое движение идёт два дня в неделю: ' + DAY_H.sets + ' × ' + DAY_H.reps + ' с весом по запасу и лёгкий день. Остальные базовые — обычные упражнения, подсобка — чуть ниже рабочей зоны. ' + twice
       : strong && pr.strength ? 'Сила во всех базовых. Каждое идёт два дня в неделю: 4 × 4 с весом по запасу и лёгкий день. Подсобка — чуть ниже рабочей зоны: место в неделе отдано базовым. ' + twice
-      : solo && pr.strength ? (appRules() ? 'Сила в одном движении. ' + soloText(C.SLOTS.length, isoLift(pr.cfg, solo)) + ' Его мышцам — в полтора раза больше подходов, чем остальным; остальные базовые — обычные упражнения, подсобка — чуть ниже рабочей зоны. ' : 'Сила в одном базовом. ' + soloText(C.SLOTS.length) + ' Остальные базовые — раз в неделю, подсобка — чуть ниже рабочей зоны. ') + twice
+      : solo && pr.strength ? (appRules() ? 'Сила в одном движении. ' + soloText(C.SLOTS.length, isoLift(pr.cfg, solo), soloWide(pr.cfg, solo)) + ' Его мышцам — в полтора раза больше подходов, чем остальным; остальные базовые — обычные упражнения, подсобка — чуть ниже рабочей зоны. ' : 'Сила в одном базовом. ' + soloText(C.SLOTS.length) + ' Остальные базовые — раз в неделю, подсобка — чуть ниже рабочей зоны. ') + twice
       : pair ? (pr.strength ? 'Сила в двух движениях: ' : 'Масса и сила с акцентом на двух движениях: ') + C.list(pair.map(id => C.exName(pr.cfg, id).toLowerCase())) + '. Каждое идёт два дня в неделю: тяжёлый день с весом по запасу и лёгкий день' + (pr.strength ? '; подсобка — чуть ниже рабочей зоны. ' : ', у каждого ещё упражнение на массу. ') + twice   // (в эталоне нет) выбор владельца, 1 декабря 2026
       : lift ? 'Масса и сила с акцентом на одном базовом. ' + mixText(C.SLOTS.length, isoLift(pr.cfg, lift)) + ' Остальные мышцы делят объём поровну' + (thin ? '. ' + twice : ', каждая работает минимум в два дня недели.')
       : prio ? 'Приоритетные мышцы получают примерно в полтора раза больше остальных, остальные делят объём поровну. ' + twice + ' Лимиты недели и дня не нарушаются.'

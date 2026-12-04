@@ -5,8 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
-import { LIGHT_AIM } from './strength.ts';
+import { appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
 import type { SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -101,7 +100,7 @@ export function planLight(workouts: Workout[], cfg: Cfg, exId: string, before?: 
   if (appRules()) {                                                  // (в эталоне нет) лёгкий и средний день — от своего последнего подхода той же таблицей, что тяжёлый (rules.ts, cycleNext; 2 декабря 2026)
     const all = sessions(workouts.filter(x => !x.open && (!before || x.date < before)), cfg, exId), ss = all.filter(s => s.item.cyc), last = all.length && !all[all.length - 1].item.cyc ? null : ss[ss.length - 1];   // после двойной прогрессии при крупном шаге — снова доля максимума (rules.ts, schemeOf)
     const same = last && last.item.cyc!.reps === LIGHT.reps;         // схема дня сменилась (3 × 8 → 3 × 6, 4 декабря 2026) — снова доля максимума: вес на другие повторы прошлый подход не задаёт
-    const N = same ? cycleNext(last!.item.sets, last!.item.cyc!.reps, Math.max(0, estRir(last!.item.cyc!.pct, last!.item.cyc!.reps)), q, null, last!.item.skip, bar, LIGHT_AIM) : null;   // цель — запас 2 (strength.ts, LIGHT_AIM)
+    const N = same ? cycleNext(last!.item.sets, last!.item.cyc!.reps, Math.max(0, estRir(last!.item.cyc!.pct, last!.item.cyc!.reps)), q, null, last!.item.skip, bar, lightAim(cfg, exId)) : null;   // цель — запас 2, у дня техники 3 (rules.ts, lightAim)
     if (N) {
       const cap = c && c.w ? +(c.w - q).toFixed(3) : null;
       verdict = N.verdict; rz = N.rz; marked = N.marked; steps = N.steps;

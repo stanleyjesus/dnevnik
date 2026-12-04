@@ -10,7 +10,7 @@ import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, 
 import { exForm } from './setup.ts';
 import { appRules, backEx, backOf, barOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
-import { LIGHT_AIM } from '../core/strength.ts';   // (в эталоне нет) цель лёгкого дня — запас 2 (просьба владельца, 4 декабря 2026)
+import { lightAim } from '../core/rules.ts';   // (в эталоне нет) цель лёгкого дня — запас 2, дня техники — 3 (просьбы владельца, 4 декабря 2026)
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField } from './pace.ts';
 import { warmClear, warmPaint, warmRows } from './warmup.ts';
@@ -282,12 +282,12 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
   card.appendChild(h('div', { class: 'ex-meta' }, prim.length && !bare ? h('span', { class: 'tag' }, prim.join(', ')) : null,   // (в эталоне нет) в идущей тренировке без пометки мышц и отдыха (просьба владельца, 2 декабря 2026)
     appRules() && !bare ? h('span', { class: 'tag', title: 'Отдых между подходами: его ставит дневник по типу упражнения' }, restTag(D.cfg, it.ex)) : null,   // (в эталоне нет) просьба владельца, 25 ноября 2026; в идущей тренировке отдых — ячейкой в строке подхода (2 декабря 2026; timer.ts)
     bare && top ? h('span', { class: 'goal' }, 'Цель: 1 × ' + TOP.reps + ' тяжёлый, потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче · повторов не больше, отметь запас' + (dl ? ' · неделя разгрузки' : ''))   // (в эталоне нет) top set + backoff (2 декабря 2026)
-    : bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : ' · лёгкий день') : wv.hold ? ' · поддержание' : '') + (dl ? ' · неделя разгрузки' : ''))
+    : bare ? h('span', { class: 'goal' }, plan + (auto ? '' : light ? ((D.cfg.ex[it.ex] || {}).mid ? ' · средний день' : (D.cfg.ex[it.ex] || {}).easy ? ' · день техники' : ' · лёгкий день') : wv.hold ? ' · поддержание' : '') + (dl ? ' · неделя разгрузки' : ''))
     : top ? h('span', null, '1 × ' + TOP.reps + ' тяжёлый с запасом ' + TOP.aim + ', потом ' + (it.sets.length - 1) + ' × ' + (tb ? tb.reps : TOP.back) + ' легче с запасом ' + TOP.backAim)
     : auto ? h('span', null, A.sets + ' × ' + it.cyc!.reps + ' одним весом · цель — запас ' + C.AUTO.aim + ' в последнем подходе' + (appRules() ? ', отметь его' : '') + ' · расчётный максимум ', tmEl)
       : h('span', null, it.cyc!.pct + '% от расчётного максимума ' + (light && par ? 'в упражнении «' + C.exName(D.cfg, par) + '» ' : ''), tmEl),
     bare && w0 == null ? h('span', { class: 'pick' }, PICK) : null,   // (в эталоне нет) веса нет — как его подобрать (live.ts)
-    light && !bare ? h('span', null, !appRules() ? 'лёгкий день: техника и скорость, до отказа далеко' : (D.cfg.ex[it.ex] || {}).mid ? 'средний день: между тяжёлым и лёгким' : 'лёгкий день: вес меньше, повторов больше, чем в тяжёлом') : null,   // (в эталоне нет) «Новая схема»: запас и в лёгком дне около 2
+    light && !bare ? h('span', null, !appRules() ? 'лёгкий день: техника и скорость, до отказа далеко' : (D.cfg.ex[it.ex] || {}).mid ? 'средний день: между тяжёлым и лёгким' : (D.cfg.ex[it.ex] || {}).easy ? 'день техники: вес легче, запас около 3' : 'лёгкий день: вес меньше, повторов больше, чем в тяжёлом') : null,   // (в эталоне нет) «Новая схема»: запас и в лёгком дне около 2
     S.canWrite ? goalSelect(it) : null,
     (appRules() && !!d.open) ? null : pc.prev ? h('span', null, 'прошлый раз ' + C.fmtDate(pc.prev.date) + ': ' + C.fmt(pc.prev.top.w) + ' × ' + pc.prev.item.cyc!.reps) : null,   // (в эталоне нет) в идущей тренировке с днями «День N» — без прошлого раза (просьба владельца, 26 ноября 2026)
     (appRules() && !!d.open) ? null : said || (lp && lp.verdict ? pill(lp.verdict === 'up' ? 'good' : lp.verdict === 'down' ? 'warn' : 'info', lightWhy(lp.verdict, lp.rz, lp.marked, lp.steps)) : null) || (pc.repeat ? pill('warn', 'в прошлый раз подходы не закрыты: неделя повторяется') : pc.hard ? pill('warn', 'в прошлый раз был подход в отказ: максимум не повышен') : null)));
@@ -320,7 +320,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     repsRow.appendChild(h('button', { class: 'btn sm', onclick: () => { it.sets.forEach(s => { s.r = it.cyc!.reps; }); touch(); paintSets(); } }, 'Все по ' + it.cyc!.reps));
     repsRow.appendChild(h('span', { class: 'sub' }, auto ? 'Запас: сколько повторов оставалось до отказа. Отметь хотя бы в последнем подходе — он решает вес на следующей неделе: ' + C.AUTO.aim + ' и больше — плюс шаг, 1 — тот же, 0 — минус ' + C.AUTO.down + '%'
       : 'Запас по подходам: сколько повторов оставалось до отказа. По расчёту здесь около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))
-        + (light && appRules() ? '. Отметь в последнем подходе: ' + (LIGHT_AIM + 1) + ' и больше — вес на шаг выше, 1–' + LIGHT_AIM + ' — тот же, 0 — ниже' : '')));   // (в эталоне нет) вывод 7 аудита; 2 декабря 2026; цель лёгкого дня — запас 2 (4 декабря 2026)
+        + (light && appRules() ? '. Отметь в последнем подходе: ' + (lightAim(D.cfg, it.ex) + 1) + ' и больше — вес на шаг выше, 1–' + lightAim(D.cfg, it.ex) + ' — тот же, 0 — ниже' : '')));   // (в эталоне нет) вывод 7 аудита; 2 декабря 2026; цель лёгкого дня — запас 2 (4 декабря 2026)
     it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); touch(); } })));
   };
   card.appendChild(h('div', { class: 'cyc' },
