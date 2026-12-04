@@ -102,14 +102,14 @@ test('«Сила»: базовое в силовой роли — тяжёлый
   assert.deepEqual(sh(benchOf(W, cfgWith('strength'))), sh(benchOf(W, cfg)));
 }));
 
-test('«Сила»: лёгкий день — 3 × 8 на 75%, средний — 3 × 6 на 79%, поддержание — 3 × 4 на 83% от максимума, который не растёт', () => withDays(3, () => {
+test('«Сила»: лёгкий день — 3 × 6 на 79%, средний — 3 × 6 на 79%, поддержание — 3 × 4 на 83% от максимума, который не растёт', () => withDays(3, () => {
   const W = seedW();
-  assert.deepEqual([DAY_L, DAY_M], [{ pct: 75, reps: 8, sets: 3 }, { pct: 79, reps: 6, sets: 3 }]);
+  assert.deepEqual([DAY_L, DAY_M], [{ pct: 79, reps: 6, sets: 3 }, { pct: 79, reps: 6, sets: 3 }], 'лёгкий день — 3 × 6 на 79% с 4 декабря 2026 (до него — 3 × 8 на 75%)');
   const cfg = cfgWith('auto', r => {
     r.ex.bench_light = { n: 'Жим лежа — лёгкий день', mode: 'light', of: 'bench', pat: 'h_push', m: r.ex.bench.m };
     r.ex.bench_mid = { n: 'Жим лежа — средний день', mode: 'light', of: 'bench', mid: true, pat: 'h_push', m: r.ex.bench.m };
   });
-  assert.deepEqual(sh(Core.makeItem(W, cfg, 'bench_light', 'wed', '2025-11-19')), { cyc: { pct: DAY_L.pct, reps: DAY_L.reps }, range: null, w: [82.5, 82.5, 82.5] }, '75% от 109.2 кг — 81.9, до шага штанги — 82.5');
+  assert.deepEqual(sh(Core.makeItem(W, cfg, 'bench_light', 'wed', '2025-11-19')), { cyc: { pct: DAY_L.pct, reps: DAY_L.reps }, range: null, w: [87.5, 87.5, 87.5] }, '79% от 109.2 кг — 86.3, до шага штанги — 87.5; тяжёлый день — 90');
   assert.deepEqual(sh(Core.makeItem(W, cfg, 'bench_mid', 'fri', '2025-11-21')), { cyc: { pct: DAY_M.pct, reps: DAY_M.reps }, range: null, w: [87.5, 87.5, 87.5] }, '79% от 109.2 кг — 86.3, до шага штанги — 87.5');
   /* запас по Эпли во всех трёх днях — около двух повторов */
   assert.deepEqual([DAY_H, DAY_M, DAY_L].map(d => Core.estRir(d.pct, d.reps)), [2, 2, 2]);

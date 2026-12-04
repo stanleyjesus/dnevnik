@@ -138,7 +138,7 @@ test('бицепс со штангой в силовой роли: вес тяж
   raw.ex.barbell_curl.max = 60;
   const pr = Core.buildProgram([], Core.mergeCfg(raw), { focus: 'barbell_curl', strength: true, budget: 80 }), cfg = pr.cfg;
   assert.equal(barOf(cfg, 'barbell_curl_light'), 8, 'лёгкий день — гриф своего движения');
-  /* шаг 2.5 к максимуму 60 — 4%: прямые подходы; 79% от 60 — 47.4: к ближнему 48, а не 47.5; лёгкий 71% — 42.6: 43, а не 42.5 */
+  /* шаг 2.5 к максимуму 60 — 4%: прямые подходы; 79% от 60 — 47.4: к ближнему 48, а не 47.5; лёгкий 75% (с 4 декабря 2026, до него 71%) — 45: 45.5, а не 45 */
   const c = Core.planCycle([], cfg, 'barbell_curl'), l = Core.planLight([], cfg, 'barbell_curl_light');
-  assert.deepEqual([c.scheme, c.pct, c.w, l.pct, l.w], ['straight', 79, 48, 71, 43]);
+  assert.deepEqual([c.scheme, c.pct, c.w, l.pct, l.w], ['straight', 79, 48, 75, 45.5]);
 }));

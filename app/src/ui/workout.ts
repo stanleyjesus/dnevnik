@@ -10,6 +10,7 @@ import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, 
 import { exForm } from './setup.ts';
 import { appRules, backEx, backOf, barOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
+import { LIGHT_AIM } from '../core/strength.ts';   // (в эталоне нет) цель лёгкого дня — запас 2 (просьба владельца, 4 декабря 2026)
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
 import { factDur, minField } from './pace.ts';
 import { warmClear, warmPaint, warmRows } from './warmup.ts';
@@ -306,7 +307,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
       h('input', { class: 'num', type: 'text', inputmode: 'decimal', id: 'cw-' + uid + '-' + i, 'aria-label': 'Вес, подход ' + (i + 1), value: st.w == null ? '' : C.fmt(st.w, 3), oninput: e => { const v = toNum(e.target.value); st.w = v; if (!i) { it.tm = null; warmPaint(d, it, idx, e.target); } cl.own(i, v); touch(); } }),
       h('span', { class: 'x' }, '×'),
       h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cr-' + uid + '-' + i, 'aria-label': 'Повторы, подход ' + (i + 1), placeholder: 'до ' + (top && i ? tb ? tb.reps : TOP.back : it.cyc!.reps), value: st.r == null ? '' : st.r, oninput: e => { st.r = toInt(e.target.value); cl.apply(); touch(); } }),   // серым — повторы по плану (просьба владельца, 2 декабря 2026); у лёгких top set — их повторы; «до N» — больше плана не делают (просьба владельца, 3 декабря 2026)
-      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '1–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }),   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026); «1–4», не «0–4» — подсказка не зовёт в отказ, 0 поле принимает (просьба владельца, 3 декабря 2026)
+      h('input', { class: 'num rir', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: light && appRules() ? LIGHT_AIM + '–4' : '1–4', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); cl.apply(); touch(); } }),   // серым — шкала запаса: запас — замер, а не задание (просьба владельца, 2 декабря 2026); «1–4», не «0–4» — подсказка не зовёт в отказ, 0 поле принимает (просьба владельца, 3 декабря 2026); у лёгкого дня — «2–4»: его цель — запас 2 (просьба владельца, 4 декабря 2026)
       bare ? restCell(idx, i) : null)));   // (в эталоне нет) отдых и его отсчёт — ячейкой справа, когда в подходе записаны повторы и запас (просьба владельца, 2 декабря 2026; timer.ts)
     card.appendChild(sets);
     return;
@@ -319,7 +320,7 @@ export function cycleBlock(card: HTMLElement, d: Workout, it: Item, prim: string
     repsRow.appendChild(h('button', { class: 'btn sm', onclick: () => { it.sets.forEach(s => { s.r = it.cyc!.reps; }); touch(); paintSets(); } }, 'Все по ' + it.cyc!.reps));
     repsRow.appendChild(h('span', { class: 'sub' }, auto ? 'Запас: сколько повторов оставалось до отказа. Отметь хотя бы в последнем подходе — он решает вес на следующей неделе: ' + C.AUTO.aim + ' и больше — плюс шаг, 1 — тот же, 0 — минус ' + C.AUTO.down + '%'
       : 'Запас по подходам: сколько повторов оставалось до отказа. По расчёту здесь около ' + Math.max(0, C.estRir(it.cyc!.pct, it.cyc!.reps))
-        + (light && appRules() ? '. Отметь в последнем подходе: 2 и больше — вес на шаг выше, 1 — тот же, 0 — ниже' : '')));   // (в эталоне нет) вывод 7 аудита; 2 декабря 2026
+        + (light && appRules() ? '. Отметь в последнем подходе: ' + (LIGHT_AIM + 1) + ' и больше — вес на шаг выше, 1–' + LIGHT_AIM + ' — тот же, 0 — ниже' : '')));   // (в эталоне нет) вывод 7 аудита; 2 декабря 2026; цель лёгкого дня — запас 2 (4 декабря 2026)
     it.sets.forEach((st, i) => repsRow.appendChild(h('input', { class: 'num', type: 'text', inputmode: 'numeric', id: 'cq-' + uid + '-' + i, 'aria-label': 'Запас повторов (RIR), подход ' + (i + 1), placeholder: '–', value: st.q == null ? '' : st.q, oninput: e => { const v = toInt(e.target.value); if (v == null) delete st.q; else st.q = Math.max(0, Math.min(5, v)); touch(); } })));
   };
   card.appendChild(h('div', { class: 'cyc' },

@@ -119,16 +119,17 @@ test('силовой день: вес следующего раза по зап�
   }
 }));
 
-test('лёгкий день: план — от своего последнего подхода той же таблицей', () => benchDay((acc, day, W) => {
+test('лёгкий день: план — от своего последнего подхода той же таблицей, цель — запас 2', () => benchDay((acc, day, W) => {
+  /* с 4 декабря 2026 (просьба владельца) лёгкий день — 3 × 6 на 79%, цель — запас 2 (strength.ts, LIGHT_AIM): 3 и больше — выше, 2 и 1 — тот же */
   const W1 = Core.sortW(W.concat(one('2025-11-12', day('bench'), { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
   const L0 = Core.planLight(W1, acc, 'bench_light', null), tm = +L0.tm!.toFixed(2);
-  assert.deepEqual([L0.w, L0.steps, L0.verdict], [90, 0, null], 'первый раз — 75% от расчётного максимума');
+  assert.deepEqual([L0.w, L0.steps, L0.verdict], [95, 0, null], 'первый раз — 79% от расчётного максимума');
   const cases: [string, [number, number, string]][] = [
-    ['90x8@2 90x8@2 90x8@2', [92.5, 1, 'up']], ['90x8@2 90x8@2 90x8@1', [90, 0, 'hold']], ['90x8@2 90x7@2 90x6@2', [85, -1, 'down']],
-    ['90x8@4 95x8@2 95x8@2', [97.5, 1, 'up']], ['90x8@1 87.5x8@2 87.5x8@2', [90, 1, 'up']]];
+    ['95x6@2 95x6@2 95x6@2', [95, 0, 'hold']], ['95x6@2 95x6@2 95x6@3', [97.5, 1, 'up']], ['95x6@2 95x6@2 95x6@1', [95, 0, 'hold']], ['95x6@2 95x5@2 95x4@2', [90, -1, 'down']],
+    ['90x6@4 92.5x6@2 92.5x6@3', [95, 1, 'up']], ['95x6@1 92.5x6@2 92.5x6@2', [92.5, 0, 'hold']]];
   for (const [sets, want] of cases) {
-    const rec = one('2025-11-13', day('bench_light'), { ex: 'bench_light', cyc: '75/8', sets, tm });
-    const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_light', null), x = cycleNext(rec.items[0].sets, 8, 2, 2.5, null)!;
+    const rec = one('2025-11-13', day('bench_light'), { ex: 'bench_light', cyc: '79/6', sets, tm });
+    const L = Core.planLight(Core.sortW(W1.concat(rec)), acc, 'bench_light', null), x = cycleNext(rec.items[0].sets, 6, 2, 2.5, null, false, 0, 2)!;
     assert.deepEqual([L.w, L.steps, L.verdict], want, sets);
     assert.deepEqual([x.w, x.verdict], [want[0], want[2]], sets + ': cycleNext');
   }
