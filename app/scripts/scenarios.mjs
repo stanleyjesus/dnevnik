@@ -881,8 +881,10 @@ export const SCENARIOS = [
     ['дальше: программа и дни подряд', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
       + expect('[...document.querySelectorAll("#pp button")].map(b => b.textContent).join() === "1–2,2–3,3–1" && !document.querySelector("#pp button[aria-pressed=true]")', 'дни подряд — пары соседних дней по кругу, ничего не отмечено')
       + expect('!document.querySelector("#onb > .note")', 'над днями текста нет: только «Дни подряд» и карточки дней')],
-    /* (просьба владельца, 1 декабря 2026) у упражнения программы — «Как делать», тот же экран, что в идущей тренировке */
-    ['как делать: первое упражнение дня 1', expect('[...document.querySelectorAll("#onb-days > .pslot:nth-child(1) .prow")].every(p => p.querySelector(".pn + .sub + .howto-row .howto-btn"))', 'у каждого упражнения дня 1 — «Как делать» под схемой подходов')
+    /* (просьба владельца, 1 декабря 2026) у упражнения программы — «Как делать», тот же экран, что в идущей тренировке;
+       с 4 декабря 2026 (просьба владельца: карточки дней мастера — как везде) «Как делать» и «Заменить» — словами в строке схемы, а не своей строкой и не кнопкой справа */
+    ['как делать: первое упражнение дня 1', expect('[...document.querySelectorAll("#onb-days > .pslot:nth-child(1) .prow")].every(p => p.querySelector(".pn + .sub.pact > .howto-btn"))', 'у каждого упражнения дня 1 — «Как делать» в строке схемы подходов')
+      + expect('[...document.querySelectorAll("#onb-days .prow")].every(p => [...p.children].every(c => c.classList.contains("grow")) && !p.querySelector(".howto-row") && [...p.querySelectorAll("[id^=sw-]")].every(b => b.parentElement.classList.contains("pact")))', 'у строки упражнения — только название и строка схемы: ни кнопки справа, ни строки «Как делать»')
       + click('#howto-mon-0') + settle + expect('document.getElementById("howto-h").textContent === document.querySelector("#onb-days > .pslot:nth-child(1) .prow .pn").firstChild.textContent && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'экран «Как делать» с названием упражнения и тремя строками о технике')],
     ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet") && ' + onbAt(4, 7), 'экрана нет, мастер на шаге 4')],
     /* (просьба владельца, 28 ноября 2026, пункт 7) в «Массе» базовые на двойной прогрессии — в заменах: у приседаний есть жим ногами */

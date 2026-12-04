@@ -447,6 +447,10 @@ input.gear-n { flex: 1 1 110px; min-width: 0; min-height: 32px; padding: 2px 8px
 .prow > .swaprow { flex: 0 0 100%; max-width: 100%; min-width: 0; flex-wrap: nowrap; gap: 6px; margin-top: 2px; }
 .prow > .swaprow select { flex: 1 1 0; width: 0; min-width: 0; }      /* the list takes the whole width of the row, under the buttons too */
 .swaprow select { min-height: 34px; padding: 2px 8px; font-size: 13px; }
+.pact { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }   /* день программы, которую собрал дневник (builtday.ts): «Как делать» и «Заменить» — словами в строке схемы, как веса у плана карточкой дня (просьба владельца, 4 декабря 2026) */
+.prow .pact .btn.sm { position: relative; min-height: 0; padding: 0; border: 0; font-size: inherit; line-height: inherit; }
+.prow .pact .btn.sm::after { content: ""; position: absolute; inset: -9px -7px; }   /* кнопка высотой со строку, а палец попадает и около слова */
+.prow .pact .btn.sm:hover { background: none; text-decoration: underline; text-underline-offset: 2px; }
 @supports (-webkit-touch-callout: none) { input:not(.gear-n), select, textarea { font-size: 16px !important; } }   /* отличие от артефакта, только iPhone и iPad: поле с шрифтом мельче 16px приближает экран при каждом нажатии */
 .onb-on .top, .onb-on .tabs { display: none; }
 .top .brand, .sync:not(.bad) { display: none; }   /* шапка без названия приложения и «записи на устройстве»: остаются профиль и неделя, статус — только когда хранилище недоступно */
