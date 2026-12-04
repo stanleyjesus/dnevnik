@@ -24,6 +24,7 @@ import { paceText } from './pace.ts';
 import { shiftOf, shiftText } from '../core/balance.ts';
 import { carousel, kept } from './carousel.ts';   // (в эталоне нет) дни программы каруселью с днями «День N»
 import { newOn, onbNew, vOnboard } from './onboard.ts';
+import { progBody } from './progbody.ts';   // (в эталоне нет) нагрузка мышц действующей программы на фигуре с днями «День N» (просьба владельца, 3 декабря 2026)
 import { howRow } from './howto.ts';   // (в эталоне нет) «Как делать» у упражнения в мастере на шаге «Программа» (просьба владельца, 1 декабря 2026)   // (в эталоне нет) новая программа — в мастере (просьба владельца, 28 ноября 2026)
 
 /* ---------- UI: the programme — what runs now, and a new one: by hand or built around a priority ---------- */
@@ -158,7 +159,8 @@ export function vProgram() {
     h('div', { class: 'sec-h' }, h('div', null, h('div', { class: 'eyebrow' }, 'Действует сейчас'), h('h2', null, P ? P.name : empty ? 'Программы нет' : 'Своя программа')), empty ? null : h('span', { class: 'sub' }, loadText(C.SLOTS.reduce((a, sl) => a + curT.load[sl.id], 0)) + ' в неделю')),
     state, awayNote,
     empty ? null : appRules() ? h('div', { style: 'margin-top:12px' }, days(C.SLOTS.map(sl => progDay(cfg, sl, cur[sl.id], curT.load[sl.id], null, null, null)), 'pc', 'Дни программы')) : h('div', { class: C.SLOTS.length === 2 ? 'grid2 even' : C.SLOTS.length === 4 ? 'grid4' : 'grid3', style: 'margin-top:12px' }, C.SLOTS.map(sl => progDay(cfg, sl, cur[sl.id], curT.load[sl.id], null, null, null))),   // (в эталоне нет) с днями «День N» дни — каруселью (просьба владельца, 26 ноября 2026)
-    rulesBox(C.ruleBreaks(cfg, curT))));
+    rulesBox(C.ruleBreaks(cfg, curT)),
+    empty || !appRules() ? null : progBody(cfg, cur, curT)));   // (в эталоне нет) с днями «День N» под днями — фигура с подходами мышц, которые даёт программа (progbody.ts, просьба владельца 3 декабря 2026)
   if (ro) return out;
   /* (в эталоне нет) с днями «День N» вместо блока сборки — кнопка: новая программа собирается по шагам мастера, как при первом входе (просьба владельца, 28 ноября 2026; onboard.ts) */
   if (wiz) {
