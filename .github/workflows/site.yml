@@ -122,6 +122,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # вся история: по ней сборка считает номер версии в шапке — «1.0», «1.1» … (build.mjs, appVersion)
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -2,6 +2,7 @@
    Строка об этом стоит в «Данных» (с днями «День N» — на вкладке «Профили», с таблицей дней эталона — в «Настройке»): по ней на телефоне видно, надёжно ли лежат записи и дошло ли обновление. */
 import { keepOnDevice } from '../store/idb.ts';
 import { isIos } from './platform.ts';
+import { APP_VER } from './appver.ts';
 
 declare const __DEV__: boolean;
 
@@ -20,13 +21,14 @@ export async function readDevice(done?: () => void): Promise<void> {
   if (done) done();
 }
 
-/** Что сказать об устройстве в «Данных»: одна-две короткие фразы */
-export function deviceNote(d: Device = device, dev: boolean = __DEV__): string {
+/** Что сказать об устройстве в «Данных»: одна-две короткие фразы;
+    ver — номер версии приложения (appver.ts): «Версия 1.0, сборка 3f2c97b48b3e» — номер тот же, что в шапке, сборка — отпечаток запаса браузера */
+export function deviceNote(d: Device = device, dev: boolean = __DEV__, ver: string = APP_VER): string {
   const out: string[] = [];
   if (d.ios && !d.installed) out.push('Открыто в браузере, а не с экрана «Домой»: такие записи iPhone стирает, если неделю не заходить. Поставь приложение: «Поделиться» → «На экран „Домой“».');
   else if (d.kept === false) out.push('Браузер не обещал хранить записи: при нехватке места он может их стереть. Держи свежую резервную копию.');
   else if (d.kept) out.push('Браузер обещал не стирать записи.');
   if (d.installed) out.push('Приложение установлено.');
-  out.push(d.version ? 'Версия ' + d.version + '.' : dev ? 'Сборка для разработки.' : 'Работа без сети ещё не включилась: открой приложение ещё раз, пока есть сеть.');
+  out.push(d.version ? 'Версия ' + (ver ? ver + ', сборка ' : '') + d.version + '.' : dev ? 'Сборка для разработки.' : 'Работа без сети ещё не включилась: открой приложение ещё раз, пока есть сеть.');
   return out.join(' ');
 }

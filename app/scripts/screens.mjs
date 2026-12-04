@@ -414,7 +414,7 @@ if (SMOKE) { if (PART) for (const r of chosen) fs.rmSync(path.join(NOW, r.file),
 
 /* своя сборка в своей папке: правка исходников или открытое рядом приложение не меняют то, что проверяется; у каждой части — своя */
 const out = path.join(app, '.screens' + (PART ? '-' + PART.k : ''));
-await build({ dev: true, dir: out });
+await build({ dev: true, dir: out, version: '1.0' });   // номер версии в шапке — постоянный: снимки «День N» не меняются от слияния к слиянию (appver.ts)
 const { server, url } = await serve(out, 0);
 /* у страниц разные адреса, чтобы у каждой была своя память браузера: черновик одной не должен попадать в другую */
 const APP = url, REF = url.replace('localhost', '127.0.0.1');

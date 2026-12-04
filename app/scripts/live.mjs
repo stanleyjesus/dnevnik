@@ -31,7 +31,8 @@ const MAIL = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/g;
 const SERVICE = /(?:@users\.noreply\.github\.com|^noreply@github\.com|^noreply@anthropic\.com)$/i;
 
 const files = await build();
-console.log('Адрес: ' + site.url + '\nСборка из исходников: версия ' + files.version);
+console.log('Адрес: ' + site.url + '\nСборка из исходников: версия ' + files.label + ', сборка ' + files.version);
+if (/\?$/.test(files.label)) console.log('Номер версии не посчитан: у этого клона неполная история git. Нужна вся: git fetch --unshallow');
 
 /* 1. репозиторий: какой коммит лежит в main и какой — здесь */
 let behind = '';
@@ -87,10 +88,11 @@ if (same) {
     await page.run('await navigator.serviceWorker.ready; for (let i = 0; i < 150 && !navigator.serviceWorker.controller; i++) await new Promise(r => setTimeout(r, 100));');
     const stock = await page.run('const k = (await caches.keys()).filter(x => x.startsWith("dnevnik-")); return { keys: k, n: k.length ? (await (await caches.open(k[0])).keys()).length : 0 };');
     check(stock.keys.length === 1 && stock.keys[0] === 'dnevnik-' + files.version && stock.n === files.length, 'браузер сложил файлы приложения к себе', stock.keys.join(', ') + ': ' + stock.n + ' из ' + files.length);
-    const look = () => page.run('location.hash = "setup"; await new Promise(r => setTimeout(r, 600)); const d = document.getElementById("setup-more"); if (d && !d.open) d.open = true; await document.fonts.ready;'
-      + ' return { note: (document.getElementById("device-note") || {}).textContent || "", wide: document.documentElement.scrollWidth, fonts: [...new Set([...document.fonts].filter(f => f.status === "loaded").map(f => f.family.replace(/"/g, "")))], touch: (document.querySelector("link[rel=apple-touch-icon]") || {}).href || "", manifest: (document.querySelector("link[rel=manifest]") || {}).href || "" };');
+    const look = () => page.run('location.hash = "profiles"; await new Promise(r => setTimeout(r, 600)); await document.fonts.ready;'
+      + ' return { ver: (document.getElementById("app-ver") || {}).textContent || "", note: (document.getElementById("device-note") || {}).textContent || "", wide: document.documentElement.scrollWidth, fonts: [...new Set([...document.fonts].filter(f => f.status === "loaded").map(f => f.family.replace(/"/g, "")))], touch: (document.querySelector("link[rel=apple-touch-icon]") || {}).href || "", manifest: (document.querySelector("link[rel=manifest]") || {}).href || "" };');
     const online = await look();
-    check(online.note.includes('Версия ' + files.version), 'в «Данных» видна версия сборки', online.note);
+    check(online.note.includes('Версия ' + files.label + ', сборка ' + files.version), 'в «Данных» видна версия и сборка', online.note);
+    check(online.ver === 'версия ' + files.label, 'в шапке — номер версии', online.ver || 'подписи нет');
     check(online.wide <= 391, 'страница не шире экрана телефона', 'ширина ' + online.wide);
     await page.call('Network.enable');
     await page.call('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
