@@ -109,17 +109,17 @@ test('«Гибрид» с двумя движениями: тяжёлый и л�
   });
 });
 
-test('числа дней у каждого движения свои: у изоляции — 3 × 6 и 3 × 10, у становой лёгкий 3 × 6 на 79%; так пишет заметка и так ставит план после «Принять»', () => {
+test('числа дней у каждого движения свои: у изоляции — 3 × 6 и 3 × 8, у становой лёгкий 3 × 6 на 79%; так пишет заметка и так ставит план после «Принять»', () => {
   const raw = noBack(withStarter(null)) as Raw;
   withDays(3, () => {
     const pr = Core.buildProgram([], Core.mergeCfg(plain(raw)), { lifts: ['deadlift', 'barbell_curl'], strength: true, budget: 80 });
     pairShape(pr, ['deadlift', 'barbell_curl'], 80);
     const n = pr.notes.find(x => x.t.startsWith('Сила: Становая тяга и Бицепс со штангой стоя'))!;
-    assert.ok(n.x!.startsWith('Становая тяга — тяжёлый день 3 × 4 на 83%, лёгкий 3 × 6 на 79%; Бицепс со штангой стоя — тяжёлый день 3 × 6 на 79%, лёгкий 3 × 10 на 71%.'), n.x!);
+    assert.ok(n.x!.startsWith('Становая тяга — тяжёлый день 3 × 4 на 83%, лёгкий 3 × 6 на 79%; Бицепс со штангой стоя — тяжёлый день 3 × 6 на 79%, лёгкий 3 × 8 на 75%.'), n.x!);   // лёгкий изоляции — 3 × 8 на 75% с 4 декабря 2026 (до него — 3 × 10 на 71%)
     assert.ok(n.x!.includes('прямых исследований «одно или два движения в приоритете» нет'), 'заметка не говорит, что данных мало');
     const acc = Core.mergeCfg(accept(raw, pr)), on = (id: string) => daysWith(pr, id)[0];
     const item = (id: string) => Core.plan([], acc, on(id), '2025-11-24').items.find(it => it.ex === id)!;
-    assert.deepEqual(['deadlift', 'deadlift_light', 'barbell_curl', 'barbell_curl_light'].map(id => plain(item(id).cyc)), [{ pct: 83, reps: 4 }, { pct: 79, reps: 6 }, { pct: 79, reps: 6 }, { pct: 71, reps: 10 }]);
+    assert.deepEqual(['deadlift', 'deadlift_light', 'barbell_curl', 'barbell_curl_light'].map(id => plain(item(id).cyc)), [{ pct: 83, reps: 4 }, { pct: 79, reps: 6 }, { pct: 79, reps: 6 }, { pct: 75, reps: 8 }]);
   });
 });
 
@@ -131,9 +131,9 @@ test('после «Принять» план читает оба движени�
     const accRaw = accept(raw, pr), acc = Core.mergeCfg(accRaw);
     assert.deepEqual(programRoles(accRaw.program), { on: ['bench', 'pullup'], plain: true });
     assert.deepEqual(['bench', 'pullup', 'leg_press'].map(id => [acc.ex[id].mode === 'cycle', Core.goalOf(acc, id) || null]), [[true, 'auto'], [true, 'auto'], [false, null]]);
-    /* тяжёлый день — top set + backoff, 1 × 4 на 86% и два легче (у жима шаг меньше 2.5% максимума, у подтягиваний — всегда; docs/03, раздел 25.3), лёгкий 3 × 8 на 75% */
+    /* тяжёлый день — top set + backoff, 1 × 4 на 86% и два легче (у жима шаг меньше 2.5% максимума, у подтягиваний — всегда; docs/03, раздел 25.3), лёгкий 3 × 6 на 79% (с 4 декабря 2026; до него — 3 × 8 на 75%) */
     const item = (id: string) => Core.plan(W, acc, daysWith(pr, id)[0], '2025-11-19').items.find(it => it.ex === id)!;
-    assert.deepEqual(['bench', 'bench_light', 'pullup', 'pullup_light'].map(id => [item(id).sets.length, plain(item(id).cyc)]), [[3, { pct: 86, reps: 4 }], [3, { pct: 75, reps: 8 }], [3, { pct: 86, reps: 4 }], [3, { pct: 75, reps: 8 }]]);
+    assert.deepEqual(['bench', 'bench_light', 'pullup', 'pullup_light'].map(id => [item(id).sets.length, plain(item(id).cyc)]), [[3, { pct: 86, reps: 4 }], [3, { pct: 79, reps: 6 }], [3, { pct: 86, reps: 4 }], [3, { pct: 79, reps: 6 }]]);
     /* сразу после «Принять» — та же программа */
     assert.ok(Core.buildProgram(W, acc, { lifts: ['bench', 'pullup'], others: 'plain', budget: 100 }).same);
   });

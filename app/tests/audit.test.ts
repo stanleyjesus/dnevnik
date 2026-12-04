@@ -75,7 +75,7 @@ test('«Гибрид»: остальные базовые как подсобк�
   });
 });
 
-test('«Сила: <движение>» — два дня, тяжёлый и лёгкий, без среднего; лёгкий день становой — 3 × 6 на 79%, у изоляции — 3 × 10 на 71%', () => {
+test('«Сила: <движение>» — два дня, тяжёлый и лёгкий, без среднего; лёгкий день — 3 × 6 на 79%, у становой так же, у изоляции — 3 × 8 на 75%', () => {
   const raw = seedRaw(), W = seedW();
   withDays(3, () => {
     for (const f of ['deadlift', 'bench', 'squat', 'barbell_curl']) {
@@ -86,7 +86,7 @@ test('«Сила: <движение>» — два дня, тяжёлый и лё
     const cu = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'barbell_curl' }, STRONG80));
     const be = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'bench' }, STRONG80));
     assert.deepEqual([plain(Core.lightOf(dl.cfg, 'deadlift_light')), plain(Core.lightOf(cu.cfg, 'barbell_curl_light')), plain(Core.lightOf(be.cfg, 'bench_light'))], [DL_LIGHT, ISO_LIGHT, DAY_L]);
-    assert.deepEqual(DL_LIGHT, { pct: 79, reps: 6, sets: 3 });
+    assert.deepEqual([DL_LIGHT, DAY_L, ISO_LIGHT], [{ pct: 79, reps: 6, sets: 3 }, { pct: 79, reps: 6, sets: 3 }, { pct: 75, reps: 8, sets: 3 }], 'с 4 декабря 2026 — на два повтора меньше, у становой как было');
     const tri = Core.buildProgram(W, Core.mergeCfg(plain(raw)), { strength: true, triad: true, budget: 80 });
     assert.deepEqual([plain(Core.lightOf(tri.cfg, 'deadlift_light')), plain(Core.lightOf(tri.cfg, 'squat_light'))], [DL_LIGHT, DAY_L], 'в тройке — так же');
   });
@@ -114,26 +114,28 @@ test('тяжёлый день: запас от 4 — сразу нескольк
   });
 });
 
-test('лёгкий день слушает запас: первый раз — доля от максимума, дальше — от своего последнего подхода той же таблицей, что тяжёлый; легче тяжёлого дня', () => {
-  /* со 2 декабря 2026 (просьба владельца «по такой же аналогии»; rules.ts, cycleNext): запас 2 и больше — шаг (4 и больше — несколько), 1 — тот же,
-     0 или не все повторы — на 5% ниже первого подхода, не тяжелее последнего */
+test('лёгкий день слушает запас: первый раз — доля от максимума, дальше — от своего последнего подхода той же таблицей, что тяжёлый, с целью запас 2; легче тяжёлого дня', () => {
+  /* со 2 декабря 2026 (просьба владельца «по такой же аналогии»; rules.ts, cycleNext): вверх, тот же, на 5% ниже первого подхода, не тяжелее последнего.
+     С 4 декабря 2026 (просьба владельца) лёгкий день — 3 × 6 на 79%, цель — запас 2 (LIGHT_AIM): 3 и больше — шаг (4 и больше — несколько), 2 и 1 — тот же,
+     0 или не все повторы — ниже; не отмечен — как 2, тот же. До 4 декабря цель была запас 1: 2 — уже шаг */
   const raw = seedRaw(), W = seedW();
   withDays(3, () => {
     const pr = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'bench' }, STRONG80)), acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-12'));
     const hs = daysWith(pr, 'bench')[0], ls = daysWith(pr, 'bench_light')[0];
     const W1 = Core.sortW(W.concat(one('2025-11-12', hs, { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
     const L0 = Core.planLight(W1, acc, 'bench_light', null), tm = +L0.tm!.toFixed(2);
-    assert.deepEqual([L0.w, L0.steps, L0.verdict], [90, 0, null], '75% от 120.5 — 90 кг');
-    const at = (sets: string) => { const L = Core.planLight(Core.sortW(W1.concat(one('2025-11-13', ls, { ex: 'bench_light', cyc: '75/8', tm, sets }))), acc, 'bench_light', null); return [L.w, L.verdict, L.steps]; };
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@2'), [92.5, 'up', 1]);
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@3'), [92.5, 'up', 1]);
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@1'), [90, 'hold', 0], 'запас 1 в последнем — тот же вес');
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@0'), [85, 'down', -1], 'отказ — на 5% ниже');
-    assert.deepEqual(at('90x8@2 90x8@2 90x7'), [85, 'down', -1], 'не все повторы — так же');
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@5'), [97.5, 'up', 3], 'запас 5 — три шага');
-    assert.deepEqual(at('90x8@2 92.5x8@1 90x8@2'), [92.5, 'up', 1], 'решает последний подход');
-    assert.deepEqual(at('97.5x8@6 97.5x8@6 97.5x8@6'), [100, 'up', 1], 'не тяжелее тяжёлого дня без шага: 102.5 − 2.5');
-    assert.deepEqual(at('90x8 90x8 90x8'), [92.5, 'up', 1], 'запас не отмечен — как расчётный');
+    assert.deepEqual([L0.w, L0.reps, L0.pct, L0.steps, L0.verdict], [95, 6, 79, 0, null], '79% от 120.5 — 95.2, до шага — 95 кг');
+    const at = (sets: string, cyc = '79/6') => { const L = Core.planLight(Core.sortW(W1.concat(one('2025-11-13', ls, { ex: 'bench_light', cyc, tm, sets }))), acc, 'bench_light', null); return [L.w, L.verdict, L.steps]; };
+    assert.deepEqual(at('95x6@2 95x6@2 95x6@2'), [95, 'hold', 0], 'запас 2 — цель: тот же вес');
+    assert.deepEqual(at('95x6@2 95x6@2 95x6@1'), [95, 'hold', 0], 'запас 1 — тот же: в пределах ошибки отметки');
+    assert.deepEqual(at('95x6@2 95x6@2 95x6@3'), [97.5, 'up', 1], 'запас 3 — шаг');
+    assert.deepEqual(at('95x6@2 95x6@2 95x6@0'), [90, 'down', -1], 'отказ — на 5% ниже');
+    assert.deepEqual(at('95x6@2 95x6@2 95x5'), [90, 'down', -1], 'не все повторы — так же');
+    assert.deepEqual(at('90x6@5 90x6@5 90x6@5'), [97.5, 'up', 3], 'запас 5 — три шага');
+    assert.deepEqual(at('95x6@2 97.5x6@1 95x6@3'), [97.5, 'up', 1], 'решает последний подход');
+    assert.deepEqual(at('97.5x6@6 97.5x6@6 97.5x6@6'), [100, 'up', 1], 'не тяжелее тяжёлого дня без шага: 102.5 − 2.5');
+    assert.deepEqual(at('95x6 95x6 95x6'), [95, 'hold', 0], 'запас не отмечен — как расчётный 2, тот же');
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@3', '75/8'), [95, null, 0], 'прошлый раз — прежняя схема 3 × 8: снова 79% от максимума');
   });
 });
 

@@ -38,7 +38,8 @@ export function waveOf(cfg: Cfg, id: string) {
 }
 /* the light day follows its lift: 3 × 5 at 75% beside a wave, 3 × 4 at 78% beside «сила по запасу»; (в эталоне нет) с днями «День N» — «Новая схема»
    (решение владельца, 24 ноября 2026; strength.ts): лёгкий день 3 × 8 на 75%, средний день «Силы: <движение>» 3 × 6 на 79%, у изоляции 3 × 10 на 71%;
-   у становой — 3 × 6 на 79% (решение владельца, 25 ноября 2026; rules.ts, lightFor) */
+   у становой — 3 × 6 на 79% (решение владельца, 25 ноября 2026; rules.ts, lightFor); с 4 декабря 2026 (просьба владельца) лёгкий день — 3 × 6 на 79%,
+   у изоляции 3 × 8 на 75% */
 export const lightOf = (cfg: Cfg, id: string) => appRules() ? ((cfg.ex[id] || {} as ExDef).mid ? DAY_M : lightFor(cfg, id)) : goalOf(cfg, isLight(cfg, id) ? (cfg.ex[id] || {} as ExDef).of! : id) === 'auto' ? LIGHT_A : LIGHT;
 export const cycleVol = (cfg: Cfg, id: string) => {
   if (isLight(cfg, id)) { const L = lightOf(cfg, id); return estRir(L.pct, L.reps) >= EASY ? 0.5 : 1; }
