@@ -81,6 +81,8 @@ test('мышцы в приоритете и мышцы цели «Силы» р�
   assert.equal(a.after.pv.glutes, b.after.pv.glutes);
   assert.ok(!noteOf(a, /^Минимальный объём/));
   const c = glutes(['chest', 'arms'], { focus: 'bench', strength: true }), d = glutes([], { focus: 'bench', strength: true });
-  assert.equal(c.after.pv.chest, d.after.pv.chest, 'грудь — мышца цели «Сила: жим лежа»');
+  /* грудь — мышца цели «Сила: жим лежа»: на поддержании она не опускается до трети. До 4 декабря 2026 у неё было ровно столько же, сколько без отметки (12);
+     с днём техники (просьба владельца; rules.ts, soloDaysOf) раскладка другая: с руками на поддержании трицепсу нужно меньше, и поиск оставляет груди 13.5, без отметки — 11.5 */
+  assert.ok(c.after.pv.chest >= d.after.pv.chest && d.after.pv.chest >= 11.5, 'грудь — мышца цели «Сила: жим лежа»: ' + c.after.pv.chest + ' и ' + d.after.pv.chest);
   assert.match(noteOf(c, /^Минимальный объём: /)!.t, /^Минимальный объём: бицепс и трицепс — /);
 }));
