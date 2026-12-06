@@ -191,12 +191,13 @@ function fillDraft(pr: ReturnType<typeof progDraft>['pr']) {
 const total = (load: Record<string, number>) => C.SLOTS.reduce((a, sl) => a + load[sl.id], 0);
 /* дни недели вместо числа дней (просьба владельца, 6 декабря 2026): атлет отмечает, в какие дни тренируется, — от двух до четырёх.
    Из отмеченных — число дней программы и дни подряд (core/days.ts, weekPairs; просьба владельца тем же днём): при двух днях подряд «Масса» — сплит
-   (core/rules.ts, splitOn), при трёх — правило «Дни подряд»: в двух соседних днях мышцы делятся, третий день — всё тело. При четырёх днях дни подряд
-   не пишутся: «Масса» — сплит и так, «Сила» и «Гибрид» — всё тело. Строки «Дни подряд» в мастере нет. Сохраняется сразу, как и раньше число дней */
+   (core/rules.ts, splitOn), при трёх — правило «Дни подряд»: в двух соседних днях мышцы делятся, третий день — всё тело. При четырёх днях «Масса» — сплит
+   и так, а у «Силы» и «Гибрида» в днях подряд не делятся только ноги (выбор владельца «Ноги не подряд», 6 декабря 2026; core/rules.ts, legsOnly).
+   Строки «Дни подряд» в мастере нет. Сохраняется сразу, как и раньше число дней */
 const daysRow = () => {
   const cur = weekOf(S.cfgRaw, C.SLOTS.length);
   const flip = async (d: number) => {
-    const next = cur.includes(d) ? cur.filter(x => x !== d) : cur.concat(d).sort((a, b) => a - b), n = next.length, pairs = n < 4 ? weekPairs(next) : [];
+    const next = cur.includes(d) ? cur.filter(x => x !== d) : cur.concat(d).sort((a, b) => a - b), n = next.length, pairs = weekPairs(next);
     if (n < DAY_COUNTS[0]) { toast('Нужно хотя бы два дня в неделю'); return; }
     if (n > DAY_COUNTS[DAY_COUNTS.length - 1]) { toast('Не больше четырёх дней в неделю: сначала сними другой день'); return; }
     const more = n !== C.SLOTS.length;

@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_E, DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR, lowName } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backFree, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitPairs, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backFree, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairIgn, legsOnly, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitPairs, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -139,9 +139,11 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
      Шаг, после которого таких мышц меньше, поиск берёт, даже когда объёмы от него не меняются: упражнение переезжает в другой день */
   /* Деление мышц по дням (rules.ts, pairSplit): новое упражнение встаёт и переезжает только в день, где все его основные мышцы могут быть.
      Деления нет (три дня подряд из трёх) — дни считаются как без отметки. (в эталоне нет) При сплите четырёх дней (rules.ts, splitDays) пары — все соседние дни (o.links) */
-  const split = o.split || null, links = split ? o.links || pairsOf(c2, SLOTS) : [], clashOf = (ids: (d: string) => string[]) => links.length ? pairClash(links, ids, mOf, ign).length : 0;
+  /* (в эталоне нет) при четырёх днях без сплита правило касается только ног (выбор владельца «Ноги не подряд», 6 декабря 2026; rules.ts, pairIgn): o.pairIgn — мышцы, которых оно не касается */
+  const pIgn = o.pairIgn || ign;
+  const split = o.split || null, links = split ? o.links || pairsOf(c2, SLOTS) : [], clashOf = (ids: (d: string) => string[]) => links.length ? pairClash(links, ids, mOf, pIgn).length : 0;
   const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || ign[m] || !split[m] || split[m].includes(d));
-  const clashing = (e: ProgEntry, sl: Slot) => links.some(([a, b]) => (a === sl.id || b === sl.id) && Object.entries(mOf(e.ex)).some(([m, c]) => c >= 1 && !ign[m] && slots[a === sl.id ? b : a].some(x => (mOf(x.ex)[m] || 0) >= 1)));
+  const clashing = (e: ProgEntry, sl: Slot) => links.some(([a, b]) => (a === sl.id || b === sl.id) && Object.entries(mOf(e.ex)).some(([m, c]) => c >= 1 && !pIgn[m] && slots[a === sl.id ? b : a].some(x => (mOf(x.ex)[m] || 0) >= 1)));
 
   /* 0a. no muscle above the daily limit */
   for (let g = 0; g < 200; g++) {
@@ -909,6 +911,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength, cfg0.pairs, two) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
     const pairLinks = four ? splitPairs(SLOTS) : pairsOf(cfg0, SLOTS);
     const split = four || (pairLinks.length ? pairSplit(pairLinks, SLOTS.map(x => x.id), fixedMain, m => prio[m] ? PRIO_K : maint[m] ? MAINT.k : 1, cfg.ignore) : null);
+    const pIgn = four ? cfg.ignore : pairIgn(cfg.ignore, SLOTS.length), legs4 = !four && !!split && legsOnly(SLOTS.length);   // (в эталоне нет) при четырёх днях всё тело — правило только для ног (выбор владельца «Ноги не подряд», 6 декабря 2026)
     const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || cfg.ignore[m] || !split[m] || split[m].includes(d));
     /* 8а. Выравнивание дней. (в эталоне нет) Дни 1…N: когда дней не три или в неделе появился новый день, тренировки выравниваются по длине —
            упражнение двойной прогрессии целиком переезжает из самого нагруженного дня в самый свободный, пока разница больше трёх подходов.
@@ -934,7 +937,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
          поэтому после выравнивания поиск идёт ещё раз на том же уровне, и снова выравнивание — пока раскладка меняется (не больше трёх раз) */
       for (let pass = 0; pass < 3; pass++) {
       if (pass) {
-        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define);
+        const was = shape(), r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, pairIgn: pIgn, glutes: !!group && group.ids.includes('glutes'), maint }, define);
         r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
         if (shape() === was) break;
       }
@@ -994,10 +997,26 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
           }
           return t;
         };
+        /* (в эталоне нет) ноги не подряд при четырёх днях (выбор владельца «Ноги не подряд», 6 декабря 2026; rules.ts, legsOnly): ноги — в двух днях из четырёх,
+           и эти дни длиннее, а упражнение на каждую мышцу верха уже стоит в каждом дне — переносить его некуда, и дни без выбранного времени расходились
+           до 50 минут. Тогда упражнение длинного дня вливается всеми подходами в упражнение с теми же мышцами короткого дня, не больше SET_CAP:
+           у мышцы на одно упражнение меньше, а подходов и дней столько же. Как вывод 8 аудита — одно упражнение вместо двух, только через день */
+        const folds = (e: ProgEntry, x: ProgEntry) => {
+          if (x.n! + e.n! > setCap(c2.ex[x.ex])) return null;
+          const H = S[hi.id].filter(y => y !== e), L = S[lo.id].map(y => y === x ? Object.assign({}, y, { n: y.n! + e.n! }) : y), t = len(hi) - estMinutes(c2, H);
+          if (!(t > 0.01) || !(Math.abs(estMinutes(c2, H) - estMinutes(c2, L)) < diff - 0.01) || (time && !inTime(estMinutes(c2, L), time))) return null;
+          for (const [m, c] of Object.entries(mOf(e.ex))) {
+            if (!(c > 0)) continue;
+            if (got(lo, m) + c * e.n! > caps.day + 0.01) return null;
+            if (!cfg.ignore[m] && trained(m, -c * e.n!, c * e.n!) < Math.min(2, trained(m, 0, 0))) return null;
+          }
+          return t;
+        };
         const find = () => {
-          const moves: { e: ProgEntry; to: ProgEntry | null; with?: ProgEntry; t: number }[] = S[hi.id].filter(e => free(e) && fits(e)).map(e => ({ e, to: null, t: own(e) }));
+          const moves: { e: ProgEntry; to: ProgEntry | null; with?: ProgEntry; all?: boolean; t: number }[] = S[hi.id].filter(e => free(e) && fits(e)).map(e => ({ e, to: null, t: own(e) }));
           if (byTime) for (const e of S[hi.id]) { if (!free(e) || e.n! <= 2) continue; const x = into(e); if (x && shifts(e, x)) moves.push({ e, to: x, t: oneSet(e) }); }
           if (byTime && !moves.length) for (const e of S[hi.id]) for (const f of S[lo.id]) { if (!free(e) || !free(f) || f.n! >= e.n!) continue; const t = swaps(e, f); if (t != null) moves.push({ e, to: null, with: f, t }); }
+          if (byTime && !moves.length && legs4) for (const e of S[hi.id]) for (const x of S[lo.id]) { if (!free(e) || !free(x) || (x.ex !== e.ex && !sameMuscles(mOf(x.ex), mOf(e.ex)))) continue; const t = folds(e, x); if (t != null) moves.push({ e, to: x, all: true, t }); }
           return moves.sort((a, b) => Math.abs(diff / 2 - a.t) - Math.abs(diff / 2 - b.t))[0] || null;
         };
         let mv = find();
@@ -1019,6 +1038,12 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
           insertIn(S[to.id], cand); ev.evened.push(cand);
         };
         if (mv.with) { whole(mv.e, hi, lo); whole(mv.with, lo, hi); continue; }
+        if (mv.all) {   // (в эталоне нет) упражнение влилось в упражнение короткого дня (folds)
+          const e = mv.e, x = mv.to!;
+          x.n! += e.n!; x.chg = (x.chg || 0) + e.n!; S[hi.id].splice(S[hi.id].indexOf(e), 1);
+          r.fold.push({ ex: e.ex, sl: lo, into: x.ex, n: e.n!, was: !e.isNew || !!e.from });
+          continue;
+        }
         if (mv.to) {
           const e = mv.e, x = mv.to;
           e.n!--; e.chg = (e.chg || 0) - 1; x.n!++; x.chg = (x.chg || 0) + 1;
@@ -1041,7 +1066,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
         const late = SLOTS.filter(sl => S[sl.id].length && !inTime(estMinutes(c2, orderOf(S[sl.id])), time));
         if (!late.length) return;
         for (const sl of late) S[sl.id] = orderOf(S[sl.id]);
-        const r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define);
+        const r2 = optimise(c2, S, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, pairIgn: pIgn, glutes: !!group && group.ids.includes('glutes'), maint }, define);
         r.cut = r.cut.concat(r2.cut); r.fold = r.fold.concat(r2.fold); r.left = r2.left; r.over = r2.over; r.once = r2.once; r.hit = r2.hit;
       }
     };
@@ -1050,7 +1075,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     let why = null as string | null, pick = null as Pick | null;
     let tried: Record<number, { res: OptRes; slots: ProgSlots; ev: Ev }> = {};   // (в эталоне нет) последняя попытка каждого уровня: по ней видно, что остановило следующий
     const attempt = (lv: number) => {
-      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
+      const trial = clone(start), r = optimise(c2, trial, { z, ignore: cfg.ignore, prio, budget, dayCap: caps.day, level: lv, allDays: scratch || everyDay, time, split, links: pairLinks, pairIgn: pIgn, glutes: !!group && group.ids.includes('glutes'), maint }, define), ev = newEv();
       if (byTime) evenDays(trial, lv, r, ev);                            // (в эталоне нет) с днями «День N» уровень судится по выровненным дням
       if (byTime && time) settle(trial, lv, r);                          // (в эталоне нет) и по времени дней в том порядке, в каком они встанут
       if (!pick) why = r.hit;
@@ -1344,9 +1369,14 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       note('Сплит: ' + splitWords(four) + (both.length ? ' · в обеих половинах: ' + names(both) : ''), (two ? 'Два дня идут подряд, поэтому мышцы делятся на две половины: у каждой мышцы один день в неделе, и второй день не приходится на неотдохнувшие мышцы.' : 'При четырёх днях мышцы делятся на две половины: у каждой мышцы два дня в неделе, а в дне меньше упражнений и больше подходов в каждом.') + ' При равном объёме за неделю сплит растит мышцы и силу так же, как «всё тело» (исследования); какие мышцы вместе — тренерское правило.' + (two ? '' : ' Соседние дни — разные половины, так что тренироваться можно и дни подряд.') + (both.length ? ' ' + names(both).replace(/^./, c => c.toUpperCase()) + ' — в обеих половинах: так стоят упражнения, которые сборка не двигает.' : '') + (uneven ? ' Половины по объёму разные, поэтому и дни разной длины.' : ''));
     }
     else if (pairLinks.length) {
-      const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, cfg.ignore).map(x => x.m))];
+      const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, pIgn).map(x => x.m))], legs = legsOnly(SLOTS.length);
       const days = 'Дни подряд: ' + pairLinks.map(([a, b]) => dayNo(a) + '–' + dayNo(b)).join(', '), why = ' Это тренерское правило, прямых исследований нет.';
-      if (!split) note(days + ' — мышцы в обоих днях', 'Тренировки идут три дня подряд: у мышцы два дня в неделе, а не соседних дней только два — первый и последний, и средний день остался бы пустым. Поэтому дни собраны как без отметки.' + why);
+      if (legs) {
+        /* (в эталоне нет) четыре дня без сплита: правило только для ног (выбор владельца «Ноги не подряд», 6 декабря 2026). Ноги, которые все вне расчёта
+           («Не тренировать» бёдра и ягодицы), — правила нет и заметки нет */
+        if (split) note(days + (both.length ? ' · ноги в обоих: ' + names(both) : ''), 'В двух днях подряд ноги — квадрицепс, ягодицы и бицепс бедра — основные только в одном: им на восстановление после тяжёлой работы нужно двое-трое суток, верху тела — меньше суток (обзор исследований). Верх тела — в любом дне; что делить только ноги — тренерское правило.' + (both.length ? ' ' + names(both).replace(/^./, c => c.toUpperCase()) + ' — в обоих днях: так стоят базовые и лёгкие дни, сборка их не двигает.' : ''));
+      }
+      else if (!split) note(days + ' — мышцы в обоих днях', 'Тренировки идут три дня подряд: у мышцы два дня в неделе, а не соседних дней только два — первый и последний, и средний день остался бы пустым. Поэтому дни собраны как без отметки.' + why);
       else {
         const m = SLOTS.filter(sl => slots[sl.id].length).map(sl => estMinutes(c2, slots[sl.id])), uneven = m.length > 1 && Math.max(...m) - Math.min(...m) > EVEN.min,
           free = !!time && SLOTS.some(sl => !pairLinks.some(l => l.includes(sl.id)));

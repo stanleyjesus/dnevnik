@@ -903,12 +903,12 @@ export const SCENARIOS = [
     ['назад: что беречь', click('#onb-back') + settle + expect(onbAt(3, 7), 'шаг 3 из 7')],
     ['назад: цель и время', click('#onb-back') + settle + expect(onbAt(2, 7), 'шаг 2 из 7')],
     /* дни недели (просьбы владельца, 6 декабря 2026): из отмеченных — число дней и дни подряд: два дня подряд — «Масса» сплитом, при трёх днях —
-       «Дни подряд» (мышца основная только в одном из двух), при четырёх днях дни подряд не пишутся */
+       «Дни подряд» (мышца основная только в одном из двух), при четырёх днях — у «Силы» и «Гибрида» ноги не в двух днях подряд (выбор владельца «Ноги не подряд» тем же днём) */
     ['вторник вместо среды: дни 1 и 2 подряд', click('#pw-3') + settle + click('#pw-2') + settle
       + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,5]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && !("days" in ' + cfgMain + ') && ' + onbAt(2, 7), 'отмечены Пн, Вт, Пт: три дня, дни 1 и 2 подряд — в настройке профиля, мастер на том же шаге')
       + expect('[...document.querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Вт,Пт"', 'на экране — Пн, Вт, Пт')],
     ['пятый день нельзя', click('#pw-4') + settle + click('#pw-6') + settle + expect(toastIs('Не больше четырёх дней в неделю: сначала сними другой день'), 'сообщение')
-      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,4,5]" && ' + cfgMain + '.days === 4 && !("pairs" in ' + cfgMain + ') && document.getElementById("pw-6").getAttribute("aria-pressed") === "false"', 'четыре дня — Пн, Вт, Чт, Пт, дни подряд при четырёх днях не пишутся; суббота не отмечена')],
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,4,5]" && ' + cfgMain + '.days === 4 && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed","fri-d4"]\' && document.getElementById("pw-6").getAttribute("aria-pressed") === "false"', 'четыре дня — Пн, Вт, Чт, Пт, дни 1–2 и 3–4 подряд (по ним у «Силы» и «Гибрида» ноги не подряд); суббота не отмечена')],
     ['одного дня мало', click('#pw-1') + settle + click('#pw-2') + settle + click('#pw-4') + settle + expect(toastIs('Нужно хотя бы два дня в неделю'), 'сообщение')
       + expect('JSON.stringify(' + cfgMain + '.week) === "[4,5]" && ' + cfgMain + '.days === 2 && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'два дня — Чт и Пт, подряд: пара в настройке профиля')],
     ['снова Пн, Ср, Пт', click('#pw-1') + settle + click('#pw-3') + settle + click('#pw-4') + settle
@@ -1273,7 +1273,7 @@ export const SCENARIOS = [
       + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join() === "День 1,День 2,День 3*"', 'среди кнопок «День программы» есть третий день, и он нажат')
       + press('День 1') + settle + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join() === "День 1*,День 2,День 3"', 'после нажатия на другой день её прежний день остался среди кнопок — вернуть можно')],
     ['отмена правки', press('Отмена') + settle + journal(25)],
-    ['четыре дня в неделю', go('program') + settle + wdays(1, 3, 5, 6) + expect(cfgMain + '.days === 4 && !("pairs" in ' + cfgMain + ')', 'Пн, Ср, Пт, Сб — четыре дня; дни подряд при четырёх днях программу не меняют')
+    ['четыре дня в неделю', go('program') + settle + wdays(1, 3, 5, 6) + expect(cfgMain + '.days === 4 && JSON.stringify(' + cfgMain + '.pairs) === \'["fri-d4"]\'', 'Пн, Ср, Пт, Сб — четыре дня, дни 3 и 4 подряд: в «Гибриде» ноги в них основные только в одном')
       + 'const r = ' + draftRows + ';' + expect('r.length === 4 && r.every(d => d.length > 0)', 'в новой программе четыре дня, и ни один не пуст')
       + expect('r.filter(d => d.some(t => t.startsWith("Подтягивания") && !t.includes("лёгкий"))).length === 1', 'подтягивания — в одном дне: прежняя запись третьего дня поверх программы не вернулась')
       + expect('r.every(d => d.filter(t => /сила по запасу|тяжёлый день/.test(t)).length <= 1) && !r.flat().some(t => /^(Жим ногами|Подтягивания)/.test(t) && /сила по запасу|тяжёлый день|поддержание/.test(t)) && !(__t.at("goal"), document).getElementById("pd-drop")', 'по проценту — только жим лежа: остальные базовые как подсобка (с 6 декабря 2026 мастер не спрашивает), в каждом дне не больше одного тяжёлого дня, спрашивать, каким жертвовать, не о чем')
