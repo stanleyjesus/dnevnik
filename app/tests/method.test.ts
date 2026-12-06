@@ -245,7 +245,7 @@ test('порядок в дне: пример из разбора — базов�
   const cfg = Core.mergeCfg(noBack(withStarter(null))), mains = (e: ProgEntry) => Object.entries(cfg.ex[e.ex].m || {}).filter(x => x[1] >= 1).map(x => x[0]);
   const tier = (e: ProgEntry) => { const k = Core.kindOf(cfg, e.ex); return k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : ORDER.rest + (k === 'iso' ? 1 : 0); };
   const day = ['bench', 'tri_pushdown', 'skullcrusher', 'lat_pulldown', 'pec_fly', 'barbell_curl'].map(ex => ({ ex })), put = dayOrder(day, tier, mains, () => null);
-  assert.deepEqual(put.map(e => cfg.ex[e.ex].n), ['Жим лежа', 'Вертикальная тяга в тренажере', 'Трицепс с косичкой на блоке', 'Бабочка', 'Французский жим лежа', 'Бицепс со штангой стоя']);
+  assert.deepEqual(put.map(e => cfg.ex[e.ex].n), ['Жим лежа', 'Вертикальная тяга в тренажере', 'Трицепс с косичкой на блоке', 'Бабочка', 'Французский жим лежа с EZ-штангой', 'Бицепс с EZ-штангой стоя']);
   assert.equal(dayOrder(put, tier, mains, () => null), put, 'расставленный день остаётся как есть');
   /* два упражнения на трицепс не развести, если в дне больше нет изоляции: порядок остаётся прежним */
   const two = ['bench', 'skullcrusher', 'tri_pushdown'].map(ex => ({ ex }));

@@ -11,9 +11,9 @@ import { goalTag } from './overview.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { deviceNote } from './device.ts';
 import { dropExButton, starterTools } from './starter.ts';
-import { smallEx, smallOwn } from '../core/starter.ts';
+import { EZ_WAS, exKey, lowName, smallEx, smallOwn } from '../core/starter.ts';
 import { startLine } from './onboard.ts';
-import { appRules } from '../core/rules.ts';
+import { appRules, fixedStep, quietGear } from '../core/rules.ts';
 import { markBackup } from './remind.ts';
 import { delAsk, delButton } from './profdel.ts';
 import { foldBox } from './gearbox.ts';
@@ -34,20 +34,20 @@ export function gearBlock() {
     const v = toNum(val);
     if (!(v! > 0)) { toast('Шаг должен быть больше нуля'); render(true); return; }
     if (v === cfg.gear[g].step) return;
-    if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); })) toast('Шаг сохранён: ' + nm(g).toLowerCase() + ' — ' + C.fmt(v) + ' кг');
+    if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); })) toast('Шаг сохранён: ' + lowName(nm(g)) + ' — ' + C.fmt(v) + ' кг');
     fresh(); render(true);
   };
   const move = async (id: string, g: string) => { if (!id || !cfg.ex[id] || !cfg.gear[g]) return; await saveCfg(r => { if (!r.ex[id]) return; if (appRules() && smallEx(id, r.ex[id].n)) smallOwn(r); const e = r.ex[id]; e.gear = g; delete e.step; delete e.round; }); fresh(); render(true); };   // (в эталоне нет) бицепс со штангой или французский жим: снаряд выбрал атлет — дневник их больше не перекладывает (core/starter.ts, smallOwn)
   const rename = async (g: string, val: string) => { const v = val.trim().slice(0, 30); if (!v || v === nm(g)) { render(true); return; } await saveCfg(r => { r.gear![g] = Object.assign({}, r.gear![g], { n: v }); }); render(true); };
   /* without its kind an exercise goes where its name points, else to «без снаряда» */
   const delKind = async (g: string) => { await saveCfg(r => { delete r.gear![g]; for (const e of Object.values(r.ex)) if (e.gear === g) delete e.gear; }); fresh(); toast('Снаряд убран'); render(true); };
-  const stepInput = (g: string) => h('label', { class: 'row', style: 'gap:6px;font-size:13px;flex-wrap:nowrap' }, 'Шаг, кг', h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'gear-step-' + g, 'aria-label': 'Шаг веса: ' + nm(g), value: C.fmt(cfg.gear[g].step, 3), disabled: ro, onchange: e => setStep(g, e.target.value) }));
+  const stepInput = (g: string) => fixedStep(g) ? null : h('label', { class: 'row', style: 'gap:6px;font-size:13px;flex-wrap:nowrap' }, 'Шаг, кг', h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'gear-step-' + g, 'aria-label': 'Шаг веса: ' + nm(g), value: C.fmt(cfg.gear[g].step, 3), disabled: ro, onchange: e => setStep(g, e.target.value) }));
   /* (в эталоне нет) вес пустого грифа — у «Мелкой штанги» с днями «День N»: веса на ней — гриф + шаг × n (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR) */
   const setBar = async (g: string, val: string) => {
     const v = toNum(val);
     if (!(v! > 0)) { toast('Вес грифа должен быть больше нуля'); render(true); return; }
     if (v === cfg.gear[g].bar) return;
-    if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { bar: v }); })) toast('Гриф сохранён: ' + nm(g).toLowerCase() + ' — ' + C.fmt(v) + ' кг');
+    if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { bar: v }); })) toast('Гриф сохранён: ' + lowName(nm(g)) + ' — ' + C.fmt(v) + ' кг');
     fresh(); render(true);
   };
   const barInput = (g: string) => cfg.gear[g].bar == null ? null : h('label', { class: 'row', style: 'gap:6px;font-size:13px;flex-wrap:nowrap' }, 'Гриф, кг', h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'gear-bar-' + g, 'aria-label': 'Вес грифа: ' + nm(g), value: C.fmt(cfg.gear[g].bar!, 3), disabled: ro, onchange: e => setBar(g, e.target.value) }));
@@ -57,9 +57,9 @@ export function gearBlock() {
     const name = k.own ? h('input', { type: 'text', class: 'gear-n', id: 'gear-n-' + g, 'aria-label': 'Название снаряда', value: k.n, disabled: ro, onchange: e => rename(g, e.target.value) }) : h('b', null, k.n);
     const drop = k.own && !ro ? h('button', { class: 'icon-btn', id: 'gear-del-' + g, title: 'Убрать снаряд', 'aria-label': 'Убрать снаряд: ' + k.n, onclick: () => delKind(g) }, icon('x')) : null;
     const chips = h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
-      ro ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.'));
+      ro || fold ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.'));
     const add = ro || !rest.length ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
-      h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + nm(at(id)).toLowerCase() + ')') }))),
+      h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + lowName(nm(at(id))) + ')') }))),
       h('button', { class: 'btn sm', id: 'gear-btn-' + g, onclick: () => move($('gear-add-' + g)!.value, g) }, icon('plus'), 'Добавить'));
     /* (в эталоне нет) с днями «День N» снаряд — раскрывающаяся группа: в строке название и число упражнений, внутри шаг, упражнения и «Добавить» */
     if (fold) return foldBox(g, k.n, mine.length, h('div', { class: 'row gear-tools' }, k.own ? name : null, stepInput(g), barInput(g), drop), chips, add);
@@ -74,14 +74,16 @@ export function gearBlock() {
         ro ? null : h('select', { class: 'chip-sel', id: 'gear-to-' + id, 'aria-label': 'Снаряд для: ' + C.exName(cfg, id), onchange: e => move(id, e.target.value) },
           h('option', { value: '', text: 'снаряд…' }), kinds.map(x => h('option', { value: x.id, text: x.n }))))))
     : h('p', { class: 'sub', style: 'margin:8px 0 2px' }, 'Все упражнения разложены по снарядам.');
-  const looseBox = fold ? foldBox(NONE, 'Без снаряда', loose.length, h('div', { class: 'row gear-tools' }, stepInput(NONE)), looseList)
+  /* (в эталоне нет) с днями «День N» «Без снаряда» видно, только пока на нём что-то лежит, — разложить по снарядам; шага у него нет: всегда 2.5
+     (просьба владельца, 6 декабря 2026; core/rules.ts, FIXED_STEP). Крестика «убрать со снаряда» у упражнений тоже нет: снаряд меняют «Добавить» у другого */
+  const looseBox = fold ? (loose.length ? foldBox(NONE, 'Без снаряда', loose.length, looseList) : null)
     : h('div', { class: 'pday gear-loose', id: 'gear-' + NONE },
       h('div', { class: 'pday-h', style: 'align-items:center' }, h('b', null, 'Без снаряда', h('span', { class: 'cnt', id: 'gear-loose-n' }, ' ' + loose.length)), stepInput(NONE)),
       looseList);
   const out = h('div', { style: 'margin-bottom:14px' },
     h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:4px' }, h('div', { class: 'eyebrow' }, 'Снаряды')),   // кнопки «+ Снаряд» нет: шаг меняется у снарядов, которые есть (решение владельца, 23 ноября 2026)
-    h('p', { class: 'note', style: 'margin-bottom:10px' }, 'Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.'),
-    h('div', { class: 'gear-grid' }, kinds.map(x => box(x.id)), looseBox));
+    h('p', { class: 'note', style: 'margin-bottom:10px' }, 'Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.' + (fold ? ' У штанги шаг всегда 2.5 кг.' : '')),
+    h('div', { class: 'gear-grid' }, kinds.filter(x => !quietGear(x.id)).map(x => box(x.id)), looseBox));   // (в эталоне нет) с днями «День N» группы «Штанга» нет: шаг 2.5, настраивать нечего (просьба владельца, 6 декабря 2026)
   return out;
 }
 /* weights the athlete names before the journal has them: a working weight or a one-rep maximum for every exercise */
@@ -125,8 +127,8 @@ export function knownBlock() {
 }
 /* the choice of equipment in a form: by name, a kind, or none */
 export const gearSelect = (id: string, cur: string | null | undefined) => h('select', { id }, h('option', { value: '', text: 'по названию', selected: !cur }),
-  C.gearList(D.cfg).map(x => h('option', { value: x.id, text: x.n + ' · шаг ' + C.fmt(x.step) + ' кг', selected: cur === x.id })),
-  h('option', { value: C.NO_GEAR, text: 'без снаряда · шаг ' + C.fmt(D.cfg.gear[C.NO_GEAR].step) + ' кг', selected: cur === C.NO_GEAR }));
+  C.gearList(D.cfg).map(x => h('option', { value: x.id, text: x.n + (x.bar != null ? ' · ' + C.fmt(x.bar) : ' · шаг ' + C.fmt(x.step)) + ' кг', selected: cur === x.id })),   // (в эталоне нет) у снаряда с грифом — гриф: шага у «Мелкой штанги» не видно (6 декабря 2026)
+  appRules() ? null : h('option', { value: C.NO_GEAR, text: 'без снаряда · шаг ' + C.fmt(D.cfg.gear[C.NO_GEAR].step) + ' кг', selected: cur === C.NO_GEAR }));   // (в эталоне нет) с днями «День N» «без снаряда» не выбирается (просьба владельца, 6 декабря 2026)
 export const musText = (m: MuscleMap | null | undefined) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).map(x => (C.MUSCLE[x[0]] || { n: x[0] }).n + (x[1] < 1 ? ' ½' : '')).join(', ');
 export const musGrid = (pre: string, m: MuscleMap | null | undefined) => h('div', { class: 'mgrid' }, C.MUSCLES.map(x => h('label', null, x.n, h('select', { id: pre + 'm-' + x.id }, [[0, 'нет'], [0.5, 'помогает · 0.5'], [1, 'основная · 1']].map(o => h('option', { value: o[0], text: o[1], selected: ((m || {})[x.id] || 0) === o[0] }))))));
 export const musRead = (pre: string) => { const m: MuscleMap = {}; for (const x of C.MUSCLES) { const v = +$(pre + 'm-' + x.id)!.value; if (v) m[x.id] = v; } return m; };
@@ -148,7 +150,8 @@ export function newExForm(done: (id?: string | null) => void) {
   const save = async () => {
     st.n = $(pre + 'n')!.value.trim().slice(0, 80); st.gear = $(pre + 'gear')!.value;
     if (!st.n) { toast('Назови упражнение'); return; }
-    if (Object.values(D.cfg.ex).some(e => e.n.toLowerCase() === st.n.toLowerCase())) { toast('Такое упражнение уже есть'); return; }
+    if (Object.values(D.cfg.ex).some(e => e.n.toLowerCase() === st.n.toLowerCase()) || (appRules() && Object.keys(EZ_WAS).some(id => exKey(EZ_WAS[id]) === exKey(st.n) && D.cfg.ex[id]))) { toast('Такое упражнение уже есть'); return; }   // (в эталоне нет) прежнее название упражнения на EZ-грифе — тоже оно (6 декабря 2026)
+    if (appRules() && !st.gear && !C.gearGuess(st.n)) { toast('Выбери снаряд'); return; }   // (в эталоне нет) с днями «День N» «без снаряда» нет: снаряд по названию не угадан — его выбирает атлет (6 декабря 2026)
     if (st.ask) { const m = musRead(pre); if (!Object.values(m).some(v => v === 1)) { toast('Отметь хотя бы одну основную мышцу'); return; } return store({ pat: 'iso', m }); }
     const def = C.guessEx(st.n);
     if (def) return store(def);
@@ -271,7 +274,7 @@ export function vSetup() {
     const e = cfg.ex[id];
     if (ui.exForm === id) { list.push(h('div', { class: 'card', style: 'margin:8px 0' }, exForm(id, () => { ui.exForm = null; render(true); }))); continue; }
     list.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, e.n, D.prog.has(id) ? null : h('span', { class: 'muted' }, ' · не в программе')),
-      h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : cfg.gear[C.gearOf(cfg, id)].n.toLowerCase() + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
+      h('span', { class: 'sub', style: 'flex:2 1 220px' }, (goalTag(cfg, id) ? goalTag(cfg, id) + ' · ' : '') + (e.mode === 'light' ? C.lightOf(cfg, id).sets + ' × ' + C.lightOf(cfg, id).reps + ' на ' + C.lightOf(cfg, id).pct + '% от максимума в «' + C.exName(cfg, e.of!) + '»' : lowName(cfg.gear[C.gearOf(cfg, id)].n) + ' · ' + (e.mode === 'cycle' ? (appRules() ? 'базовое, ' : 'волна, ') : '') + 'шаг ' + C.fmt((e.mode === 'cycle' ? e.round : e.step) || 2.5) + ' кг') + ' · ' + (musText(e.m) || 'мышцы не указаны')),
       ro || e.mode === 'light' ? null : h('button', { class: 'btn ghost sm', onclick: () => { ui.exForm = id; render(true); } }, 'Изменить'),
       dropExButton(id)));
   }

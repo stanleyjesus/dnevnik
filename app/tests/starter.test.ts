@@ -37,7 +37,7 @@ test('каждое упражнение лежит на снаряде: «без
   }
   assert.deepEqual(plain(cfg.gear.g_pullup), { n: 'Подтягивания', step: 1, own: true });
   /* «Мелкая штанга» — бицепс со штангой и французский жим (просьба владельца, 2 декабря 2026); с таблицей дней эталона вес грифа не читается */
-  assert.deepEqual(plain(cfg.gear.g_small), { n: 'Мелкая штанга', step: 2.5, own: true });
+  assert.deepEqual(plain(cfg.gear.g_small), { n: 'EZ-гриф', step: 2.5, own: true });
   assert.deepEqual(Core.gearList(cfg).map(g => g.id), ['machine', 'cable', 'barbell', 'dumbbell', 'g_pullup', 'g_small']);
 });
 
@@ -87,7 +87,7 @@ test('свой справочник профиля не трогается; пу
   assert.deepEqual(empty.ex, {}, 'исходная настройка изменена');
   assert.equal(got.start, '2025-11-10');
   assert.deepEqual(Object.keys(got.ex), ids);
-  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 }, g_x: { n: 'Гиря', step: 4 }, dumbbell: { step: 1 } });
+  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'EZ-гриф', step: 2.5, bar: 8 }, g_x: { n: 'Гиря', step: 4 }, dumbbell: { step: 1 } });
   assert.deepEqual(Object.keys(withStarter(null).ex!), ids);
   /* копия, а не сам список: правка профиля его не меняет */
   got.ex.bench.n = 'другое'; got.ex.bench.m.chest = 0.5; got.gear.g_pullup.step = 5;
@@ -131,7 +131,7 @@ test('копия первой версии: справочник дополня�
     assert.deepEqual(x, y, id + ': своё упражнение изменилось');
   }
   for (const id of f.added) assert.deepEqual(got.ex[id], STARTER[id], id);
-  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } });   // «Мелкая штанга» — для французского жима из встроенного списка
+  assert.deepEqual(got.gear, { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'EZ-гриф', step: 2.5, bar: 8 } });   // «Мелкая штанга» — для французского жима из встроенного списка
   /* после загрузки — как у нового профиля: 78 упражнений, «без снаряда» пусто, подтягивания с шагом 1 кг */
   const cfg = Core.mergeCfg(got);
   assert.equal(Object.keys(cfg.ex).length, 78);
@@ -165,7 +165,7 @@ test('дополнение встроенным не трогает выбор �
   assert.deepEqual(got.ex.x_1, raw.ex.x_1); assert.deepEqual(got.ex.x_2, raw.ex.x_2);
   assert.ok(!f.added.includes('bench') && !f.added.includes('leg_press') && !f.added.includes('pec_fly'));
   assert.equal(f.added.length, 75);
-  assert.deepEqual(got.gear, { g_sled: { n: 'Платформа', step: 10 }, g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } });
+  assert.deepEqual(got.gear, { g_sled: { n: 'Платформа', step: 10 }, g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'EZ-гриф', step: 2.5, bar: 8 } });
 });
 
 for (const b of BACKENDS) test('пустое хранилище (' + b.name + '): профиль считается со встроенным списком, в хранилище ничего не пишется', async () => {

@@ -17,28 +17,28 @@ const starter = (): Raw => plain(withStarter(null)) as Raw;
 const docs = (list: { date: string; slot: string; items: { ex: string; rng?: string; cyc?: string; sets: string }[] }[]): Workout[] => Core.sortW(list.map(d => Core.fromDoc(d.date, d)));
 
 test('«Мелкая штанга»: гриф 8 кг, шаг 2.5; бицепс со штангой и французский жим лежат на ней; в каждом профиле с днями «День N»', () => withDays(3, () => {
-  assert.deepEqual(SMALL_BAR, { id: 'g_small', n: 'Мелкая штанга', step: 2.5, bar: 8 });
-  assert.deepEqual(Object.keys(STARTER).filter(id => STARTER[id].gear === 'g_small'), ['barbell_curl', 'skullcrusher']);
+  assert.deepEqual(SMALL_BAR, { id: 'g_small', n: 'EZ-гриф', step: 2.5, bar: 8 });
+  assert.deepEqual(Object.keys(STARTER).filter(id => STARTER[id].gear === 'g_small'), ['barbell_curl', 'preacher_curl', 'skullcrusher']);   // скамья Скотта — с 6 декабря 2026 (EZ-гриф)
   const cfg = Core.mergeCfg(starter());
   /* после встроенных снарядов, со своим грифом; название встроенное — не переименовывается и не убирается */
   assert.deepEqual(Core.gearList(cfg).map(g => g.id), ['machine', 'cable', 'barbell', 'dumbbell', 'g_small', 'g_pullup']);
-  assert.deepEqual(plain(cfg.gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
-  assert.deepEqual(['barbell_curl', 'skullcrusher', 'preacher_curl', 'bench'].map(id => barOf(cfg, id)), [8, 8, 0, 0]);
+  assert.deepEqual(plain(cfg.gear.g_small), { n: 'EZ-гриф', step: 2.5, bar: 8 });
+  assert.deepEqual(['barbell_curl', 'skullcrusher', 'preacher_curl', 'bench'].map(id => barOf(cfg, id)), [8, 8, 8, 0]);
   /* профиль, где «Мелкой штанги» нет в записях (примерные данные): она есть, и бицепс со штангой атлета дневник читает лежащим на ней (smallMove, ниже) */
   const sample = Core.mergeCfg(readJson('data/config.json'));
-  assert.deepEqual(plain(sample.gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
+  assert.deepEqual(plain(sample.gear.g_small), { n: 'EZ-гриф', step: 2.5, bar: 8 });
   assert.equal(Core.gearOf(sample, 'barbell_curl'), 'g_small');
   assert.equal(barOf(sample, 'barbell_curl'), 8);
-  /* свой гриф и свой шаг из записей; неверные значения — по умолчанию */
+  /* свой гриф из записей, шаг — всегда 2.5 (просьба владельца, 6 декабря 2026; gearstep.test.ts); неверные значения — по умолчанию */
   const own = starter(); own.gear = Object.assign({}, own.gear, { g_small: { n: 'Мелкая штанга', step: 1.25, bar: 10 } });
-  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'Мелкая штанга', step: 1.25, bar: 10 });
+  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'EZ-гриф', step: 2.5, bar: 10 });
   own.gear!.g_small = { bar: -3, step: 0 };
-  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
+  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'EZ-гриф', step: 2.5, bar: 8 });
 }));
 
 test('с таблицей дней эталона гриф не читается: «Мелкая штанга» из записей — свой снаряд, без записи её нет', () => {
   const cfg = Core.mergeCfg(starter());
-  assert.deepEqual(plain(cfg.gear.g_small), { n: 'Мелкая штанга', step: 2.5, own: true });
+  assert.deepEqual(plain(cfg.gear.g_small), { n: 'EZ-гриф', step: 2.5, own: true });
   assert.equal(barOf(cfg, 'barbell_curl'), 0);
   assert.equal(Core.mergeCfg(readJson('data/config.json')).gear.g_small, undefined);
   /* и упражнения не перекладываются: бицепс со штангой примерных данных — на «Штанге», по названию */
@@ -54,19 +54,19 @@ test('дневник сам кладёт бицепс со штангой и ф�
       x_fr: { n: 'Французский жим', pat: 'iso', m: { triceps: 1 } },                                        // своё, без снаряда: «без снаряда» только потому, что снаряда нет
       x_fr_db: { n: 'Французский жим с гантелями', pat: 'iso', m: { triceps: 1 } },                         // на гантелях — не трогается
       x_fr_none: { n: 'Французский жим сидя', pat: 'iso', m: { triceps: 1 }, gear: 'none' },               // «без снаряда» выбрал атлет
-      x_preacher: { n: 'Подъём штанги на бицепс на скамье Скотта', pat: 'iso', m: { biceps: 1 } },          // скамья Скотта — не она
+      x_preacher: { n: 'Подъём штанги на бицепс на скамье Скотта', pat: 'iso', m: { biceps: 1 } },          // скамья Скотта со штангой — тоже (6 декабря 2026)
       preacher_curl: { n: 'Сгибания рук со штангой на скамье Скотта', pat: 'iso', m: { biceps: 1 }, gear: 'barbell' },
       bench: { n: 'Жим лежа', pat: 'push', m: { chest: 1 }, gear: 'barbell', mode: 'cycle' }
     }
   };
   const before = JSON.stringify(raw), cfg = Core.mergeCfg(raw);
   const on = (c: typeof cfg) => Object.keys(raw.ex).map(id => Core.gearOf(c, id));
-  assert.deepEqual(on(cfg), ['g_small', 'g_small', 'g_small', 'g_small', 'dumbbell', 'none', 'barbell', 'barbell', 'barbell']);
+  assert.deepEqual(on(cfg), ['g_small', 'g_small', 'g_small', 'g_small', 'dumbbell', 'none', 'g_small', 'g_small', 'barbell']);
   assert.deepEqual([cfg.ex.skullcrusher.step, barOf(cfg, 'x_curl')], [2.5, 8], 'шаг — снаряда, гриф 8');
   assert.equal(JSON.stringify(raw), before, 'записи не меняются: перенос — при чтении');
   const m = smallMove(raw);
-  assert.deepEqual(m.moved, ['barbell_curl', 'skullcrusher', 'x_curl', 'x_fr']);
-  assert.deepEqual(plain(m.raw.gear!.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
+  assert.deepEqual(m.moved, ['barbell_curl', 'skullcrusher', 'x_curl', 'x_fr', 'x_preacher', 'preacher_curl']);
+  assert.deepEqual(plain(m.raw.gear!.g_small), { n: 'EZ-гриф', step: 2.5, bar: 8 });
   assert.equal(m.raw.ex.skullcrusher.step, undefined, 'шаг старой версии уходит, как у кнопки «Разложить по снарядам»');
   /* лёгкий день не перекладывается: его гриф — гриф базового */
   const lt: Raw = { ex: { barbell_curl: { n: 'Бицепс со штангой стоя', pat: 'iso', m: { biceps: 1 }, mode: 'cycle' }, barbell_curl_light: { n: 'Бицепс со штангой стоя — лёгкий день', pat: 'iso', m: { biceps: 1 }, mode: 'light', of: 'barbell_curl' } } };
@@ -76,7 +76,7 @@ test('дневник сам кладёт бицепс со штангой и ф�
   smallOwn(own); own.ex.barbell_curl.gear = 'barbell';
   assert.equal(own.small, true);
   const after = Core.mergeCfg(own);
-  assert.deepEqual(on(after), ['barbell', 'g_small', 'g_small', 'g_small', 'dumbbell', 'none', 'barbell', 'barbell', 'barbell']);
+  assert.deepEqual(on(after), ['barbell', 'g_small', 'g_small', 'g_small', 'dumbbell', 'none', 'g_small', 'g_small', 'barbell']);
   assert.deepEqual([smallMove(own).moved, barOf(after, 'barbell_curl')], [[], 0]);
   /* отметка второй раз ничего не меняет */
   const again = plain(own) as Raw; smallOwn(again);
@@ -127,7 +127,7 @@ test('разминка «Р»: не легче пустого грифа и на
   const cfg = Core.mergeCfg(starter()), w = (L: ReturnType<typeof warmPlan>) => L.map(x => [x.w, x.r]);
   /* без грифа при 13 кг было бы 5 × 6 и 10 × 3 — легче пустого грифа; с грифом — один подход на пустом грифе */
   assert.deepEqual(w(warmPlan(cfg, 'barbell_curl', 2, 13, 2.5)), [[8, 6]]);
-  assert.deepEqual(w(warmPlan(cfg, 'preacher_curl', 2, 13, 2.5)), [[5, 6], [10, 3]]);
+  assert.deepEqual(w(warmPlan(cfg, 'wrist_curl', 2, 13, 2.5)), [[5, 6], [10, 3]]);   // сгибания кистей — на штанге, без грифа (скамья Скотта с 6 декабря 2026 — на EZ-грифе)
   assert.deepEqual(w(warmPlan(cfg, 'barbell_curl', 2, 25.5, 2.5)), [[10.5, 6], [18, 3]]);   // 80% — 20.4: вниз до 18
   /* работа на пустом грифе — разминать нечего */
   assert.deepEqual(warmPlan(cfg, 'barbell_curl', 2, 8, 2.5), []);

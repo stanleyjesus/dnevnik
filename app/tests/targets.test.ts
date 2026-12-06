@@ -226,11 +226,11 @@ test('изоляция в силовой роли, бицепс со штанг�
   withDays(3, () => {
     const pr = Core.buildProgram(W, cfg, Object.assign({ focus: 'barbell_curl' }, STRONG80));
     sound(pr, 80);
-    assert.deepEqual([loads(pr), total(pr), pr.name], [[22, 24, 25], 71, 'Сила: бицепс со штангой стоя']);   // (до 3 декабря 2026 — 24 / 24 / 23; rules.ts, REST)
+    assert.deepEqual([loads(pr), total(pr), pr.name], [[22, 24, 25], 71, 'Сила: бицепс с EZ-штангой стоя']);   // (до 3 декабря 2026 — 24 / 24 / 23; rules.ts, REST)
     assert.deepEqual([daysWith(pr, 'barbell_curl'), daysWith(pr, 'barbell_curl_light')], [['wed'], ['mon']]);
     assert.deepEqual([span(pr, ['biceps']), span(pr, tracked(cfg).filter(m => m !== 'biceps'))], ['14–14', '8–10']);
     assert.deepEqual([isoLift(pr.cfg, 'barbell_curl'), isoLift(pr.cfg, 'barbell_curl_light'), isoLift(pr.cfg, 'bench'), isoLift(ref, 'barbell_curl')], [true, true, false, false]);
-    assert.ok(titles(pr).includes('Сила: Бицепс со штангой стоя — два раза в неделю'), titles(pr).join(' | '));
+    assert.ok(titles(pr).includes('Сила: Бицепс с EZ-штангой стоя — два раза в неделю'), titles(pr).join(' | '));
     /* принятая программа: в день 2 — тяжёлый день 3 × 6 на 79%, в день 1 — лёгкий 3 × 8 на 75% */
     const acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-13'));
     const heavy = Core.plan(W, acc, 'wed', '2025-11-17').items.find(it => it.ex === 'barbell_curl')!, light = Core.plan(W, acc, 'mon', '2025-11-17').items.find(it => it.ex === 'barbell_curl_light')!;

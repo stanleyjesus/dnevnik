@@ -178,7 +178,7 @@ test('два дня: у пауэрбилдинга отдельного дня �
     const curl = Core.buildProgram(W, cfg, { focus: 'barbell_curl', strength: true, budget: 80 });
     sound(cfg, curl, 80);
     assert.deepEqual([daysWith(curl, 'barbell_curl'), daysWith(curl, 'barbell_curl_light'), curl.dropped], [['wed'], ['mon'], []]);
-    assert.ok(titles(curl).includes('Сила: Бицепс со штангой стоя — два раза в неделю'), titles(curl).join(' | '));
+    assert.ok(titles(curl).includes('Сила: Бицепс с EZ-штангой стоя — два раза в неделю'), titles(curl).join(' | '));
   });
 });
 

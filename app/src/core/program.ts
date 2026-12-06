@@ -11,7 +11,7 @@ import { lastSessionItem, rangeOf, startOf } from './plan.ts';
 import { planned, tally } from './tally.ts';
 import { ADDS } from './adapt.ts';
 import { DAY_E, DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
-import { STARTER, STARTER_GEAR } from './starter.ts';
+import { STARTER, STARTER_GEAR, lowName } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
 import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
@@ -1377,7 +1377,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
       if (had.filter(id => keep.includes(id)).join() !== keep.join()) turned.push(sl.s.toLowerCase());
     }
     const up = pm.length ? (aimM.length ? ', затем упражнения на мышцы цели' : ', затем упражнения на мышцы в приоритете') : SLOTS.some(sl => slots[sl.id].some(e => e.pin && !backEx(c2, e.ex))) ? ', затем упражнение на массу' : '';
-    if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? nm(focus).toLowerCase() + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : two ? 'движения цели: тяжёлый день, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
+    if (turned.length) note('Порядок упражнений: ' + list(turned), 'Сначала ' + (focus ? lowName(nm(focus)) + (solo && byRole ? '' : ', затем остальные базовые') : tri ? 'тяжёлый день движения тройки, затем лёгкий' : two ? 'движения цели: тяжёлый день, затем лёгкий' : 'базовое дня') + up + ', многосуставные — раньше изоляции, соседние упражнения — на разные мышцы. По исследованиям в упражнении ближе к началу тренировки больше повторов и сильнее растёт сила; чередование мышц — правило дневника. Свой порядок — в «Вручную»: там сборка его не трогает.');
   }
   /* the first weights: named in the settings, or to be found in the first workout */
   if (!opts.manual) {
@@ -1393,7 +1393,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
   /* (в эталоне нет) с днями «День N» программа та же, только если и роли те же: цель и то, идут ли остальные базовые обычными упражнениями */
   const rk = (R: Roles | null) => R ? R.on.slice().sort().join() + (R.plain ? '+' : '') : '';
   const same = !away.length && sig(slots) === sig(cur) && Object.keys(goals).every(id => (goalOf(cfg0, id) || null) === goals[id]) && (!byRole || rk(programRoles(cfg0.program)) === rk(roles));
-  return { focus, others: focus || mix2 ? (roles && roles.plain && !solo ? 'plain' : hold ? 'hold' : 'grow') : null, prio: group ? group.id : '', budget, strength: strong || solo, name: tri ? 'Сила: пауэрлифтерская тройка' : solo ? 'Сила: ' + nm(focus!).toLowerCase() : focus ? 'Пауэрбилдинг: ' + nm(focus).toLowerCase() : two ? (strong ? 'Сила: ' : 'Пауэрбилдинг: ') + aims.map(id => nm(id).toLowerCase()).join(' и ') : strong ? 'Сила: базовые два раза в неделю' : group ? 'Приоритет: ' + group.n.toLowerCase() : 'Равномерно на всё тело', slots, cur, goals, create, notes, cfg: c2, before, after: now(), same, away: awaySets, dropped, dropFrom, triad: tri ? aims.slice() : null, lifts: two ? aims.slice() : null };   // (в эталоне нет) lifts — два движения цели
+  return { focus, others: focus || mix2 ? (roles && roles.plain && !solo ? 'plain' : hold ? 'hold' : 'grow') : null, prio: group ? group.id : '', budget, strength: strong || solo, name: tri ? 'Сила: пауэрлифтерская тройка' : solo ? 'Сила: ' + lowName(nm(focus!)) : focus ? 'Пауэрбилдинг: ' + lowName(nm(focus)) : two ? (strong ? 'Сила: ' : 'Пауэрбилдинг: ') + aims.map(id => lowName(nm(id))).join(' и ') : strong ? 'Сила: базовые два раза в неделю' : group ? 'Приоритет: ' + group.n.toLowerCase() : 'Равномерно на всё тело', slots, cur, goals, create, notes, cfg: c2, before, after: now(), same, away: awaySets, dropped, dropFrom, triad: tri ? aims.slice() : null, lifts: two ? aims.slice() : null };   // (в эталоне нет) lifts — два движения цели
 }
 
 export type OptRes = ReturnType<typeof optimise>;
