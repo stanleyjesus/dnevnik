@@ -124,7 +124,8 @@ const GEAR_BY_NAME: Record<string, string> = Object.fromEntries(([
 /* EZ-гриф (просьба владельца, 6 декабря 2026: «мелкую штангу переименуй в EZ-гриф, а соответствующие ей упражнения такие как бицепс со штангой стоя,
    французский жим … переименуй в них тоже на EZ-штангу»). Снаряд g_small называется «EZ-гриф», два упражнения на нём — «… с EZ-штангой»; id прежние.
    Прежние названия список узнаёт по-прежнему (старый профиль, копия, программа текстом), а профиль, где упражнение сохранено с прежним названием
-   и лежит на EZ-грифе, дневник читает с новым (ezNames): записи не переписываются; упражнение на другом снаряде и своё название атлета не трогаются.
+   дневник читает с новым (ezNames): записи не переписываются; своё упражнение атлета с тем же названием — только на EZ-грифе (с гантелями оно не EZ),
+   своё название атлета не трогается.
    Лёгкий день и день техники — вслед за своим упражнением. Только с днями «День N» — это решает тот, кто зовёт */
 export const EZ_WAS: Readonly<Record<string, string>> = { barbell_curl: 'Бицепс со штангой стоя', skullcrusher: 'Французский жим лежа' };
 const BY_NAME: Record<string, string> = Object.fromEntries(Object.entries(STARTER).map(([id, e]) => [exKey(e.n), id]).concat(Object.entries(EZ_WAS).map(([id, n]) => [exKey(n), id])));
@@ -191,13 +192,13 @@ export function smallMove<T extends { ex?: Record<string, ExDef>; gear?: RawGear
   for (const id of moved) { const e = out.ex[id]; e.gear = 'g_small'; delete e.step; delete e.round; }
   return { raw: out, moved };
 }
-/** Настройка, где упражнения встроенного списка на EZ-грифе с прежним названием названы по-новому (EZ_WAS выше); та же, если менять нечего */
+/** Настройка, где упражнения встроенного списка с прежним названием названы по-новому (EZ_WAS выше); та же, если менять нечего */
 export function ezNames<T extends { ex?: Record<string, ExDef> }>(raw: T): T {
   if (!raw || !raw.ex) return raw;
   const ex = raw.ex, to: Record<string, [string, string]> = {};   // id → [прежнее название, новое]
   for (const id of Object.keys(ex)) {
-    const e = ex[id], s = e && e.mode !== 'light' && e.gear === 'g_small' ? starterOf(id, e.n) : null;
-    if (s && EZ_WAS[s] && exKey(e.n) === exKey(EZ_WAS[s])) to[id] = [String(e.n), STARTER[s].n];
+    const e = ex[id], s = e && e.mode !== 'light' ? starterOf(id, e.n) : null;
+    if (s && EZ_WAS[s] && exKey(e.n) === exKey(EZ_WAS[s]) && (id === s || e.gear === 'g_small')) to[id] = [String(e.n), STARTER[s].n];   // своё упражнение с тем же названием — только на EZ-грифе
   }
   if (!Object.keys(to).length) return raw;
   const out = clone(raw) as T & { ex: Record<string, ExDef> };

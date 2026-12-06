@@ -59,7 +59,7 @@ export function gearBlock() {
     const chips = h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
       ro || fold ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.'));
     const add = ro || !rest.length ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
-      h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + nm(at(id)).toLowerCase() + ')') }))),
+      h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + lowName(nm(at(id))) + ')') }))),
       h('button', { class: 'btn sm', id: 'gear-btn-' + g, onclick: () => move($('gear-add-' + g)!.value, g) }, icon('plus'), 'Добавить'));
     /* (в эталоне нет) с днями «День N» снаряд — раскрывающаяся группа: в строке название и число упражнений, внутри шаг, упражнения и «Добавить» */
     if (fold) return foldBox(g, k.n, mine.length, h('div', { class: 'row gear-tools' }, k.own ? name : null, stepInput(g), barInput(g), drop), chips, add);

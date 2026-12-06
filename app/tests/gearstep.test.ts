@@ -87,9 +87,12 @@ test('EZ-гриф: снаряд и упражнения на нём — с но�
     assert.equal(JSON.stringify(raw), before, 'записи не меняются: названия — при чтении');
     const fresh = withStarter(null);
     assert.equal(ezNames(fresh), fresh, 'встроенный список уже с новыми названиями — менять нечего');
-    /* атлет переложил бицепс на блок: название остаётся его */
+    /* атлет переложил бицепс на блок: это то же упражнение встроенного списка — название новое, как в новом профиле */
     const own = plain(raw) as typeof raw; own.small = true; own.ex.barbell_curl.gear = 'cable';
-    assert.equal(Core.mergeCfg(own).ex.barbell_curl.n, 'Бицепс со штангой стоя');
+    assert.equal(Core.mergeCfg(own).ex.barbell_curl.n, 'Бицепс с EZ-штангой стоя');
+    /* своё упражнение с прежним названием на гантелях — не EZ: название остаётся */
+    const db = plain(raw) as typeof raw; db.ex = { x_fr: { n: 'Французский жим лежа', pat: 'iso', m: { triceps: 1 }, gear: 'dumbbell' } };
+    assert.equal(Core.mergeCfg(db).ex.x_fr.n, 'Французский жим лежа');
     /* примерные данные: бицепс со штангой — на EZ-грифе с новым названием */
     assert.equal(Core.mergeCfg(readJson('data/config.json')).ex.barbell_curl.n, 'Бицепс с EZ-штангой стоя');
     /* программа текстом: прежнее и новое название, короче по смыслу — то же упражнение */
