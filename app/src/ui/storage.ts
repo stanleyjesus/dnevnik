@@ -9,6 +9,7 @@ import { paintEta } from './overview.ts';
 import { platform, weekDays } from './platform.ts';
 import { daysOf, useDays } from '../core/days.ts';
 import { withStarter } from '../core/starter.ts';
+import { liveBlank } from '../core/rules.ts';
 import { profilesDoc, profilesFromDoc } from '../data/profiles.ts';
 import type { Workout } from '../core/index.ts';
 import type { Db, Profile, RawCfg, Timer } from './types.ts';
@@ -88,6 +89,7 @@ export function restoreDraft() {
   try { local = JSON.parse(localStorage.getItem(PT().draft) || 'null'); } catch (e) { local = null; }
   if (open) {
     S.draft = (local && local.id === open.id && local.open && filled(local) > filled(open)) ? local : C.clone(open);
+    liveBlank(S.draft!, S.cfg);                                      // (в эталоне нет) пустой вес из записи приходит нулём — снова пустой (core/rules.ts; 6 декабря 2026)
     S.draftSaved = open.id;
     if (S.draft === local) queueSave();
   } else if (local && local.open && S.canWrite && C.dnum(C.todayStr()) - C.dnum(local.date) <= 1 && !S.workouts.some(w => w.id === local.id)) {
