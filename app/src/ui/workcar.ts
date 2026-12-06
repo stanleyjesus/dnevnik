@@ -18,6 +18,7 @@ import type { Kid } from './types.ts';
 
 let at: (Car & { id: string }) | null = null;
 let open: ((i: number) => void) | null = null;
+let map: number[] = [];                                                 // карточка карусели → номер упражнения тренировки: ушедших по боли в карусели нет (sore.ts)
 
 /** Упражнение сделано: в каждом подходе записаны повторы, или оно отмечено «не делал»; подходы, которые после записанных ушли в замену (wkswap.ts), не ждут повторов */
 export const exDone = (it: Item) => !!it.skip || (it.sets.length > 0 && it.sets.every(s => s.r != null || !!s.skip));
@@ -26,17 +27,18 @@ function carOf(d: Workout): Car {
   /* тренировка узнаётся по номеру и времени старта: номер — это дата, и отменённая тренировка и новая того же дня его делят —
      новая открывалась на карточке, до которой долистали в отменённой (замечание владельца, 29 ноября 2026) */
   const key = d.id + '@' + (d.began || 0);
-  if (!at || at.id !== key) { const i = d.items.findIndex(it => !exDone(it)); at = { id: key, day: i < 0 ? Math.max(0, d.items.length - 1) : i }; }
+  if (!at || at.id !== key) { const i = map.findIndex(k => !!d.items[k] && !exDone(d.items[k])); at = { id: key, day: i < 0 ? Math.max(0, map.length - 1) : i }; }
   return at;
 }
 /** после перерисовки открыто упражнение за idx (замена «в программе», wkswap.ts) */
-export function wkNext(d: Workout, idx: number) { carOf(d).day = idx + 1; }
+export function wkNext(d: Workout, idx: number) { const j = map.indexOf(idx); carOf(d).day = (j < 0 ? idx : j) + 1; }
 
 /* название упражнения на крае карточки — вертикальной строкой: длинное укорачивается */
 const short = (t: string) => t.length > 24 ? t.slice(0, 23).trimEnd() + '…' : t;
 
-/** Карусель тренировки: cards — карточки упражнений в порядке d.items, names — их названия */
-export function workCar(d: Workout, cards: HTMLElement[], names: string[]): Kid[] {
+/** Карусель тренировки: cards — карточки упражнений, names — их названия, ix — номера их упражнений в d.items (без ушедших по боли) */
+export function workCar(d: Workout, cards: HTMLElement[], names: string[], ix: number[] = cards.map((_, i) => i)): Kid[] {
+  map = ix;
   const n = cards.length, o = carOf(d);
   cards.forEach((c, i) => { if (i < n - 1) c.appendChild(h('div', { class: 'row wk-next' },
     h('button', { type: 'button', class: 'btn', id: 'wk-next-' + i, onclick: (e: MouseEvent) => { e.stopPropagation(); restOff(); if (open) open(i + 1); } }, 'Следующее упражнение'))); });
@@ -46,7 +48,7 @@ export function workCar(d: Workout, cards: HTMLElement[], names: string[]): Kid[
   /* сделано ли упражнение — следом за вводом: полоса отмечена, кнопка «дальше» становится главной */
   /* после «Добавить упражнение» нажатие доходит и до прежней карусели, которую перерисовка уже убрала: у неё карточек меньше, чем упражнений */
   const mark = () => { if (car.isConnected || !car.parentNode) cards.forEach((c, i) => {
-    const it = d.items[i], ok = !!it && exDone(it), b = c.querySelector('.wk-next .btn');
+    const it = d.items[map[i]], ok = !!it && exDone(it), b = c.querySelector('.wk-next .btn');
     if (bar && bar.children[i]) bar.children[i].toggleAttribute('data-done', ok);
     if (b) b.classList.toggle('primary', ok);
   }); };

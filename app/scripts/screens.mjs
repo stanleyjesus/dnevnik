@@ -92,6 +92,11 @@ DATA.notes = { name: 'примерные данные с разбором', base
 const TUNED = { start: '2025-09-01', zones: { min: 5, opt: 9, high: 18 }, caps: { day: 9, week: 60 }, rest: 150, rir: 2, bw: 'track', ignore: { forearms: 1, calves: 0 },
   cycle: { inc: 2.5, sets: 5, pct: { 5: 75, 4: 82, 3: 87 } }, method: 'Проверка: своя методика.' };
 DATA.tuned = { name: 'примерные данные со своими лимитами', base: clockOf(pack), backup: Object.assign({}, pack, { profiles: pack.profiles.map((p, i) => i ? p : Object.assign({}, p, { config: Object.assign({}, p.config, TUNED) })) }) };
+/* то же, но квадрицепс болел в двух прошлых «Днях 2» (29 октября и 5 ноября): упражнения, где он основной, ушли по боли — «не делал» с пометкой sore,
+   у тренировки — sore: ['quads'] (ui/sore.ts). Отмечен ещё раз сегодня — три из шести его тренировок за 3 недели: дневник снижает ему объём (core/rules.ts, SORE) */
+const SORE_DAYS = ['2025-10-29', '2025-11-05'], quadsMain = (cfg, id) => ((cfg.ex[id] || {}).m || {}).quads >= 1;
+DATA.sore = { name: 'квадрицепс болел', base: clockOf(pack), backup: Object.assign({}, pack, { profiles: pack.profiles.map((p, i) => i ? p : Object.assign({}, p, { workouts: p.workouts.map(w => !SORE_DAYS.includes(w.date) ? w
+  : Object.assign({}, w, { sore: ['quads'], items: w.items.map(it => !quadsMain(p.config, it.ex) ? it : Object.assign({}, it, { sets: it.sets.split(' ').map(x => x.replace(/x.*$/, 'x-')).join(' '), skip: true, sore: true })) })) })) }) };
 { const b = json('data/later.json'); DATA.copy = { name: 'дневник неделей позже', backup: b, base: clockOf(b) }; }
 /* те же записи документами хранилища — так их получает эталон */
 const docsOf = b => {

@@ -1,7 +1,8 @@
 /* Запись подходов текстом; тренировка <-> документ хранилища.
    Перенесено из reference/src/core.js: тела функций без изменений, кроме времени тренировки (min и began, pace.ts; просьбы владельца 25 и 26 ноября 2026)
    и пометки old у тренировок прежнего дневника (просьба владельца, 28 ноября 2026; data/backup.ts, mergeBackup),
-   у упражнения — замены на тренировке (of и once; просьба владельца, 29 ноября 2026; ui/wkswap.ts). */
+   у упражнения — замены на тренировке (of и once; просьба владельца, 29 ноября 2026; ui/wkswap.ts), отметки «болит» перед тренировкой
+   (sore у тренировки и у ушедшего упражнения; решение владельца, 6 декабря 2026; rules.ts, soreDrop). */
 import { fmt } from './format.ts';
 import type { Item, ItemDoc, SetRec, Workout, WorkoutDoc } from './types.ts';
 
@@ -31,6 +32,7 @@ export function fromDoc(id: string, d?: Partial<WorkoutDoc> | null): Workout {
         sets: parseSets(it.sets), note: it.note || '', skip: !!it.skip, rir: null, tm: it.tm == null ? null : +it.tm
       } as Item;
       if (it.of && typeof it.of === 'string') { o.of = it.of; if (it.once === true) o.once = true; }   // (в эталоне нет) замена на тренировке (ui/wkswap.ts)
+      if (it.sore === true && o.skip) o.sore = true;                  // (в эталоне нет) ушло из тренировки: болит основная мышца (rules.ts, soreDrop)
       if (it.rir != null) {                                  // older records kept one value for the last set
         const done = o.sets.filter(s => s.r != null && !s.warm), l = done[done.length - 1];
         if (l && l.q == null) l.q = Math.max(0, Math.min(5, +it.rir));
@@ -42,6 +44,7 @@ export function fromDoc(id: string, d?: Partial<WorkoutDoc> | null): Workout {
   if (w.open && +d.began! > 0) w.began = +d.began!;                // (в эталоне нет) когда нажато «Начать тренировку»: только у идущей
   if (d.old === true) w.old = true;                                 // (в эталоне нет) из прежнего дневника: в истории, но не в плане (data/backup.ts, mergeBackup)
   if (d.dl === true) w.dl = true;                                   // (в эталоне нет) тренировка недели разгрузки (rules.ts, DELOAD)
+  if (Array.isArray(d.sore) && d.sore.length) w.sore = d.sore.filter(m => typeof m === 'string');   // (в эталоне нет) мышцы, отмеченные «болит» перед тренировкой (rules.ts, soreDrop)
   return w;
 }
 export function toDoc(w: Workout): WorkoutDoc {
@@ -52,6 +55,7 @@ export function toDoc(w: Workout): WorkoutDoc {
     if (it.note) o.note = it.note;
     if (it.skip) o.skip = true;
     if (it.of) { o.of = it.of; if (it.once) o.once = true; }      // (в эталоне нет) замена на тренировке: что заменило и только ли сегодня
+    if (it.sore && it.skip) o.sore = true;                          // (в эталоне нет) ушло из тренировки: болит основная мышца
     return o;
   }) };
   if (w.note) d.note = w.note;
@@ -60,6 +64,7 @@ export function toDoc(w: Workout): WorkoutDoc {
   if (w.open && w.began) d.began = w.began;                         // (в эталоне нет) старт идущей тренировки
   if (w.old) d.old = true;                                          // (в эталоне нет) тренировка из прежнего дневника
   if (w.dl) d.dl = true;                                            // (в эталоне нет) тренировка недели разгрузки
+  if (w.sore && w.sore.length) d.sore = w.sore.slice();             // (в эталоне нет) мышцы, отмеченные «болит»
   return d;
 }
 export const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
