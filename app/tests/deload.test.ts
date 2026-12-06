@@ -28,11 +28,12 @@ const item = (ex: string, sets: SetRec[], cyc: Item['cyc'] = null, more?: Partia
 const x3 = (w: number, r: number, q?: number): SetRec[] => [{ w, r }, { w, r }, q == null ? { w, r } : { w, r, q }];
 const wo = (date: string, slot: string, items: Item[]): Workout => ({ id: date, date, slot, note: '', open: false, items });
 /** Четыре недели: в понедельник шесть упражнений, разгибания ног (только по понедельникам) и тяжёлый день жима, в пятницу — шесть и лёгкий день;
-    оба дня растут на повтор раз в две недели, а в последнюю пятницу все шесть просели на два повтора */
-function history(): Workout[] {
+    оба дня растут на повтор раз в две недели, а в последний понедельник и в последнюю пятницу все шесть просели на два повтора — две тренировки
+    подряд (monDrop = false — только пятница) */
+function history(monDrop = true): Workout[] {
   const W: Workout[] = [];
   for (let k = 0; k < 4; k++) {
-    W.push(wo(iso(MON, 7 * k), 'mon', SIX.map(ex => item(ex, x3(20, 10 + (k >> 1)))).concat([item('leg_ext', x3(40, 12)), item('bench', x3(90, 4, 2), { pct: 83, reps: 4 }, { tm: 108.43 })])));
+    W.push(wo(iso(MON, 7 * k), 'mon', SIX.map(ex => item(ex, x3(20, monDrop && k === 3 ? 9 : 10 + (k >> 1)))).concat([item('leg_ext', x3(40, 12)), item('bench', x3(90, 4, 2), { pct: 83, reps: 4 }, { tm: 108.43 })])));
     W.push(wo(iso(MON, 7 * k + 4), 'fri', SIX.map(ex => item(ex, x3(20, k === 3 ? 7 : 8 + (k >> 1)))).concat([item('bench_light', x3(80, 8), { pct: 75, reps: 8 }, { tm: 108.43 })])));
   }
   return W;
@@ -61,7 +62,7 @@ const deloaded = (cfg: Cfg) => {
 test('признаки усталости — неделя разгрузки: половина подходов на весах прошлого раза, у тяжёлого и лёгкого дня тоже', () => withDays(3, () => {
   const cfg = cfg0(), W = history(), a = Core.adapt(W, cfg, 'mon', D0);
   assert.deepEqual(DELOAD, { days: 7, every: 28, rir: 1 });
-  /* в последнюю пятницу шесть упражнений из семи стали слабее прошлой пятницы */
+  /* в последнюю пятницу шесть упражнений из семи стали слабее прошлой пятницы, а в понедельник до неё — шесть из семи слабее прошлого понедельника */
   assert.deepEqual([a.deload, a.worse, a.of, a.dlw], [true, 6, 7, { start: D0, end: iso(D0, 6), first: true }]);
   /* по три подхода — два, на прошлых весах: разгибания ног не идут вверх, жим лежа — 2 × 4 на весе прошлого раза */
   assert.deepEqual(sets(Core.applyAdapt(a, a.off0).items), Object.assign(Object.fromEntries(SIX.map(ex => [ex, [20, 20]])), { leg_ext: [40, 40], bench: [90, 90] }));
@@ -113,11 +114,23 @@ test('новая неделя разгрузки — не раньше чем ч
   const a = Core.adapt(W, cfg, 'mon', iso(D0, 21));
   assert.ok(a.of >= 6 && a.worse >= a.of / 2, a.worse + ' из ' + a.of);
   assert.deepEqual([a.deload, dlState(W, iso(D0, 21)).can], [false, false]);
-  W = train(W, cfg, 'mon', iso(D0, 21), ex => ex === 'leg_ext' ? 12 : 10);
-  W = train(W, cfg, 'fri', iso(D0, 25), () => 5);                  // и ещё
+  W = train(W, cfg, 'mon', iso(D0, 21), ex => ex === 'leg_ext' ? 12 : 8);   // и ещё: спад и в понедельник,
+  W = train(W, cfg, 'fri', iso(D0, 25), () => 5);                              // и в пятницу — две тренировки подряд
   /* через 28 дней — новая неделя разгрузки */
   const b = Core.adapt(W, cfg, 'mon', iso(D0, 28));
   assert.deepEqual([b.deload, b.dlw], [true, { start: iso(D0, 28), end: iso(D0, 34), first: true }]);
+}));
+
+test('одна тренировка слабее прошлой — ещё не усталость: разгрузка — когда признаки видны две проверки подряд', () => withDays(3, () => {
+  /* решение владельца 6 декабря 2026, «Две малые правки»: запас отмечают с ошибкой около повтора (Halperin и соавт., 2022) — около 3% по Эпли,
+     больше порога 2%, поэтому одна просевшая тренировка бывает от шума. Просела только пятница: признаки видны, недели разгрузки нет */
+  const cfg = cfg0(), W = history(false), a = Core.adapt(W, cfg, 'mon', D0);
+  assert.deepEqual([a.deload, a.worse, a.of, a.dlw], [false, 6, 7, undefined]);
+  assert.ok(!tags(W, cfg, 'mon', D0).includes('Разгрузка'), tags(W, cfg, 'mon', D0).join());
+  /* понедельник после неё снова слабее — вторая проверка подряд: неделя разгрузки */
+  const W1 = W.concat([wo(D0, 'mon', SIX.map(ex => item(ex, x3(20, 9))).concat([item('leg_ext', x3(40, 12)), item('bench', x3(90, 4, 2), { pct: 83, reps: 4 }, { tm: 108.43 })]))]);
+  const b = Core.adapt(W1, cfg, 'fri', F0);
+  assert.deepEqual([b.deload, b.dlw], [true, { start: F0, end: iso(F0, 6), first: true }]);
 }));
 
 test('неделя разгрузки — 7 дней от первой разгрузочной тренировки; тренировка через неделю и позже начинает новую', () => withDays(3, () => {

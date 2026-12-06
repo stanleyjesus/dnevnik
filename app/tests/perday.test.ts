@@ -75,10 +75,14 @@ test('«Разгрузка» сравнивает тренировку с про
   const st = Core.allStats(W, cfg).filter(s => six.includes(s.id));
   assert.equal(st.filter(s => s.last.metric < s.ss[s.n - 2].metric * 0.98).length, 6);
   assert.deepEqual([a.deload, a.worse, a.of], [false, 0, 6]);
-  /* настоящий спад: пятница хуже прошлой пятницы у всех шести — разгрузка */
+  /* спад в пятнице: пятница хуже прошлой пятницы у всех шести, но одна тренировка — ещё не усталость (две проверки подряд, 6 декабря 2026) */
   W[W.length - 1] = day(3, 'fri', 7);
   const b = Core.adapt(W, cfg, 'mon', iso(MON, 28));
-  assert.deepEqual([b.deload, b.worse, b.of], [true, 6, 6]);
+  assert.deepEqual([b.deload, b.worse, b.of], [false, 6, 6]);
+  /* настоящий спад: и понедельник до неё хуже прошлого понедельника — разгрузка */
+  W[W.length - 2] = day(3, 'mon', 9);
+  const c = Core.adapt(W, cfg, 'mon', iso(MON, 28));
+  assert.deepEqual([c.deload, c.worse, c.of], [true, 6, 6]);
 }));
 
 test('«Неделей позже»: разгибания ног в среду и пятницу — прирост и отметки по своему дню, статусы прежние', () => {

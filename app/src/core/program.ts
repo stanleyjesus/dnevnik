@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_E, DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR, lowName } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairIgn, legsOnly, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitPairs, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backFree, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairIgn, legsOnly, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitPairs, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -835,10 +835,11 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
     }
     const lead = (mix2 ? nm(g) + ': ' : '') + (DAYS.week ? 'Третий день ' : joint ? (mix2 ? 'масса' : 'Масса') + ' — вместе с лёгким днём, ' : (mix2 ? 'день' : 'День') + ' на массу — ');
     const tail = joint ? ' Дней в неделе два, отдельного дня на массу нет: упражнение стоит после лёгких подходов.' : DAYS.week ? ' Два дня движение идёт на силу, третий — на объём.' : ' Два дня движение идёт на силу, ещё один — на объём.';
+    /* (в эталоне нет) у движения с нагрузкой на разгибатели спины упражнение на массу — без неё (rules.ts, backFree; 6 декабря 2026) */
     for (const sl of massDays) {
-      const have = slots[sl.id].find(e => dp(e.ex) && hitsMain(e.ex) && !offMain(e.ex) && !e.pin);
+      const have = slots[sl.id].find(e => dp(e.ex) && hitsMain(e.ex) && !offMain(e.ex) && !e.pin && backFree(c2, cfg.ex[g], e.ex));
       if (have) { have.pin = true; massPins.push(have.ex); note(lead + onDay(sl.id) + ': ' + nm(have.ex), 'Упражнение на те же мышцы в режиме массы: ' + rangeOf(done, c2, have.ex).join('–') + ' повторов почти до отказа. Оно уже стоит в этом дне.'); continue; }
-      const cand = Object.keys(c2.ex).filter(id => dp(id) && !c2.ex[id].uni && hitsMain(id) && !offMain(id) && !stop(id) && !slots[sl.id].some(e => e.ex === id)).sort((a, b) => (+massPins.includes(a) - +massPins.includes(b)) || (inProg(b) - inProg(a)) || (like(b) - like(a)) || nm(a).localeCompare(nm(b), 'ru'))[0];
+      const cand = Object.keys(c2.ex).filter(id => dp(id) && !c2.ex[id].uni && hitsMain(id) && !offMain(id) && !stop(id) && !slots[sl.id].some(e => e.ex === id) && backFree(c2, cfg.ex[g], id)).sort((a, b) => (+massPins.includes(a) - +massPins.includes(b)) || (inProg(b) - inProg(a)) || (like(b) - like(a)) || nm(a).localeCompare(nm(b), 'ru'))[0];
       if (!cand) continue;
       insert(sl, { ex: cand, n: 3, isNew: true, pin: true }); massPins.push(cand);
       note(lead + onDay(sl.id) + ': ' + nm(cand), '3 × ' + rangeOf(done, c2, cand).join('–') + ' почти до отказа: упражнение на те же мышцы в режиме массы.' + tail);
