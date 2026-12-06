@@ -2,15 +2,15 @@
    Перенесено из reference/src/core.js: тела функций без изменений. */
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
-import { smallMove } from './starter.ts';
-import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, maintList, pairList, smallGear } from './rules.ts';
+import { ezNames, smallMove } from './starter.ts';
+import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, pairList, smallGear } from './rules.ts';
 import type { Cfg, ExDef } from './types.ts';
 
 /* ---------- config ---------- */
 export const OFF_DEFAULT: Record<string, number> = { calves: 1, abs: 1, erectors: 1 };
 export function mergeCfg(raw: any): Cfg {
   raw = raw || {};
-  if (appRules()) raw = smallMove(raw).raw;                       // (в эталоне нет) бицепс со штангой и французский жим — на «Мелкой штанге», пока атлет не выбрал сам (просьба владельца, 2 декабря 2026; starter.ts, smallMove)
+  if (appRules()) raw = ezNames(smallMove(raw).raw);                       // (в эталоне нет) бицепс со штангой и французский жим — на «Мелкой штанге», пока атлет не выбрал сам (просьба владельца, 2 декабря 2026; starter.ts, smallMove); с прежним названием — «… с EZ-штангой» (6 декабря 2026; starter.ts, ezNames)
   const c = {
     start: raw.start || null,
     zones: Object.assign({ min: 4, opt: 10, high: 20 }, raw.zones || {}),
@@ -21,10 +21,10 @@ export function mergeCfg(raw: any): Cfg {
   if (raw.cycle) { c.cycle.inc = +raw.cycle.inc || 0; c.cycle.sets = +raw.cycle.sets || 4; if (raw.cycle.pct) c.cycle.pct = Object.assign({}, raw.cycle.pct); }
   c.gear = {};
   { const rg = raw.gear || {};
-    for (const g of GEAR) { const v = +((rg[g.id] || {}).step); c.gear[g.id] = { n: g.n, step: v > 0 ? v : g.step }; }
+    for (const g of GEAR) { const v = +((rg[g.id] || {}).step); c.gear[g.id] = { n: g.n, step: fixedStep(g.id) || (v > 0 ? v : g.step) }; }   // (в эталоне нет) с днями «День N» шаг штанги — всегда 2.5 (просьба владельца, 6 декабря 2026; rules.ts, FIXED_STEP)
     if (appRules()) c.gear[SMALL_BAR.id] = smallGear(rg[SMALL_BAR.id]);   // (в эталоне нет) «Мелкая штанга» с весом грифа — в каждом профиле, после встроенных (просьба владельца, 2 декабря 2026; rules.ts, SMALL_BAR)
     for (const [id, g] of Object.entries<any>(rg)) if (!c.gear[id] && id !== NO_GEAR && g && String(g.n || '').trim()) c.gear[id] = { n: String(g.n).trim(), step: +g.step > 0 ? +g.step : 2.5, own: true };
-    c.gear[NO_GEAR] = { n: 'Без снаряда', step: +((rg[NO_GEAR] || {}).step) > 0 ? +rg[NO_GEAR].step : 2.5 }; }
+    c.gear[NO_GEAR] = { n: 'Без снаряда', step: fixedStep(NO_GEAR) || (+((rg[NO_GEAR] || {}).step) > 0 ? +rg[NO_GEAR].step : 2.5) }; }
   /* steps written by older versions are not read any more: the step is the equipment's. A light day rounds as its lift does, so it goes second */
   for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode !== 'light') c.ex[id] = placed(c, Object.assign({ n: id }, e));
   for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode === 'light') c.ex[id] = placed(c, Object.assign({ n: id }, e));

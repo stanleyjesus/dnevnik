@@ -99,7 +99,7 @@
         option(value="leg_press") Жим ногами
         option(value="incline_db") Жим гантелей под углом 45
         option(value="tbar_row") Горизонтальная тяга Т-бар
-        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="barbell_curl") Бицепс с EZ-штангой стоя
         option(value="wrist_cable_r") Кисть на блоке правая
         option(value="wrist_cable_l") Кисть на блоке левая
         option(value="pullup") Подтягивания
@@ -130,7 +130,7 @@
         option(value="leg_press") Жим ногами
         option(value="incline_db") Жим гантелей под углом 45
         option(value="tbar_row") Горизонтальная тяга Т-бар
-        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="barbell_curl") Бицепс с EZ-штангой стоя
         option(value="wrist_cable_r") Кисть на блоке правая
         option(value="wrist_cable_l") Кисть на блоке левая
         option(value="pullup") Подтягивания
@@ -161,7 +161,7 @@
         option(value="leg_press") Жим ногами
         option(value="incline_db") Жим гантелей под углом 45
         option(value="tbar_row") Горизонтальная тяга Т-бар
-        option(value="barbell_curl") Бицепс со штангой стоя
+        option(value="barbell_curl") Бицепс с EZ-штангой стоя
         option(value="wrist_cable_r") Кисть на блоке правая
         option(value="wrist_cable_l") Кисть на блоке левая
         option(value="pullup") Подтягивания
@@ -223,7 +223,7 @@
         span.chip.up 30 ↑
         span.chip.up 30 ↑
      div.plan-row
-      span.n Бицепс со штангой стоя
+      span.n Бицепс с EZ-штангой стоя
       div.psub
        span.psch 3 × 8–12
        div.chips
@@ -816,14 +816,10 @@
   gear-add-machine=bayesian_curl
   gear-step-cable=2.5
   gear-add-cable=bayesian_curl
-  gear-step-barbell=2.5
-  gear-add-barbell=bayesian_curl
   gear-step-dumbbell=2
   gear-add-dumbbell=bayesian_curl
-  gear-step-g_small=2.5
   gear-bar-g_small=8
   gear-add-g_small=bayesian_curl
-  gear-step-none=2.5
   gear-to-bayesian_curl=
   gear-to-back_ext=
   gear-to-pullup=
@@ -929,7 +925,7 @@
   kw-workR-tri_pushdown=
   kw-max-tri_pushdown=
 экран: правки к шагу 8
-@@ 4 -128 +601
+@@ 4 -128 +463
 +    h2 Упражнения
 +    button#ex-new.btn
 +     svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
@@ -942,7 +938,7 @@
 +   div(style="margin-bottom:14px")
 +    div.row(style="justify-content:space-between;margin-bottom:4px")
 +     div.eyebrow Снаряды
-+    p.note(style="margin-bottom:10px") Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит.
++    p.note(style="margin-bottom:10px") Шаг веса задаётся у снаряда: упражнение берёт шаг того снаряда, в котором лежит. У штанги шаг всегда 2.5 кг.
 +    div.gear-grid
 +     details#gear-machine.pday.gear-box
 +      summary
@@ -953,42 +949,15 @@
 +        | Шаг, кг
 +        input#gear-step-machine.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Тренажёр")
 +      div.chips(style="justify-content:flex-start;margin:8px 0")
-+       span.chip
-+        | Бабочка
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бабочка")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Бицепс бедра сидя в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс бедра сидя в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Вертикальная тяга в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Вертикальная тяга в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Горизонтальная тяга в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Горизонтальная тяга в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим в тренажере на грудь
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим в тренажере на грудь")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим ногами
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим ногами")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Отведение ног в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Отведение ног в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Разгибания ног в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Разгибания ног в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Средние дельты в тренажере
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Средние дельты в тренажере")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       span.chip Бабочка
++       span.chip Бицепс бедра сидя в тренажере
++       span.chip Вертикальная тяга в тренажере
++       span.chip Горизонтальная тяга в тренажере
++       span.chip Жим в тренажере на грудь
++       span.chip Жим ногами
++       span.chip Отведение ног в тренажере
++       span.chip Разгибания ног в тренажере
++       span.chip Средние дельты в тренажере
 +      div.row(style="flex-wrap:nowrap")
 +       select#gear-add-machine.grow(style="min-width:0" aria-label="Упражнение для снаряда: Тренажёр")
 +        option(value="bayesian_curl") Бицепс Bayesian curl
@@ -996,7 +965,7 @@
 +        option(value="pullup") Подтягивания
 +        option(value="abs") Пресс
 +        option(value="leg_curl_lying") Сгибания ног лежа
-+        option(value="barbell_curl") Бицепс со штангой стоя (мелкая штанга)
++        option(value="barbell_curl") Бицепс с EZ-штангой стоя (EZ-гриф)
 +        option(value="lunge") Выпады с гантелями (гантель)
 +        option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
 +        option(value="db_bench") Жим гантелей лежа (гантель)
@@ -1027,22 +996,10 @@
 +        | Шаг, кг
 +        input#gear-step-cable.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Блок")
 +      div.chips(style="justify-content:flex-start;margin:8px 0")
-+       span.chip
-+        | Кисть на блоке левая
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть на блоке левая")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Кисть на блоке правая
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть на блоке правая")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Трицепс из за головы на блоке с косичкой
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Трицепс из за головы на блоке с косичкой")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Трицепс с косичкой на блоке
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Трицепс с косичкой на блоке")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       span.chip Кисть на блоке левая
++       span.chip Кисть на блоке правая
++       span.chip Трицепс из за головы на блоке с косичкой
++       span.chip Трицепс с косичкой на блоке
 +      div.row(style="flex-wrap:nowrap")
 +       select#gear-add-cable.grow(style="min-width:0" aria-label="Упражнение для снаряда: Блок")
 +        option(value="bayesian_curl") Бицепс Bayesian curl
@@ -1052,7 +1009,7 @@
 +        option(value="leg_curl_lying") Сгибания ног лежа
 +        option(value="pec_fly") Бабочка (тренажёр)
 +        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-+        option(value="barbell_curl") Бицепс со штангой стоя (мелкая штанга)
++        option(value="barbell_curl") Бицепс с EZ-штангой стоя (EZ-гриф)
 +        option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
 +        option(value="lunge") Выпады с гантелями (гантель)
 +        option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
@@ -1077,68 +1034,6 @@
 +       button#gear-btn-cable.btn.sm
 +        svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
 +        | Добавить
-+     details#gear-barbell.pday.gear-box
-+      summary
-+       b Штанга
-+       span.cnt " 5"
-+      div.row.gear-tools
-+       label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-+        | Шаг, кг
-+        input#gear-step-barbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Штанга")
-+      div.chips(style="justify-content:flex-start;margin:8px 0")
-+       span.chip
-+        | Горизонтальная тяга Т-бар
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Горизонтальная тяга Т-бар")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим лежа
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим лежа")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Приседания со штангой
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Приседания со штангой")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Румынская тяга
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Румынская тяга")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Ягодичный мост со штангой
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Ягодичный мост со штангой")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+      div.row(style="flex-wrap:nowrap")
-+       select#gear-add-barbell.grow(style="min-width:0" aria-label="Упражнение для снаряда: Штанга")
-+        option(value="bayesian_curl") Бицепс Bayesian curl
-+        option(value="back_ext") Гиперэкстензия
-+        option(value="pullup") Подтягивания
-+        option(value="abs") Пресс
-+        option(value="leg_curl_lying") Сгибания ног лежа
-+        option(value="pec_fly") Бабочка (тренажёр)
-+        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-+        option(value="barbell_curl") Бицепс со штангой стоя (мелкая штанга)
-+        option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
-+        option(value="lunge") Выпады с гантелями (гантель)
-+        option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
-+        option(value="chest_press") Жим в тренажере на грудь (тренажёр)
-+        option(value="db_bench") Жим гантелей лежа (гантель)
-+        option(value="incline_db") Жим гантелей под углом 45 (гантель)
-+        option(value="db_ohp") Жим гантелей сидя (гантель)
-+        option(value="leg_press") Жим ногами (тренажёр)
-+        option(value="wrist_cable_l") Кисть на блоке левая (блок)
-+        option(value="wrist_cable_r") Кисть на блоке правая (блок)
-+        option(value="wrist_db_l") Кисть с гантелью левая рука (гантель)
-+        option(value="wrist_db_r") Кисть с гантелью правая рука (гантель)
-+        option(value="lat_raise") Махи гантелями в стороны (гантель)
-+        option(value="lat_raise_db") Махи с гантелями на плечи (гантель)
-+        option(value="hammer") Молотки с гантелями (гантель)
-+        option(value="abduction") Отведение ног в тренажере (тренажёр)
-+        option(value="leg_ext") Разгибания ног в тренажере (тренажёр)
-+        option(value="lat_raise_machine") Средние дельты в тренажере (тренажёр)
-+        option(value="tri_overhead") Трицепс из за головы на блоке с косичкой (блок)
-+        option(value="tri_pushdown") Трицепс с косичкой на блоке (блок)
-+       button#gear-btn-barbell.btn.sm
-+        svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-+        | Добавить
 +     details#gear-dumbbell.pday.gear-box
 +      summary
 +       b Гантель
@@ -1148,42 +1043,15 @@
 +        | Шаг, кг
 +        input#gear-step-dumbbell.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Гантель")
 +      div.chips(style="justify-content:flex-start;margin:8px 0")
-+       span.chip
-+        | Выпады с гантелями
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Выпады с гантелями")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим гантелей лежа
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим гантелей лежа")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим гантелей под углом 45
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим гантелей под углом 45")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Жим гантелей сидя
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Жим гантелей сидя")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Кисть с гантелью левая рука
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть с гантелью левая рука")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Кисть с гантелью правая рука
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Кисть с гантелью правая рука")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Махи гантелями в стороны
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Махи гантелями в стороны")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Махи с гантелями на плечи
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Махи с гантелями на плечи")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-+       span.chip
-+        | Молотки с гантелями
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Молотки с гантелями")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       span.chip Выпады с гантелями
++       span.chip Жим гантелей лежа
++       span.chip Жим гантелей под углом 45
++       span.chip Жим гантелей сидя
++       span.chip Кисть с гантелью левая рука
++       span.chip Кисть с гантелью правая рука
++       span.chip Махи гантелями в стороны
++       span.chip Махи с гантелями на плечи
++       span.chip Молотки с гантелями
 +      div.row(style="flex-wrap:nowrap")
 +       select#gear-add-dumbbell.grow(style="min-width:0" aria-label="Упражнение для снаряда: Гантель")
 +        option(value="bayesian_curl") Бицепс Bayesian curl
@@ -1193,7 +1061,7 @@
 +        option(value="leg_curl_lying") Сгибания ног лежа
 +        option(value="pec_fly") Бабочка (тренажёр)
 +        option(value="leg_curl_seated") Бицепс бедра сидя в тренажере (тренажёр)
-+        option(value="barbell_curl") Бицепс со штангой стоя (мелкая штанга)
++        option(value="barbell_curl") Бицепс с EZ-штангой стоя (EZ-гриф)
 +        option(value="lat_pulldown") Вертикальная тяга в тренажере (тренажёр)
 +        option(value="row_machine") Горизонтальная тяга в тренажере (тренажёр)
 +        option(value="tbar_row") Горизонтальная тяга Т-бар (штанга)
@@ -1215,22 +1083,16 @@
 +        | Добавить
 +     details#gear-g_small.pday.gear-box
 +      summary
-+       b Мелкая штанга
++       b EZ-гриф
 +       span.cnt " 1"
 +      div.row.gear-tools
 +       label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-+        | Шаг, кг
-+        input#gear-step-g_small.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Мелкая штанга")
-+       label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
 +        | Гриф, кг
-+        input#gear-bar-g_small.num.sm(type="text" inputmode="decimal" aria-label="Вес грифа: Мелкая штанга")
++        input#gear-bar-g_small.num.sm(type="text" inputmode="decimal" aria-label="Вес грифа: EZ-гриф")
 +      div.chips(style="justify-content:flex-start;margin:8px 0")
-+       span.chip
-+        | Бицепс со штангой стоя
-+        button.icon-btn(style="width:20px;height:20px" title="Убрать со снаряда" aria-label="Убрать со снаряда: Бицепс со штангой стоя")
-+         svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       span.chip Бицепс с EZ-штангой стоя
 +      div.row(style="flex-wrap:nowrap")
-+       select#gear-add-g_small.grow(style="min-width:0" aria-label="Упражнение для снаряда: Мелкая штанга")
++       select#gear-add-g_small.grow(style="min-width:0" aria-label="Упражнение для снаряда: EZ-гриф")
 +        option(value="bayesian_curl") Бицепс Bayesian curl
 +        option(value="back_ext") Гиперэкстензия
 +        option(value="pullup") Подтягивания
@@ -1270,10 +1132,6 @@
 +      summary
 +       b Без снаряда
 +       span#gear-loose-n.cnt " 5"
-+      div.row.gear-tools
-+       label.row(style="gap:6px;font-size:13px;flex-wrap:nowrap")
-+        | Шаг, кг
-+        input#gear-step-none.num.sm(type="text" inputmode="decimal" aria-label="Шаг веса: Без снаряда")
 +      div.chips(style="justify-content:flex-start;margin:8px 0 2px")
 +       span.chip
 +        | Бицепс Bayesian curl
@@ -1283,7 +1141,7 @@
 +         option(value="cable") Блок
 +         option(value="barbell") Штанга
 +         option(value="dumbbell") Гантель
-+         option(value="g_small") Мелкая штанга
++         option(value="g_small") EZ-гриф
 +       span.chip
 +        | Гиперэкстензия
 +        select#gear-to-back_ext.chip-sel(aria-label="Снаряд для: Гиперэкстензия")
@@ -1292,7 +1150,7 @@
 +         option(value="cable") Блок
 +         option(value="barbell") Штанга
 +         option(value="dumbbell") Гантель
-+         option(value="g_small") Мелкая штанга
++         option(value="g_small") EZ-гриф
 +       span.chip
 +        | Подтягивания
 +        select#gear-to-pullup.chip-sel(aria-label="Снаряд для: Подтягивания")
@@ -1301,7 +1159,7 @@
 +         option(value="cable") Блок
 +         option(value="barbell") Штанга
 +         option(value="dumbbell") Гантель
-+         option(value="g_small") Мелкая штанга
++         option(value="g_small") EZ-гриф
 +       span.chip
 +        | Пресс
 +        select#gear-to-abs.chip-sel(aria-label="Снаряд для: Пресс")
@@ -1310,7 +1168,7 @@
 +         option(value="cable") Блок
 +         option(value="barbell") Штанга
 +         option(value="dumbbell") Гантель
-+         option(value="g_small") Мелкая штанга
++         option(value="g_small") EZ-гриф
 +       span.chip
 +        | Сгибания ног лежа
 +        select#gear-to-leg_curl_lying.chip-sel(aria-label="Снаряд для: Сгибания ног лежа")
@@ -1319,7 +1177,7 @@
 +         option(value="cable") Блок
 +         option(value="barbell") Штанга
 +         option(value="dumbbell") Гантель
-+         option(value="g_small") Мелкая штанга
++         option(value="g_small") EZ-гриф
 +   div#known(style="margin-bottom:14px")
 +    div.eyebrow(style="margin-bottom:4px") Известные веса
 +    p.note(style="margin-bottom:10px") Для упражнений, которых ещё нет в журнале: рабочий вес или разовый максимум, хватит одного. С них стартует первая тренировка.
@@ -1436,10 +1294,10 @@
 +       input#kw-max-leg_curl_seated.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс бедра сидя в тренажере")
 +       div#kw-out-leg_curl_seated.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
-+       div.kw-n Бицепс со штангой стоя
-+       input#kw-work-barbell_curl.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Бицепс со штангой стоя")
-+       input#kw-workR-barbell_curl.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс со штангой стоя")
-+       input#kw-max-barbell_curl.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс со штангой стоя")
++       div.kw-n Бицепс с EZ-штангой стоя
++       input#kw-work-barbell_curl.num.sm(type="text" inputmode="decimal" placeholder="раб. кг" aria-label="Рабочий вес, кг: Бицепс с EZ-штангой стоя")
++       input#kw-workR-barbell_curl.num.sm(type="text" inputmode="numeric" placeholder="повт." aria-label="Повторов с рабочим весом: Бицепс с EZ-штангой стоя")
++       input#kw-max-barbell_curl.num.sm(type="text" inputmode="decimal" placeholder="макс. кг" aria-label="Разовый максимум, кг: Бицепс с EZ-штангой стоя")
 +       div#kw-out-barbell_curl.kw-out.sub вес подберёшь на первой тренировке
 +      div.kw-row
 +       div.kw-n Бицепс Bayesian curl
@@ -1562,7 +1420,7 @@
 +     input#pr-copy(type="checkbox" checked="")
 +     | скопировать упражнения из открытого
 +    button#pr-add.btn
-@@ 7 -598 +12
+@@ 7 -460 +12
 +     | Добавить
 +  section#data-card.card
 +   div.sec-h
@@ -2290,7 +2148,7 @@
 +       span.chip 27.5 × 10
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip.hole(title="повторы не записаны") 30 × ?
@@ -2530,7 +2388,7 @@
 +       span.chip 27.5 × 10
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip 30 × 8
@@ -2762,7 +2620,7 @@
 +       span.chip 30 × 7
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.pill.good
 +        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
 +        | рекорд
@@ -3017,7 +2875,7 @@
 +       span.chip 10 × 6
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip 27.5 × 9
@@ -3267,7 +3125,7 @@
 +       span.chip 10 × 8
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip 27.5 × 10
@@ -3504,7 +3362,7 @@
 +       span.chip 10 × 9
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.pill.good
 +        svg(viewBox="0 0 24 24" aria-hidden="true") …#4b08bc2053
 +        | рекорд
@@ -3885,7 +3743,7 @@
 +       span.chip 10 × 9
 +     details.wo-row.wo-fold
 +      summary.wo-sum
-+       span.n Бицепс со штангой стоя
++       span.n Бицепс с EZ-штангой стоя
 +       span.wo-more(aria-hidden="true")
 +      div.chips
 +       span.chip 27.5 × 10
@@ -4155,7 +4013,7 @@
 +       span.chip 25
 +       span.chip 25
 @@ 158 -1 +1
--     span.n Бицепс со штангой стоя
+-     span.n Бицепс с EZ-штангой стоя
 +     span.n Отведение ног в тренажере
 @@ 160 -1 +1
 -      span.psch 3 × 8–12
@@ -4626,10 +4484,10 @@
 === 28. setup у второго профиля после первой тренировки
 адрес: "#setup"
 поля: правки к шагу 9
-@@ 18 -18 +0
+@@ 14 -18 +0
 экран: правки к шагу 9
-@@ 405 -36 +0
-@@ 605 -0 +21
+@@ 267 -36 +0
+@@ 467 -0 +21
 +    details(style="margin-top:10px")
 +     summary.sub(style="cursor:pointer") Уже в журнале: 6 — веса берутся из него
 +     div.kw(style="margin-top:8px")

@@ -9,14 +9,16 @@
    и добавлено 15 упражнений: варианты для разнообразия по дням недели (docs/03, раздел 23), растянутые варианты
    и прямая работа на ягодицы. Упражнения в тренажёре Смита лежат на снаряде «Тренажёр».
    2 декабря 2026 (просьба владельца): бицепс со штангой и французский жим лежат на снаряде «Мелкая штанга» — гриф 8 кг.
+   6 декабря 2026 (просьба владельца): снаряд называется «EZ-гриф», упражнения на нём — «Бицепс с EZ-штангой стоя», «Сгибания рук на скамье Скотта с EZ-штангой»
+   (до того — на «Штанге») и «Французский жим лежа с EZ-штангой» (ниже: EZ_WAS).
    Базовые (жим лежа, жим ногами, подтягивания) идут по волне, остальные — двойная прогрессия. */
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, gearGuess } from './gear.ts';
 import type { ExDef, MuscleMap } from './types.ts';
 
 /** Снаряды сверх четырёх обычных, которые нужны списку: подтягивания считаются с шагом 1 кг (решение владельца); «Мелкая штанга» — короткий гриф
-    для бицепса со штангой и французского жима, гриф 8 кг, веса — гриф + шаг × n (просьба владельца, 2 декабря 2026; rules.ts, SMALL_BAR) */
-export const STARTER_GEAR: Record<string, { n: string; step: number; bar?: number }> = { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'Мелкая штанга', step: 2.5, bar: 8 } };
+    для бицепса со штангой и французского жима, гриф 8 кг, веса — гриф + шаг × n (просьба владельца, 2 декабря 2026; rules.ts, SMALL_BAR); с 6 декабря 2026 — «EZ-гриф» */
+export const STARTER_GEAR: Record<string, { n: string; step: number; bar?: number }> = { g_pullup: { n: 'Подтягивания', step: 1 }, g_small: { n: 'EZ-гриф', step: 2.5, bar: 8 } };
 
 const PRESS: MuscleMap = { chest: 1, delt_front: 0.5, triceps: 0.5 }, OHP: MuscleMap = { delt_front: 1, delt_mid: 0.5, triceps: 0.5 };
 const PULL: MuscleMap = { lats: 1, upper_back: 0.5, biceps: 0.5 }, ROW: MuscleMap = { upper_back: 1, lats: 0.5, delt_rear: 0.5, biceps: 0.5 };
@@ -41,7 +43,7 @@ export const STARTER: Record<string, ExDef> = {
   lat_raise_db: { n: 'Махи с гантелями на плечи', pat: 'iso', m: { delt_mid: 1 }, gear: 'dumbbell' },
   lat_raise_machine: { n: 'Средние дельты в тренажере', pat: 'iso', m: { delt_mid: 1 }, gear: 'machine' },
   x_rear: { n: 'Обратная бабочка', pat: 'iso', m: REAR, gear: 'machine' },
-  barbell_curl: { n: 'Бицепс со штангой стоя', pat: 'iso', m: { biceps: 1 }, gear: 'g_small' },
+  barbell_curl: { n: 'Бицепс с EZ-штангой стоя', pat: 'iso', m: { biceps: 1 }, gear: 'g_small' },
   bayesian_curl: { n: 'Бицепс Bayesian curl', pat: 'iso', m: { biceps: 1 }, gear: 'cable' },
   hammer: { n: 'Молотки с гантелями', pat: 'iso', m: { biceps: 1, forearms: 0.5 }, gear: 'dumbbell' },
   tri_pushdown: { n: 'Трицепс с косичкой на блоке', pat: 'iso', m: { triceps: 1 }, gear: 'cable' },
@@ -86,8 +88,8 @@ export const STARTER: Record<string, ExDef> = {
   db_curl: { n: 'Сгибания рук с гантелями', pat: 'iso', m: { biceps: 1 }, gear: 'dumbbell' },
   cable_curl: { n: 'Сгибания рук на блоке', pat: 'iso', m: { biceps: 1 }, gear: 'cable' },
   incline_curl: { n: 'Сгибания рук с гантелями на наклонной скамье', pat: 'iso', m: { biceps: 1 }, gear: 'dumbbell' },
-  preacher_curl: { n: 'Сгибания рук на скамье Скотта', pat: 'iso', m: { biceps: 1 }, gear: 'barbell' },
-  skullcrusher: { n: 'Французский жим лежа', pat: 'iso', m: { triceps: 1 }, gear: 'g_small' },
+  preacher_curl: { n: 'Сгибания рук на скамье Скотта с EZ-штангой', pat: 'iso', m: { biceps: 1 }, gear: 'g_small' },
+  skullcrusher: { n: 'Французский жим лежа с EZ-штангой', pat: 'iso', m: { triceps: 1 }, gear: 'g_small' },
   tri_overhead_db: { n: 'Трицепс из-за головы с гантелью', pat: 'iso', m: { triceps: 1 }, gear: 'dumbbell' },
   wrist_curl: { n: 'Сгибания кистей со штангой', pat: 'iso', m: { forearms: 1 }, gear: 'barbell' },
   hack_squat: { n: 'Гакк-приседания', pat: 'knee', m: SQUAT, gear: 'machine' },
@@ -112,13 +114,23 @@ export const STARTER_OWN = 34;
 
 /** Название для сравнения: без регистра, «ё» как «е», знаки и лишние пробелы не в счёт */
 export const exKey = (name: string | null | undefined) => String(name || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+/** Название строчными внутри фразы: «EZ» остаётся заглавными («бицепс с EZ-штангой стоя», 6 декабря 2026) */
+export const lowName = (name: string) => name.toLowerCase().replace(/(^|[^a-zа-яё])ez(?=$|[^a-zа-яё])/g, '$1EZ');
 
 /* снаряды типовых упражнений сборки, название которых снаряд не называет: сборка добавляет их в справочник сама */
 const GEAR_BY_NAME: Record<string, string> = Object.fromEntries(([
   ['Жим над головой', 'dumbbell'], ['Махи в стороны', 'dumbbell'], ['Сгибания на бицепс', 'dumbbell'], ['Сгибания кисти', 'dumbbell'],
   ['Разгибания ног', 'machine'], ['Сгибания ног', 'machine'], ['Ягодичный мост', 'barbell'], ['Подъёмы на носки', 'machine']
 ] as [string, string][]).map(([n, g]) => [exKey(n), g]));
-const BY_NAME: Record<string, string> = Object.fromEntries(Object.entries(STARTER).map(([id, e]) => [exKey(e.n), id]));
+/* EZ-гриф (просьба владельца, 6 декабря 2026: «мелкую штангу переименуй в EZ-гриф, а соответствующие ей упражнения такие как бицепс со штангой стоя,
+   французский жим … переименуй в них тоже на EZ-штангу»). Снаряд g_small называется «EZ-гриф», упражнения на нём — «… с EZ-штангой»; id прежние.
+   Тем же днём (владелец: «перенеси тоже») на EZ-гриф легли и сгибания рук на скамье Скотта — с EZ-грифом их обычно и делают.
+   Прежние названия список узнаёт по-прежнему (старый профиль, копия, программа текстом), а профиль, где упражнение сохранено с прежним названием
+   дневник читает с новым (ezNames): записи не переписываются; своё упражнение атлета с тем же названием — только на EZ-грифе (с гантелями оно не EZ),
+   своё название атлета не трогается.
+   Лёгкий день и день техники — вслед за своим упражнением. Только с днями «День N» — это решает тот, кто зовёт */
+export const EZ_WAS: Readonly<Record<string, string>> = { barbell_curl: 'Бицепс со штангой стоя', preacher_curl: 'Сгибания рук на скамье Скотта', skullcrusher: 'Французский жим лежа' };
+const BY_NAME: Record<string, string> = Object.fromEntries(Object.entries(STARTER).map(([id, e]) => [exKey(e.n), id]).concat(Object.entries(EZ_WAS).map(([id, n]) => [exKey(n), id])));
 
 /** Упражнение встроенного списка для упражнения профиля: по id, иначе по названию; null — список такого не знает */
 export const starterOf = (id: string, name: string | null | undefined): string | null => STARTER[id] ? id : BY_NAME[exKey(name)] || null;
@@ -127,7 +139,7 @@ export const starterGear = (id: string, name: string | null | undefined): string
 /** Упражнения встроенного списка, которых в справочнике профиля нет ни по id, ни по названию */
 export function starterMissing(ex: Record<string, { n?: string }> | null | undefined): string[] {
   const own = ex || {}, names = new Set(Object.values(own).map(e => exKey(e && e.n)));
-  return Object.keys(STARTER).filter(id => !own[id] && !names.has(exKey(STARTER[id].n)));
+  return Object.keys(STARTER).filter(id => !own[id] && !names.has(exKey(STARTER[id].n)) && !(EZ_WAS[id] && names.has(exKey(EZ_WAS[id]))));
 }
 type RawGear = Record<string, { n?: string; step?: number; bar?: number }>;
 /** Свой снаряд встроенного списка (подтягивания) заводится в настройке, когда на него кладут упражнение */
@@ -164,12 +176,12 @@ export function fillStarter<T extends { ex?: Record<string, ExDef>; gear?: RawGe
    Бицепс со штангой и французский жим, которые в справочнике профиля лежат на «Штанге» — выбранной или угаданной по названию — или «без снаряда»
    только потому, что снаряда у них нет, дневник читает лежащими на «Мелкой штанге» (rules.ts, SMALL_BAR): в старом профиле, в загруженной копии,
    в новом профиле с копией упражнений. Какие это упражнения — встроенные (по id или названию), а своё упражнение не из списка — по названию:
-   «подъём штанги на бицепс», «сгибания рук со штангой», «бицепс со штангой», «французский жим», кроме скамьи Скотта (на гантелях и блоке оно лежит на них и не трогается).
+   «подъём штанги на бицепс», «сгибания рук со штангой», «бицепс со штангой», «французский жим» (на гантелях и блоке они лежат на них и не трогаются); с 6 декабря 2026 — и скамья Скотта (EZ_WAS выше).
    «Без снаряда», выбранное атлетом, и лёгкий день не трогаются. Выбор атлета держится: как только он сам кладёт одно из них на снаряд в «Упражнениях»,
    перенос записывается в настройку с отметкой small: true, и дальше дневник их не перекладывает. Только с днями «День N» — это решает тот, кто зовёт */
-const SMALL_NAME = /подъем штанги на бицепс|сгибани\S* рук\S* со штанг|бицепс со штанг|французск\S* жим/;
+const SMALL_NAME = /подъем штанги на бицепс|сгибани\S* рук\S* со штанг|бицепс со штанг|французск\S* жим|(^| )ez( |$)/;   // «EZ» в названии — тоже (6 декабря 2026)
 /** Упражнение профиля, которому место на «Мелкой штанге»: встроенное с этим снарядом или своё с таким названием */
-export const smallEx = (id: string, name: string | null | undefined) => { const s = starterOf(id, name); const k = exKey(name); return s ? STARTER[s].gear === 'g_small' : SMALL_NAME.test(k) && !/скотт/.test(k); };
+export const smallEx = (id: string, name: string | null | undefined) => { const s = starterOf(id, name); const k = exKey(name); return s ? STARTER[s].gear === 'g_small' : SMALL_NAME.test(k); };   // скамья Скотта со штангой — тоже: с 6 декабря 2026 она на EZ-грифе
 /** Настройка, где бицепс со штангой и французский жим — на «Мелкой штанге»: та же настройка, если переносить нечего или атлет уже выбрал сам (small);
     moved — что перенесено */
 export function smallMove<T extends { ex?: Record<string, ExDef>; gear?: RawGear; small?: boolean }>(raw: T): { raw: T; moved: string[] } {
@@ -181,6 +193,23 @@ export function smallMove<T extends { ex?: Record<string, ExDef>; gear?: RawGear
   needGear(out, 'g_small');
   for (const id of moved) { const e = out.ex[id]; e.gear = 'g_small'; delete e.step; delete e.round; }
   return { raw: out, moved };
+}
+/** Настройка, где упражнения встроенного списка с прежним названием названы по-новому (EZ_WAS выше); та же, если менять нечего */
+export function ezNames<T extends { ex?: Record<string, ExDef> }>(raw: T): T {
+  if (!raw || !raw.ex) return raw;
+  const ex = raw.ex, to: Record<string, [string, string]> = {};   // id → [прежнее название, новое]
+  for (const id of Object.keys(ex)) {
+    const e = ex[id], s = e && e.mode !== 'light' ? starterOf(id, e.n) : null;
+    if (s && EZ_WAS[s] && exKey(e.n) === exKey(EZ_WAS[s]) && (id === s || e.gear === 'g_small')) to[id] = [String(e.n), STARTER[s].n];   // своё упражнение с тем же названием — только на EZ-грифе
+  }
+  if (!Object.keys(to).length) return raw;
+  const out = clone(raw) as T & { ex: Record<string, ExDef> };
+  for (const id of Object.keys(out.ex)) {
+    const e = out.ex[id], by = e && e.mode === 'light' && e.of ? to[e.of] : null;
+    if (to[id]) e.n = to[id][1];
+    else if (by && String(e.n || '').startsWith(by[0])) e.n = by[1] + String(e.n).slice(by[0].length);
+  }
+  return out;
 }
 /** Атлет сам кладёт бицепс со штангой или французский жим на снаряд: перенос дневника записывается в настройку (raw меняется), и дальше она такая, как её оставил атлет */
 export function smallOwn(raw: { ex?: Record<string, ExDef>; gear?: RawGear; small?: boolean }) {

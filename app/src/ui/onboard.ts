@@ -45,7 +45,7 @@ import { TIMES, timeHint, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
 import { DAY_COUNTS, useDays, WEEKDAYS, weekOf, weekPairs } from '../core/days.ts';
-import { appRules, backEx, BASE_SETS, byPct, KIN, kinOf, stopOf, withBody } from '../core/rules.ts';
+import { appRules, backEx, BASE_SETS, byPct, fixedStep, KIN, kinOf, stopOf, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
 import type { PasteDay } from '../core/paste.ts';
 import type { Cfg, ExDef } from '../core/types.ts';
@@ -233,7 +233,7 @@ function vPaste(): View {
     P.text = text;
     if (!days.length) { P.days = null; toast('Не нашёл упражнений: по одному в строке, дни — «День 1», «День 2»'); render(true); return; }
     P.days = days; P.pick = {}; P.gear = {};
-    days.forEach((d, n) => d.items.forEach((it, i) => { const id = pasteMatch(cfg, it.name); P.pick[n + '-' + i] = id || ''; P.gear[n + '-' + i] = C.gearGuess(it.name) || C.NO_GEAR; }));
+    days.forEach((d, n) => d.items.forEach((it, i) => { const id = pasteMatch(cfg, it.name); P.pick[n + '-' + i] = id || ''; P.gear[n + '-' + i] = C.gearGuess(it.name) || C.gearList(cfg)[0].id; }));   // «без снаряда» нет (просьба владельца, 6 декабря 2026): не угадан по названию — первый снаряд списка, его видно в выборе
     render(true);
   };
   const days = P.days ? P.days.slice(0, 4) : null;
@@ -250,7 +250,7 @@ function vPaste(): View {
           ids.map(id => h('option', { value: id, selected: v === id, text: C.exName(cfg, id) }))),
         h('span', { class: 'sub', style: 'white-space:nowrap' }, sets(it))),
       v === NEW ? h('label', { class: 'f' }, h('span', null, 'Снаряд'), h('select', { id: 'onb-gear-' + key, onchange: e => { P.gear[key] = e.target.value; } },
-        C.gearList(cfg).map(g => h('option', { value: g.id, selected: P.gear[key] === g.id, text: g.n })), h('option', { value: C.NO_GEAR, selected: P.gear[key] === C.NO_GEAR, text: 'Без снаряда' }))) : null);
+        C.gearList(cfg).map(g => h('option', { value: g.id, selected: P.gear[key] === g.id, text: g.n })))) : null);
   };
   const next = async () => {
     const n = Math.max(2, Math.min(4, days!.length));
@@ -397,7 +397,7 @@ function kinFollow(cfg: Cfg, lead: string, need: string[]): string[] {
   if (!me) return [];
   return need.filter(id => { const o = kinOf(cfg, id), e = cfg.ex[id]; return id !== lead && !!o && o.fam === me.fam && o.k <= me.k && !(+e.max! > 0) && !(+e.work! > 0); });
 }
-const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const low = (s: string) => /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);   // «EZ-гриф» — как есть (6 декабря 2026)
 /** Строка под главным движением: что по нему оценит дневник, после ввода — с весом старта («жим гантелей лежа ≈ 30 кг») */
 function kinText(cfg: Cfg, lead: string, need: string[]): string {
   const fol = kinFollow(cfg, lead, need);
@@ -406,7 +406,8 @@ function kinText(cfg: Cfg, lead: string, need: string[]): string {
 }
 function vWeights(): View {
   const o = O!, cfg = look(held()), ids = progIds(cfg), done = D.W.filter(w => !w.open);
-  const gears = [...new Set(ids.map(id => C.gearOf(cfg, id)))];
+  /* штанга и «без снаряда» — шаг 2.5, настраивать нечего; у «Мелкой штанги» — только гриф (просьба владельца, 6 декабря 2026; core/rules.ts, FIXED_STEP) */
+  const gears = [...new Set(ids.map(id => C.gearOf(cfg, id)))].filter(g => !fixedStep(g) || cfg.gear[g].bar != null);
   const logged = (id: string) => !!C.lastSessionItem(done, id, null, null);
   /* свёрнутые блоки шага: открытый остаётся открытым, пока атлет на шаге, — экран после ввода рисуется заново */
   const fold = (key: string, title: Kid, ...body: Kid[]) => h('details', { class: 'onb-box gear-box onb-fold', id: 'onb-fold-' + key, open: !!o.fold[key], ontoggle: e => { o.fold[key] = e.target.open; } }, h('summary', null, title), ...body);
@@ -424,8 +425,8 @@ function vWeights(): View {
     if (!(await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { bar: v }); }))) return;
     S.ui.plan = null; render(true);
   };
-  const barRow = (g: string) => cfg.gear[g].bar == null ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
-    h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),
+  const barRow = (g: string, own = false) => cfg.gear[g].bar == null ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
+    own ? h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n) : h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),   // own — своей строкой: шага у снаряда нет (6 декабря 2026)
     h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bar-' + g, placeholder: 'кг', 'aria-label': 'Вес грифа, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].bar!, 3), onchange: e => setBar(g, e.target.value) }),
     h('span', { class: 'sub', style: 'min-width:96px' }, 'кг'));
   /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
@@ -501,9 +502,9 @@ function vWeights(): View {
   const head = h('div', { class: 'kw-row kw-head' }, h('span', null, 'Упражнение'), h('span', null, 'Рабочий вес, кг'), h('span', null, 'Повторов'), h('span', null, 'Разовый максимум, кг'), h('span', null, 'Что возьмёт дневник'));
   /* шаг веса снарядов — свёрнутой строкой (просьба владельца, 2 декабря 2026): по умолчанию обычный шаг снаряда, его видно в строке и можно поправить здесь
      или во вкладке «Упражнения». До 2 декабря 2026 поля были пустыми, и «Дальше» не пускало, пока шаг не введён у каждого снаряда */
-  const gearText = gears.map(g => low(cfg.gear[g].n) + ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : '')).join(' · ');
+  const gearText = gears.map(g => low(cfg.gear[g].n) + (fixedStep(g) ? ': ' + C.fmt(cfg.gear[g].bar!) + ' кг' : ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : ''))).join(' · ');
   const gearBox = gears.length ? fold('gear', h('span', { class: 'onb-sum' }, h('b', null, 'Шаг веса'), h('span', { class: 'sub', id: 'onb-gear-sum' }, gearText)),
-    h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.flatMap(g => [h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
+    h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.flatMap(g => fixedStep(g) ? [barRow(g, true)] : [h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
       h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n),
       h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-step-' + g, placeholder: 'кг', 'aria-label': 'Шаг веса, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].step, 3), onchange: e => setStep(g, e.target.value) }),
       h('span', { class: 'sub', style: 'min-width:96px' }, 'кг')), barRow(g)]))) : null;
