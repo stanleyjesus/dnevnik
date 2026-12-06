@@ -386,7 +386,7 @@ function kinFollow(cfg: Cfg, lead: string, need: string[]): string[] {
   if (!me) return [];
   return need.filter(id => { const o = kinOf(cfg, id), e = cfg.ex[id]; return id !== lead && !!o && o.fam === me.fam && o.k <= me.k && !(+e.max! > 0) && !(+e.work! > 0); });
 }
-const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const low = (s: string) => /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);   // «EZ-гриф» — как есть (6 декабря 2026)
 /** Строка под главным движением: что по нему оценит дневник, после ввода — с весом старта («жим гантелей лежа ≈ 30 кг») */
 function kinText(cfg: Cfg, lead: string, need: string[]): string {
   const fol = kinFollow(cfg, lead, need);
@@ -415,7 +415,7 @@ function vWeights(): View {
     S.ui.plan = null; render(true);
   };
   const barRow = (g: string, own = false) => cfg.gear[g].bar == null ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
-    own ? h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n + ', гриф') : h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),   // own — своей строкой: шага у снаряда нет (6 декабря 2026)
+    own ? h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n) : h('span', { class: 'grow sub', style: 'min-width:0' }, 'гриф'),   // own — своей строкой: шага у снаряда нет (6 декабря 2026)
     h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bar-' + g, placeholder: 'кг', 'aria-label': 'Вес грифа, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].bar!, 3), onchange: e => setBar(g, e.target.value) }),
     h('span', { class: 'sub', style: 'min-width:96px' }, 'кг'));
   /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
@@ -491,7 +491,7 @@ function vWeights(): View {
   const head = h('div', { class: 'kw-row kw-head' }, h('span', null, 'Упражнение'), h('span', null, 'Рабочий вес, кг'), h('span', null, 'Повторов'), h('span', null, 'Разовый максимум, кг'), h('span', null, 'Что возьмёт дневник'));
   /* шаг веса снарядов — свёрнутой строкой (просьба владельца, 2 декабря 2026): по умолчанию обычный шаг снаряда, его видно в строке и можно поправить здесь
      или во вкладке «Упражнения». До 2 декабря 2026 поля были пустыми, и «Дальше» не пускало, пока шаг не введён у каждого снаряда */
-  const gearText = gears.map(g => low(cfg.gear[g].n) + (fixedStep(g) ? ': гриф ' + C.fmt(cfg.gear[g].bar!) : ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : ''))).join(' · ');
+  const gearText = gears.map(g => low(cfg.gear[g].n) + (fixedStep(g) ? ': ' + C.fmt(cfg.gear[g].bar!) + ' кг' : ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : ''))).join(' · ');
   const gearBox = gears.length ? fold('gear', h('span', { class: 'onb-sum' }, h('b', null, 'Шаг веса'), h('span', { class: 'sub', id: 'onb-gear-sum' }, gearText)),
     h('div', { class: 'stack', id: 'onb-gear', style: 'gap:6px' }, gears.flatMap(g => fixedStep(g) ? [barRow(g, true)] : [h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:8px' },
       h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n),

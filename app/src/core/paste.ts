@@ -2,7 +2,7 @@
    Атлет вставляет программу из заметок: дни и упражнения по строкам. Дневник делит текст на дни, в строке упражнения
    находит подходы, повторы и вес, а название сверяет со справочником профиля. Чего справочник не знает, атлет выбирает сам.
    Расчётов здесь нет: только разбор текста и сверка названий. */
-import { exKey } from './starter.ts';
+import { EZ_WAS, exKey, starterOf } from './starter.ts';
 import type { Cfg } from './types.ts';
 
 /** Строка упражнения: исходный текст, название без чисел, подходов (null — не названо), повторы и вес, если названы */
@@ -63,7 +63,8 @@ export function pasteDays(text: string): PasteDay[] {
 const STOP = new Set(['на', 'в', 'во', 'с', 'со', 'к', 'ко', 'по', 'из', 'от', 'до', 'и', 'для', 'за', 'под', 'над', 'the', 'with', 'on']);
 /* то же другими словами: «на наклонной» — это «под углом», «армейский жим» — жим штанги стоя */
 const SAME: Record<string, string[]> = { накло: ['углом'], армей: ['штанг', 'стоя'] };
-const words = (name: string) => [...new Set(exKey(name).split(' ').filter(w => w && !STOP.has(w)).flatMap(w => SAME[w.slice(0, 5)] || [w.slice(0, 5)]))];
+/* «EZ-штанга», «EZ-гриф» — не в счёт: прежнее название упражнения сверяется тоже (6 декабря 2026, names ниже) */
+const words = (name: string) => [...new Set(exKey(name).replace(/(^| )ez( \S+)?(?= |$)/g, ' ').split(' ').filter(w => w && !STOP.has(w)).flatMap(w => SAME[w.slice(0, 5)] || [w.slice(0, 5)]))];
 
 /** Упражнение справочника по названию из текста: то же название, иначе самое похожее по словам (не меньше 0.6 по Дайсу),
     иначе самое длинное название справочника, все слова которого есть в тексте («Подтягивания широким хватом» — «Подтягивания»).
@@ -71,11 +72,13 @@ const words = (name: string) => [...new Set(exKey(name).split(' ').filter(w => w
 export function pasteMatch(cfg: Cfg, name: string): string | null {
   const key = exKey(name), mine = words(name);
   const ids = Object.keys(cfg.ex).filter(id => cfg.ex[id].mode !== 'light');
-  const same = ids.find(id => exKey(cfg.ex[id].n) === key);
+  /* название упражнения и прежнее название встроенного («Бицепс со штангой стоя» — «Бицепс с EZ-штангой стоя», 6 декабря 2026; starter.ts, EZ_WAS) */
+  const names = (id: string) => { const s = starterOf(id, cfg.ex[id].n); return [cfg.ex[id].n].concat(s && EZ_WAS[s] ? [EZ_WAS[s]] : []); };
+  const same = ids.find(id => names(id).some(n => exKey(n) === key));
   if (same) return same;
   let best: string | null = null, top = 0, part: string | null = null, size = 0;
-  for (const id of ids) {
-    const theirs = words(cfg.ex[id].n), common = theirs.filter(w => mine.includes(w)).length;
+  for (const id of ids) for (const n of names(id)) {
+    const theirs = words(n), common = theirs.filter(w => mine.includes(w)).length;
     const d = 2 * common / (mine.length + theirs.length || 1);
     if (d > top) { top = d; best = id; }
     if (theirs.length && common === theirs.length && theirs.length > size) { size = theirs.length; part = id; }

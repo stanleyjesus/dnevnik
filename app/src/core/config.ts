@@ -2,7 +2,7 @@
    Перенесено из reference/src/core.js: тела функций без изменений. */
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
-import { smallMove } from './starter.ts';
+import { ezNames, smallMove } from './starter.ts';
 import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, pairList, smallGear } from './rules.ts';
 import type { Cfg, ExDef } from './types.ts';
 
@@ -10,7 +10,7 @@ import type { Cfg, ExDef } from './types.ts';
 export const OFF_DEFAULT: Record<string, number> = { calves: 1, abs: 1, erectors: 1 };
 export function mergeCfg(raw: any): Cfg {
   raw = raw || {};
-  if (appRules()) raw = smallMove(raw).raw;                       // (в эталоне нет) бицепс со штангой и французский жим — на «Мелкой штанге», пока атлет не выбрал сам (просьба владельца, 2 декабря 2026; starter.ts, smallMove)
+  if (appRules()) raw = ezNames(smallMove(raw).raw);                       // (в эталоне нет) бицепс со штангой и французский жим — на «Мелкой штанге», пока атлет не выбрал сам (просьба владельца, 2 декабря 2026; starter.ts, smallMove); с прежним названием — «… с EZ-штангой» (6 декабря 2026; starter.ts, ezNames)
   const c = {
     start: raw.start || null,
     zones: Object.assign({ min: 4, opt: 10, high: 20 }, raw.zones || {}),

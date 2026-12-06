@@ -721,7 +721,7 @@ export const SCENARIOS = [
       + expect('/(Жим ногами|Подтягивания)[^.]* — по двойной прогрессии/.test(t) && t.includes("Под «Силой» по проценту идёт только цель")', 'сказано, что остальные базовые — обычные многосуставные')
       + expect('!t.includes("undefined")', 'в заметках нет «undefined»')],
     ['изоляция: бицепс со штангой — два дня, 3 × 6', mode('s:barbell_curl') + settle + 'const r = ' + draftRows + ';'
-      + expect('r.flat().filter(t => t.startsWith("Бицепс со штангой стоя — лёгкий день")).length === 1 && r.flat().filter(t => t.startsWith("Бицепс со штангой стоя") && /сила по запасу|тяжёлый день/.test(t)).length === 1', 'у изоляции дня два: тяжёлый по запасу и лёгкий')],
+      + expect('r.flat().filter(t => t.startsWith("Бицепс с EZ-штангой стоя — лёгкий день")).length === 1 && r.flat().filter(t => t.startsWith("Бицепс с EZ-штангой стоя") && /сила по запасу|тяжёлый день/.test(t)).length === 1', 'у изоляции дня два: тяжёлый по запасу и лёгкий')],
     ['снова жим лежа', mode('s:bench') + settle + expect(listIs('ps', 's:bench') + ' && ' + progTitle + ' === "Сила: жим лежа"', 'выбран жим лежа')],
     ['принять программу', click('#prog-accept') + settle + expect('document.getElementById("toast").textContent.startsWith("Программа принята")', 'сообщение «Программа принята»')
       + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];'
@@ -749,7 +749,7 @@ export const SCENARIOS = [
   { name: 'сила: становая тяга — цели нет в справочнике', data: 'seed', app: true, steps: [
     ['сила: в списке — тройка и восемь движений', go('program') + settle + click('#pg-force') + settle
       + expect(listOf('ps') + ' === "p,s:bench,s:squat,s:leg_press,s:pullup,s:deadlift,s:hip_thrust,s:ohp,s:barbell_curl" && ' + listIs('ps', 'p'), 'в списке «Силы» — тройка и восемь движений, по кнопке выбрана тройка')
-      + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'названия: того, чего в справочнике нет, — по встроенному')],
+      + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя"', 'названия: того, чего в справочнике нет, — по встроенному')],
     ['выбрать становую тягу', pick('#ps', 's:deadlift') + settle + expect(goalIs('force') + ' && ' + listIs('ps', 's:deadlift') + ' && ' + capOf + ' === 80 && ' + progTitle + ' === "Сила: становая тяга"', 'цель «Сила», становая тяга, лимит 80')
       + 'const r = ' + draftRows + ';'
       + expect('r[1][0].startsWith("Становая тяга") && /сила по запасу|тяжёлый день/.test(r[1][0]) && r[0][0].startsWith("Становая тяга — лёгкий день") && !r.flat().some(t => t.includes("средний день"))', 'тяжёлый день — первым в день 2, лёгкий — первым в день 1, среднего нет (выводы аудита)')
@@ -818,7 +818,7 @@ export const SCENARIOS = [
       + expect('!("maint" in ' + cfgMain + ') && ' + progTitle + ' === "Приоритет: спина"', 'отметку сняли')],
     ['лимит недели — сам', expect(noPicks + ' && ' + capOf + ' === 100', 'списка «Подходов в неделю» нет: лимит недели — 100, потолок методики')],
     ['гибрид: первая цель', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl" && ' + listIs('pl', 'l:bench') + ' && !document.querySelector("#pm, #ps")', 'цель «Гибрид»: в списке восемь движений, выбрано первое')
-      + expect('[...document.getElementById("pl").options].map(o => o.textContent).join("|") === "Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'в списке — названия; того, чего в справочнике нет, — по встроенному')
+      + expect('[...document.getElementById("pl").options].map(o => o.textContent).join("|") === "Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя"', 'в списке — названия; того, чего в справочнике нет, — по встроенному')
       + expect('!!(__t.at("goal"), document).getElementById("po-grow") && ' + capOf + ' === 100', 'есть переключатель «Остальные базовые», лимит прежний')
       + expect(progTitle + ' === "Пауэрбилдинг: жим лежа"', 'название программы')],
     ['гибрид: остальные базовые — как подсобка или растут', expect('(__t.at("goal"), document).getElementById("po-plain").getAttribute("aria-pressed") === "true"', 'по умолчанию остальные базовые — «Как подсобка» (вывод 5 аудита)')
@@ -827,7 +827,7 @@ export const SCENARIOS = [
     ['гибрид: остальные базовые снова как подсобка', click('#po-plain') + settle + expect('(__t.at("goal"), document).getElementById("po-plain").getAttribute("aria-pressed") === "true"', 'снова «Как подсобка»')],
     ['гибрид: другая цель', pick('#pl', 'l:leg_press') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press'), 'в списке — жим ногами') + expect(progTitle + ' === "Пауэрбилдинг: жим ногами"', 'название программы')],
     /* (выбор владельца, 1 декабря 2026) второе движение «Гибрида»: у каждого тяжёлый и лёгкий день и упражнение на массу */
-    ['гибрид: второе движение — подтягивания', expect(listIs('pl2', 'l:leg_press') + ' && (' + AT('goal') + '[...document.getElementById("pl2").options].map(o => o.textContent).join("|") === "Нет|Жим лежа|Приседания со штангой|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных движений')
+    ['гибрид: второе движение — подтягивания', expect(listIs('pl2', 'l:leg_press') + ' && (' + AT('goal') + '[...document.getElementById("pl2").options].map(o => o.textContent).join("|") === "Нет|Жим лежа|Приседания со штангой|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных движений')
       + pick('#pl2', 'l:leg_press,pullup') + settle + expect(listIs('pl', 'l:leg_press') + ' && ' + listIs('pl2', 'l:leg_press,pullup') + ' && ' + progTitle + ' === "Пауэрбилдинг: жим ногами и подтягивания"', 'два движения: жим ногами и подтягивания')
       + expect(draftRows + '.flat().filter(t => /^(Жим ногами|Подтягивания)/.test(t)).length >= 4', 'у каждого — тяжёлый и лёгкий день')],
     ['гибрид: первое сменить — второе остаётся', pick('#pl', 'l:ohp') + settle + expect(listIs('pl2', 'l:ohp,pullup') + ' && ' + progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания"', 'жим штанги стоя и подтягивания')],
@@ -836,12 +836,12 @@ export const SCENARIOS = [
     ['обратно к массе: спина на месте', click('#pg-mass') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:back'), 'выбор под целью «Масса» запомнен') + expect(progTitle + ' === "Приоритет: спина"', 'название программы')],
     ['обратно к гибриду: то же базовое', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press') + ' && ' + listIs('pl2', 'l:leg_press,pullup'), 'выбор под целью «Гибрид» запомнен — оба движения')],
     ['сила: тройка или одно движение, свой лимит недели', click('#pg-force') + settle + expect(goalIs('force') + ' && ' + listOf('ps') + ' === "p,s:bench,s:squat,s:leg_press,s:pullup,s:deadlift,s:hip_thrust,s:ohp,s:barbell_curl" && ' + listIs('ps', 'p') + ' && !document.querySelector("#pm, #pl") && !(__t.at("goal"), document).getElementById("po-grow")', 'цель «Сила»: в списке тройка и восемь движений, выбрана тройка; переключателя остальных базовых нет')
-      + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'названия пунктов')
+      + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя"', 'названия пунктов')
       + expect(capOf + ' === 80', 'лимит недели — 80, число силового режима') + expect(progTitle + ' === "Сила: пауэрлифтерская тройка"', 'название программы')],
     ['сила в одном движении: жим лежа', pick('#ps', 's:bench') + settle + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && !(__t.at("goal"), document).getElementById("po-grow") && ' + capOf + ' === 80', 'цель та же, в списке — жим лежа; переключателя остальных базовых нет и здесь: под «Силой» они обычные упражнения; лимит тот же')
       + expect(progTitle + ' === "Сила: жим лежа"', 'название программы')],
     /* (выбор владельца, 1 декабря 2026) второе движение «Силы» */
-    ['сила: второе движение — приседания', expect('(' + AT('goal') + '[...document.getElementById("ps2").options].map(o => o.textContent).join("|") === "Нет|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных')
+    ['сила: второе движение — приседания', expect('(' + AT('goal') + '[...document.getElementById("ps2").options].map(o => o.textContent).join("|") === "Нет|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных')
       + pick('#ps2', 's:bench,squat') + settle + expect(listIs('ps', 's:bench') + ' && ' + listIs('ps2', 's:bench,squat') + ' && ' + capOf + ' === 80 && ' + progTitle + ' === "Сила: жим лежа и приседания со штангой"', 'два движения, лимит тот же — 80')],
     ['сила: тройка — второго списка нет', pick('#ps', 'p') + settle + expect(listIs('ps', 'p') + ' && (' + AT('goal') + '!document.getElementById("ps2"))', 'у тройки второго движения нет') + pick('#ps', 's:bench') + settle
       + expect(listIs('ps2', 's:bench') + ' && ' + progTitle + ' === "Сила: жим лежа"', 'снова одно движение')],
@@ -943,7 +943,7 @@ export const SCENARIOS = [
       + click('#onb-fold-gear > summary') + settle + expect('document.getElementById("onb-fold-gear").open && [...document.querySelectorAll("#onb-gear input")].every(e => e.value) && document.getElementById("onb-step-dumbbell").value === "2"', 'раскрыт: в полях обычный шаг, у гантели 2')],
     ['шаг гантели — свой', type('#onb-step-dumbbell', '2,5') + settle + expect('document.getElementById("onb-step-dumbbell").value === "2.5" && document.getElementById("onb-gear-sum").textContent.includes("гантель 2.5") && ' + cfgMain + '.gear.dumbbell.step === 2.5 && document.getElementById("onb-fold-gear").open', 'шаг гантели 2.5 в поле, в строке и в настройке, строка осталась раскрытой')],
     /* (просьба владельца, 2 декабря 2026) на виду — главные движения: силовая роль и самое тяжёлое в семье оценки; приседания — стоп-упражнение, их семьи нет */
-    ['главные движения, остальные — раскрыть', expect('[...document.querySelectorAll("#onb-main .kw-n")].map(e => e.firstChild.textContent).join() === "Жим лежа,Становая тяга,Бицепс со штангой стоя"', 'на виду жим лежа, становая и бицепс со штангой')
+    ['главные движения, остальные — раскрыть', expect('[...document.querySelectorAll("#onb-main .kw-n")].map(e => e.firstChild.textContent).join() === "Жим лежа,Становая тяга,Бицепс с EZ-штангой стоя"', 'на виду жим лежа, становая и бицепс со штангой')
       + expect('document.getElementById("kw-kin-deadlift").textContent === "по нему дневник оценит: румынская тяга" && !document.getElementById("kw-out-deadlift")', 'у становой (её нет в программе) — только что по ней оценит дневник')
       + expect('!document.getElementById("onb-fold-rest").open && !!document.querySelector("#onb-fold-rest #kw-work-lunge")', 'выпады и остальное — в свёрнутом списке')
       + click('#onb-fold-rest > summary') + settle + expect('document.getElementById("onb-fold-rest").open', 'список раскрыт')],
@@ -1764,14 +1764,14 @@ export const SCENARIOS = [
       + 'const c0 = JSON.parse(' + stored + ').find(x => x[0] === "config/main");' + expect('!c0 || (!c0[1].small && !(c0[1].ex.barbell_curl || {}).gear)', 'записи атлета не переписаны: перенос — при чтении')],
     ['раскрыть: гриф 8, на ней бицепс со штангой', click('#gear-g_small > summary') + settle
       + expect('!document.getElementById("gear-step-g_small") && document.getElementById("gear-bar-g_small").value === "8"', 'только поле «Гриф, кг»: шаг всегда 2.5 (просьба владельца, 6 декабря 2026)')
-      + expect('document.getElementById("gear-g_small").textContent.includes("Бицепс со штангой стоя")', 'в группе — «Бицепс со штангой стоя»')],
+      + expect('document.getElementById("gear-g_small").textContent.includes("Бицепс с EZ-штангой стоя")', 'в группе — «Бицепс с EZ-штангой стоя»')],
     ['план дня 2: веса бицепса и разминки — гриф и блины', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + press('Начать тренировку') + settle + click('#memo-ok') + settle
-      + 'const card = [...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Бицепс со штангой стоя"), ws = card ? [...card.querySelectorAll("input[id^=\\"w-\\"], input[id^=\\"ww-\\"]")].map(i => +i.value).filter(v => v > 0) : [];'
+      + 'const card = [...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === "Бицепс с EZ-штангой стоя"), ws = card ? [...card.querySelectorAll("input[id^=\\"w-\\"], input[id^=\\"ww-\\"]")].map(i => +i.value).filter(v => v > 0) : [];'
       + expect('ws.length > 0 && ws.every(v => v >= 8 && Math.abs((v - 8) / 2.5 - Math.round((v - 8) / 2.5)) < 1e-9)', 'все веса — 8 + 2.5 × n, не легче грифа')
       /* пока идёт тренировка, других вкладок нет (просьба владельца, 3 декабря 2026): к снарядам — после «Отменить» */
       + press('Отменить') + settle + press('Удалить тренировку') + settle],
     ['гриф 10 кг', go('setup') + settle + click('#gear-g_small > summary') + settle + type('#gear-bar-g_small', '10') + settle
-      + expect(toastIs('Гриф сохранён: мелкая штанга — 10 кг'), 'сообщение «Гриф сохранён»')
+      + expect(toastIs('Гриф сохранён: EZ-гриф — 10 кг'), 'сообщение «Гриф сохранён»')
       + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('c.gear.g_small.bar === 10', 'в настройке гриф 10')],
     ['гриф не может быть пустым', type('#gear-bar-g_small', '0') + settle + expect(toastIs('Вес грифа должен быть больше нуля') + ' && document.getElementById("gear-bar-g_small").value === "10"', 'сообщение, в поле прежний гриф')],
     /* группы «Штанга» с 6 декабря 2026 нет: гриф 20 — это гриф «Мелкой штанги» 20; атлет перекладывает упражнение на другой снаряд «Добавить» у него */
@@ -1780,7 +1780,7 @@ export const SCENARIOS = [
       + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];' + expect('c.small === true && c.ex.barbell_curl.gear === "cable"', 'в настройке отметка small: выбор атлета держится')],
     ['перезагрузка', RELOAD],
     ['бицепс со штангой — там, куда его положил атлет', go('setup') + settle
-      + expect('document.querySelector("#gear-g_small .cnt").textContent.trim() === "0" && document.getElementById("gear-cable").textContent.includes("Бицепс со штангой стоя")', 'дневник его обратно не перекладывает')]
+      + expect('document.querySelector("#gear-g_small .cnt").textContent.trim() === "0" && document.getElementById("gear-cable").textContent.includes("Бицепс с EZ-штангой стоя")', 'дневник его обратно не перекладывает')]
   ] },
 
   /* только в приложении: «Топ упражнения» на «Обзоре» (просьба владельца, 2 декабря 2026; ui/fav.ts, ui/favbox.ts). Над следующей тренировкой, а не под ней;
