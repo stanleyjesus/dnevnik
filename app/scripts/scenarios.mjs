@@ -1389,7 +1389,23 @@ export const SCENARIOS = [
       + expect('document.getElementById("w-0-2").value === "45" && document.querySelectorAll("input[id^=\\"w-0-\\"]").length === 3', 'третий — 45, как вписал атлет, подходов три')
       + expect('!document.querySelector("#view button[aria-label^=\\"Убрать подход\\"]") && ![...document.querySelectorAll("#view .ex .btn")].some(b => b.textContent === "Подход") && !document.querySelector("#view input[id^=\\"ex-note-\\"]")', 'в идущей тренировке нет «+ Подход», крестика у подхода и заметки к упражнению')],
     ['автосохранение', wait(AUTOSAVE)],
-    ['после перезагрузки веса на месте', RELOAD]
+    ['после перезагрузки веса на месте', RELOAD],
+    /* после перезагрузки пустой вес приходит из записи нулём («0x?»): у упражнения без веса поля снова пустые и подсказка «Подбери вес» на месте,
+       а не 0 — с нулём вписанный вес первого подхода до следующих не доходил (ошибка, найдена владельцем 6 декабря 2026; core/rules.ts, liveBlank) */
+    ['после перезагрузки: у упражнения без веса поля пустые, а не 0', go('workout') + settle + 'const c = ' + exCard('Обратная бабочка') + ';'
+      + expect('c && [...c.querySelectorAll("input[id^=\\"w-\\"]")].every(e => e.value === "") && !!c.querySelector(".pick")', 'веса нет — поля пустые, подсказка «Подбери вес»')],
+    /* упражнение без веса: вес первого подхода вписан после повторов и запаса — следующие подходы всё равно берут его (ошибка, найдена владельцем
+       6 декабря 2026: второй подход оставался пустым, вес шёл следом, только когда его вписывали до повторов); исправил вес — следующие за ним */
+    ['без веса: повторы и запас, потом вес — следующие подходы с ним', 'const c = ' + exCard('Обратная бабочка') + ', k = [...document.querySelectorAll("#view .ex")].indexOf(c), lo = +document.getElementById("r-" + k + "-0").placeholder.split("–")[0]; sessionStorage.setItem("kb", k);'
+      + '__t.type("#r-" + k + "-0", 0, lo + 1); __t.type("#q-" + k + "-0", 0, 1);'
+      + expect('[1, 2].every(j => document.getElementById("w-" + k + "-" + j).value === "")', 'веса ещё нет — следующие пустые')
+      + '__t.type("#w-" + k + "-0", 0, 20);' + settle
+      + expect('[1, 2].every(j => document.getElementById("w-" + sessionStorage.getItem("kb") + "-" + j).value === "20")', 'вписал вес первого подхода после повторов и запаса — второй и третий подход 20')],
+    ['исправил вес первого подхода — следующие за ним', 'const k = sessionStorage.getItem("kb");' + '__t.type("#w-" + k + "-0", 0, "22,5");' + settle
+      + expect('[1, 2].every(j => document.getElementById("w-" + sessionStorage.getItem("kb") + "-" + j).value === "22.5")', 'второй и третий подход — 22.5, как исправленный первый')],
+    ['ещё раз автосохранение', wait(AUTOSAVE)],
+    ['после перезагрузки вписанный вес на месте', RELOAD],
+    ['вес обратной бабочки — во всех подходах', go('workout') + settle + expect('[...' + exCard('Обратная бабочка') + '.querySelectorAll("input[id^=\\"w-\\"]")].every(e => e.value === "22.5")', 'после перезагрузки во всех подходах 22.5')]
   ] },
 
   /* что задано в силовом дне (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»; docs/03, раздел 25.2): повторы по плану,
@@ -1663,7 +1679,7 @@ export const SCENARIOS = [
     ...[['День 2', 0], ['День 3', 2]].flatMap(([day, d]) => [
       [day.toLowerCase() + ': всё тяжело', go('workout') + settle + press(day) + settle + typeDay('#np-date', d) + settle
         + expect('!document.getElementById("dl-banner")', 'разгрузки ещё нет') + press('Начать тренировку') + settle + click('#memo-ok') + settle
-        + 'for (const e of document.querySelectorAll("input[id^=\\"w-\\"]")) if (!e.value) __t.type("#" + e.id, 0, 20);' + typeAll('input[id^="r-"]', 5)],
+        + 'for (const e of [...document.querySelectorAll("input[id^=\\"w-\\"]")].filter(e => !e.value)) __t.type("#" + e.id, 0, 20);' + typeAll('input[id^="r-"]', 5)],   // все пустые поля веса — 20: вписанный вес первого подхода сразу ставит его следующим (live.ts, 6 декабря 2026)
       [day.toLowerCase() + ': завершить', FINISH + settle + expect('!' + savedW + '.some(w => w.dl)', 'обычная тренировка без пометки')]
     ]),
     ['день 1: неделя разгрузки', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 5) + settle
