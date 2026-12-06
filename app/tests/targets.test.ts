@@ -8,7 +8,7 @@ import { plain, readJson, noBack } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { DAY_E, DAY_H, DAY_L, DL_LIGHT, EASY_AIM, ISO, ISO_LIGHT, SOLO, TARGETS, TRIAD, TRIAD_DAYS } from '../src/core/strength.ts';
-import { asStored, canTarget, isoLift, programRoles, soloDaysOf, soloWide, targetIds, targetName, targetOf, triadIds } from '../src/core/rules.ts';
+import { asStored, backFree, canTarget, isoLift, programRoles, soloDaysOf, soloWide, targetIds, targetName, targetOf, triadIds } from '../src/core/rules.ts';
 import { STARTER_GEAR, withStarter } from '../src/core/starter.ts';
 import { forceMode, lostMode, mixText, modeAfter, modeKey, soloText, triadOk } from '../src/ui/goal.ts';
 import type { BuildOpts, Cfg, ExDef, ProgSlots, Workout } from '../src/core/types.ts';
@@ -357,4 +357,24 @@ test('принятая программа: роли читаются из неё
     assert.deepEqual([pb.cfg.ex.bench.mode, pb.cfg.ex.pullup.mode, plain(pb.goals), daysWith(pb, 'squat_light'), daysWith(pb, 'deadlift_light')], ['cycle', 'cycle', { bench: 'auto', pullup: 'hold' }, [], []]);
   });
   assert.equal(JSON.stringify(r), saved, 'принятая программа изменилась от чтения');
+});
+
+test('«Гибрид» со становой (6 декабря 2026, «Две малые правки»): упражнение на массу — без нагрузки на разгибатели спины и не со свободным весом — ягодичный мост в тренажёре вместо румынской тяги; у остальных движений — как было', () => {
+  const opts = (focus: string) => ({ focus, others: 'plain', prio: '', budget: 100, strength: false, triad: false, time: 0 }) as unknown as BuildOpts;
+  for (const d of [2, 3, 4]) withDays(d, () => {
+    const cfg = Core.mergeCfg(plain(withStarter(null)) as never);
+    const build = (g: string) => Core.buildProgram([], cfg, opts(g));
+    const pins = (pr: Built) => Core.SLOTS.flatMap(sl => pr.slots[sl.id].filter(e => e.pin && e.ex !== 'back_ext').map(e => e.ex));
+    const dl = build('deadlift');
+    /* до 6 декабря 2026 — румынская тяга со штангой: самое похожее по мышцам, и с ней тяга от пола была в каждой тренировке при трёх днях */
+    assert.deepEqual(pins(dl), ['glute_bridge_machine'], d + ' дня');
+    assert.ok(!Core.SLOTS.some(sl => dl.slots[sl.id].some(e => e.ex === 'rdl')), 'румынской тяги в программе нет');
+    if (d === 3) assert.deepEqual(Core.SLOTS.filter(sl => !dl.slots[sl.id].some(e => /^deadlift/.test(e.ex))).map(sl => sl.id), ['wed'], 'день без становой есть');
+    /* жим лежа и приседания на разгибатели не давят — их упражнения на массу те же */
+    assert.deepEqual([pins(build('bench')), pins(build('squat'))], [['incline_press_machine'], ['bulgarian']], d + ' дня');
+    assert.deepEqual([backFree(cfg, cfg.ex.deadlift, 'rdl'), backFree(cfg, cfg.ex.deadlift, 'db_rdl'), backFree(cfg, cfg.ex.deadlift, 'glute_bridge_machine'), backFree(cfg, cfg.ex.bench, 'rdl')], [false, false, true, true]);
+  });
+  /* с таблицей дней эталона правила нет */
+  const cfg = Core.mergeCfg(plain(withStarter(null)) as never);
+  assert.equal(backFree(cfg, cfg.ex.deadlift, 'rdl'), true);
 });

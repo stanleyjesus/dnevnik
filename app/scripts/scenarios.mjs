@@ -1683,32 +1683,33 @@ export const SCENARIOS = [
       + expect(warmIs('Разгибание ног на блоке стоя', '5'), 'рабочий вес известен из прошлой тренировки — над рабочими подходами строка разминки')]
   ] },
 
-  /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): две тяжёлые тренировки подряд —
-     по 5 повторов во всём; у половины упражнений последняя тренировка слабее прошлой того же дня, и следующий план — неделя разгрузки: плашка над
-     планом и половина подходов, в идущей тренировке запас на повтор больше, в журнале пометка. Через неделю — прежние подходы */
+  /* неделя разгрузки (решение владельца, 2 декабря 2026, вариант «Починить»; core/rules.ts, DELOAD; docs/03, раздел 31): три тяжёлые тренировки подряд —
+     по 5 повторов во всём; у половины упражнений последняя тренировка слабее прошлой того же дня, и так же было тренировкой раньше (две проверки подряд —
+     решение владельца 6 декабря 2026, «Две малые правки»; до него хватало двух тренировок и разгрузка начиналась с «Дня 1»), и следующий план — неделя
+     разгрузки: плашка над планом и половина подходов, в идущей тренировке запас на повтор больше, в журнале пометка. Через неделю — прежние подходы */
   { name: 'тренировка: неделя разгрузки', data: 'seed', app: true, steps: [
-    ...[['День 2', 0], ['День 3', 2]].flatMap(([day, d]) => [
+    ...[['День 2', 0], ['День 3', 2], ['День 1', 5]].flatMap(([day, d]) => [
       [day.toLowerCase() + ': всё тяжело', go('workout') + settle + press(day) + settle + typeDay('#np-date', d) + settle
         + expect('!document.getElementById("dl-banner")', 'разгрузки ещё нет') + press('Начать тренировку') + settle + click('#memo-ok') + settle
         + 'for (const e of [...document.querySelectorAll("input[id^=\\"w-\\"]")].filter(e => !e.value)) __t.type("#" + e.id, 0, 20);' + typeAll('input[id^="r-"]', 5)],   // все пустые поля веса — 20: вписанный вес первого подхода сразу ставит его следующим (live.ts, 6 декабря 2026)
       [day.toLowerCase() + ': завершить', FINISH + settle + expect('!' + savedW + '.some(w => w.dl)', 'обычная тренировка без пометки')]
     ]),
-    ['день 1: неделя разгрузки', go('workout') + settle + press('День 1') + settle + typeDay('#np-date', 5) + settle
-      + expect('document.getElementById("dl-banner").textContent.startsWith("Похоже на накопленную усталость. ") && document.getElementById("dl-banner").textContent.includes("поэтому по 23 ноября — неделя разгрузки: в каждом дне половина подходов на том же весе, запас на повтор больше")', 'плашка: почему разгрузка и до какого дня')
+    ['день 2: неделя разгрузки', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle
+      + expect('document.getElementById("dl-banner").textContent.startsWith("Похоже на накопленную усталость. ") && document.getElementById("dl-banner").textContent.includes("слабее прошлой, и тренировкой раньше было так же, поэтому по 25 ноября — неделя разгрузки: в каждом дне половина подходов на том же весе, запас на повтор больше")', 'плашка: почему разгрузка и до какого дня')
       + expect('!document.querySelector("#view .plan-row .tag")', 'у упражнений нет пометки «Разгрузка»: о разгрузке говорит плашка')
-      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 2', 'жим лежа — два подхода вместо четырёх')],
+      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 2', 'разгибания ног — два подхода вместо трёх')],
     ['старт: запас на повтор больше', press('Начать тренировку') + settle + click('#memo-ok') + settle
-      + expect(exCard('Жим лежа') + '.querySelector(".goal").textContent === "Цель: 2 × 6–10 повторов, каждый подход — до запаса 2: неделя разгрузки"', 'строка цели — с запасом на повтор больше: 2 вместо 1')
+      + expect(exCard('Разгибания ног') + '.querySelector(".goal").textContent === "Цель: 2 × 8–12 повторов, каждый подход — до запаса 2: неделя разгрузки"', 'строка цели — с запасом на повтор больше: 2 вместо 1')
       + expect('document.getElementById("q-0-0").placeholder === "2"', 'серым в поле запаса — тоже 2')],
     ['завершить', typeAll('input[id^="r-"]', 8) + settle + FINISH + settle
-      + expect(savedW + '.find(w => w.date === __t.day(5)).dl === true', 'тренировка недели разгрузки помечена')],
+      + expect(savedW + '.find(w => w.date === __t.day(7)).dl === true', 'тренировка недели разгрузки помечена')],
     ['журнал: пометка «разгрузка»', go('journal') + settle
       + expect('[...document.querySelectorAll("#view .wo")].filter(c => [...c.querySelectorAll(".wo-h .tag")].some(t => t.textContent === "разгрузка")).length === 1', 'пометка у одной тренировки')],
-    ['день 2 той же недели — разгрузка идёт', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle
-      + expect('document.getElementById("dl-banner").textContent.startsWith("Неделя разгрузки по 23 ноября. В каждом дне половина подходов")', 'плашка: до какого дня')],
-    ['после недели — прежние подходы', press('День 1') + settle + typeDay('#np-date', 12) + settle
+    ['день 3 той же недели — разгрузка идёт', go('workout') + settle + press('День 3') + settle + typeDay('#np-date', 9) + settle
+      + expect('document.getElementById("dl-banner").textContent.startsWith("Неделя разгрузки по 25 ноября. В каждом дне половина подходов")', 'плашка: до какого дня')],
+    ['после недели — прежние подходы', press('День 2') + settle + typeDay('#np-date', 14) + settle
       + expect('!document.getElementById("dl-banner") && ![...document.querySelectorAll("#view .plan-row .tag")].some(t => t.textContent === "Разгрузка")', 'разгрузки нет')
-      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 4', 'жим лежа — снова четыре подхода')]
+      + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 3', 'разгибания ног — снова три подхода')]
   ] },
 
   /* «Что-то болит?» перед тренировкой (решение владельца, 6 декабря 2026; ui/sore.ts, core/rules.ts, soreDrop): в окне после «Начать тренировку» над памяткой —
