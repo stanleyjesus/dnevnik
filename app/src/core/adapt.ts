@@ -74,11 +74,18 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   };
   /* (в эталоне нет) с днями «День N» последняя тренировка упражнения сравнивается с прошлой тренировкой того же дня (rules.ts, ofDay; просьба владельца 29 ноября 2026) */
   const runOf = (s: ExStat) => appRules() ? ofDay(s.ss, s.last.slot) : s.ss;
-  const dps = allStats(past, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && !backEx(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
-  const worse = dps.filter(s => { const r = runOf(s); return s.last.metric < r[r.length - 2].metric * 0.98; });
+  const signs = (P: Workout[]) => {
+    const dps = allStats(P, cfg).filter(s => s.active && !byPct(cfg, s.id) && !isLight(cfg, s.id) && !backEx(cfg, s.id) && runOf(s).length >= 2);   // (в эталоне нет) с днями «День N» базовое на двойной прогрессии — среди упражнений двойной прогрессии
+    const worse = dps.filter(s => { const r = runOf(s); return s.last.metric < r[r.length - 2].metric * 0.98; });
+    return { dps, worse, tired: dps.length >= 6 && worse.length >= dps.length / 2 };
+  };
+  const cur = signs(past), { dps, worse } = cur, dls = dlState(past, date);
   /* (в эталоне нет) с днями «День N» разгрузка — неделей (решение владельца, 2 декабря 2026; rules.ts, DELOAD): идёт, пока не прошло 7 дней от первой
-     разгрузочной тренировки, а новая начинается по признакам усталости не раньше чем через 28 дней от начала прошлой */
-  const tired = dps.length >= 6 && worse.length >= dps.length / 2, dls = dlState(past, date);
+     разгрузочной тренировки, а новая начинается по признакам усталости не раньше чем через 28 дней от начала прошлой. Признаки — две проверки подряд
+     (решение владельца, 6 декабря 2026, «Две малые правки»; docs/03, раздел 31): и после последней тренировки, и до неё. Запас отмечают с ошибкой
+     около повтора (Halperin и соавт., 2022) — около 3% по Эпли, больше порога 2%, и одна тренировка слабее прошлой бывает от шума */
+  const lastAt = appRules() ? past.reduce((d, w) => !w.dl && w.date > d ? w.date : d, '') : '';
+  const tired = cur.tired && (!appRules() || !dls.can || signs(past.filter(w => w.date < lastAt)).tired);
   const deload = appRules() ? !!dls.on || (dls.can && tired) : tired;
   const dlw = appRules() && deload ? dls.on ? { start: dls.on.start, end: dls.on.end, first: false } : { start: date, end: addDays(date, DELOAD.days - 1), first: true } : null;
   const short: Record<string, number> = {}, over: Record<string, number> = {}, used: Record<string, boolean> = {};

@@ -54,38 +54,42 @@ const r1 = (v: number | undefined) => Math.round((v || 0) * 10) / 10;
 test('«Не делал два раза»: перенос — упражнение уходит из дня в день, где на него хватает времени; со следующей тренировки он там, объём недели тот же', () => withDays(3, () => {
   const raw = seedRaw(), cfg = Core.mergeCfg(raw);
   /* до 3 декабря 2026 здесь переезжали разгибания ног из Дня 2; с пределом подходов в упражнении (rules.ts, SET_CAP) план прибавляет меньше подходов,
-     тренировки, сделанные целиком, короче — и разгибаниям в Дне 1 уже не хватает времени. Переезжает сведение в тренажёре из Дня 3 */
+     тренировки, сделанные целиком, короче — и разгибаниям в Дне 1 уже не хватает времени. Переезжает сведение в тренажёре из Дня 3. До 6 декабря 2026
+     — в День 1: с разгрузкой по двум проверкам подряд (adapt.ts) понедельник 17 ноября в этом прогоне не разгрузочный, а прогон пометку dl не ставит —
+     раньше следующий понедельник брал половину подходов из него и был короче */
   const { W, date, A } = skipRun(cfg, ['pec_fly'], 'fri');
   const p = fixOf(A, 'pec_fly')!;
   assert.ok(p && p.drop, 'поправка в плане дня');
-  assert.deepEqual([p.fix!.kind, p.fix!.to, p.fix!.n], ['move', 'mon', 2]);
-  assert.match(p.notes[0], /^два раза подряд не сделано \(14 ноя и 21 ноя\): переезжает в День 1 — с ним там ≈ 1 ч 15 мин, не дольше тренировок, которые ты успеваешь целиком$/);
+  assert.deepEqual([p.fix!.kind, p.fix!.to, p.fix!.n], ['move', 'wed', 2]);
+  assert.match(p.notes[0], /^два раза подряд не сделано \(14 ноя и 21 ноя\): переезжает в День 2 — с ним там ≈ 1 ч 25 мин, не дольше тренировок, которые ты успеваешь целиком$/);
   assert.ok(!Core.applyAdapt(A, A.off0).items.some(it => it.ex === 'pec_fly'), 'с поправкой упражнения в плане нет');
   assert.ok(Core.applyAdapt(A, { [p.key]: true }).items.some(it => it.ex === 'pec_fly'), 'поправка снимается галочкой');
   const before = pvOf(cfg, Core.currentSlots(W, cfg));
   const { W2, cfg2, slots } = finishWith(raw, W, cfg, A, 'fri', date);
-  assert.deepEqual(slots.mon.slice(-1), [{ ex: 'pec_fly', n: 2 }], 'в конце нового дня');
+  assert.deepEqual(slots.wed.slice(-1), [{ ex: 'pec_fly', n: 2 }], 'в конце нового дня');
   assert.equal(r1(pvOf(cfg2, slots).chest), r1(before.chest), 'подходы груди в неделю те же');
-  const mon = Core.adapt(W2, cfg2, 'mon', Core.addDays(date, 3));
-  assert.ok(mon.base.items.some(it => it.ex === 'pec_fly' && it.sets.length === 2), 'День 1 получает упражнение со следующей тренировки');
+  const wed = Core.adapt(W2, cfg2, 'wed', Core.addDays(date, 5));
+  assert.ok(wed.base.items.some(it => it.ex === 'pec_fly' && it.sets.length === 2), 'День 2 получает упражнение со следующей тренировки');
   const fri = Core.adapt(Core.sortW(W2), cfg2, 'fri', Core.addDays(date, 7));
   assert.ok(!fri.base.items.some(it => it.ex === 'pec_fly') && !fri.props.some(x => x.tag === SKIP.tag), 'в своём дне его нет, поправки тоже: счёт начинается заново');
 }));
 
 test('«Не делал два раза»: раздача — когда целиком некуда, подходы уходят упражнениям на ту же мышцу, не больше 4 в упражнении', () => withDays(3, () => {
   const raw = seedRaw(), cfg = Core.mergeCfg(raw);
-  const { W, date, A } = skipRun(cfg, ['tri_pushdown'], 'fri');
-  const p = fixOf(A, 'tri_pushdown')!;
-  assert.deepEqual([p.fix!.kind, p.fix!.adds, p.fix!.left], ['spread', [{ sl: 'mon', ex: 'tri_overhead', k: 2 }], 0]);
-  assert.match(p.notes[0], /целиком ни в один день не помещается \(другие дни с ним вышли бы дольше тех, что ты успеваешь целиком\), поэтому уходит, а подходы — «Трицепс из за головы на блоке с косичкой» \(День 1\) \+2$/);
+  /* до 6 декабря 2026 здесь раздавался трицепс с косичкой из Дня 3; с разгрузкой по двум проверкам подряд он переезжает (тест выше) — раздаются
+     разгибания ног из Дня 2 */
+  const { W, date, A } = skipRun(cfg, ['leg_ext'], 'wed');
+  const p = fixOf(A, 'leg_ext')!;
+  assert.deepEqual([p.fix!.kind, p.fix!.adds, p.fix!.left], ['spread', [{ sl: 'fri', ex: 'leg_ext', k: 2 }], 0]);
+  assert.match(p.notes[0], /целиком ни в один день не помещается \(другие дни с ним вышли бы дольше тех, что ты успеваешь целиком\), поэтому уходит, а подходы — «Разгибания ног в тренажере» \(День 3\) \+2$/);
   const before = pvOf(cfg, Core.currentSlots(W, cfg));
-  const { cfg2, slots } = finishWith(raw, W, cfg, A, 'fri', date);
-  const e = slots.mon.find(x => x.ex === 'tri_overhead')!;
+  const { cfg2, slots } = finishWith(raw, W, cfg, A, 'wed', date);
+  const e = slots.fri.find(x => x.ex === 'leg_ext')!;
   assert.ok(e.n! <= SET_CAP.iso);
-  assert.equal(r1(pvOf(cfg2, slots).triceps), r1(before.triceps), 'подходы трицепса в неделю те же');
-  /* упражнение на ту же мышцу в другом дне, но не той же группы: подходы бицепсу — молоткам */
+  assert.equal(r1(pvOf(cfg2, slots).quads), r1(before.quads), 'подходы квадрицепса в неделю те же');
+  /* упражнение на ту же мышцу в другом дне, но не той же группы: подходы бицепсу — сгибаниям Bayesian (до 6 декабря 2026 — молоткам Дня 1) */
   const b = fixOf(skipRun(cfg, ['barbell_curl'], 'wed').A, 'barbell_curl')!;
-  assert.deepEqual([b.fix!.kind, b.fix!.adds], ['spread', [{ sl: 'mon', ex: 'hammer', k: 2 }]]);
+  assert.deepEqual([b.fix!.kind, b.fix!.adds], ['spread', [{ sl: 'fri', ex: 'bayesian_curl', k: 2 }]]);
   assert.match(b.notes[0], /\(в других днях уже есть упражнение на те же мышцы\)/, 'причина — настоящая');
 }));
 
@@ -93,7 +97,7 @@ test('«Не делал два раза»: убрать — когда и под
   const cfg = Core.mergeCfg(seedRaw());
   const { A } = skipRun(cfg, ['lat_pulldown'], 'mon');
   const p = fixOf(A, 'lat_pulldown')!;
-  assert.deepEqual([p.fix!.kind, p.fix!.left], ['drop', 3]);
+  assert.deepEqual([p.fix!.kind, p.fix!.left], ['drop', 4]);
   assert.equal(p.notes[0], 'два раза подряд не сделано (17 ноя и 24 ноя): уходит из программы — другие дни с ним вышли бы дольше тех, что ты успеваешь целиком; по программе широчайшие — 5 подходов в неделю');
   assert.equal(p.notes[1], 'не успеваешь и другие дни — выбери на «Программе» время на тренировку: дни станут короче');
   assert.deepEqual(applySkips({ mon: [], wed: [{ ex: 'x', n: 2 }], fri: [] }, [p.fix!]), { mon: [], wed: [{ ex: 'x', n: 2 }], fri: [] }, 'в программу «убрать» не пишет ничего: убирает сама тренировка');
