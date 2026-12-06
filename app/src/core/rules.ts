@@ -1357,3 +1357,30 @@ export function soreList(cfg: Cfg, items: Item[]): string[] {
 export const soreDrop = (cfg: Cfg, items: Item[], ms: string[]) => items.map((it, i) => !it.skip && soreMains(cfg, it.ex).some(m => ms.includes(m)) ? i : -1).filter(i => i >= 0);
 /** Упражнение ушло из тренировки по боли — с днями «День N» */
 export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && !!it.sore && !!it.skip;
+/* Мышца болит долго — дневник снижает ей объём в программе (решение владельца, 6 декабря 2026: «если человек систематически выбирает какую-либо
+   мышцу … дольше 3 недель — в программе сокращаем объём», а боль первых недель программу не урезает; на предложение «сам, с «Вернуть»» —
+   «без кнопки «Вернуть»: пусть программа сама решает»). Систематически — за последние 3 недели мышца отмечена на половине своих тренировок
+   или чаще, не меньше трёх раз; своя тренировка — та, где в плане было упражнение, где мышца основная (обычная картина — «через раз»: во втором
+   дне мышца поработала, к первому ещё болит). Первые 2 недели программы (с даты «Принять», day1; у программ, принятых раньше, — since)
+   не считаются: мышца привыкает, к третьей неделе боль обычно сходит сама (Damas и соавт., 2016), — самое раннее снижение в конце 5-й недели.
+   Снижение — на пятую часть недельных подходов мышцы, не меньше одного, не ниже 4 в неделю и двух дней (balance.ts, soreCut); снова — не раньше
+   чем через 3 недели, счёт заново. Пороги — тренерские [Т]: отдача от подходов убывает, последние подходы недели дают меньше всего
+   (Pelland и соавт., 2024), рост идёт и от 4 подходов в неделю (Iversen и соавт., 2021); снижать будущий объём, когда мышца не успевает
+   восстановиться, — практика тренеров (приложение RP Hypertrophy), исследований такого правила нет */
+export const SORE = { days: 21, calm: 14, min: 3, part: 0.5, cut: 0.2, floor: 4 };
+/** Мышцы из ms, которые к тренировке date болят систематически: сколько раз отмечены (n) из скольких своих тренировок (of) за последние SORE.days дней.
+    workouts — журнал с этой тренировкой, без тренировок прежнего дневника */
+export function soreDue(workouts: Workout[], cfg: Cfg, date: string, ms: string[]): { m: string; n: number; of: number }[] {
+  if (!appRules() || !ms.length) return [];
+  const P = cfg.program, own = workouts.filter(w => !w.open && !w.old && w.date <= date);
+  const start = P ? P.day1 || P.since : own.reduce((a, w) => w.date < a ? w.date : a, date);
+  const out: { m: string; n: number; of: number }[] = [];
+  for (const m of ms) {
+    const cut = P && P.sore && P.sore[m] || '', from = cut > addDays(start, SORE.calm) ? cut : addDays(start, SORE.calm);
+    if (dnum(date) - dnum(from) < SORE.days) continue;
+    const win = own.filter(w => w.date > addDays(date, -SORE.days) && w.items.some(it => soreMains(cfg, it.ex).includes(m)));
+    const n = win.filter(w => (w.sore || []).includes(m)).length;
+    if (n >= SORE.min && n >= win.length * SORE.part) out.push({ m, n, of: win.length });
+  }
+  return out;
+}

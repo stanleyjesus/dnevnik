@@ -82,6 +82,7 @@ export interface UiState {
   newEx?: NewExUi | null; setupMore?: boolean;
   backupAsk?: boolean;                                                                    // (в эталоне нет) напомнить о резервной копии над «Обзором» (remind.ts)
   slowAsk?: boolean;                                                                      // (в эталоне нет) тренировки идут дольше плана: подсказка над «Обзором» (slow.ts)
+  soreCut?: { m: string; n: number; of: number; from: number; to: number }[] | null;      // (в эталоне нет) мышца болела долго — дневник снизил ей объём: строка над «Обзором» (sore.ts)
   favEdit?: boolean;                                                                      // (в эталоне нет) «Топ упражнения» на «Обзоре» в правке: у карточек «Убрать» (fav.ts)
   loadBy?: 'fact' | 'week';                                                               // (в эталоне нет) «Нагрузка по мышцам» на «Обзоре»: «Среднее» или «Эта неделя» (bodyweek.ts)
 }

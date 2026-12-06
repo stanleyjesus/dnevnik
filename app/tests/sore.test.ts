@@ -2,15 +2,18 @@
    в окне после «Начать тренировку» атлет отмечает мышцы, которые ещё болят: упражнения, где отмеченная мышца основная, уходят из сегодняшней
    тренировки — в записи они «не делал» с пометкой sore, у тренировки — список мышц sore. Ушедшее по боли прошлым разом не служит: в следующий раз
    день идёт по плану от последнего раза, когда упражнение делали; «Не делал два раза» его не считает. Атлет выдуман, данные — примерные из data/.
-   С таблицей дней эталона спрашивать нечего, а пометки не читаются. */
+   С таблицей дней эталона спрашивать нечего, а пометки не читаются.
+   Мышца болит долго — за 3 недели отмечена на половине своих тренировок, не меньше трёх раз, первые 2 недели программы не в счёт, — дневник
+   снижает ей объём в программе на пятую часть, не ниже 4 в неделю и двух дней (rules.ts, SORE, soreDue; balance.ts, soreCut; ui/sore.ts, soreProgram). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plain, readJson, Ref } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { SKIP } from '../src/core/skips.ts';
-import { isSore, soreDrop, soreList, soreMains } from '../src/core/rules.ts';
-import type { Cfg, Item, Workout } from '../src/core/types.ts';
+import { isSore, SORE, soreDrop, soreDue, soreList, soreMains } from '../src/core/rules.ts';
+import { soreCut } from '../src/core/balance.ts';
+import type { Cfg, Item, ProgSlots, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
 const seedRaw = () => readJson('data/config.json');
@@ -118,3 +121,62 @@ test('с таблицей дней эталона спрашивать нече�
   assert.deepEqual(soreList(cfg, [Object.assign({}, items[0], { skip: false, sore: undefined })]), []);
   assert.equal(isSore(items[0]), false);
 });
+
+/* примерный журнал, где квадрицепс болел в двух прошлых «Днях 2» (29 октября и 5 ноября), и сегодняшний «День 2» (12 ноября), где он болит снова:
+   три отметки на шести его тренировках за 3 недели — половина */
+function longSore(today = true) {
+  const cfg = Core.mergeCfg(seedRaw()), date = '2025-11-12';
+  let W = seedW();
+  for (const w of W) if (['2025-10-29', '2025-11-05'].includes(w.date)) soreOut(w, soreDrop(cfg, w.items, ['quads']), ['quads']);
+  const A = Core.adapt(W, cfg, 'wed', date), items: Item[] = Core.clone(Core.applyAdapt(A, A.off0).items).filter((it: Item) => cfg.ex[it.ex]);
+  const w: Workout = { id: date, date, slot: 'wed', note: '', open: false, items };
+  if (today) soreOut(w, soreDrop(cfg, items, ['quads']), ['quads']);
+  items.forEach(it => { if (!it.skip) it.sets.forEach(s => { s.r = 10; if (s.w == null) s.w = 10; }); });
+  return { cfg, date, W: Core.sortW(W.concat([w])) };
+}
+const quadsOf = (cfg: Cfg, slots: ProgSlots) => +(Core.progTally(cfg, slots).pv.quads || 0).toFixed(2);
+
+test('мышца болит долго: половина своих тренировок за 3 недели, от трёх отметок; первые 2 недели программы и 3 недели после снижения не в счёт', () => withDays(3, () => {
+  const { cfg, date, W } = longSore();
+  assert.deepEqual(soreDue(W, cfg, date, ['quads']), [{ m: 'quads', n: 3, of: 6 }]);
+  /* сегодня не болит — проверять нечего; без сегодняшней отметки две из шести — мало */
+  assert.deepEqual(soreDue(W, cfg, date, []), []);
+  const two = longSore(false);
+  assert.deepEqual(soreDue(two.W, two.cfg, date, ['quads']), []);
+  /* ещё одна тренировка с разгибаниями ног без отметки: три из семи — меньше половины */
+  const more = W.concat([Object.assign(Core.clone(W.find(w => w.date === '2025-11-07')!), { id: '2025-11-10b', date: '2025-11-10' })]);
+  assert.deepEqual(soreDue(Core.sortW(more), cfg, date, ['quads']), []);
+  /* программа принята: отметки считаются с конца её второй недели, и до снижения нужно ещё 3 недели — самое раннее через 35 дней */
+  const prog = (day1: string, sore?: Record<string, string>) => Object.assign({}, cfg, { program: { name: 'п', since: day1, day1, slots: {}, sore } }) as Cfg;
+  assert.equal(SORE.calm + SORE.days, 35);
+  assert.deepEqual(soreDue(W, prog(Core.addDays(date, -35)), date, ['quads']).map(x => x.m), ['quads']);
+  assert.deepEqual(soreDue(W, prog(Core.addDays(date, -34)), date, ['quads']), []);
+  /* после снижения — снова не раньше чем через 3 недели */
+  assert.deepEqual(soreDue(W, prog('2025-01-06', { quads: Core.addDays(date, -20) }), date, ['quads']), []);
+  assert.deepEqual(soreDue(W, prog('2025-01-06', { quads: Core.addDays(date, -21) }), date, ['quads']).map(x => x.m), ['quads']);
+  /* снижение другой мышцы счёт квадрицепса не сбрасывает */
+  assert.deepEqual(soreDue(W, prog('2025-01-06', { chest: Core.addDays(date, -1) }), date, ['quads']).map(x => x.m), ['quads']);
+  /* с таблицей дней эталона правила нет */
+  useDays(null, true);
+  assert.deepEqual(soreDue(W, cfg, date, ['quads']), []);
+}));
+
+test('снижение объёма: на пятую часть, не меньше подхода, не ниже 4 в неделю и двух дней; только упражнения, где мышца основная', () => withDays(3, () => {
+  const { cfg, W } = longSore(), slots = Core.currentSlots(W, cfg);
+  /* примерная неделя: квадрицепс 10 — разгибания ног по 3 подхода в двух днях и жим ногами (базовое, число подходов задаёт цель) */
+  const r = soreCut(cfg, slots, 'quads')!;
+  assert.deepEqual([r.from, r.to, quadsOf(cfg, r.slots)], [10, 8, 8]);
+  const changed = (['mon', 'wed', 'fri'] as const).flatMap(d => slots[d].filter((e, i) => JSON.stringify(e) !== JSON.stringify(r.slots[d][i])).map(e => d + ':' + e.ex));
+  assert.deepEqual(changed, ['wed:leg_ext', 'fri:leg_ext']);
+  assert.ok(!(['mon', 'wed', 'fri'] as const).some(d => r.slots[d].some(e => 'chg' in e)), 'пометок кнопок в программе нет');
+  /* 15 → 12; не ниже 4: 5 → 4, а 4 не трогается */
+  const hack: Cfg = Object.assign({}, cfg, { ex: Object.assign({}, cfg.ex, { hack: { n: 'Гакк-приседания', m: { quads: 1, glutes: 1 } } }) });
+  const big: ProgSlots = { mon: [{ ex: 'leg_ext', n: 4 }, { ex: 'hack', n: 4 }], wed: [{ ex: 'leg_ext', n: 4 }], fri: [{ ex: 'hack', n: 3 }] };
+  assert.deepEqual([quadsOf(hack, big), quadsOf(hack, soreCut(hack, big, 'quads')!.slots)], [15, 12]);
+  assert.equal(quadsOf(hack, soreCut(hack, { mon: [{ ex: 'leg_ext', n: 3 }], wed: [{ ex: 'leg_ext', n: 2 }], fri: [] }, 'quads')!.slots), 4);
+  assert.equal(soreCut(hack, { mon: [{ ex: 'leg_ext', n: 2 }], wed: [{ ex: 'leg_ext', n: 2 }], fri: [] }, 'quads'), null);
+  /* последний подход упражнения уходит, только если у мышцы остаётся два дня: разгибания ног в «Дне 2» — единственные там на квадрицепс */
+  const two: ProgSlots = { mon: [{ ex: 'leg_ext', n: 1 }, { ex: 'hack', n: 4 }], wed: [{ ex: 'leg_ext', n: 1 }], fri: [] }, t = soreCut(hack, two, 'quads')!;
+  assert.deepEqual([quadsOf(hack, t.slots), t.slots.wed.map(e => e.ex + ':' + e.n).join()], [5, 'leg_ext:1']);
+  assert.equal((['mon', 'wed', 'fri'] as const).filter(d => t.slots[d].some(e => soreMains(hack, e.ex).includes('quads'))).length, 2);
+}));

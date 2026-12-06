@@ -1707,6 +1707,24 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#view .wo-h .tag")].filter(t => t.textContent === "болело: квадрицепс").length === 1', 'пометка у одной тренировки')]
   ] },
 
+  /* Мышца болит долго (решение владельца, 6 декабря 2026; core/rules.ts, SORE; core/balance.ts, soreCut; ui/sore.ts, soreProgram): квадрицепс болел в двух прошлых
+     «Днях 2» и болит сегодня — три из шести его тренировок за 3 недели. После «Завершить» дневник сам снижает ему объём в программе на пятую часть: 10 → 8,
+     по подходу у разгибаний ног в «Днях 2 и 3»; жим ногами (по проценту) не трогает. Над «Обзором» одна строка, кнопки «Вернуть» нет */
+  { name: 'тренировка: мышца болит долго', data: 'sore', app: true, steps: [
+    ['старт: снова болит квадрицепс', go('workout') + settle + press('Начать тренировку') + settle + click('#sore-quads') + click('#memo-ok') + settle
+      + expect('![...document.querySelectorAll("#view .ex h3")].some(h => /Разгибания ног|Жим ногами/.test(h.textContent))', 'его упражнений сегодня нет')],
+    ['подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['завершить: объём ниже', press('Завершить тренировку') + settle + OUT
+      + expect('document.querySelector("#sore-cut p").textContent === "Квадрицепс — «болит» на 3 из 6 тренировок за 3 недели. Дневник снизил объём: 10 → 8 подходов в неделю."', 'над «Обзором» — что и почему')
+      + expect('!document.querySelector("#sore-cut").textContent.includes("Вернуть") && document.querySelectorAll("#sore-cut button").length === 1', 'кнопки «Вернуть» нет — только «Понятно»')
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];'
+      + expect('c.program.sore.quads === __t.day(0) && c.program.since === __t.day(1) && ["wed", "fri"].map(d => c.program.slots[d].find(e => e.ex === "leg_ext").n).join() === "2,2" && !c.program.slots.wed.find(e => e.ex === "leg_press").n', 'в программе: разгибания ног по 2 подхода вместо 3, жим ногами как был, дата снижения')
+      + expect('!c.program.prev || !c.program.prev.program', 'прежняя программа для «Вернуть прежнюю» не сохранена: снижение не отменяется')],
+    ['понятно', click('#sore-ok') + settle + expect('!document.getElementById("sore-cut")', 'строки нет')],
+    ['следующая тренировка: разгибания ног — два подхода', go('workout') + settle
+      + expect('[...document.querySelectorAll("#view .plan-row")].find(r => r.textContent.includes("Разгибания ног")).querySelectorAll(".chip").length === 2', 'в плане «Дня 3» — два подхода')]
+  ] },
+
   /* программа второго профиля: приоритет «ягодицы» при лимите 60, известные веса, первая тренировка */
   /* День тренировки по порядку (просьба владельца, 2 декабря 2026; core/days.ts, nextDay): атлет день не выбирает — за днём последней пройденной тренировки
      следующий, по кругу; тренировка, где всё «не делал», день не продвигает; новая программа начинается с «Дня 1». В примерном журнале последний — «День 1» */

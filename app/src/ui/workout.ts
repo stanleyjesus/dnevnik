@@ -16,6 +16,7 @@ import { factDur, minField } from './pace.ts';
 import { warmClear, warmPaint, warmRows } from './warmup.ts';
 import { cycLive, liveApply, ownWeight, PICK, topRows } from './live.ts';
 import { askSlow } from './slow.ts';
+import { soreProgram } from './sore.ts';
 import { dlBanner } from './deload.ts';   // (в эталоне нет) неделя разгрузки (решение владельца, 2 декабря 2026)
 import { askAfterWorkout } from './remind.ts';
 import { workCar } from './workcar.ts';   // (в эталоне нет) идущая тренировка каруселью (просьба владельца, 28 ноября 2026)
@@ -367,7 +368,7 @@ export async function finishWorkout(confirmed: boolean) {
   const moved = fx.length ? await skipProgram(d, fx) : false;
   const swapped = appRules() ? await swapProgram(d, !!moved) : '';   // (в эталоне нет) замены «в программе» — в принятую программу (wkswap.ts)
   /* (в эталоне нет) запись уже в хранилище, а список журнала догонит её сам; тренировки с темпом атлета не влезают во время — над «Обзором» подсказка пересобрать программу (slow.ts) */
-  if (appRules()) { S.workouts = C.sortW(S.workouts.filter(w => w.id !== d.id).concat([C.clone(d)])); askSlow(); }
+  if (appRules()) { S.workouts = C.sortW(S.workouts.filter(w => w.id !== d.id).concat([C.clone(d)])); askSlow(); await soreProgram(d); }   // (в эталоне нет) мышца болела долго — объём ниже в программе (sore.ts)
   askAfterWorkout(D.today);                                          // (в эталоне нет) копии не было неделю — над «Обзором» кнопка «Сохранить копию» (remind.ts)
   toast('Тренировка сохранена' + (fact ? ', шла ' + factDur(fact) : '') + (moved ? '. Программа поправлена: ' + fx.map(f => C.exName(D.cfg, f.ex) + (f.kind === 'move' ? ' — в ' + C.SLOT[f.to!].n : ' — подходы другим упражнениям')).join(', ') : '') + (swapped ? '. ' + swapped : ''));
   go('overview');

@@ -11,6 +11,7 @@ import { workoutClock } from './clock.ts';
 import { appRules } from '../core/rules.ts';
 import { backupAsk } from './remind.ts';
 import { slowAsk } from './slow.ts';
+import { soreNote } from './sore.ts';
 import { saveBackup } from './setup.ts';
 import { liveOn, menu, routes, tabOf } from './more.ts';
 import { verMark } from './appver.ts';
@@ -42,6 +43,8 @@ export function render(force?: boolean) {
   else if (!S.canWrite) wrap.appendChild(h('div', { class: 'banner' }, 'Дневник открыт только для чтения: изменять записи может владелец.'));
   const slow = slowAsk();                                              // (в эталоне нет) тренировки идут дольше плана: пересобрать программу? (slow.ts)
   if (slow) wrap.appendChild(slow);
+  const sore = soreNote();                                             // (в эталоне нет) мышца болела долго — дневник снизил ей объём (sore.ts)
+  if (sore) wrap.appendChild(sore);
   const ask = backupAsk(saveBackup, () => { S.ui.backupAsk = false; render(true); });   // (в эталоне нет) напоминание о резервной копии после тренировки (remind.ts)
   if (ask) wrap.appendChild(ask);
   put(wrap, [VIEW_FN[S.view]()]);
