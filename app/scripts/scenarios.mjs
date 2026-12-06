@@ -36,6 +36,12 @@ export const pickAt = (sel, index, n = 0) => '__t.pickAt(' + J(sel) + ', ' + n +
 /* сценарий сборки на «Программе»: 'manual', 'even', 'm:glutes', 'l:bench', 's', 's:bench', 'p' (тройка, только с днями «День N») или место в группе — { prio: 0 } первая группа мышц, { lift: -1 } последнее базовое.
    У эталона это пункт списка «Как собрать», у приложения — кнопка цели и пункт уточняющего списка: помощник знает оба вида */
 export const mode = what => 'await __t.mode(' + J(what) + ');';
+/* дни недели в мастере (просьба владельца, 6 декабря 2026): отметить ровно эти дни, 1 — понедельник. Помощник снимает лишние и нажимает недостающие так,
+   чтобы дней всегда было от двух до четырёх; кнопки ищет на шаге, где выбираются дни (у собранной программы — «Цель и время», у своей — «Программа») */
+export const wdays = (...want) => 'for (let k = 0; k < 10; k++) { const on = [1, 2, 3, 4, 5, 6, 7].filter(d => (__t.at("days"), document).getElementById("pw-" + d).getAttribute("aria-pressed") === "true"), w = ' + J(want) + ', add = w.filter(d => !on.includes(d)), del = on.filter(d => !w.includes(d));'
+  + ' if (!add.length && !del.length) break; __t.click("#pw-" + (del.length && (on.length > 2 || !add.length) ? del[0] : add[0]), 0); ' + 'await __t.settle(); }';
+/* какие дни недели отмечены в мастере: «Пн,Ср,Пт» */
+const WEEK_ON = '[...(__t.at("days"), document).querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join()';
 export const key = (sel, k, n = 0) => '__t.key(' + J(sel) + ', ' + n + ', ' + J(k) + ');';   // клавиша в поле
 export const point = (sel, kind, n = 0, fx = 0.5, fy = 0.5) => '__t.point(' + J(sel) + ', ' + n + ', ' + J(kind) + ', ' + fx + ', ' + fy + ');';   // указатель над элементом
 /* палец на графике (chartpick.ts): событие касания в точке at — выражение для страницы, дающее [x, y]; dot(i) — центр i-й точки линии на графике
@@ -417,7 +423,7 @@ export const SCENARIOS = [
       + expect('r[0].startsWith("Жим лежа") && /сила по запасу|тяжёлый день/.test(r[0])', 'понедельник начинается с жима лежа на силу по запасу')
       + expect('!' + draftRows + '.flat().some(t => t.includes("поддержание"))', 'остальные базовые по умолчанию — как подсобка, без поддержания (вывод 5 аудита)')
       + expect('r[2].startsWith("Жим лежа — лёгкий день")', 'пятница начинается с лёгкого дня жима')
-      + expect('document.getElementById("view").textContent.includes("Подтягивания") && !!(__t.at("goal"), document).getElementById("po-grow")', 'подтягивания в программе, есть переключатель «Остальные базовые»')
+      + expect('document.getElementById("view").textContent.includes("Подтягивания") && !(__t.at("goal"), document).getElementById("po-grow")', 'подтягивания в программе; переключателя «Остальные базовые» нет — они как подсобка (просьба владельца, 6 декабря 2026)')
       + expect('![...(__t.at("prog"), document).querySelectorAll("#view .pday")].some(g => g.textContent.includes("undefined"))', 'в днях программы нет «undefined»')],
     /* в заметке «Новое …: лёгкий день» стоит «undefined × 8–12» — ошибка текста, которая есть и в артефакте (эталонный вывод test_prog); новых таких строк правило о базовых не добавляет */
     ['что изменилось и почему', expect(WHY + '.includes("Базовые — первыми в своих днях: Жим лежа (день 1)") && !' + WHY + '.includes("Жим ногами (день 2)")', 'заметка о базовых: по проценту — только жим лежа, остальные базовые — как подсобка (вывод 5 аудита)')
@@ -485,7 +491,7 @@ export const SCENARIOS = [
     ['приоритет: первая группа', mode({ prio: 0 })],
     ['приоритет: вторая группа', mode({ prio: 1 })],
     ['пауэрбилдинг: первое базовое', mode({ lift: 0 })],
-    ['остальные базовые растут', click('#po-grow')],
+    ['остальные базовые растут', maybe(click('#po-grow'))],   // с днями «День N» мастер «Остальные базовые» не спрашивает (просьба владельца, 6 декабря 2026)
     ['остальные базовые на поддержании', maybe(click('#po-hold'))],   // с днями «День N» «Поддержания» в выборе нет (решение владельца, 25 ноября 2026)
     ['пауэрбилдинг: последнее базовое', mode({ lift: -1 })],
     ['лимит недели: самый малый', maybe(pickAt('#pb-budget', 0))],                     // с днями «День N» списка «Подходов в неделю» нет (просьба владельца, 25 ноября 2026)
@@ -816,12 +822,11 @@ export const SCENARIOS = [
     ['лимит недели — сам', expect(noPicks + ' && ' + capOf + ' === 100', 'списка «Подходов в неделю» нет: лимит недели — 100, потолок методики')],
     ['гибрид: первая цель', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl" && ' + listIs('pl', 'l:bench') + ' && !document.querySelector("#pm, #ps")', 'цель «Гибрид»: в списке восемь движений, выбрано первое')
       + expect('[...document.getElementById("pl").options].map(o => o.textContent).join("|") === "Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя"', 'в списке — названия; того, чего в справочнике нет, — по встроенному')
-      + expect('!!(__t.at("goal"), document).getElementById("po-grow") && ' + capOf + ' === 100', 'есть переключатель «Остальные базовые», лимит прежний')
+      + expect('!(__t.at("goal"), document).getElementById("po-grow") && ' + capOf + ' === 100', 'переключателя «Остальные базовые» нет, лимит прежний')
       + expect(progTitle + ' === "Пауэрбилдинг: жим лежа"', 'название программы')],
-    ['гибрид: остальные базовые — как подсобка или растут', expect('(__t.at("goal"), document).getElementById("po-plain").getAttribute("aria-pressed") === "true"', 'по умолчанию остальные базовые — «Как подсобка» (вывод 5 аудита)')
-      + expect('!(__t.at("goal"), document).getElementById("po-hold") && [...(__t.at("goal"), document).getElementById("po-plain").parentNode.children].map(b => b.textContent).join() === "Как подсобка,Растут как раньше"', 'вариантов два, «Поддержания» нет (решение владельца, 25 ноября 2026)') + click('#po-grow') + settle
-      + expect('(__t.at("goal"), document).getElementById("po-grow").getAttribute("aria-pressed") === "true"', 'выбрано «Растут как раньше»')],
-    ['гибрид: остальные базовые снова как подсобка', click('#po-plain') + settle + expect('(__t.at("goal"), document).getElementById("po-plain").getAttribute("aria-pressed") === "true"', 'снова «Как подсобка»')],
+    /* «Остальные базовые» мастер не спрашивает (просьба владельца, 6 декабря 2026): всегда как подсобка (вывод 5 аудита) — по проценту только цель */
+    ['гибрид: остальные базовые — как подсобка, без вопроса', expect('!(__t.at("goal"), document).querySelector("#po-plain, #po-grow, #po-hold") && !document.getElementById("view").textContent.includes("Остальные базовые")', 'на шаге «Цель и время» переключателя нет')
+      + expect('!' + draftRows + '.flat().some(t => /^(Жим ногами|Подтягивания)/.test(t) && /тяжёлый день|поддержание|сила по запасу/.test(t))', 'жим ногами и подтягивания — обычные упражнения, не по проценту')],
     ['гибрид: другая цель', pick('#pl', 'l:leg_press') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:leg_press'), 'в списке — жим ногами') + expect(progTitle + ' === "Пауэрбилдинг: жим ногами"', 'название программы')],
     /* (выбор владельца, 1 декабря 2026) второе движение «Гибрида»: у каждого тяжёлый и лёгкий день и упражнение на массу */
     ['гибрид: второе движение — подтягивания', expect(listIs('pl2', 'l:leg_press') + ' && (' + AT('goal') + '[...document.getElementById("pl2").options].map(o => o.textContent).join("|") === "Нет|Жим лежа|Приседания со штангой|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс со штангой стоя")', 'список «Второе движение»: «Нет» и семь остальных движений')
@@ -850,7 +855,7 @@ export const SCENARIOS = [
     ['своя программа: цели, списка и лимита нет', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && !document.querySelector("#pg, #pm, #pl, #ps, #pt, #pb-budget")', 'своя программа — дни без цели, уточняющего списка, времени и лимита')],
     ['снова собрать: масса, всем поровну', mode('even') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'even') + ' && ' + capOf + ' === 100', 'мастер начат заново: масса, всем поровну, лимит 100')],
     ['узкий телефон: 360', size(360, 740)],
-    ['гибрид на узком телефоне', click('#pg-mix') + settle + expect(goalIs('mix') + ' && !!(__t.at("goal"), document).getElementById("po-grow")', 'гибрид с переключателем остальных базовых')],
+    ['гибрид на узком телефоне', click('#pg-mix') + settle + expect(goalIs('mix') + ' && !(__t.at("goal"), document).getElementById("po-grow")', 'гибрид без переключателя остальных базовых')],
     ['большой экран', size(...BIG)],
     ['сила на большом экране', click('#pg-force') + settle + expect(goalIs('force'), 'цель «Сила»')],
     ['телефон', size(390, 844)],
@@ -872,15 +877,15 @@ export const SCENARIOS = [
     ['старт', go('overview') + settle + expect(onbAt(1, 7) + ' && ' + tabsOff, 'онбординг, шаг 1 из 7, без вкладок')],
     ['собрать программу: цель и время', click('#onb-build') + settle + expect(onbAt(2, 7), 'шаг 2 из 7') + expect(goalIs('mass') + ' && ' + listIs('pm', 'even'), 'цель «Масса», «Всем поровну»')
       + expect(goals + ' === "Масса,Сила,Гибрид"', 'кнопки цели без «Вручную»: своя программа выбирается на старте')
-      + expect('!document.getElementById("pp")', 'дней подряд на этом шаге нет: их спрашивает шаг 4, у дней программы')
+      + expect('document.querySelector("#pw > span").textContent === "Дни недели" && [...document.querySelectorAll("#pw button")].map(b => b.textContent).join() === "Пн,Вт,Ср,Чт,Пт,Сб,Вс" && [...document.querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Ср,Пт"', 'дни недели вместо числа дней (просьба владельца, 6 декабря 2026): семь кнопок, отмечены Пн, Ср и Пт — три дня')
+      + expect('!document.getElementById("pd") && !document.getElementById("pp") && !("week" in ' + cfgMain + ')', 'кнопок «2, 3, 4» и «Дни подряд» нет; пока ничего не нажато, в настройке дней недели нет')
       + expect('["maint", "avoid"].every(k => [...document.querySelectorAll("#pv-" + k + " button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы") && !document.querySelector("#pv button[aria-pressed=true]")', '«Минимальный объём» и «Не тренировать» — по шесть групп, ничего не отмечено (просьба владельца, 29 ноября 2026; название — 1 декабря 2026)')
       + expect('[...document.querySelectorAll("#pv .pf > span")].map(x => x.textContent).join() === "Минимальный объём,Не тренировать"', 'подписи строк')
       + expect('/^Если время не важно: тренировки до \\d ч( \\d+ мин)?$/.test(document.getElementById("pt-hint").textContent)', 'под «не ограничено» — самая долгая тренировка черновика (просьба владельца, 3 декабря 2026)')],
-    /* дни подряд — на шаге 4, у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026) */
     ['три дня: дальше, что беречь', click('#onb-next') + settle + expect(onbAt(3, 7), 'шаг 3 из 7')],
-    ['дальше: программа и дни подряд', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
-      + expect('[...document.querySelectorAll("#pp button")].map(b => b.textContent).join() === "1–2,2–3,3–1" && !document.querySelector("#pp button[aria-pressed=true]")', 'дни подряд — пары соседних дней по кругу, ничего не отмечено')
-      + expect('!document.querySelector("#onb > .note")', 'над днями текста нет: только «Дни подряд» и карточки дней')],
+    /* с 6 декабря 2026 (просьба владельца) дней подряд на шаге «Программа» нет: они — из дней недели на шаге «Цель и время» */
+    ['дальше: программа', click('#onb-next') + settle + expect(onbAt(4, 7), 'шаг 4 из 7')
+      + expect('!document.getElementById("pp") && !document.querySelector("#onb > .note")', 'над днями ни строки «Дни подряд», ни текста: только карточки дней')],
     /* (просьба владельца, 1 декабря 2026) у упражнения программы — «Как делать», тот же экран, что в идущей тренировке;
        с 4 декабря 2026 (просьба владельца: карточки дней мастера — как везде) «Как делать» и «Заменить» — словами в строке схемы, а не своей строкой и не кнопкой справа */
     ['как делать: первое упражнение дня 1', expect('[...document.querySelectorAll("#onb-days > .pslot:nth-child(1) .prow")].every(p => p.querySelector(".pn + .sub.pact > .howto-btn"))', 'у каждого упражнения дня 1 — «Как делать» в строке схемы подходов')
@@ -892,12 +897,21 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#view .swaprow .ex-card .nm")].some(n => n.textContent.startsWith("Жим ногами"))', 'в списке замен приседаний — жим ногами')],
     ['отмена замены', click('#view .prow.swapping [id^="sw-"]') + settle + expect('!document.querySelector("#view .swaprow")', 'список замен закрыт')],
     ['назад к дню 1', click('#onb-dot-mon') + settle + expect('document.querySelector(".pdots button").getAttribute("aria-current") === "true"', 'открыт день 1')],
-    ['дни 1 и 2 подряд', click('#pp-mon-wed') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && document.getElementById("pp-mon-wed").getAttribute("aria-pressed") === "true" && ' + onbAt(4, 7), 'пара сохранена, мастер на том же шаге')],
-    ['снять дни 1 и 2', click('#pp-mon-wed') + settle + expect('!("pairs" in ' + cfgMain + ')', 'пар нет')],
     ['назад: что беречь', click('#onb-back') + settle + expect(onbAt(3, 7), 'шаг 3 из 7')],
     ['назад: цель и время', click('#onb-back') + settle + expect(onbAt(2, 7), 'шаг 2 из 7')],
+    /* дни недели (просьбы владельца, 6 декабря 2026): из отмеченных — число дней и дни подряд: два дня подряд — «Масса» сплитом, при трёх днях —
+       «Дни подряд» (мышца основная только в одном из двух), при четырёх днях дни подряд не пишутся */
+    ['вторник вместо среды: дни 1 и 2 подряд', click('#pw-3') + settle + click('#pw-2') + settle
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,5]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && !("days" in ' + cfgMain + ') && ' + onbAt(2, 7), 'отмечены Пн, Вт, Пт: три дня, дни 1 и 2 подряд — в настройке профиля, мастер на том же шаге')
+      + expect('[...document.querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Вт,Пт"', 'на экране — Пн, Вт, Пт')],
+    ['пятый день нельзя', click('#pw-4') + settle + click('#pw-6') + settle + expect(toastIs('Не больше четырёх дней в неделю: сначала сними другой день'), 'сообщение')
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,4,5]" && ' + cfgMain + '.days === 4 && !("pairs" in ' + cfgMain + ') && document.getElementById("pw-6").getAttribute("aria-pressed") === "false"', 'четыре дня — Пн, Вт, Чт, Пт, дни подряд при четырёх днях не пишутся; суббота не отмечена')],
+    ['одного дня мало', click('#pw-1') + settle + click('#pw-2') + settle + click('#pw-4') + settle + expect(toastIs('Нужно хотя бы два дня в неделю'), 'сообщение')
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[4,5]" && ' + cfgMain + '.days === 2 && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'два дня — Чт и Пт, подряд: пара в настройке профиля')],
+    ['снова Пн, Ср, Пт', click('#pw-1') + settle + click('#pw-3') + settle + click('#pw-4') + settle
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,3,5]" && !("days" in ' + cfgMain + ') && !("pairs" in ' + cfgMain + ')', 'три дня без дней подряд')],
     ['гибрид вокруг жима лежа', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listIs('pl', 'l:bench'), 'цель «Гибрид», жим лежа')],
-    ['два дня в неделю', click('#pd-2') + settle + expect('(__t.at("days"), document).getElementById("pd-2").getAttribute("aria-pressed") === "true" && ' + cfgMain + '.days === 2', 'два дня, число дней в настройке профиля')],
+    ['два дня в неделю', wdays(1, 5) + expect('[...(__t.at("days"), document).querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Пт" && ' + cfgMain + '.days === 2', 'Пн и Пт — два дня, число дней в настройке профиля')],
     /* (просьба владельца, 3 декабря 2026) под временем — кому оно подходит; пункты списка прежние */
     ['время на тренировку: час — первый год', pick('#pt', 60) + settle + expect(cfgMain + '.time === 60 && document.getElementById("pt-hint").textContent === "Хватит для роста — лучший выбор в первый год"', 'час: подсказка про первый год')
       + expect('[...document.getElementById("pt").options].map(o => o.textContent).join("|") === "не ограничено|до 1 ч|до 1 ч 15 мин|до 1 ч 30 мин|до 1 ч 45 мин|до 2 ч|до 2 ч 15 мин|до 2 ч 30 мин"', 'пункты списка — только время')],
@@ -1011,12 +1025,20 @@ export const SCENARIOS = [
      всё на минимальном объёме не бывает;
      «Не тренировать» всё тоже не бывает (просьба владельца, 29 ноября 2026) */
   { name: 'программа: дни подряд и что беречь', app: true, steps: [
-    ['программа: дни подряд', go('program') + settle + expect('[...(__t.at("prog"), document).querySelectorAll("#pp button")].map(b => b.textContent).join() === "1–2,2–3,3–1" && !document.querySelector("#pp button[aria-pressed=true]")', 'три пары соседних дней, ничего не отмечено')],
-    ['дни 1 и 2 подряд', click('#pp-mon-wed') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && document.getElementById("pp-mon-wed").getAttribute("aria-pressed") === "true"', 'пара сохранена в настройке профиля')
+    /* дни недели (просьбы владельца, 6 декабря 2026): строки «Дни подряд» в мастере нет, дни подряд — из отмеченных дней. При трёх днях — «Дни подряд»:
+       в двух соседних днях мышца основная только в одном; два дня подряд в «Массе» — сплит: день ног и груди, день спины и рук */
+    ['программа: дни недели', go('program') + settle + expect('[...(__t.at("days"), document).querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Ср,Пт" && !document.getElementById("pp")', 'отмечены Пн, Ср, Пт, строки «Дни подряд» нет')
+      + expect('!(__t.at("prog"), document).getElementById("pp")', 'и на шаге «Программа» её нет')],
+    ['Пн, Вт, Пт: дни 1 и 2 подряд', wdays(1, 2, 5) + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,5]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'дни недели и пара сохранены в настройке профиля')
       + expect(WHY + '.split("\\n").some(l => l.startsWith("Дни подряд: 1–2"))', 'в «Что изменилось и почему» — заметка «Дни подряд: 1–2»')],
-    ['и дни 2 и 3', click('#pp-wed-fri') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed","wed-fri"]\'', 'две пары')],
-    ['все три подряд нельзя', click('#pp-fri-mon') + settle + expect(toastIs('Все дни подряд не бывают: между последним и первым днём недели есть отдых'), 'сообщение') + expect('document.getElementById("pp-fri-mon").getAttribute("aria-pressed") === "false"', 'третья пара не отмечена')],
-    ['снять дни 2 и 3', click('#pp-wed-fri') + settle + expect('JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'одна пара')],
+    ['Вс, Пн, Вт: подряд через неделю', wdays(1, 2, 7) + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,7]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed","fri-mon"]\'', 'Пн–Вт и Вс–Пн: день 3 (Вс) и день 1 (Пн) — тоже подряд')],
+    ['Сб и Вс подряд: сплит', wdays(6, 7) + expect('JSON.stringify(' + cfgMain + '.week) === "[6,7]" && ' + cfgMain + '.days === 2 && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\'', 'два дня подряд: пара в настройке профиля')
+      + expect(WHY + '.split("\\n").some(l => l.startsWith("Сплит: день 1 — ноги, грудь и передние дельты, день 2 — спина, руки и средние дельты"))', 'заметка «Сплит: день 1 — ноги, грудь…, день 2 — спина, руки…»')],
+    ['Вс и Пн — тоже подряд', wdays(1, 7) + expect('JSON.stringify(' + cfgMain + '.week) === "[1,7]" && JSON.stringify(' + cfgMain + '.pairs) === \'["wed-mon"]\'', 'Пн — день 1, Вс — день 2, за воскресеньем понедельник')
+      + expect(WHY + '.split("\\n").some(l => l.startsWith("Сплит: день 1"))', 'сплит')],
+    ['Пн и Чт — всё тело', wdays(1, 4) + expect('JSON.stringify(' + cfgMain + '.week) === "[1,4]" && !("pairs" in ' + cfgMain + ')', 'два дня не подряд')
+      + expect('!' + WHY + '.split("\\n").some(l => l.startsWith("Сплит"))', 'сплита нет')],
+    ['снова Пн, Ср, Пт', wdays(1, 3, 5) + expect('JSON.stringify(' + cfgMain + '.week) === "[1,3,5]" && !("days" in ' + cfgMain + ') && !("pairs" in ' + cfgMain + ')', 'три дня, как было')],
     /* (просьба владельца, 29 ноября 2026) «Что беречь» — только в мастере новой программы: в «Настройке» этой карточки нет */
     ['упражнения и профили: что беречь — не здесь', go('setup') + settle + expect('!document.getElementById("care-card") && !document.getElementById("care")', 'на «Упражнениях» нет «Что беречь»')
       + go('profiles') + settle + expect(cardsH2 + ' === "Профили,Данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'на «Профилях» нет «Что беречь»')],
@@ -1135,7 +1157,7 @@ export const SCENARIOS = [
     ['программа: строка о ней и тот же выбор', ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Сила: «Жим лежа» и «Приседания со штангой» — каждое два раза в неделю")', 'строка о действующей программе называет оба движения')
       + expect(goalIs('force') + ' && ' + listIs('ps', 's:bench') + ' && ' + listIs('ps2', 's:bench,squat'), 'новая программа начинается с того же выбора')],
     ['гибрид: жим штанги стоя и подтягивания', click('#pg-mix') + settle + pick('#pl', 'l:ohp') + settle + pick('#pl2', 'l:ohp,pullup') + settle
-      + expect(progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания" && (' + AT('goal') + 'document.getElementById("po-plain").getAttribute("aria-pressed") === "true")', 'два движения, остальные базовые — как подсобка')],
+      + expect(progTitle + ' === "Пауэрбилдинг: жим штанги стоя и подтягивания" && (' + AT('goal') + '!document.getElementById("po-plain"))', 'два движения, остальные базовые — как подсобка: переключателя нет')],
     ['принять гибрид', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
       + expect('JSON.stringify(c.program.lifts) === \'["ohp","pullup"]\' && !c.program.strength && c.program.others === "plain"', 'программа — гибрид вокруг двух движений')
       + ifAny('#onb-end', click('#onb-end') + settle) + go('program') + settle + expect('document.getElementById("view").innerText.includes("Приоритет — «Жим штанги стоя» и «Подтягивания» — каждое два раза в неделю, остальные базовые идут как подсобка.")', 'строка о действующей программе')],
@@ -1196,13 +1218,13 @@ export const SCENARIOS = [
   { name: 'дни: два, три и четыре дня в неделю', data: 'seed', app: true, steps: [
     /* числа и заметки — как в days.test.ts, где сборка идёт без гиперэкстензии (noBack): её выключают в шаге «Что беречь» мастера (3 декабря 2026) */
     ['без гиперэкстензии', go('program') + settle + '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
-    ['программа: три дня без дней недели', go('program') + settle + expect('[...(__t.at("days"), document).querySelectorAll("#pd button")].map(b => b.textContent).join() === "2,3,4" && (__t.at("days"), document).getElementById("pd-3").getAttribute("aria-pressed") === "true"', 'выбор числа дней: 2, 3 и 4; выбрано три')
+    ['программа: три дня — Пн, Ср, Пт', go('program') + settle + expect('[...(__t.at("days"), document).querySelectorAll("#pw button")].map(b => b.textContent).join() === "Пн,Вт,Ср,Чт,Пт,Сб,Вс" && ' + WEEK_ON + ' === "Пн,Ср,Пт"', 'дни недели (просьба владельца, 6 декабря 2026): без отметки — Пн, Ср и Пт, три дня')
       + expect(dayNames('tab') + ' === "День 1,День 2,День 3" && ' + dayNames('prog') + ' === "День 1,День 2,День 3"', 'дни названы «День 1…3» и в действующей программе, и в новой')
-      + expect('!/Понедельник|Среда|Пятница/.test(document.getElementById("view").textContent)', 'дней недели на экране нет')
+      + expect('!/Понедельник|Среда|Пятница/.test(document.getElementById("view").textContent)', 'дни программы — «День N»: полных названий дней недели на экране нет')
       + 'sessionStorage.setItem("now3", ' + nowLoad + ');' + expect('sessionStorage.getItem("now3") !== ""', 'в заголовке новой программы есть «сейчас N»')
       + 'sessionStorage.setItem("w0", JSON.stringify(JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/"))));'
       + expect('JSON.parse(sessionStorage.getItem("w0")).length === 24 && JSON.parse(sessionStorage.getItem("w0")).some(x => x[1].slot === "fri")', 'в записях 24 тренировки, среди них — тренировки третьего дня')],
-    ['два дня в неделю', click('#pd-2') + settle + expect('(__t.at("days"), document).getElementById("pd-2").getAttribute("aria-pressed") === "true" && ' + cfgMain + '.days === 2', 'выбрано два дня, число записано в настройку профиля')
+    ['два дня в неделю', wdays(1, 5) + expect(WEEK_ON + ' === "Пн,Пт" && ' + cfgMain + '.days === 2 && JSON.stringify(' + cfgMain + '.week) === "[1,5]"', 'отмечены Пн и Пт: два дня, число дней и дни недели записаны в настройку профиля')
       + expect(dayNames('tab') + ' === "День 1,День 2" && ' + dayNames('prog') + ' === "День 1,День 2"', 'и в действующей программе, и в новой — два дня')
       + 'const r = ' + draftRows + ';' + expect('r.length === 2 && r[0][0].startsWith("Жим лежа") && r[1][0].startsWith("Жим ногами") && r[1].some(t => t.startsWith("Разгибания ног"))', 'в днях — то базовое, что в них стояло, и оно идёт первым: в записях перед жимом ногами стоят разгибания ног, сборка ставит базовое дня вперёд')
       + expect('r[1].some(t => t.startsWith("Подтягивания")) && !r[0].some(t => t.startsWith("Подтягивания"))', 'в «Массе» базовые идут по двойной прогрессии и жертвовать ими незачем: подтягивания из третьего дня переехали во второй')
@@ -1223,24 +1245,17 @@ export const SCENARIOS = [
       + expect('r[0][0].startsWith("Жим лежа") && r[1][0].startsWith("Жим лежа — лёгкий день")', 'тяжёлый день — первый, лёгкий — второй')
       + expect('r[1].some(t => t.startsWith("Подтягивания")) && !(__t.at("goal"), document).getElementById("pd-drop")', 'подтягивания из третьего дня переехали в день 2: по проценту они не идут, жертвовать нечем — списка «Без базового» нет')
       + expect(WHY + '.includes("Масса — вместе с лёгким днём, в день 2")', 'упражнение на массу стоит в лёгком дне, и об этом сказано')],
-    ['гибрид при двух днях: остальные базовые растут — в тренировке одно базовое', click('#po-grow') + settle + 'const r = ' + draftRows + ';'
-      + expect('r[0][0].startsWith("Жим лежа") && r[1][0].startsWith("Жим лежа — лёгкий день")', 'тяжёлый день — первый, лёгкий — второй')
-      + expect('r.every(d => !d.some(t => t.startsWith("Подтягивания")))', 'подтягивания из третьего дня не встали: в тренировке одно базовое')
-      + 'const dr = (__t.at("goal"), document).getElementById("pd-drop");' + expect('!!dr && dr.closest("label").textContent.startsWith("Без базового") && dr.value === "pullup" && [...dr.options].map(o => o.textContent).join() === "Жим ногами,Подтягивания"', 'список «Без базового»: без выбора — подтягивания; цели «Гибрида» в нём нет')
-      + expect(WHY + '.includes("Не в программе: Подтягивания") && ' + WHY + '.includes("Базовых три, а дней два: в тренировке одно базовое")', 'заметка о базовом, которое ушло, и почему')
-      + expect(WHY + '.includes("Масса — вместе с лёгким днём, в день 2")', 'упражнение на массу стоит в лёгком дне, и об этом сказано')],
-    ['без базового: жертвуем жимом ногами', pick('#pd-drop', 'leg_press') + settle + 'const r = ' + draftRows + ';'
-      + expect('r[0][0].startsWith("Жим лежа") && r[1].some(t => t.startsWith("Подтягивания")) && r.every(d => !d.some(t => t.startsWith("Жим ногами")))', 'подтягивания встали во второй день вместо жима ногами')
-      + expect('(__t.at("goal"), document).getElementById("pd-drop").value === "leg_press" && ' + WHY + '.includes("Не в программе: Жим ногами")', 'выбор виден в списке и в заметке')],
+    /* «Остальные базовые» в мастере не спрашиваются (просьба владельца, 6 декабря 2026): всегда как подсобка, по проценту идёт только цель — жертвовать нечем */
+    ['гибрид: остальные базовые не спрашиваем', expect('!(__t.at("goal"), document).querySelector("#po-plain, #po-grow, #po-hold, #pd-drop") && !document.getElementById("view").textContent.includes("Остальные базовые")', 'на шаге «Цель и время» нет ни «Остальных базовых», ни «Без базового»')],
     ['снова поровну и принять программу на два дня', mode('even') + settle + click('#prog-accept') + settle + accepted
       + expect('Object.keys(' + cfgMain + '.program.slots).join() === "mon,wed" && ' + cfgMain + '.days === 2 && ' + cfgMain + '.program.prev.days === 3', 'в программе два дня; запомнено, что до этого было три')
-      + 'const cp = ' + cfgMain + '.program;' + expect('!("drop" in cp) && ["bench", "leg_press", "pullup"].every(id => JSON.stringify(cp.slots).includes(\'"\' + id + \'"\'))', 'в «Массе» программа ничем не жертвует: все три базовых в ней, выбор «Без базового» из «Гибрида» на неё не влияет')
+      + 'const cp = ' + cfgMain + '.program;' + expect('!("drop" in cp) && ["bench", "leg_press", "pullup"].every(id => JSON.stringify(cp.slots).includes(\'"\' + id + \'"\'))', 'в «Массе» программа ничем не жертвует: все три базовых в ней')
       + expect('!(__t.at("tab"), document).getElementById("pd-away")', 'подсказки о третьем дне больше нет: программа его заменила')],
     ['вернуть прежнюю: дней снова три', click('#prog-undo') + settle + expect('!("days" in ' + cfgMain + ') && !' + cfgMain + '.program', 'программы нет, число дней в настройке — снова три')
-      + expect(dayNames('tab') + ' === "День 1,День 2,День 3" && !(__t.at("tab"), document).getElementById("pd-away") && ' + dayNames('prog') + ' === "День 1,День 2,День 3" && (__t.at("days"), document).getElementById("pd-3").getAttribute("aria-pressed") === "true"', 'на экране снова три дня, третий — со своими упражнениями')],
-    ['снова два дня, гибрид, и принять', click('#pd-2') + settle + mode('l:bench') + settle + click('#po-grow') + settle + click('#prog-accept') + settle + accepted
+      + expect(dayNames('tab') + ' === "День 1,День 2,День 3" && !(__t.at("tab"), document).getElementById("pd-away") && ' + dayNames('prog') + ' === "День 1,День 2,День 3" && ' + WEEK_ON + ' === "Пн,Ср,Пт"', 'на экране снова три дня, третий — со своими упражнениями; отмечены Пн, Ср, Пт')],
+    ['снова два дня, гибрид, и принять', wdays(1, 5) + mode('l:bench') + settle + click('#prog-accept') + settle + accepted
       + expect('Object.keys(' + cfgMain + '.program.slots).join() === "mon,wed" && ' + cfgMain + '.days === 2 && ' + cfgMain + '.program.focus === "bench"', 'в программе два дня, гибрид вокруг жима лежа')
-      + expect('JSON.stringify(' + cfgMain + '.program.drop) === \'["pullup"]\'', 'после «Вернуть прежнюю» выбор снова по правилу: гибрид пожертвовал подтягиваниями')
+      + expect(cfgMain + '.program.others === "plain" && !("drop" in ' + cfgMain + '.program)', 'остальные базовые — как подсобка, жертвовать нечем')
       + expect('JSON.stringify(JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/"))) === sessionStorage.getItem("w0")', 'прежние записи не изменились')],
     /* день атлет не выбирает: новая программа начинается с «Дня 1» (просьба владельца, 2 декабря 2026; core/days.ts, nextDay) */
     ['тренировка: дней два', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'выбора дня нет: новая программа начинается с «Дня 1»')
@@ -1253,14 +1268,14 @@ export const SCENARIOS = [
       + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join() === "День 1,День 2,День 3*"', 'среди кнопок «День программы» есть третий день, и он нажат')
       + press('День 1') + settle + expect('[...document.querySelector("#view .seg").querySelectorAll("button")].map(b => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join() === "День 1*,День 2,День 3"', 'после нажатия на другой день её прежний день остался среди кнопок — вернуть можно')],
     ['отмена правки', press('Отмена') + settle + journal(25)],
-    ['четыре дня в неделю', go('program') + settle + click('#pd-4') + settle + expect(cfgMain + '.days === 4', 'в настройке четыре дня')
+    ['четыре дня в неделю', go('program') + settle + wdays(1, 3, 5, 6) + expect(cfgMain + '.days === 4 && !("pairs" in ' + cfgMain + ')', 'Пн, Ср, Пт, Сб — четыре дня; дни подряд при четырёх днях программу не меняют')
       + 'const r = ' + draftRows + ';' + expect('r.length === 4 && r.every(d => d.length > 0)', 'в новой программе четыре дня, и ни один не пуст')
       + expect('r.filter(d => d.some(t => t.startsWith("Подтягивания") && !t.includes("лёгкий"))).length === 1', 'подтягивания — в одном дне: прежняя запись третьего дня поверх программы не вернулась')
-      + expect('r.every(d => d.filter(t => /^(Жим лежа|Жим ногами|Подтягивания)/.test(t) && !t.includes("лёгкий")).length <= 1) && !(__t.at("goal"), document).getElementById("pd-drop")', 'базовых три, дней четыре: в каждом дне не больше одного, и спрашивать, каким жертвовать, не о чем')
+      + expect('r.every(d => d.filter(t => /сила по запасу|тяжёлый день/.test(t)).length <= 1) && !r.flat().some(t => /^(Жим ногами|Подтягивания)/.test(t) && /сила по запасу|тяжёлый день|поддержание/.test(t)) && !(__t.at("goal"), document).getElementById("pd-drop")', 'по проценту — только жим лежа: остальные базовые как подсобка (с 6 декабря 2026 мастер не спрашивает), в каждом дне не больше одного тяжёлого дня, спрашивать, каким жертвовать, не о чем')
       + expect('!!document.querySelector("#view .grid4") || (__t.at("prog"), document).querySelectorAll("#pn-days .pslot, #onb-days .pslot").length === 4', 'четыре столбца дней (с днями «День N» — четыре дня в карусели)')
       + expect('(__t.at("tab"), document).querySelector("#view section.card p.sub").textContent.includes("День 3 и день 4 в ней пусты: заполнятся, когда примешь новую программу.")', 'в строке о действующей программе сказано, что новых дней в ней нет')],
     ['дни выровнены по длине', expect(WHY + '.includes("Дни выровнены по длине")', 'заметка о выравнивании дней')
-      + expect(WHY + '.includes("Дней в неделе стало больше. Этим базовым программа жертвовала")', 'подтягивания, которыми программа на два дня пожертвовала, вернулись — и об этом сказано')
+      + expect('!' + WHY + '.includes("Этим базовым программа жертвовала")', 'программа на два дня ничем не жертвовала: остальные базовые в ней как подсобка — возвращать нечего')
       + 'const m = ' + dayMins + ';' + expect('m.length === 4 && Math.max(...m) - Math.min(...m) <= 30', 'тренировки отличаются не больше чем на полчаса: ' )],
     ['узкий телефон: 360', size(360, 740)],
     ['большой экран', size(...BIG)],
@@ -1271,8 +1286,8 @@ export const SCENARIOS = [
     ['типовые упражнения — в справочник', go('setup') + settle + click('#starter-add') + settle + expect('document.getElementById("toast").textContent.startsWith("Добавлено упражнений: ")', 'типовые упражнения добавлены')],
     ['своя программа: упражнение только в четвёртый день', go('program') + settle + mode('manual') + settle + pick('#pa-d4', 'cable_crunch') + click('#pb-d4') + settle + click('#prog-accept') + settle + accepted
       + 'const P4 = ' + cfgMain + '.program.slots;' + expect('P4.d4.some(e => e.ex === "cable_crunch") && !["mon", "wed", "fri"].some(d => P4[d].some(e => e.ex === "cable_crunch"))', '«Скручивания на блоке» — только в четвёртом дне программы')],
-    ['три дня: четвёртый день вне недели', click('#pd-3') + settle + expect('!!(__t.at("tab"), document).getElementById("pd-away") && (__t.at("tab"), document).getElementById("pd-away").textContent.startsWith("День 4 сейчас не в неделе: ")', 'подсказка о четвёртом дне')],
-    ['снова четыре дня', go('program') + settle + click('#pd-4') + settle + expect(cfgMain + '.days === 4 && !(__t.at("tab"), document).getElementById("pd-away")', 'четыре дня, подсказки нет')],
+    ['три дня: четвёртый день вне недели', wdays(1, 3, 5) + expect('!!(__t.at("tab"), document).getElementById("pd-away") && (__t.at("tab"), document).getElementById("pd-away").textContent.startsWith("День 4 сейчас не в неделе: ")', 'подсказка о четвёртом дне')],
+    ['снова четыре дня', go('program') + settle + wdays(1, 3, 5, 6) + expect(cfgMain + '.days === 4 && !(__t.at("tab"), document).getElementById("pd-away")', 'четыре дня, подсказки нет')],
     ['тренировка: дней четыре', go('workout') + settle + expect('!document.querySelector("#view .seg[aria-label=\\"День программы\\"]") && document.querySelector("#view .plan-day > .pday-h b").textContent === "День 1"', 'выбора дня нет: программа на четыре дня начинается с «Дня 1»')],
     /* в четвёртом дне базового нет (их три), поэтому тренировка — только подсобка */
     ['день 4: план', go('workout') + settle + press('День 4') + settle + typeDay('#np-date', 2)],
@@ -1283,9 +1298,9 @@ export const SCENARIOS = [
     ['обзор', go('overview')],
     ['мышцы', go('muscles')],
     ['после перезагрузки дней по-прежнему четыре', RELOAD],
-    ['программа после перезагрузки', go('program') + settle + expect('(__t.at("days"), document).getElementById("pd-4").getAttribute("aria-pressed") === "true" && (__t.at("tab"), document).querySelectorAll("#view section.card")[0].querySelectorAll(".pday").length === 4', 'выбрано четыре дня, в действующей программе четыре столбца')],
-    ['второй профиль: дней три', pick('#prof', 'p2') + settle + go('program') + settle + expect('(__t.at("days"), document).getElementById("pd-3").getAttribute("aria-pressed") === "true" && ' + DRAFT + '.querySelectorAll(".pday").length === 3', 'у второго профиля своё число дней')],
-    ['первый профиль: снова три дня', pick('#prof', 'me') + settle + go('program') + settle + click('#pd-3') + settle + expect('!("days" in ' + cfgMain + ') && ' + DRAFT + '.querySelectorAll(".pday").length === 3', 'три дня: поля в настройке нет')
+    ['программа после перезагрузки', go('program') + settle + expect(WEEK_ON + ' === "Пн,Ср,Пт,Сб" && (__t.at("tab"), document).querySelectorAll("#view section.card")[0].querySelectorAll(".pday").length === 4', 'выбрано четыре дня, в действующей программе четыре столбца')],
+    ['второй профиль: дней три', pick('#prof', 'p2') + settle + go('program') + settle + expect(WEEK_ON + ' === "Пн,Ср,Пт" && ' + DRAFT + '.querySelectorAll(".pday").length === 3', 'у второго профиля своё число дней')],
+    ['первый профиль: снова три дня', pick('#prof', 'me') + settle + go('program') + settle + wdays(1, 3, 5) + expect('!("days" in ' + cfgMain + ') && ' + DRAFT + '.querySelectorAll(".pday").length === 3', 'три дня: поля в настройке нет')
       + expect('(__t.at("tab"), document).querySelector("#view section.card p.sub").textContent.includes("Ещё не было по ней: день 1, день 2 и день 3.") && !(__t.at("tab"), document).getElementById("prog-undo")', 'по программе уже была тренировка — в четвёртом дне, которого теперь нет в неделе: «Вернуть прежнюю» не предлагается')
       + expect('JSON.stringify(JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/") && JSON.parse(sessionStorage.getItem("w0")).some(y => y[0] === x[0]))) === sessionStorage.getItem("w0")', 'прежние записи так и не изменились')]
   ] },

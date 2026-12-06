@@ -99,12 +99,16 @@
        option(value="m:arms") Руки
        option(value="m:thighs") Бёдра
        option(value="m:glutes") Ягодицы
-     div#pd.pf
-      span Дней в неделю
-      div.seg(role="group" aria-label="Тренировочных дней в неделю")
-       button#pd-2(type="button" aria-pressed="false") 2
-       button#pd-3(type="button" aria-pressed="true") 3
-       button#pd-4(type="button" aria-pressed="false") 4
+     div#pw.pf
+      span Дни недели
+      div.picks(role="group" aria-label="Дни тренировок")
+       button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
+       button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
+       button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
+       button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
+       button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
+       button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
+       button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
      label.f
       span Время на тренировку
       select#pt
@@ -155,18 +159,9 @@
 @@ 12 -1 +1
 -     b Готово на 33%
 +     b Готово на 67%
-@@ 16 -2 +2
--     div#onb-n.eyebrow Шаг 2 из 6
--     h2 Цель и время
+@@ 16 -60 +200
 +     div#onb-n.eyebrow Шаг 4 из 6
 +     h2 Программа
-@@ 19 -53 +204
-+    div#pp.pf
-+     span Дни подряд
-+     div.picks(role="group" aria-label="Какие дни программы идут подряд")
-+      button#pp-mon-wed.btn.sm(type="button" aria-pressed="false") 1–2
-+      button#pp-wed-fri.btn.sm(type="button" aria-pressed="false") 2–3
-+      button#pp-fri-mon.btn.sm(type="button" aria-pressed="false") 3–1
 +   div.pdots
 +    button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
 +    button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -388,12 +383,12 @@
 +      option(value="m:back,arms") Руки
 +      option(value="m:back,thighs") Бёдра
 +      option(value="m:back,glutes") Ягодицы
-@@ 52 -1 +1
+@@ 56 -1 +1
 -   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
-@@ 58 -1 +0
+@@ 62 -1 +0
 -      button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
-@@ 67 -1 +0
+@@ 71 -1 +0
 -      button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
 
 === 4. масса: ещё в приоритете — руки
@@ -408,9 +403,9 @@
 @@ 41 -1 +1
 -      option(value="m:back,arms") Руки
 +      option(value="m:back,arms" selected="") Руки
-@@ 68 -1 +0
+@@ 72 -1 +0
 -      button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
-@@ 76 -1 +0
+@@ 80 -1 +0
 -      button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
 
 === 5. масса: вторую группу убрать
@@ -422,149 +417,149 @@
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"avoid":["chest"]}
 экран: правки к шагу 2
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 31 подход · ≈ 1 ч 55 мин
 +        span.sub 22 подхода · ≈ 1 ч 30 мин
-@@ 38 -1 +1
+@@ 31 -1 +1
 -         div.pn Жим лежа
 +         div.pn Вертикальная тяга в тренажере
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 4 × 6–10
 +          span 3 × 6–10
-@@ 42 -1 +1
+@@ 35 -1 +1
 -          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 45 -1 +1
+@@ 38 -1 +1
 -         div.pn Жим над головой
 +         div.pn Обратная бабочка
-@@ 47 -5 +0
-@@ 53 -2 +1
+@@ 40 -5 +0
+@@ 46 -2 +1
 -          button#howto-mon-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 57 -1 +1
+@@ 50 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Жим над головой
-@@ 59 -2 +1
+@@ 52 -2 +1
 -          span 4 × 8–12
 -          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 4 × 6–10
-@@ 65 -3 +3
+@@ 58 -3 +3
 -          span 2 × 6–10
 -          button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          span 4 × 6–10
 +          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 73 -2 +2
+@@ 66 -2 +2
 -          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 79 -3 +3
+@@ 72 -3 +3
 -          span 4 × 8–12
 -          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          span 2 × 8–12
 +          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 84 -7 +0
-@@ 94 -1 +1
+@@ 77 -7 +0
+@@ 87 -1 +1
 -          button#howto-mon-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 102 -1 +1
+@@ 95 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 22 подхода · ≈ 1 ч 35 мин
-@@ 111 -1 +1
+@@ 104 -1 +1
 -         div.pn Жим над головой
 +         div.pn Горизонтальная тяга Т-бар
-@@ 114 -0 +2
+@@ 107 -0 +2
 +          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 118 -1 +1
+@@ 111 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 122 -1 +1
+@@ 115 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Пуловер на верхнем блоке
-@@ 124 -1 +1
+@@ 117 -1 +1
 -          span 4 × 8–16
 +          span 2 × 10–15
-@@ 126 -1 +1
+@@ 119 -1 +1
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
-@@ 129 -1 +1
+@@ 122 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Жим над головой
-@@ 132 -2 +0
+@@ 125 -2 +0
 -          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 138 -1 +1
+@@ 131 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 146 -7 +0
-@@ 160 -1 +1
+@@ 139 -7 +0
+@@ 153 -1 +1
 -        span.sub 28 подходов · ≈ 1 ч 55 мин
 +        span.sub 25 подходов · ≈ 1 ч 40 мин
-@@ 170 -1 +1
+@@ 163 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Горизонтальная тяга в тренажере
-@@ 172 -1 +1
+@@ 165 -1 +1
 -          span 4 × 8–12
 +          span 2 × 6–10
-@@ 174 -0 +1
+@@ 167 -0 +1
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
-@@ 176 -1 +1
+@@ 169 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Обратная бабочка
-@@ 178 -1 +1
+@@ 171 -1 +1
 -          span 2 × 8–16
 +          span 2 × 8–12
-@@ 180 -1 +0
+@@ 173 -1 +0
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 183 -1 +1
+@@ 176 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Бицепс бедра на тренажере лежа на животе
-@@ 185 -1 +1
+@@ 178 -1 +1
 -          span 4 × 6–10
 +          span 3 × 8–12
-@@ 187 -1 +1
+@@ 180 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 190 -1 +1
+@@ 183 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Трицепс с косичкой на блоке
-@@ 192 -2 +3
+@@ 185 -2 +3
 -          span 2 × 6–10
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 2 × 8–12
 +          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 196 -1 +1
+@@ 189 -1 +1
 -         div.pn Бабочка
 +         div.pn Бицепс Bayesian curl
-@@ 198 -1 +1
+@@ 191 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–16
-@@ 200 -1 +1
+@@ 193 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 203 -1 +1
+@@ 196 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Разгибания ног в тренажере
-@@ 205 -1 +1
+@@ 198 -1 +1
 -          span 3 × 8–16
 +          span 3 × 8–12
-@@ 207 -1 +1
+@@ 200 -1 +1
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 210 -1 +1
+@@ 203 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Средние дельты в тренажере
-@@ 212 -1 +1
+@@ 205 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–12
-@@ 214 -1 +1
+@@ 207 -1 +1
 -          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 
@@ -576,10 +571,10 @@
 @@ 2 -1 +1
 -  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="goal" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 61 -1 +1
+@@ 65 -1 +1
 -   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
-@@ 66 -1 +1
+@@ 70 -1 +1
 -      button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
 +      button#maint-chest.btn.sm(type="button" aria-pressed="true") Грудь
 
@@ -588,86 +583,86 @@
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}}}
 экран: правки к шагу 2
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 31 подход · ≈ 1 ч 55 мин
 +        span.sub 30 подходов · ≈ 1 ч 55 мин
-@@ 45 -1 +1
+@@ 38 -1 +1
 -         div.pn Жим над головой
 +         div.pn Вертикальная тяга в тренажере
-@@ 48 -0 +2
+@@ 41 -0 +2
 +          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 50 -1 +1
+@@ 43 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Обратная бабочка
-@@ 54 -1 +0
+@@ 47 -1 +0
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 57 -1 +1
+@@ 50 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Пуловер на верхнем блоке
-@@ 59 -1 +1
+@@ 52 -1 +1
 -          span 4 × 8–12
 +          span 3 × 10–15
-@@ 61 -0 +1
+@@ 54 -0 +1
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
-@@ 65 -1 +1
+@@ 58 -1 +1
 -          span 2 × 6–10
 +          span 4 × 6–10
-@@ 70 -1 +1
+@@ 63 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Средние дельты в тренажере
-@@ 72 -1 +1
+@@ 65 -1 +1
 -          span 3 × 8–13
 +          span 4 × 8–12
-@@ 74 -1 +1
+@@ 67 -1 +1
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 79 -1 +1
+@@ 72 -1 +1
 -          span 4 × 8–12
 +          span 2 × 8–12
-@@ 84 -1 +1
+@@ 77 -1 +1
 -         div.pn Пуловер на верхнем блоке
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 86 -1 +1
+@@ 79 -1 +1
 -          span 4 × 10–15
 +          span 3 × 8–13
-@@ 88 -1 +1
+@@ 81 -1 +1
 -          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
 +          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 102 -1 +1
+@@ 95 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 29 подходов · ≈ 2 ч
-@@ 111 -1 +1
+@@ 104 -1 +1
 -         div.pn Жим над головой
 +         div.pn Горизонтальная тяга Т-бар
-@@ 114 -0 +2
+@@ 107 -0 +2
 +          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 118 -1 +1
+@@ 111 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 122 -1 +1
+@@ 115 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Жим гантелей под углом 45
-@@ 124 -1 +1
+@@ 117 -1 +1
 -          span 4 × 8–16
 +          span 4 × 6–10
-@@ 126 -1 +1
+@@ 119 -1 +1
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 129 -1 +1
+@@ 122 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Жим над головой
-@@ 132 -2 +0
+@@ 125 -2 +0
 -          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 144 -1 +1
+@@ 137 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 150 -1 +1
+@@ 143 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 153 -0 +7
+@@ 146 -0 +7
 +       div.prow
 +        div.grow
 +         div.pn Трицепс с косичкой на блоке
@@ -675,68 +670,68 @@
 +          span 2 × 8–12
 +          button#howto-wed-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 160 -1 +1
+@@ 153 -1 +1
 -        span.sub 28 подходов · ≈ 1 ч 55 мин
 +        span.sub 31 подход · ≈ 1 ч 55 мин
-@@ 170 -1 +1
+@@ 163 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Горизонтальная тяга в тренажере
-@@ 172 -1 +1
+@@ 165 -1 +1
 -          span 4 × 8–12
 +          span 4 × 6–10
-@@ 174 -0 +1
+@@ 167 -0 +1
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
-@@ 176 -1 +1
+@@ 169 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Обратная бабочка
-@@ 178 -1 +1
+@@ 171 -1 +1
 -          span 2 × 8–16
 +          span 4 × 8–12
-@@ 180 -1 +0
+@@ 173 -1 +0
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 183 -1 +1
+@@ 176 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Бабочка
-@@ 185 -1 +1
+@@ 178 -1 +1
 -          span 4 × 6–10
 +          span 4 × 8–12
-@@ 187 -1 +1
+@@ 180 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 190 -1 +1
+@@ 183 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Бицепс бедра на тренажере лежа на животе
-@@ 192 -2 +3
+@@ 185 -2 +3
 -          span 2 × 6–10
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 3 × 8–12
 +          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 196 -1 +1
+@@ 189 -1 +1
 -         div.pn Бабочка
 +         div.pn Бицепс Bayesian curl
-@@ 198 -1 +1
+@@ 191 -1 +1
 -          span 4 × 8–12
 +          span 2 × 8–16
-@@ 200 -1 +1
+@@ 193 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 203 -1 +1
+@@ 196 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Разгибания ног в тренажере
-@@ 205 -1 +1
+@@ 198 -1 +1
 -          span 3 × 8–16
 +          span 4 × 8–12
-@@ 207 -1 +1
+@@ 200 -1 +1
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 210 -1 +1
+@@ 203 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Махи с гантелями на плечи
-@@ 212 -1 +1
+@@ 205 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–16
-@@ 214 -1 +1
+@@ 207 -1 +1
 -          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 
@@ -744,65 +739,65 @@
 записи:
   + config/main {"start":"2025-09-08","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","ex":{"bench":{"n":"Жим лежа","mode":"cycle","pat":"h_push","m":{"chest":1,"triceps":0.5,"delt_front":0.5},"round":5},"leg_press":{"n":"Жим ногами","mode":"cycle","pat":"knee","m":{"quads":1,"glutes":0.5},"round":5},"pullup":{"n":"Подтягивания","mode":"cycle","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"round":1},"incline_db":{"n":"Жим гантелей под углом 45","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5},"step":1},"pec_fly":{"n":"Бабочка","pat":"iso","m":{"chest":1,"delt_front":0.5},"step":2.5},"lat_pulldown":{"n":"Вертикальная тяга в тренажере","pat":"v_pull","m":{"lats":1,"upper_back":0.5,"biceps":0.5},"step":5},"row_machine":{"n":"Горизонтальная тяга в тренажере","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"tbar_row":{"n":"Горизонтальная тяга Т-бар","pat":"h_pull","m":{"upper_back":1,"lats":0.5,"delt_rear":0.5,"biceps":0.5},"step":5},"lat_raise_db":{"n":"Махи с гантелями на плечи","pat":"iso","m":{"delt_mid":1},"step":1},"lat_raise_machine":{"n":"Средние дельты в тренажере","pat":"iso","m":{"delt_mid":1},"step":5},"barbell_curl":{"n":"Бицепс со штангой стоя","pat":"iso","m":{"biceps":1},"step":5},"hammer":{"n":"Молотки с гантелями","pat":"iso","m":{"biceps":1,"forearms":0.5},"step":1},"bayesian_curl":{"n":"Бицепс Bayesian curl","pat":"iso","m":{"biceps":1},"step":5},"tri_pushdown":{"n":"Трицепс с косичкой на блоке","pat":"iso","m":{"triceps":1},"step":5},"tri_overhead":{"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","m":{"triceps":1},"step":1.25},"wrist_db_r":{"n":"Кисть с гантелью правая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_db_l":{"n":"Кисть с гантелью левая рука","pat":"iso","m":{"forearms":1},"uni":true,"step":1},"wrist_cable_r":{"n":"Кисть на блоке правая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"wrist_cable_l":{"n":"Кисть на блоке левая","pat":"iso","m":{"forearms":1},"uni":true,"step":1.25},"leg_ext":{"n":"Разгибания ног в тренажере","pat":"iso","m":{"quads":1},"step":5},"leg_curl_lying":{"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","m":{"hams":1},"step":5},"leg_curl_seated":{"n":"Бицепс бедра сидя в тренажере","pat":"iso","m":{"hams":1},"step":5},"abs":{"n":"Пресс","pat":"iso","m":{"abs":1},"step":1}},"maint":["arms"]}
 экран: правки к шагу 8
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 55 мин
 +        span.sub 29 подходов · ≈ 1 ч 50 мин
-@@ 52 -1 +1
+@@ 45 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 54 -1 +1
+@@ 47 -1 +1
 -          span 4 × 8–12
 +          span 4 × 8–13
-@@ 56 -0 +1
+@@ 49 -0 +1
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 58 -1 +1
+@@ 51 -1 +1
 -         div.pn Пуловер на верхнем блоке
 +         div.pn Обратная бабочка
-@@ 60 -1 +1
+@@ 53 -1 +1
 -          span 3 × 10–15
 +          span 4 × 8–12
-@@ 62 -1 +0
+@@ 55 -1 +0
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
-@@ 65 -1 +1
+@@ 58 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Пуловер на верхнем блоке
-@@ 67 -1 +1
+@@ 60 -1 +1
 -          span 4 × 6–10
 +          span 2 × 10–15
-@@ 69 -1 +1
+@@ 62 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
-@@ 72 -1 +1
+@@ 65 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Румынская тяга
-@@ 74 -1 +1
+@@ 67 -1 +1
 -          span 4 × 8–12
 +          span 3 × 6–10
-@@ 76 -1 +1
+@@ 69 -1 +1
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 79 -1 +1
+@@ 72 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Средние дельты в тренажере
-@@ 81 -1 +1
+@@ 74 -1 +1
 -          span 2 × 8–12
 +          span 4 × 8–12
-@@ 83 -1 +1
+@@ 76 -1 +1
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 86 -1 +1
+@@ 79 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 88 -1 +1
+@@ 81 -1 +1
 -          span 3 × 8–13
 +          span 2 × 8–12
-@@ 90 -1 +1
+@@ 83 -1 +1
 -          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 104 -1 +1
+@@ 97 -1 +1
 -        span.sub 29 подходов · ≈ 2 ч
 +        span.sub 30 подходов · ≈ 2 ч
-@@ 120 -0 +7
+@@ 113 -0 +7
 +         div.pn Бицепс со штангой стоя
 +         div.sub.pact
 +          span 2 × 8–12
@@ -810,76 +805,76 @@
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
 +       div.prow
 +        div.grow
-@@ 123 -1 +1
+@@ 116 -1 +1
 -          button#howto-wed-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 129 -2 +2
+@@ 122 -2 +2
 -          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 141 -1 +1
+@@ 134 -1 +1
 -          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 147 -6 +0
-@@ 154 -1 +0
+@@ 140 -6 +0
+@@ 147 -1 +0
 -          button#sw-wed-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 157 -1 +1
+@@ 150 -1 +1
 -         div.pn Трицепс с косичкой на блоке
 +         div.pn Махи с гантелями на плечи
-@@ 159 -1 +1
+@@ 152 -1 +1
 -          span 2 × 8–12
 +          span 3 × 8–16
-@@ 161 -1 +1
+@@ 154 -1 +1
 -          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 169 -1 +1
+@@ 162 -1 +1
 -        span.sub 31 подход · ≈ 1 ч 55 мин
 +        span.sub 30 подходов · ≈ 1 ч 50 мин
-@@ 186 -1 +1
+@@ 179 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Трицепс с косичкой на блоке
-@@ 190 -0 +1
+@@ 183 -0 +1
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 192 -1 +1
+@@ 185 -1 +1
 -         div.pn Бабочка
 +         div.pn Бицепс Bayesian curl
-@@ 194 -1 +1
+@@ 187 -1 +1
 -          span 4 × 8–12
 +          span 4 × 8–16
-@@ 196 -1 +1
+@@ 189 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 199 -1 +1
+@@ 192 -1 +1
 -         div.pn Бицепс бедра на тренажере лежа на животе
 +         div.pn Обратная бабочка
-@@ 203 -1 +0
+@@ 196 -1 +0
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 206 -1 +1
+@@ 199 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Бабочка
-@@ 208 -1 +1
+@@ 201 -1 +1
 -          span 2 × 8–16
 +          span 2 × 8–12
-@@ 210 -1 +1
+@@ 203 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 213 -1 +1
+@@ 206 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Бицепс бедра на тренажере лежа на животе
-@@ 215 -1 +1
+@@ 208 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 217 -1 +1
+@@ 210 -1 +1
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 220 -1 +1
+@@ 213 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Разгибания ног в тренажере
-@@ 222 -1 +1
+@@ 215 -1 +1
 -          span 4 × 8–16
 +          span 4 × 8–12
-@@ 224 -1 +1
+@@ 217 -1 +1
 -          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 
@@ -892,335 +887,279 @@
 
 === 12. гибрид: первая цель
 экран: правки к шагу 11
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 55 мин
 +        span.sub 25 подходов · ≈ 1 ч 55 мин
-@@ 38 -1 +3
+@@ 31 -1 +3
 -         div.pn Жим лежа
 +         div.pn
 +          | Жим лежа
 +          span.tag.accent тяжёлый день
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 4 × 6–10
 +          span 1 × 4 тяжёлый, потом 2 × 6 легче, вес по запасу
-@@ 42 -1 +0
+@@ 35 -1 +0
 -          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 52 -1 +1
+@@ 45 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Румынская тяга
-@@ 54 -1 +1
+@@ 47 -1 +1
 -          span 4 × 8–12
 +          span 3 × 6–10
-@@ 56 -0 +1
+@@ 49 -0 +1
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 58 -1 +1
+@@ 51 -1 +1
 -         div.pn Пуловер на верхнем блоке
 +         div.pn Жим ногами
-@@ 60 -1 +1
+@@ 53 -1 +1
 -          span 3 × 10–15
 +          span 2 × 6–10
-@@ 62 -1 +1
+@@ 55 -1 +1
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 65 -1 +1
+@@ 58 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 67 -1 +1
+@@ 60 -1 +1
 -          span 4 × 6–10
 +          span 3 × 8–12
-@@ 69 -1 +1
+@@ 62 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 79 -1 +1
+@@ 72 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 81 -1 +1
+@@ 74 -1 +1
 -          span 2 × 8–12
 +          span 2 × 8–13
-@@ 83 -1 +1
+@@ 76 -1 +1
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 86 -1 +1
+@@ 79 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Обратная бабочка
-@@ 88 -1 +1
+@@ 81 -1 +1
 -          span 3 × 8–13
 +          span 2 × 8–12
-@@ 90 -1 +0
+@@ 83 -1 +0
 -          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 104 -1 +1
+@@ 97 -1 +1
 -        span.sub 29 подходов · ≈ 2 ч
 +        span.sub 30 подходов · ≈ 2 ч
-@@ 107 -1 +1
+@@ 100 -1 +1
 -         div.pn Жим ногами
 +         div.pn Жим гантелей под углом 45
-@@ 109 -1 +1
+@@ 102 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 111 -0 +1
+@@ 104 -0 +1
 +          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 113 -1 +1
+@@ 106 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим ногами
-@@ 117 -1 +0
+@@ 110 -1 +0
 -          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 120 -1 +1
+@@ 113 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Горизонтальная тяга Т-бар
-@@ 122 -1 +1
+@@ 115 -1 +1
 -          span 3 × 8–12
 +          span 4 × 6–10
-@@ 124 -0 +1
+@@ 117 -0 +1
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 126 -1 +1
+@@ 119 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Ягодичный мост
-@@ 129 -2 +1
+@@ 122 -2 +1
 -          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 138 -1 +1
+@@ 131 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Разгибания ног в тренажере
-@@ 140 -2 +2
+@@ 133 -2 +2
 -          span 4 × 6–10
 -          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 3 × 8–12
 +          button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 144 -1 +1
+@@ 137 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Бицепс со штангой стоя
-@@ 146 -1 +1
+@@ 139 -1 +1
 -          span 2 × 8–12
 +          span 3 × 8–12
-@@ 148 -0 +1
+@@ 141 -0 +1
 +          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 150 -1 +1
+@@ 143 -1 +1
 -         div.pn Бицепс со штангой стоя
 +         div.pn Обратная бабочка
-@@ 154 -1 +0
+@@ 147 -1 +0
 -          button#sw-wed-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 157 -1 +1
+@@ 150 -1 +1
 -         div.pn Трицепс с косичкой на блоке
 +         div.pn Махи с гантелями на плечи
-@@ 159 -1 +1
+@@ 152 -1 +1
 -          span 2 × 8–12
 +          span 4 × 8–16
-@@ 161 -1 +1
+@@ 154 -1 +1
 -          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 169 -1 +1
+@@ 162 -1 +1
 -        span.sub 31 подход · ≈ 1 ч 55 мин
 +        span.sub 30 подходов · ≈ 1 ч 50 мин
-@@ 172 -1 +1
+@@ 165 -1 +1
 -         div.pn Подтягивания
 +         div.pn Жим лежа — лёгкий день
-@@ 174 -3 +1
+@@ 167 -3 +1
 -          span 4 × 6–10
 -          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          span 3 × 6 на 79% от максимума
-@@ 179 -1 +1
+@@ 172 -1 +1
 -         div.pn Горизонтальная тяга в тренажере
 +         div.pn Подтягивания
-@@ 183 -1 +1
+@@ 176 -1 +1
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 186 -1 +1
+@@ 179 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Бабочка
-@@ 190 -0 +1
+@@ 183 -0 +1
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 192 -1 +1
+@@ 185 -1 +1
 -         div.pn Бабочка
 +         div.pn Бицепс бедра на тренажере лежа на животе
-@@ 196 -1 +1
+@@ 189 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 199 -1 +1
+@@ 192 -1 +1
 -         div.pn Бицепс бедра на тренажере лежа на животе
 +         div.pn Трицепс с косичкой на блоке
-@@ 203 -1 +1
+@@ 196 -1 +1
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 208 -1 +1
+@@ 201 -1 +1
 -          span 2 × 8–16
 +          span 3 × 8–16
-@@ 215 -1 +1
+@@ 208 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 220 -1 +1
+@@ 213 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Обратная бабочка
-@@ 222 -1 +1
+@@ 215 -1 +1
 -          span 4 × 8–16
 +          span 4 × 8–12
-@@ 224 -1 +0
+@@ 217 -1 +0
 -          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 
-=== 13. гибрид: остальные базовые — как подсобка или растут
-поля: целиком
-  pl=l:bench
-  pl2=l:bench
-  pt=0
-экран: правки к шагу 1
-@@ 2 -1 +1
--  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-+  section#onb.card(data-step="goal" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 22 -1 +1
--      button#pg-mass(type="button" aria-pressed="true") Масса
-+      button#pg-mass(type="button" aria-pressed="false") Масса
-@@ 24 -1 +1
--      button#pg-mix(type="button" aria-pressed="false") Гибрид
-+      button#pg-mix(type="button" aria-pressed="true") Гибрид
-@@ 26 -9 +26
-+     span Базовое в приоритете
-+     select#pl
-+      option(value="l:bench" selected="") Жим лежа
-+      option(value="l:squat") Приседания со штангой
-+      option(value="l:leg_press") Жим ногами
-+      option(value="l:pullup") Подтягивания
-+      option(value="l:deadlift") Становая тяга
-+      option(value="l:hip_thrust") Ягодичный мост со штангой
-+      option(value="l:ohp") Жим штанги стоя
-+      option(value="l:barbell_curl") Бицепс со штангой стоя
-+    label.f
-+     span Второе движение
-+     select#pl2
-+      option(value="l:bench" selected="") Нет
-+      option(value="l:bench,squat") Приседания со штангой
-+      option(value="l:bench,leg_press") Жим ногами
-+      option(value="l:bench,pullup") Подтягивания
-+      option(value="l:bench,deadlift") Становая тяга
-+      option(value="l:bench,hip_thrust") Ягодичный мост со штангой
-+      option(value="l:bench,ohp") Жим штанги стоя
-+      option(value="l:bench,barbell_curl") Бицепс со штангой стоя
-+    div.pf
-+     span Остальные базовые
-+     div.seg.multi(role="group" aria-label="Остальные базовые упражнения")
-+      button#po-plain(type="button" aria-pressed="false") Как подсобка
-+      button#po-grow(type="button" aria-pressed="true") Растут как раньше
-@@ 52 -1 +1
--   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
-+   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч 5 мин
+=== 13. гибрид: остальные базовые — как подсобка, без вопроса
 
-=== 14. гибрид: остальные базовые снова как подсобка
+=== 14. гибрид: другая цель
 экран: правки к шагу 13
-@@ 50 -2 +2
--      button#po-plain(type="button" aria-pressed="false") Как подсобка
--      button#po-grow(type="button" aria-pressed="true") Растут как раньше
-+      button#po-plain(type="button" aria-pressed="true") Как подсобка
-+      button#po-grow(type="button" aria-pressed="false") Растут как раньше
-@@ 69 -1 +1
--   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч 5 мин
-+   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
-
-=== 15. гибрид: другая цель
-поля: —
-экран: правки к шагу 12
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 25 подходов · ≈ 1 ч 55 мин
 +        span.sub 29 подходов · ≈ 1 ч 55 мин
-@@ 38 -3 +1
+@@ 31 -3 +1
 -         div.pn
 -          | Жим лежа
 -          span.tag.accent тяжёлый день
 +         div.pn Жим ногами — лёгкий день
-@@ 42 -2 +1
+@@ 35 -2 +1
 -          span 1 × 4 тяжёлый, потом 2 × 6 легче, вес по запасу
 -          button#howto-mon-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 3 × 6 на 79% от максимума
-@@ 46 -1 +1
+@@ 39 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Жим над головой
-@@ 48 -3 +1
+@@ 41 -3 +1
 -          span 4 × 6–10
 -          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          span 2 × 6–10
-@@ 53 -1 +1
+@@ 46 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Жим лежа
-@@ 55 -1 +1
+@@ 48 -1 +1
 -          span 3 × 6–10
 +          span 4 × 6–10
-@@ 57 -1 +1
+@@ 50 -1 +1
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 60 -1 +1
+@@ 53 -1 +1
 -         div.pn Жим ногами
 +         div.pn Вертикальная тяга в тренажере
-@@ 62 -1 +1
+@@ 55 -1 +1
 -          span 2 × 6–10
 +          span 4 × 6–10
-@@ 64 -1 +1
+@@ 57 -1 +1
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 67 -1 +1
+@@ 60 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Румынская тяга
-@@ 69 -1 +1
+@@ 62 -1 +1
 -          span 3 × 8–12
 +          span 3 × 6–10
-@@ 71 -1 +1
+@@ 64 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 81 -1 +1
+@@ 74 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 83 -1 +1
+@@ 76 -1 +1
 -          span 2 × 8–13
 +          span 4 × 8–12
-@@ 85 -1 +1
+@@ 78 -1 +1
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 88 -1 +1
+@@ 81 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 90 -1 +1
+@@ 83 -1 +1
 -          span 2 × 8–12
 +          span 3 × 8–13
-@@ 92 -0 +1
+@@ 85 -0 +1
 +          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 105 -1 +1
+@@ 98 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 26 подходов · ≈ 1 ч 55 мин
-@@ 108 -1 +3
+@@ 101 -1 +3
 -         div.pn Жим гантелей под углом 45
 +         div.pn
 +          | Жим ногами
 +          span.tag.accent тяжёлый день
-@@ 110 -1 +1
+@@ 103 -1 +1
 -          span 2 × 6–10
 +          span 3 × 4 одним весом, вес по запасу
-@@ 112 -1 +0
+@@ 105 -1 +0
 -          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 115 -1 +1
+@@ 108 -1 +1
 -         div.pn Жим ногами
 +         div.pn Жим гантелей под углом 45
-@@ 119 -0 +1
+@@ 112 -0 +1
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 121 -7 +0
-@@ 131 -1 +1
+@@ 114 -7 +0
+@@ 124 -1 +1
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 134 -5 +0
-@@ 142 -1 +1
+@@ 127 -5 +0
+@@ 135 -1 +1
 -          button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 147 -3 +3
+@@ 140 -3 +3
 -          span 3 × 8–12
 -          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
 +          span 2 × 8–12
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 154 -2 +2
+@@ 147 -2 +2
 -          span 2 × 8–12
 -          button#howto-wed-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 4 × 8–12
 +          button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 161 -2 +9
+@@ 154 -2 +9
 -          button#howto-wed-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
@@ -1232,442 +1171,442 @@
 +          span 2 × 8–12
 +          button#howto-wed-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 170 -1 +1
+@@ 163 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 50 мин
 +        span.sub 30 подходов · ≈ 1 ч 55 мин
-@@ 173 -1 +1
+@@ 166 -1 +1
 -         div.pn Жим лежа — лёгкий день
 +         div.pn Разгибания ног в тренажере
-@@ 175 -1 +2
+@@ 168 -1 +2
 -          span 3 × 6 на 79% от максимума
 +          span 3 × 8–12
 +          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 185 -1 +1
+@@ 178 -1 +1
 -         div.pn Бабочка
 +         div.pn Горизонтальная тяга Т-бар
-@@ 187 -1 +1
+@@ 180 -1 +1
 -          span 4 × 8–12
 +          span 4 × 6–10
-@@ 189 -1 +1
+@@ 182 -1 +1
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 192 -1 +1
+@@ 185 -1 +1
 -         div.pn Бицепс бедра на тренажере лежа на животе
 +         div.pn Жим над головой
-@@ 194 -3 +1
+@@ 187 -3 +1
 -          span 4 × 8–12
 -          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          span 2 × 6–10
-@@ 199 -1 +1
+@@ 192 -1 +1
 -         div.pn Трицепс с косичкой на блоке
 +         div.pn Бабочка
-@@ 201 -1 +1
+@@ 194 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–12
-@@ 203 -1 +1
+@@ 196 -1 +1
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 206 -1 +1
+@@ 199 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Бицепс бедра на тренажере лежа на животе
-@@ 208 -1 +1
+@@ 201 -1 +1
 -          span 3 × 8–16
 +          span 3 × 8–12
-@@ 210 -1 +1
+@@ 203 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 213 -1 +1
+@@ 206 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Бицепс Bayesian curl
-@@ 215 -1 +1
+@@ 208 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–16
-@@ 217 -1 +1
+@@ 210 -1 +1
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 
-=== 16. гибрид: второе движение — подтягивания
+=== 15. гибрид: второе движение — подтягивания
 экран: правки к шагу 12
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 25 подходов · ≈ 1 ч 55 мин
 +        span.sub 30 подходов · ≈ 2 ч
-@@ 38 -3 +1
+@@ 31 -3 +1
 -         div.pn
 -          | Жим лежа
 -          span.tag.accent тяжёлый день
 +         div.pn Жим ногами — лёгкий день
-@@ 42 -2 +1
+@@ 35 -2 +1
 -          span 1 × 4 тяжёлый, потом 2 × 6 легче, вес по запасу
 -          button#howto-mon-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 3 × 6 на 79% от максимума
-@@ 48 -1 +1
+@@ 41 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 53 -1 +1
+@@ 46 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Горизонтальная тяга Т-бар
-@@ 55 -1 +1
+@@ 48 -1 +1
 -          span 3 × 6–10
 +          span 4 × 6–10
-@@ 57 -1 +1
+@@ 50 -1 +1
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 60 -1 +1
+@@ 53 -1 +1
 -         div.pn Жим ногами
 +         div.pn Жим лежа
-@@ 62 -1 +1
+@@ 55 -1 +1
 -          span 2 × 6–10
 +          span 4 × 6–10
-@@ 64 -1 +1
+@@ 57 -1 +1
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 67 -1 +1
+@@ 60 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Румынская тяга
-@@ 69 -1 +1
+@@ 62 -1 +1
 -          span 3 × 8–12
 +          span 3 × 6–10
-@@ 71 -1 +1
+@@ 64 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 74 -1 +1
+@@ 67 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Жим над головой
-@@ 76 -3 +1
+@@ 69 -3 +1
 -          span 4 × 8–12
 -          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          span 4 × 6–10
-@@ 81 -1 +1
+@@ 74 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 83 -1 +1
+@@ 76 -1 +1
 -          span 2 × 8–13
 +          span 4 × 8–12
-@@ 85 -1 +1
+@@ 78 -1 +1
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 88 -1 +1
+@@ 81 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Средние дельты в тренажере
-@@ 90 -1 +1
+@@ 83 -1 +1
 -          span 2 × 8–12
 +          span 4 × 8–12
-@@ 92 -0 +1
+@@ 85 -0 +1
 +          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 105 -1 +1
+@@ 98 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 29 подходов · ≈ 2 ч 5 мин
-@@ 108 -1 +3
+@@ 101 -1 +3
 -         div.pn Жим гантелей под углом 45
 +         div.pn
 +          | Жим ногами
 +          span.tag.accent тяжёлый день
-@@ 110 -1 +1
+@@ 103 -1 +1
 -          span 2 × 6–10
 +          span 3 × 4 одним весом, вес по запасу
-@@ 112 -1 +0
+@@ 105 -1 +0
 -          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 115 -1 +1
+@@ 108 -1 +1
 -         div.pn Жим ногами
 +         div.pn Подтягивания — лёгкий день
-@@ 117 -2 +1
+@@ 110 -2 +1
 -          span 4 × 6–10
 -          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 3 × 6 на 79% от максимума
-@@ 121 -1 +1
+@@ 114 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим гантелей под углом 45
-@@ 125 -1 +1
+@@ 118 -1 +1
 -          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 128 -1 +1
+@@ 121 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Жим над головой
-@@ 130 -2 +1
+@@ 123 -2 +1
 -          span 4 × 6–10
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 2 × 6–10
-@@ 134 -1 +1
+@@ 127 -1 +1
 -         div.pn Жим над головой
 +         div.pn Ягодичный мост
-@@ 137 -0 +1
+@@ 130 -0 +1
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 154 -1 +1
+@@ 147 -1 +1
 -          span 2 × 8–12
 +          span 4 × 8–12
-@@ 158 -1 +1
+@@ 151 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 160 -1 +1
+@@ 153 -1 +1
 -          span 4 × 8–16
 +          span 3 × 8–13
-@@ 162 -1 +1
+@@ 155 -1 +1
 -          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 +          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 170 -1 +1
+@@ 163 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 50 мин
 +        span.sub 27 подходов · ≈ 1 ч 55 мин
-@@ 173 -1 +3
+@@ 166 -1 +3
 -         div.pn Жим лежа — лёгкий день
 +         div.pn
 +          | Подтягивания
 +          span.tag.accent тяжёлый день
-@@ 175 -1 +2
+@@ 168 -1 +2
 -          span 3 × 6 на 79% от максимума
 +          span 1 × 4 тяжёлый, потом 2 × 6 легче, вес по запасу
 +          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 178 -1 +1
+@@ 171 -1 +1
 -         div.pn Подтягивания
 +         div.pn Разгибания ног в тренажере
-@@ 180 -1 +1
+@@ 173 -1 +1
 -          span 4 × 6–10
 +          span 3 × 8–12
-@@ 182 -1 +0
+@@ 175 -1 +0
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 194 -1 +1
+@@ 187 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 201 -1 +1
+@@ 194 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 213 -1 +1
+@@ 206 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Обратная бабочка
-@@ 215 -1 +1
+@@ 208 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–12
-@@ 217 -1 +0
+@@ 210 -1 +0
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 220 -1 +1
+@@ 213 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Махи с гантелями на плечи
-@@ 222 -1 +1
+@@ 215 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–16
-@@ 224 -0 +1
+@@ 217 -0 +1
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 
-=== 17. гибрид: первое сменить — второе остаётся
-экран: правки к шагу 16
-@@ 38 -1 +1
+=== 16. гибрид: первое сменить — второе остаётся
+экран: правки к шагу 15
+@@ 31 -1 +1
 -         div.pn Жим ногами — лёгкий день
 +         div.pn Жим штанги стоя — лёгкий день
-@@ 50 -1 +1
+@@ 43 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим ногами
-@@ 54 -1 +1
+@@ 47 -1 +1
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 57 -1 +1
+@@ 50 -1 +1
 -         div.pn Жим лежа
 +         div.pn Ягодичный мост
-@@ 60 -2 +1
+@@ 53 -2 +1
 -          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 64 -1 +1
+@@ 57 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Жим лежа
-@@ 66 -1 +1
+@@ 59 -1 +1
 -          span 3 × 6–10
 +          span 4 × 6–10
-@@ 68 -1 +1
+@@ 61 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 71 -1 +1
+@@ 64 -1 +1
 -         div.pn Жим над головой
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 73 -1 +3
+@@ 66 -1 +3
 -          span 4 × 6–10
 +          span 4 × 8–12
 +          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 76 -1 +1
+@@ 69 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Средние дельты в тренажере
-@@ 80 -1 +1
+@@ 73 -1 +1
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 83 -1 +1
+@@ 76 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 85 -1 +1
+@@ 78 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–13
-@@ 87 -1 +1
+@@ 80 -1 +1
 -          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          button#sw-mon-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 101 -1 +1
+@@ 94 -1 +1
 -        span.sub 29 подходов · ≈ 2 ч 5 мин
 +        span.sub 26 подходов · ≈ 2 ч
-@@ 105 -1 +1
+@@ 98 -1 +1
 -          | Жим ногами
 +          | Жим штанги стоя
-@@ 117 -1 +1
+@@ 110 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Румынская тяга
-@@ 119 -1 +1
+@@ 112 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 121 -1 +1
+@@ 114 -1 +1
 -          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 124 -1 +1
+@@ 117 -1 +1
 -         div.pn Жим над головой
 +         div.pn Жим гантелей под углом 45
-@@ 126 -1 +3
+@@ 119 -1 +3
 -          span 2 × 6–10
 +          span 4 × 6–10
 +          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 129 -1 +1
+@@ 122 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Горизонтальная тяга Т-бар
-@@ 132 -1 +2
+@@ 125 -1 +2
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 139 -0 +1
+@@ 132 -0 +1
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 152 -7 +0
-@@ 177 -1 +1
+@@ 145 -7 +0
+@@ 170 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Ягодичный мост
-@@ 179 -2 +2
+@@ 172 -2 +2
 -          span 3 × 8–12
 -          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 2 × 6–10
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 197 -1 +1
+@@ 190 -1 +1
 -         div.pn Трицепс с косичкой на блоке
 +         div.pn Бицепс Bayesian curl
-@@ 199 -1 +1
+@@ 192 -1 +1
 -          span 2 × 8–12
 +          span 3 × 8–16
-@@ 201 -1 +1
+@@ 194 -1 +1
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 204 -1 +1
+@@ 197 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Разгибания ног в тренажере
-@@ 206 -1 +1
+@@ 199 -1 +1
 -          span 3 × 8–16
 +          span 3 × 8–12
-@@ 208 -1 +1
+@@ 201 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 
-=== 18. гибрид: первым — второе движение
-экран: правки к шагу 17
-@@ 35 -1 +1
+=== 17. гибрид: первым — второе движение
+экран: правки к шагу 16
+@@ 28 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 28 подходов · ≈ 1 ч 50 мин
-@@ 38 -1 +1
+@@ 31 -1 +1
 -         div.pn Жим штанги стоя — лёгкий день
 +         div.pn Подтягивания — лёгкий день
-@@ 43 -1 +1
+@@ 36 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Жим лежа
-@@ 45 -1 +1
+@@ 38 -1 +1
 -          span 2 × 6–10
 +          span 4 × 6–10
-@@ 47 -1 +1
+@@ 40 -1 +1
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 50 -1 +1
+@@ 43 -1 +1
 -         div.pn Жим ногами
 +         div.pn Румынская тяга
-@@ 52 -1 +1
+@@ 45 -1 +1
 -          span 4 × 6–10
 +          span 3 × 6–10
-@@ 54 -1 +1
+@@ 47 -1 +1
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 57 -1 +1
+@@ 50 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Жим над головой
-@@ 59 -2 +1
+@@ 52 -2 +1
 -          span 4 × 6–10
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 3 × 6–10
-@@ 63 -1 +1
+@@ 56 -1 +1
 -         div.pn Жим лежа
 +         div.pn Жим ногами
-@@ 65 -1 +1
+@@ 58 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 67 -1 +1
+@@ 60 -1 +1
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 102 -1 +1
+@@ 95 -1 +1
 -        span.sub 26 подходов · ≈ 2 ч
 +        span.sub 31 подход · ≈ 2 ч
-@@ 105 -3 +1
+@@ 98 -3 +1
 -         div.pn
 -          | Жим штанги стоя
 -          span.tag.accent тяжёлый день
 +         div.pn Вертикальная тяга в тренажере
-@@ 109 -1 +1
+@@ 102 -1 +1
 -          span 3 × 4 одним весом, вес по запасу
 +          span 2 × 6–10
-@@ 111 -0 +1
+@@ 104 -0 +1
 +          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 113 -1 +1
+@@ 106 -1 +1
 -         div.pn Подтягивания — лёгкий день
 +         div.pn Жим ногами
-@@ 115 -1 +2
+@@ 108 -1 +2
 -          span 3 × 6 на 79% от максимума
 +          span 4 × 6–10
 +          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 118 -1 +1
+@@ 111 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Жим гантелей под углом 45
-@@ 120 -1 +1
+@@ 113 -1 +1
 -          span 2 × 6–10
 +          span 4 × 6–10
-@@ 122 -1 +1
+@@ 115 -1 +1
 -          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 125 -1 +1
+@@ 118 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Горизонтальная тяга Т-бар
-@@ 129 -1 +1
+@@ 122 -1 +1
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 132 -1 +1
+@@ 125 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим над головой
-@@ 134 -0 +5
+@@ 127 -0 +5
 +          span 3 × 6–10
 +       div.prow
 +        div.grow
 +         div.pn Ягодичный мост
 +         div.sub.pact
-@@ 135 -2 +1
+@@ 128 -2 +1
 -          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 142 -2 +1
+@@ 135 -2 +1
 -          button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 149 -2 +2
+@@ 142 -2 +2
 -          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
 +          button#howto-wed-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 156 -1 +1
+@@ 149 -1 +1
 -          button#howto-wed-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-wed-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 175 -6 +0
-@@ 184 -2 +2
+@@ 168 -6 +0
+@@ 177 -2 +2
 -          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 191 -0 +7
+@@ 184 -0 +7
 +          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +       div.prow
@@ -1675,29 +1614,45 @@
 +         div.pn Трицепс с косичкой на блоке
 +         div.sub.pact
 +          span 2 × 8–12
-@@ 192 -1 +1
+@@ 185 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 
-=== 19. гибрид: снова жим ногами и подтягивания
-экран: как в шаге 16
+=== 18. гибрид: снова жим ногами и подтягивания
+экран: как в шаге 15
 
-=== 20. обратно к массе: спина на месте
+=== 19. обратно к массе: спина на месте
 экран: как в шаге 8
 
-=== 21. обратно к гибриду: то же базовое
+=== 20. обратно к гибриду: то же базовое
 поля: целиком
   pl=l:leg_press
   pl2=l:leg_press,pullup
   pt=0
-экран: правки к шагу 14
-@@ 28 -1 +1
--      option(value="l:bench" selected="") Жим лежа
+экран: правки к шагу 1
+@@ 2 -1 +1
+-  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++  section#onb.card(data-step="goal" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
+@@ 22 -1 +1
+-      button#pg-mass(type="button" aria-pressed="true") Масса
++      button#pg-mass(type="button" aria-pressed="false") Масса
+@@ 24 -1 +1
+-      button#pg-mix(type="button" aria-pressed="false") Гибрид
++      button#pg-mix(type="button" aria-pressed="true") Гибрид
+@@ 26 -9 +21
++     span Базовое в приоритете
++     select#pl
 +      option(value="l:bench") Жим лежа
-@@ 30 -1 +1
--      option(value="l:leg_press") Жим ногами
++      option(value="l:squat") Приседания со штангой
 +      option(value="l:leg_press" selected="") Жим ногами
-@@ 39 -8 +8
++      option(value="l:pullup") Подтягивания
++      option(value="l:deadlift") Становая тяга
++      option(value="l:hip_thrust") Ягодичный мост со штангой
++      option(value="l:ohp") Жим штанги стоя
++      option(value="l:barbell_curl") Бицепс со штангой стоя
++    label.f
++     span Второе движение
++     select#pl2
 +      option(value="l:leg_press") Нет
 +      option(value="l:leg_press,bench") Жим лежа
 +      option(value="l:leg_press,squat") Приседания со штангой
@@ -1706,113 +1661,113 @@
 +      option(value="l:leg_press,hip_thrust") Ягодичный мост со штангой
 +      option(value="l:leg_press,ohp") Жим штанги стоя
 +      option(value="l:leg_press,barbell_curl") Бицепс со штангой стоя
-@@ 69 -1 +1
--   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
+@@ 56 -1 +1
+-   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч 5 мин
 
-=== 22. сила: тройка или одно движение, свой лимит недели
+=== 21. сила: тройка или одно движение, свой лимит недели
 поля: —
 экран: правки к шагу 12
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 25 подходов · ≈ 1 ч 55 мин
 +        span.sub 25 подходов · ≈ 1 ч 50 мин
-@@ 46 -1 +1
+@@ 39 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Приседания со штангой — лёгкий день
-@@ 48 -3 +1
+@@ 41 -3 +1
 -          span 4 × 6–10
 -          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          span 3 × 6 на 79% от максимума
-@@ 53 -1 +1
+@@ 46 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Вертикальная тяга в тренажере
-@@ 55 -1 +1
+@@ 48 -1 +1
 -          span 3 × 6–10
 +          span 2 × 6–10
-@@ 57 -1 +1
+@@ 50 -1 +1
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 60 -1 +1
+@@ 53 -1 +1
 -         div.pn Жим ногами
 +         div.pn Жим над головой
-@@ 62 -3 +1
+@@ 55 -3 +1
 -          span 2 × 6–10
 -          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
 +          span 3 × 6–10
-@@ 69 -1 +1
+@@ 62 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 90 -1 +1
+@@ 83 -1 +1
 -          span 2 × 8–12
 +          span 4 × 8–12
-@@ 105 -1 +1
+@@ 98 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 22 подхода · ≈ 1 ч 45 мин
-@@ 108 -1 +3
+@@ 101 -1 +3
 -         div.pn Жим гантелей под углом 45
 +         div.pn
 +          | Приседания со штангой
 +          span.tag.accent тяжёлый день
-@@ 110 -1 +1
+@@ 103 -1 +1
 -          span 2 × 6–10
 +          span 3 × 4 одним весом, вес по запасу
-@@ 112 -1 +0
+@@ 105 -1 +0
 -          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 115 -1 +1
+@@ 108 -1 +1
 -         div.pn Жим ногами
 +         div.pn Становая тяга — лёгкий день
-@@ 117 -2 +1
+@@ 110 -2 +1
 -          span 4 × 6–10
 -          button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 3 × 6 на 79% от максимума
-@@ 121 -1 +1
+@@ 114 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим гантелей под углом 45
-@@ 123 -1 +1
+@@ 116 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 125 -1 +1
+@@ 118 -1 +1
 -          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 128 -1 +1
+@@ 121 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Горизонтальная тяга Т-бар
-@@ 131 -1 +2
+@@ 124 -1 +2
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 134 -1 +1
+@@ 127 -1 +1
 -         div.pn Жим над головой
 +         div.pn Разгибания ног в тренажере
-@@ 136 -1 +3
+@@ 129 -1 +3
 -          span 4 × 6–10
 +          span 2 × 8–12
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 139 -1 +1
+@@ 132 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Бицепс со штангой стоя
-@@ 141 -1 +1
+@@ 134 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 143 -0 +1
+@@ 136 -0 +1
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 145 -1 +1
+@@ 138 -1 +1
 -         div.pn Бицепс со штангой стоя
 +         div.pn Махи с гантелями на плечи
-@@ 147 -1 +1
+@@ 140 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–16
-@@ 149 -1 +1
+@@ 142 -1 +1
 -          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
 +          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 156 -7 +0
-@@ 170 -1 +1
+@@ 149 -7 +0
+@@ 163 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 50 мин
 +        span.sub 24 подхода · ≈ 1 ч 45 мин
-@@ 173 -0 +8
+@@ 166 -0 +8
 +         div.pn
 +          | Становая тяга
 +          span.tag.accent тяжёлый день
@@ -1821,219 +1776,219 @@
 +          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +       div.prow
 +        div.grow
-@@ 181 -2 +2
+@@ 174 -2 +2
 -          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 187 -3 +3
+@@ 180 -3 +3
 -          span 4 × 8–12
 -          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          span 2 × 8–12
 +          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 194 -3 +3
+@@ 187 -3 +3
 -          span 4 × 8–12
 -          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          span 2 × 8–12
 +          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 202 -2 +2
+@@ 195 -2 +2
 -          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 209 -2 +2
+@@ 202 -2 +2
 -          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 215 -8 +1
+@@ 208 -8 +1
 +          span 2 × 8–12
-@@ 224 -0 +1
+@@ 217 -0 +1
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 
-=== 23. сила в одном движении: жим лежа
+=== 22. сила в одном движении: жим лежа
 экран: правки к шагу 12
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 25 подходов · ≈ 1 ч 55 мин
 +        span.sub 25 подходов · ≈ 1 ч 50 мин
-@@ 48 -1 +1
+@@ 41 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 53 -1 +1
+@@ 46 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Ягодичный мост
-@@ 55 -3 +2
+@@ 48 -3 +2
 -          span 3 × 6–10
 -          button#howto-mon-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
 +          span 4 × 6–10
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 60 -7 +0
-@@ 70 -2 +2
+@@ 53 -7 +0
+@@ 63 -2 +2
 -          button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 77 -2 +2
+@@ 70 -2 +2
 -          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
-@@ 84 -2 +2
+@@ 77 -2 +2
 -          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 90 -2 +2
+@@ 83 -2 +2
 -          span 2 × 8–12
 -          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 4 × 8–12
 +          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 96 -2 +2
+@@ 89 -2 +2
 -          span 2 × 12–15
 -          button#howto-mon-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          span 3 × 12–15
 +          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 105 -1 +1
+@@ 98 -1 +1
 -        span.sub 30 подходов · ≈ 2 ч
 +        span.sub 26 подходов · ≈ 1 ч 50 мин
-@@ 108 -1 +1
+@@ 101 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Жим лежа — лёгкий день
-@@ 110 -3 +1
+@@ 103 -3 +1
 -          span 2 × 6–10
 -          button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          span 3 × 6 на 79% от максимума
-@@ 115 -1 +1
+@@ 108 -1 +1
 -         div.pn Жим ногами
 +         div.pn Жим гантелей под углом 45
-@@ 119 -0 +1
+@@ 112 -0 +1
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 121 -1 +1
+@@ 114 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим ногами
-@@ 125 -1 +0
+@@ 118 -1 +0
 -          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 128 -1 +1
+@@ 121 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Горизонтальная тяга Т-бар
-@@ 131 -1 +2
+@@ 124 -1 +2
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 134 -1 +1
+@@ 127 -1 +1
 -         div.pn Жим над головой
 +         div.pn Ягодичный мост
-@@ 136 -1 +2
+@@ 129 -1 +2
 -          span 4 × 6–10
 +          span 2 × 6–10
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 147 -1 +1
+@@ 140 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 152 -1 +1
+@@ 145 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Махи с гантелями на плечи
-@@ 154 -1 +1
+@@ 147 -1 +1
 -          span 2 × 8–12
 +          span 2 × 8–16
-@@ 156 -0 +1
+@@ 149 -0 +1
 +          button#sw-wed-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 158 -1 +1
+@@ 151 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Обратная бабочка
-@@ 160 -1 +1
+@@ 153 -1 +1
 -          span 4 × 8–16
 +          span 2 × 8–12
-@@ 162 -1 +0
+@@ 155 -1 +0
 -          button#sw-wed-8.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 170 -1 +1
+@@ 163 -1 +1
 -        span.sub 30 подходов · ≈ 1 ч 50 мин
 +        span.sub 28 подходов · ≈ 1 ч 45 мин
-@@ 173 -1 +1
+@@ 166 -1 +1
 -         div.pn Жим лежа — лёгкий день
 +         div.pn Жим лежа — день техники
-@@ 175 -1 +1
+@@ 168 -1 +1
 -          span 3 × 6 на 79% от максимума
 +          span 3 × 8 на 73% от максимума
-@@ 178 -1 +1
+@@ 171 -1 +1
 -         div.pn Подтягивания
 +         div.pn Бабочка
-@@ 180 -1 +1
+@@ 173 -1 +1
 -          span 4 × 6–10
 +          span 4 × 8–12
-@@ 182 -1 +1
+@@ 175 -1 +1
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 185 -1 +1
+@@ 178 -1 +1
 -         div.pn Бабочка
 +         div.pn Подтягивания
-@@ 187 -1 +1
+@@ 180 -1 +1
 -          span 4 × 8–12
 +          span 4 × 6–10
-@@ 189 -1 +1
+@@ 182 -1 +1
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 201 -1 +1
+@@ 194 -1 +1
 -          span 3 × 8–12
 +          span 2 × 8–12
-@@ 220 -1 +1
+@@ 213 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Махи с гантелями на плечи
-@@ 222 -1 +1
+@@ 215 -1 +1
 -          span 4 × 8–12
 +          span 2 × 8–16
-@@ 224 -0 +1
+@@ 217 -0 +1
 +          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
-@@ 228 -1 +1
+@@ 221 -1 +1
 -          span 2 × 12–15
 +          span 3 × 12–15
 
-=== 24. сила: второе движение — приседания
-экран: правки к шагу 23
-@@ 46 -1 +1
+=== 23. сила: второе движение — приседания
+экран: правки к шагу 22
+@@ 39 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Приседания со штангой — лёгкий день
-@@ 48 -3 +1
+@@ 41 -3 +1
 -          span 2 × 6–10
 -          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          span 3 × 6 на 79% от максимума
-@@ 55 -1 +1
+@@ 48 -1 +1
 -          span 4 × 6–10
 +          span 2 × 6–10
-@@ 59 -1 +1
+@@ 52 -1 +1
 -         div.pn Бицепс бедра сидя в тренажере
 +         div.pn Вертикальная тяга в тренажере
-@@ 61 -1 +1
+@@ 54 -1 +1
 -          span 3 × 8–12
 +          span 2 × 6–10
-@@ 63 -1 +1
+@@ 56 -1 +1
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 66 -1 +1
+@@ 59 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Жим над головой
-@@ 68 -3 +1
+@@ 61 -3 +1
 -          span 4 × 8–12
 -          button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          span 2 × 6–10
-@@ 73 -1 +1
+@@ 66 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Бицепс бедра сидя в тренажере
-@@ 75 -1 +1
+@@ 68 -1 +1
 -          span 2 × 8–13
 +          span 3 × 8–12
-@@ 77 -1 +1
+@@ 70 -1 +1
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
-@@ 80 -0 +7
+@@ 73 -0 +7
 +         div.pn Средние дельты в тренажере
 +         div.sub.pact
 +          span 3 × 8–12
@@ -2041,29 +1996,29 @@
 +          button#sw-mon-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +       div.prow
 +        div.grow
-@@ 83 -1 +1
+@@ 76 -1 +1
 -          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 89 -1 +1
+@@ 82 -1 +1
 -          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-mon-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 97 -1 +1
+@@ 90 -1 +1
 -        span.sub 26 подходов · ≈ 1 ч 50 мин
 +        span.sub 25 подходов · ≈ 1 ч 55 мин
-@@ 100 -1 +3
+@@ 93 -1 +3
 -         div.pn Жим лежа — лёгкий день
 +         div.pn
 +          | Приседания со штангой
 +          span.tag.accent тяжёлый день
-@@ 102 -1 +2
+@@ 95 -1 +2
 -          span 3 × 6 на 79% от максимума
 +          span 3 × 4 одним весом, вес по запасу
 +          button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 118 -7 +0
-@@ 128 -1 +1
+@@ 111 -7 +0
+@@ 121 -1 +1
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 133 -1 +7
+@@ 126 -1 +7
 -          span 3 × 8–12
 +          span 2 × 8–12
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
@@ -2072,15 +2027,15 @@
 +         div.pn Горизонтальная тяга Т-бар
 +         div.sub.pact
 +          span 4 × 6–10
-@@ 135 -0 +1
+@@ 128 -0 +1
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 165 -1 +1
+@@ 158 -1 +1
 -         div.pn Жим лежа — день техники
 +         div.pn Жим лежа — лёгкий день
-@@ 167 -1 +1
+@@ 160 -1 +1
 -          span 3 × 8 на 73% от максимума
 +          span 3 × 6 на 79% от максимума
-@@ 170 -0 +7
+@@ 163 -0 +7
 +         div.pn Разгибания ног в тренажере
 +         div.sub.pact
 +          span 2 × 8–12
@@ -2088,69 +2043,69 @@
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +       div.prow
 +        div.grow
-@@ 173 -2 +2
+@@ 166 -2 +2
 -          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 180 -2 +2
+@@ 173 -2 +2
 -          button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 187 -2 +2
+@@ 180 -2 +2
 -          button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
-@@ 194 -2 +2
+@@ 187 -2 +2
 -          button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
 +          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
-@@ 201 -7 +0
-@@ 209 -1 +1
+@@ 194 -7 +0
+@@ 202 -1 +1
 -          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
 +          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
-@@ 214 -1 +1
+@@ 207 -1 +1
 -          span 2 × 8–16
 +          span 3 × 8–16
 
-=== 25. сила: тройка — второго списка нет
-экран: как в шаге 23
+=== 24. сила: тройка — второго списка нет
+экран: как в шаге 22
 
-=== 26. к гибриду и обратно к силе: базовое на месте
+=== 25. к гибриду и обратно к силе: базовое на месте
 
-=== 27. из силы к массе: лимит недели вернулся
+=== 26. из силы к массе: лимит недели вернулся
 экран: как в шаге 8
 
-=== 28. правка: замена упражнения
+=== 27. правка: замена упражнения
 сообщение: "День 1: Жим лежа → Жим гантелей под углом 45"
-экран: правки к шагу 27
+экран: правки к шагу 26
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 36 -1 +1
+@@ 29 -1 +1
 -       div.prow
 +       div.prow.changed
-@@ 38 -1 +1
+@@ 31 -1 +1
 -         div.pn Жим лежа
 +         div.pn Жим гантелей под углом 45
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · вместо «Жим лежа»
-@@ 42 -1 +1
+@@ 35 -1 +1
 -          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 
-=== 29. нажатие на выбранную цель правку не сбрасывает
+=== 28. нажатие на выбранную цель правку не сбрасывает
 сообщение: ""
-экран: правки к шагу 28
+экран: правки к шагу 27
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 
-=== 30. своя программа: цели, списка и лимита нет
+=== 29. своя программа: цели, списка и лимита нет
 поля: целиком
   pa-mon=pec_fly
   pa-wed=pec_fly
@@ -2173,12 +2128,16 @@
       div#onb-n.eyebrow Шаг 3 из 5
       h2 Твоя программа
     div.row(style="align-items:flex-end;margin-bottom:10px")
-     div#pd.pf
-      span Дней в неделю
-      div.seg(role="group" aria-label="Тренировочных дней в неделю")
-       button#pd-2(type="button" aria-pressed="false") 2
-       button#pd-3(type="button" aria-pressed="true") 3
-       button#pd-4(type="button" aria-pressed="false") 4
+     div#pw.pf
+      span Дни недели
+      div.picks(role="group" aria-label="Дни тренировок")
+       button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
+       button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
+       button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
+       button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
+       button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
+       button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
+       button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
     div.pdots
      button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
      button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -2610,151 +2569,172 @@
      button#onb-back.btn(type="button") Назад
      button#onb-next.btn.primary(type="button" disabled="") Дальше
 
-=== 31. снова собрать: масса, всем поровну
+=== 30. снова собрать: масса, всем поровну
 поля: —
-экран: правки к шагу 25
-@@ 35 -1 +1
+экран: правки к шагу 24
+@@ 28 -1 +1
 -        span.sub 25 подходов · ≈ 1 ч 50 мин
 +        span.sub 30 подходов · ≈ 1 ч 55 мин
-@@ 38 -3 +1
+@@ 31 -3 +1
 -         div.pn
 -          | Жим лежа
 -          span.tag.accent тяжёлый день
 +         div.pn Жим лежа
-@@ 42 -1 +1
+@@ 35 -1 +1
 -          span 1 × 4 тяжёлый, потом 2 × 6 легче, вес по запасу
 +          span 4 × 6–10
-@@ 44 -0 +1
+@@ 37 -0 +1
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
-@@ 46 -1 +1
+@@ 39 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Ягодичный мост
-@@ 48 -3 +2
+@@ 41 -3 +2
 -          span 2 × 6–10
 -          button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          span 4 × 6–10
 +          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 53 -1 +1
+@@ 46 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Вертикальная тяга в тренажере
-@@ 56 -1 +2
+@@ 49 -1 +2
 -          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          button#howto-mon-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 61 -1 +1
+@@ 54 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–12
-@@ 75 -1 +1
+@@ 68 -1 +1
 -          span 2 × 8–13
 +          span 3 × 8–13
-@@ 97 -1 +1
+@@ 90 -1 +1
 -        span.sub 26 подходов · ≈ 1 ч 50 мин
 +        span.sub 28 подходов · ≈ 1 ч 50 мин
-@@ 100 -1 +1
+@@ 93 -1 +1
 -         div.pn Жим лежа — лёгкий день
 +         div.pn Жим ногами
-@@ 102 -1 +2
+@@ 95 -1 +2
 -          span 3 × 6 на 79% от максимума
 +          span 4 × 6–10
 +          button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 112 -1 +1
+@@ 105 -1 +1
 -         div.pn Жим ногами
 +         div.pn Горизонтальная тяга Т-бар
-@@ 116 -0 +1
+@@ 109 -0 +1
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 118 -1 +1
+@@ 111 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим над головой
-@@ 121 -2 +0
+@@ 114 -2 +0
 -          button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 125 -1 +1
+@@ 118 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Разгибания ног в тренажере
-@@ 127 -2 +2
+@@ 120 -2 +2
 -          span 2 × 6–10
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
 +          span 3 × 8–12
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 131 -1 +1
+@@ 124 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Бицепс со штангой стоя
-@@ 135 -0 +1
+@@ 128 -0 +1
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 137 -1 +1
+@@ 130 -1 +1
 -         div.pn Бицепс со штангой стоя
 +         div.pn Обратная бабочка
-@@ 141 -1 +0
+@@ 134 -1 +0
 -          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 146 -1 +1
+@@ 139 -1 +1
 -          span 2 × 8–16
 +          span 4 × 8–16
-@@ 149 -6 +0
-@@ 162 -1 +1
+@@ 142 -6 +0
+@@ 155 -1 +1
 -        span.sub 28 подходов · ≈ 1 ч 45 мин
 +        span.sub 28 подходов · ≈ 1 ч 50 мин
-@@ 165 -1 +1
+@@ 158 -1 +1
 -         div.pn Жим лежа — день техники
 +         div.pn Подтягивания
-@@ 167 -1 +3
+@@ 160 -1 +3
 -          span 3 × 8 на 73% от максимума
 +          span 4 × 6–10
 +          button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
-@@ 170 -1 +1
+@@ 163 -1 +1
 -         div.pn Бабочка
 +         div.pn Ягодичный мост
-@@ 172 -3 +2
+@@ 165 -3 +2
 -          span 4 × 8–12
 -          button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          span 4 × 6–10
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост") Заменить
-@@ 177 -1 +1
+@@ 170 -1 +1
 -         div.pn Подтягивания
 +         div.pn Бабочка
-@@ 179 -1 +1
+@@ 172 -1 +1
 -          span 4 × 6–10
 +          span 4 × 8–12
-@@ 181 -1 +1
+@@ 174 -1 +1
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
-@@ 186 -1 +1
+@@ 179 -1 +1
 -          span 4 × 8–12
 +          span 3 × 8–12
-@@ 212 -1 +1
+@@ 205 -1 +1
 -         div.pn Махи с гантелями на плечи
 +         div.pn Обратная бабочка
-@@ 214 -1 +1
+@@ 207 -1 +1
 -          span 2 × 8–16
 +          span 2 × 8–12
-@@ 216 -1 +0
+@@ 209 -1 +0
 -          button#sw-fri-7.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи с гантелями на плечи") Заменить
 
-=== 32. узкий телефон: 360
-экран: правки к шагу 31
+=== 31. узкий телефон: 360
+экран: правки к шагу 30
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
 
-=== 33. гибрид на узком телефоне
-поля: как в шаге 13
-экран: как в шаге 14
+=== 32. гибрид на узком телефоне
+поля: целиком
+  pl=l:bench
+  pl2=l:bench
+  pt=0
+экран: правки к шагу 20
+@@ 28 -1 +1
+-      option(value="l:bench") Жим лежа
++      option(value="l:bench" selected="") Жим лежа
+@@ 30 -1 +1
+-      option(value="l:leg_press" selected="") Жим ногами
++      option(value="l:leg_press") Жим ногами
+@@ 39 -8 +8
++      option(value="l:bench" selected="") Нет
++      option(value="l:bench,squat") Приседания со штангой
++      option(value="l:bench,leg_press") Жим ногами
++      option(value="l:bench,pullup") Подтягивания
++      option(value="l:bench,deadlift") Становая тяга
++      option(value="l:bench,hip_thrust") Ягодичный мост со штангой
++      option(value="l:bench,ohp") Жим штанги стоя
++      option(value="l:bench,barbell_curl") Бицепс со штангой стоя
+@@ 68 -1 +1
+-   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч 5 мин
++   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
 
-=== 34. большой экран
+=== 33. большой экран
 
-=== 35. сила на большом экране
+=== 34. сила на большом экране
 поля: целиком
   ps=p
   pt=0
-экран: правки к шагу 34
+экран: правки к шагу 33
 @@ 23 -2 +2
 -      button#pg-force(type="button" aria-pressed="false") Сила
 -      button#pg-mix(type="button" aria-pressed="true") Гибрид
 +      button#pg-force(type="button" aria-pressed="true") Сила
 +      button#pg-mix(type="button" aria-pressed="false") Гибрид
-@@ 26 -26 +11
+@@ 26 -21 +11
 +     span Базовые на силу
 +     select#ps
 +      option(value="p" selected="") Пауэрлифтерская тройка
@@ -2766,14 +2746,14 @@
 +      option(value="s:hip_thrust") Ягодичный мост со штангой
 +      option(value="s:ohp") Жим штанги стоя
 +      option(value="s:barbell_curl") Бицепс со штангой стоя
-@@ 69 -1 +1
+@@ 68 -1 +1
 -   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 2 ч
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 50 мин
 
-=== 36. телефон
+=== 35. телефон
 
-=== 37. второй профиль: базовых в справочнике нет, а цели «Силы» и «Гибрида» есть
-шапка: правки к шагу 36
+=== 36. второй профиль: базовых в справочнике нет, а цели «Силы» и «Гибрида» есть
+шапка: правки к шагу 35
 @@ 10 -3 +3
 -     option(value="me" selected="") Мой дневник
 -     option(value="p2") Второй профиль
@@ -2791,192 +2771,192 @@
 экран: правки к шагу 1
 @@ 29 -1 +0
 -      option(value="m:pecs") Грудь
-@@ 52 -1 +1
+@@ 56 -1 +1
 -   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 25 мин
 
-=== 38. программа второго профиля: ягодицы в приоритете
+=== 37. программа второго профиля: ягодицы в приоритете
 поля: —
 сообщение: ""
-экран: правки к шагу 29
-@@ 35 -2 +2
+экран: правки к шагу 28
+@@ 28 -2 +2
 -        span.sub 30 подходов · ≈ 1 ч 55 мин
 -       div.prow.changed
 +        span.sub 20 подходов · ≈ 1 ч 20 мин
 +       div.prow
-@@ 38 -1 +1
+@@ 31 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Ягодичный мост со штангой
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 4 × 6–10 · вместо «Жим лежа»
 +          span 3 × 6–10 · старт 60 кг
-@@ 42 -1 +1
+@@ 35 -1 +1
 -          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост со штангой") Заменить
-@@ 45 -1 +1
+@@ 38 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Жим гантелей сидя
-@@ 47 -1 +1
+@@ 40 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · старт 6 кг
-@@ 49 -1 +0
+@@ 42 -1 +0
 -          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 52 -1 +1
+@@ 45 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Горизонтальная тяга Т-бар
-@@ 54 -1 +1
+@@ 47 -1 +1
 -          span 4 × 8–12
 +          span 2 × 6–10
-@@ 56 -0 +1
+@@ 49 -0 +1
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 58 -1 +1
+@@ 51 -1 +1
 -         div.pn Пуловер на верхнем блоке
 +         div.pn Сгибания ног лежа
-@@ 60 -1 +1
+@@ 53 -1 +1
 -          span 3 × 10–15
 +          span 4 × 10–15 · старт 20 кг
-@@ 62 -1 +1
+@@ 55 -1 +1
 -          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Сгибания ног лежа") Заменить
-@@ 65 -1 +1
+@@ 58 -1 +1
 -         div.pn Румынская тяга
 +         div.pn Обратная бабочка
-@@ 67 -1 +1
+@@ 60 -1 +1
 -          span 4 × 6–10
 +          span 3 × 8–12
-@@ 69 -1 +0
+@@ 62 -1 +0
 -          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 72 -1 +1
+@@ 65 -1 +1
 -         div.pn Средние дельты в тренажере
 +         div.pn Бицепс со штангой стоя
-@@ 74 -1 +1
+@@ 67 -1 +1
 -          span 4 × 8–12
 +          span 2 × 8–12
-@@ 76 -1 +1
+@@ 69 -1 +1
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 79 -14 +0
-@@ 96 -1 +1
+@@ 72 -14 +0
+@@ 89 -1 +1
 -          button#howto-mon-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 104 -1 +1
+@@ 97 -1 +1
 -        span.sub 29 подходов · ≈ 2 ч
 +        span.sub 21 подход · ≈ 1 ч 25 мин
-@@ 107 -1 +1
+@@ 100 -1 +1
 -         div.pn Жим ногами
 +         div.pn Вертикальная тяга в тренажере
-@@ 109 -1 +1
+@@ 102 -1 +1
 -          span 4 × 6–10
 +          span 3 × 6–10 · старт 30 кг
-@@ 111 -0 +1
+@@ 104 -0 +1
 +          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 113 -1 +1
+@@ 106 -1 +1
 -         div.pn Горизонтальная тяга Т-бар
 +         div.pn Жим ногами
-@@ 115 -1 +1
+@@ 108 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · старт 80 кг
-@@ 117 -1 +1
+@@ 110 -1 +1
 -          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 120 -1 +1
+@@ 113 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Горизонтальная тяга в тренажере
-@@ 122 -1 +1
+@@ 115 -1 +1
 -          span 3 × 8–12
 +          span 4 × 6–10 · старт 25 кг
-@@ 124 -0 +1
+@@ 117 -0 +1
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
-@@ 126 -1 +1
+@@ 119 -1 +1
 -         div.pn Жим гантелей под углом 45
 +         div.pn Жим гантелей сидя
-@@ 128 -1 +1
+@@ 121 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · старт 6 кг
-@@ 130 -1 +0
+@@ 123 -1 +0
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
-@@ 133 -1 +1
+@@ 126 -1 +1
 -         div.pn Жим над головой
 +         div.pn Махи гантелями в стороны
-@@ 135 -1 +3
+@@ 128 -1 +3
 -          span 4 × 6–10
 +          span 2 × 10–20 · старт 4 кг
 +          button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 138 -1 +1
+@@ 131 -1 +1
 -         div.pn Ягодичный мост
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 140 -6 +0
-@@ 147 -1 +2
+@@ 133 -6 +0
+@@ 140 -1 +2
 -          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 150 -1 +1
+@@ 143 -1 +1
 -         div.pn Бицепс со штангой стоя
 +         div.pn Обратная бабочка
-@@ 153 -9 +1
+@@ 146 -9 +1
 +          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 169 -1 +1
+@@ 162 -1 +1
 -        span.sub 31 подход · ≈ 1 ч 55 мин
 +        span.sub 19 подходов · ≈ 1 ч 25 мин
-@@ 172 -1 +1
+@@ 165 -1 +1
 -         div.pn Подтягивания
 +         div.pn Румынская тяга
-@@ 174 -1 +1
+@@ 167 -1 +1
 -          span 4 × 6–10
 +          span 3 × 6–10 · старт 35 кг
-@@ 176 -1 +1
+@@ 169 -1 +1
 -          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
 +          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 179 -1 +1
+@@ 172 -1 +1
 -         div.pn Горизонтальная тяга в тренажере
 +         div.pn Выпады с гантелями
-@@ 181 -1 +1
+@@ 174 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · старт 10 кг
-@@ 183 -1 +1
+@@ 176 -1 +1
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Выпады с гантелями") Заменить
-@@ 186 -1 +1
+@@ 179 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Отведение ног в тренажере
-@@ 188 -1 +1
+@@ 181 -1 +1
 -          span 4 × 8–12
 +          span 2 × 10–15 · старт 40 кг
-@@ 190 -0 +1
+@@ 183 -0 +1
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Отведение ног в тренажере") Заменить
-@@ 192 -1 +1
+@@ 185 -1 +1
 -         div.pn Бабочка
 +         div.pn Вертикальная тяга в тренажере
-@@ 194 -1 +1
+@@ 187 -1 +1
 -          span 4 × 8–12
 +          span 3 × 6–10 · старт 30 кг
-@@ 196 -1 +1
+@@ 189 -1 +1
 -          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 199 -1 +1
+@@ 192 -1 +1
 -         div.pn Бицепс бедра на тренажере лежа на животе
 +         div.pn Махи гантелями в стороны
-@@ 201 -1 +1
+@@ 194 -1 +1
 -          span 3 × 8–12
 +          span 3 × 10–20 · старт 4 кг
-@@ 203 -1 +1
+@@ 196 -1 +1
 -          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 206 -1 +1
+@@ 199 -1 +1
 -         div.pn Бицепс Bayesian curl
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 208 -1 +1
+@@ 201 -1 +1
 -          span 2 × 8–16
 +          span 2 × 8–12
-@@ 210 -1 +1
+@@ 203 -1 +1
 -          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 213 -14 +0
-@@ 230 -1 +1
+@@ 206 -14 +0
+@@ 223 -1 +1
 -          button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 
-=== 39. программа второго профиля: своя и снова собрать
+=== 38. программа второго профиля: своя и снова собрать
 поля: как в шаге 1
-экран: как в шаге 37
+экран: как в шаге 36

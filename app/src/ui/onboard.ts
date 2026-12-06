@@ -2,7 +2,7 @@
    Пока в профиле нет ни тренировок, ни программы, «Обзор» — не карточка «В дневнике пока пусто», а мастер на весь экран, без вкладок:
      1. Старт — собрать программу, разложить свою по дням, вставить её текстом или перенести записи из файла копии;
         текст дневник делит на дни и упражнения (core/paste.ts), названия сверяет со справочником, незнакомые атлет выбирает сам;
-     2. Цель — масса, сила или гибрид с тем же уточняющим списком, что на «Программе», дни в неделю, какие из них идут подряд, время на тренировку (отдых между подходами дневник ставит упражнению сам);
+     2. Цель — масса, сила или гибрид с тем же уточняющим списком, что на «Программе», дни недели (с 6 декабря 2026 вместо числа дней), время на тренировку (отдых между подходами дневник ставит упражнению сам);
      2а. Что беречь — больные места и стоп-упражнения (care.ts; решение владельца, 25 ноября 2026), только когда программу собирает дневник;
      3. Программа — дни собранного черновика (тот же черновик и те же правки, что на «Программе», draft.ts); у упражнения, которое знает
         встроенный справочник, — «Как делать», тот же экран, что в идущей тренировке (howto.ts; просьба владельца, 1 декабря 2026);
@@ -35,16 +35,16 @@ import { D, go, render } from './render.ts';
 import { acceptProgram, dayLoad, loadText, progDay, progSig } from './program.ts';
 import { builtDay } from './builtday.ts';
 import { bodyMap } from './bodymap.ts';   // фигура с нагрузкой мышц на последнем шаге (просьба владельца, 25 ноября 2026)   // у программы, которую собрал дневник, только «Заменить» (решение владельца, 25 ноября 2026)
-import { careBox, muscleRows, pairsRow } from './care.ts';
+import { careBox, muscleRows } from './care.ts';
 import { memoCards } from './memo.ts';
 import { carousel } from './carousel.ts';   // дни программы каруселью   // что беречь и дни подряд (решение владельца, 25 ноября 2026)
 import { progDraft, progFocus, progLifts, putProgram } from './draft.ts';
-import { goalOf, goalPicker, modeBudget, othersOf } from './goal.ts';
+import { goalPicker, modeBudget, othersOf } from './goal.ts';
 import { rulesBox } from './program.ts';
 import { TIMES, timeHint, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
-import { DAY_COUNTS, useDays } from '../core/days.ts';
+import { DAY_COUNTS, useDays, WEEKDAYS, weekOf, weekPairs } from '../core/days.ts';
 import { appRules, backEx, BASE_SETS, byPct, KIN, kinOf, stopOf, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
 import type { PasteDay } from '../core/paste.ts';
@@ -155,7 +155,9 @@ function frame(title: string, text: string | null, body: Kid[], back: (() => voi
 /* черновик программы: тот же, что на «Программе»; режим берётся из мастера, пока на «Программе» его не выбрали */
 function draft() {
   const cfg = D.cfg, o = O!;
-  if (!S.ui.prog) S.ui.prog = { focus: o.focus, others: othersOf(cfg.program), budget: modeBudget(o.focus, cfg.caps.week), draft: null, key: '', daysWas: o.kind === 'new' && was && was.gen === S.gen ? was.n : undefined };   // новая программа: «Остальные базовые» — как у действующей
+  /* «Остальные базовые» в «Гибриде» — всегда как подсобка, мастер о них не спрашивает (просьба владельца, 6 декабря 2026): и у новой программы,
+     даже если действующая принята с «Растут как раньше» — та идёт, как принята, пока её не заменят */
+  if (!S.ui.prog) S.ui.prog = { focus: o.focus, others: othersOf(null), budget: modeBudget(o.focus, cfg.caps.week), draft: null, key: '', daysWas: o.kind === 'new' && was && was.gen === S.gen ? was.n : undefined };
   const cur = C.currentSlots(D.W, cfg), empty = C.SLOTS.every(sl => !cur[sl.id].length);
   const d = progDraft(cfg, cur, empty, progLifts(cfg), '');
   o.focus = d.st.focus;
@@ -187,14 +189,27 @@ function fillDraft(pr: ReturnType<typeof progDraft>['pr']) {
   pr.after = C.progTally(pr.cfg, pr.slots);
 }
 const total = (load: Record<string, number>) => C.SLOTS.reduce((a, sl) => a + load[sl.id], 0);
-const daysRow = () => h('div', { class: 'pf', id: 'pd' }, h('span', null, 'Дней в неделю'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Тренировочных дней в неделю' },
-  DAY_COUNTS.map(n => h('button', { type: 'button', id: 'pd-' + n, 'aria-pressed': String(n === C.SLOTS.length), onclick: async () => {
-    if (n === C.SLOTS.length) return;
-    if (O!.kind === 'new' && !(was && was.gen === S.gen)) was = { gen: S.gen, n: C.SLOTS.length };   // новая программа: «Вернуть прежнюю» вернёт и число дней, как на «Программе»
-    if (S.ui.prog && O!.kind === 'new') S.ui.prog.daysWas = was!.n;
-    await saveCfg(raw => { if (n === 3) delete raw.days; else raw.days = n; });
-    useDays(n, false); if (S.ui.prog) S.ui.prog.draft = null; if (O!.path === 'paste') O!.paste.fill = true; S.ui.plan = null; render(true);
-  } }, String(n)))));
+/* дни недели вместо числа дней (просьба владельца, 6 декабря 2026): атлет отмечает, в какие дни тренируется, — от двух до четырёх.
+   Из отмеченных — число дней программы и дни подряд (core/days.ts, weekPairs; просьба владельца тем же днём): при двух днях подряд «Масса» — сплит
+   (core/rules.ts, splitOn), при трёх — правило «Дни подряд»: в двух соседних днях мышцы делятся, третий день — всё тело. При четырёх днях дни подряд
+   не пишутся: «Масса» — сплит и так, «Сила» и «Гибрид» — всё тело. Строки «Дни подряд» в мастере нет. Сохраняется сразу, как и раньше число дней */
+const daysRow = () => {
+  const cur = weekOf(S.cfgRaw, C.SLOTS.length);
+  const flip = async (d: number) => {
+    const next = cur.includes(d) ? cur.filter(x => x !== d) : cur.concat(d).sort((a, b) => a - b), n = next.length, pairs = n < 4 ? weekPairs(next) : [];
+    if (n < DAY_COUNTS[0]) { toast('Нужно хотя бы два дня в неделю'); return; }
+    if (n > DAY_COUNTS[DAY_COUNTS.length - 1]) { toast('Не больше четырёх дней в неделю: сначала сними другой день'); return; }
+    const more = n !== C.SLOTS.length;
+    if (more && O!.kind === 'new' && !(was && was.gen === S.gen)) was = { gen: S.gen, n: C.SLOTS.length };   // новая программа: «Вернуть прежнюю» вернёт и число дней, как на «Программе»
+    if (more && S.ui.prog && O!.kind === 'new') S.ui.prog.daysWas = was!.n;
+    if (!(await saveCfg(raw => { raw.week = next; if (n === 3) delete raw.days; else raw.days = n; if (pairs.length) raw.pairs = pairs; else delete raw.pairs; }))) return;
+    if (more) { useDays(n, false); if (S.ui.prog) S.ui.prog.draft = null; if (O!.path === 'paste') O!.paste.fill = true; }
+    else if (S.ui.prog && S.ui.prog.focus !== 'manual') S.ui.prog.draft = null;   // дни подряд меняют сборку; свою программу атлет раскладывает сам — её черновик остаётся
+    S.ui.plan = null; render(true);
+  };
+  return h('div', { class: 'pf', id: 'pw' }, h('span', null, 'Дни недели'), h('div', { class: 'picks', role: 'group', 'aria-label': 'Дни тренировок' },
+    WEEKDAYS.map((t, i) => h('button', { type: 'button', class: 'btn sm', id: 'pw-' + (i + 1), 'aria-pressed': String(cur.includes(i + 1)), onclick: () => flip(i + 1) }, t))));
+};
 
 function vStart(): View {
   const opt = (id: string, title: string, text: string, act: () => void) => h('button', { type: 'button', class: 'ex-card', id, onclick: act }, h('span', { class: 'nm' }, title), h('span', { class: 'sub' }, text));
@@ -270,11 +285,8 @@ function vGoal(): View {
   return [frame('Цель и время', null, [
     h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' },
       goalPicker(st, cfg, progLifts(cfg), d.pick, true),
-      /* «Гибрид»: остальные базовые — как подсобка или растут как раньше; базовых больше, чем дней, — каким жертвовать (решения владельца, 23 и 25 ноября 2026).
-         Раньше это было в блоке сборки на «Программе» (просьба владельца, 28 ноября 2026) */
-      now && goalOf(st.focus) === 'mix' ? h('div', { class: 'pf' }, h('span', null, 'Остальные базовые'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Остальные базовые упражнения' },
-        h('button', { type: 'button', id: 'po-plain', 'aria-pressed': String(st.others === 'plain'), onclick: () => d.pick(st.focus, 'plain') }, 'Как подсобка'),
-        h('button', { type: 'button', id: 'po-grow', 'aria-pressed': String(st.others === 'grow'), onclick: () => d.pick(st.focus, 'grow') }, 'Растут как раньше'))) : null,
+      /* «Гибрид»: базовых больше, чем дней, — каким жертвовать (решение владельца, 23 ноября 2026). Раньше это было в блоке сборки на «Программе» (просьба владельца, 28 ноября 2026).
+         Выбора «Остальные базовые» в мастере нет (просьба владельца, 6 декабря 2026): они всегда как подсобка (draft) */
       (now ? d.pr.dropped : []).map((x, i) => h('label', { class: 'f' }, h('span', null, 'Без базового'), h('select', { id: 'pd-drop' + (i ? '-' + i : ''), onchange: e => {
         const v = e.target.value, next = d.pr.dropped.slice(), j = next.indexOf(v);
         if (j >= 0) next[j] = next[i];
@@ -306,10 +318,9 @@ function vProg(): View {
   const d = draft(), pr = d.pr, P = D.cfg.program, own = O!.path !== 'build', now = O!.kind === 'new';
   /* программа принимается на шаге «Программа готова» (просьба владельца, 1 декабря 2026); дальше — пока есть что принять: дни не пусты, или действует прежняя */
   const next = h('button', { type: 'button', class: 'btn primary', id: 'onb-next', disabled: !d.changed && !P, onclick: () => to('weights') }, 'Дальше');
-  const pairs = own ? null : pairsRow(!d.lift && !d.solo && !d.triad && !d.strong);   // (в эталоне нет) при сплите четырёх дней «Массы» строки нет (care.ts)
   return [frame(own ? 'Твоя программа' : 'Программа', null, [   // на шаге только дни программы (просьба владельца, 25 ноября 2026)
-    own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow())
-      : C.SLOTS.length > 2 && pairs ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, pairs) : null,   // дни подряд — у дней программы, которую собрал дневник (просьба владельца, 25 ноября 2026)
+    /* у своей программы дни недели — здесь; строки «Дни подряд» у программы, которую собрал дневник, с 6 декабря 2026 нет (daysRow) */
+    own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow()) : null,
     now && !own ? fitNote(d) : null,
     /* у упражнения — «Как делать» (просьба владельца, 1 декабря 2026): понять, что за упражнение, пока выбираешь замену */
     dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null, true) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit, true))),

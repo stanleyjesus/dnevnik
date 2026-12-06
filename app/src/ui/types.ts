@@ -42,6 +42,7 @@ export interface RawCfg {
   ex: Record<string, ExDef>; gear?: Record<string, GearDef>; program?: ProgramCfg | null;
   ignore?: Record<string, number>; rir?: number; bw?: string; caps?: { day: number; week: number }; rest?: number;
   days?: number;                                                    // тренировочных дней в неделе: 2, 3 или 4 (только приложение); нет поля — три
+  week?: number[];                                                  // отмеченные дни недели, 1 — понедельник (только приложение, core/days.ts, weekOf; 6 декабря 2026): из них days и pairs; нет поля — дни через равные промежутки
   time?: number;                                                    // минут на одну тренировку (только приложение): от них считается лимит недели на «Программе»; нет поля — не ограничено
   care?: string[];                                                  // что беречь: больные места по id (только приложение, core/rules.ts, ZONES); нет поля — ничего
   pairs?: string[];                                                 // дни программы подряд: «mon-wed» (только приложение, core/rules.ts, pairsOf); нет поля — подряд нет

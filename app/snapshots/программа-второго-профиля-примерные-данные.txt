@@ -392,12 +392,16 @@
       div#onb-n.eyebrow Шаг 3 из 5
       h2 Твоя программа
     div.row(style="align-items:flex-end;margin-bottom:10px")
-     div#pd.pf
-      span Дней в неделю
-      div.seg(role="group" aria-label="Тренировочных дней в неделю")
-       button#pd-2(type="button" aria-pressed="false") 2
-       button#pd-3(type="button" aria-pressed="true") 3
-       button#pd-4(type="button" aria-pressed="false") 4
+     div#pw.pf
+      span Дни недели
+      div.picks(role="group" aria-label="Дни тренировок")
+       button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
+       button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
+       button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
+       button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
+       button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
+       button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
+       button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
     div.pdots
      button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
      button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -832,66 +836,57 @@
 @@ 11 -1 +1
 -     b Готово на 60%
 +     b Готово на 67%
-@@ 15 -2 +2
--     div#onb-n.eyebrow Шаг 3 из 5
--     h2 Твоя программа
+@@ 15 -13 +2
 +     div#onb-n.eyebrow Шаг 4 из 6
 +     h2 Программа
-@@ 18 -6 +6
-+    div#pp.pf
-+     span Дни подряд
-+     div.picks(role="group" aria-label="Какие дни программы идут подряд")
-+      button#pp-mon-wed.btn.sm(type="button" aria-pressed="false") 1–2
-+      button#pp-wed-fri.btn.sm(type="button" aria-pressed="false") 2–3
-+      button#pp-fri-mon.btn.sm(type="button" aria-pressed="false") 3–1
-@@ 34 -1 +1
+@@ 38 -1 +1
 -        span.sub 19 подходов · ≈ 1 ч 25 мин
 +        span.sub 21 подход · ≈ 1 ч 25 мин
-@@ 38 -4 +2
+@@ 42 -4 +2
 -         div.sub
 -          | "3 × 6–10 · старт 60 кг · "
 -          button#sw-mon-0.linkbtn(type="button" aria-label="Заменить упражнение: Ягодичный мост со штангой") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 2 × 6–10 · старт 60 кг
-@@ 43 -7 +1
+@@ 47 -7 +1
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост со штангой") Заменить
-@@ 52 -5 +3
+@@ 56 -5 +3
 +         div.pn Жим гантелей сидя
 +         div.sub.pact
 +          span 4 × 6–10 · старт 6 кг
-@@ 58 -9 +0
-@@ 69 -3 +3
+@@ 62 -9 +0
+@@ 73 -3 +3
 -         div.pn Жим гантелей сидя
 -         div.sub 3 × 6–10 · старт 6 кг
 -         div.howto-row
 +         div.pn Горизонтальная тяга Т-бар
 +         div.sub.pact
 +          span 2 × 6–10
-@@ 73 -9 +1
+@@ 77 -9 +1
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
-@@ 84 -3 +3
+@@ 88 -3 +3
 -         div.pn Гиперэкстензия
 -         div.sub 3 × 10–15
 -         div.howto-row
 +         div.pn Сгибания ног лежа
 +         div.sub.pact
 +          span 4 × 10–15 · старт 20 кг
-@@ 88 -9 +1
+@@ 92 -9 +1
 +          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Сгибания ног лежа") Заменить
-@@ 99 -5 +3
+@@ 103 -5 +3
 +         div.pn Обратная бабочка
 +         div.sub.pact
 +          span 3 × 8–12
-@@ 105 -9 +0
-@@ 116 -3 +3
+@@ 109 -9 +0
+@@ 120 -3 +3
 -         div.pn Пресс
 -         div.sub 3 × 10–15
 -         div.howto-row
 +         div.pn Трицепс из за головы на блоке с косичкой
 +         div.sub.pact
 +          span 2 × 8–12
-@@ 120 -41 +14
+@@ 124 -41 +14
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +       div.prow
 +        div.grow
@@ -906,46 +901,46 @@
 +         div.sub.pact
 +          span 2 × 12–15
 +          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 172 -4 +2
+@@ 176 -4 +2
 -         div.sub
 -          | "3 × 6–10 · старт 40 кг · "
 -          button#sw-wed-0.linkbtn(type="button" aria-label="Заменить упражнение: Приседания со штангой") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 3 × 6–10 · старт 40 кг
-@@ 177 -7 +1
+@@ 181 -7 +1
 +          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Приседания со штангой") Заменить
-@@ 187 -4 +2
+@@ 191 -4 +2
 -         div.sub
 -          | "3 × 6–10 · старт 30 кг · "
 -          button#sw-wed-1.linkbtn(type="button" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 3 × 6–10 · старт 30 кг
-@@ 192 -9 +1
+@@ 196 -9 +1
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 203 -5 +3
+@@ 207 -5 +3
 +         div.pn Жим гантелей сидя
 +         div.sub.pact
 +          span 4 × 6–10 · старт 6 кг
-@@ 209 -9 +0
-@@ 220 -5 +3
+@@ 213 -9 +0
+@@ 224 -5 +3
 +         div.pn Махи гантелями в стороны
 +         div.sub.pact
 +          span 2 × 10–20 · старт 4 кг
-@@ 226 -9 +1
+@@ 230 -9 +1
 +          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 237 -5 +3
+@@ 241 -5 +3
 +         div.pn Трицепс из за головы на блоке с косичкой
 +         div.sub.pact
 +          span 2 × 8–12
-@@ 243 -9 +1
+@@ 247 -9 +1
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 254 -5 +3
+@@ 258 -5 +3
 +         div.pn Обратная бабочка
 +         div.sub.pact
 +          span 2 × 8–12
-@@ 260 -41 +7
+@@ 264 -41 +7
 +       div.prow
 +        div.grow
 +         div.pn Разгибания ног в тренажере
@@ -953,147 +948,147 @@
 +          span 2 × 8–12
 +          button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 308 -1 +1
+@@ 312 -1 +1
 -        span.sub 18 подходов · ≈ 1 ч 25 мин
 +        span.sub 19 подходов · ≈ 1 ч 25 мин
-@@ 312 -4 +2
+@@ 316 -4 +2
 -         div.sub
 -          | "3 × 6–10 · старт 35 кг · "
 -          button#sw-fri-0.linkbtn(type="button" aria-label="Заменить упражнение: Румынская тяга") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 3 × 6–10 · старт 35 кг
-@@ 317 -7 +1
+@@ 321 -7 +1
 +          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
-@@ 326 -5 +3
+@@ 330 -5 +3
 +         div.pn Горизонтальная тяга в тренажере
 +         div.sub.pact
 +          span 4 × 6–10 · старт 25 кг
-@@ 332 -9 +1
+@@ 336 -9 +1
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
-@@ 343 -5 +3
+@@ 347 -5 +3
 +         div.pn Жим ногами
 +         div.sub.pact
 +          span 4 × 6–10 · старт 80 кг
-@@ 349 -9 +1
+@@ 353 -9 +1
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 361 -4 +2
+@@ 365 -4 +2
 -         div.sub
 -          | "3 × 6–10 · старт 30 кг · "
 -          button#sw-fri-3.linkbtn(type="button" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 3 × 6–10 · старт 30 кг
-@@ 366 -9 +1
+@@ 370 -9 +1
 +          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 378 -4 +2
+@@ 382 -4 +2
 -         div.sub
 -          | "3 × 10–20 · старт 4 кг · "
 -          button#sw-fri-4.linkbtn(type="button" aria-label="Заменить упражнение: Махи гантелями в стороны") заменить
 -         div.howto-row
 +         div.sub.pact
 +          span 3 × 10–20 · старт 4 кг
-@@ 383 -9 +1
+@@ 387 -9 +1
 +          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 394 -5 +3
+@@ 398 -5 +3
 +         div.pn Гиперэкстензия
 +         div.sub.pact
 +          span 2 × 12–15
-@@ 400 -41 +0
+@@ 404 -41 +0
 
 === 5. приоритет: ягодицы
 экран: правки к шагу 4
-@@ 35 -1 +1
+@@ 28 -1 +1
 -        span.sub 21 подход · ≈ 1 ч 25 мин
 +        span.sub 20 подходов · ≈ 1 ч 20 мин
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 2 × 6–10 · старт 60 кг
 +          span 3 × 6–10 · старт 60 кг
-@@ 71 -1 +1
+@@ 64 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Бицепс со штангой стоя
-@@ 75 -1 +1
+@@ 68 -1 +1
 -          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-mon-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс со штангой стоя") Заменить
-@@ 78 -7 +0
-@@ 88 -1 +1
+@@ 71 -7 +0
+@@ 81 -1 +1
 -          button#howto-mon-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-mon-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-@@ 96 -1 +1
+@@ 89 -1 +1
 -        span.sub 18 подходов · ≈ 1 ч 20 мин
 +        span.sub 21 подход · ≈ 1 ч 25 мин
-@@ 99 -1 +1
+@@ 92 -1 +1
 -         div.pn Приседания со штангой
 +         div.pn Вертикальная тяга в тренажере
-@@ 101 -1 +1
+@@ 94 -1 +1
 -          span 3 × 6–10 · старт 40 кг
 +          span 3 × 6–10 · старт 30 кг
-@@ 103 -1 +1
+@@ 96 -1 +1
 -          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Приседания со штангой") Заменить
 +          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
-@@ 106 -1 +1
+@@ 99 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Жим ногами
-@@ 108 -1 +1
+@@ 101 -1 +1
 -          span 3 × 6–10 · старт 30 кг
 +          span 4 × 6–10 · старт 80 кг
-@@ 110 -1 +1
+@@ 103 -1 +1
 -          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
 +          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
-@@ 113 -1 +1
+@@ 106 -1 +1
 -         div.pn Жим гантелей сидя
 +         div.pn Горизонтальная тяга в тренажере
-@@ 115 -1 +1
+@@ 108 -1 +1
 -          span 4 × 6–10 · старт 6 кг
 +          span 4 × 6–10 · старт 25 кг
-@@ 117 -0 +1
+@@ 110 -0 +1
 +          button#sw-wed-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
-@@ 119 -1 +1
+@@ 112 -1 +1
 -         div.pn Махи гантелями в стороны
 +         div.pn Жим гантелей сидя
-@@ 121 -1 +1
+@@ 114 -1 +1
 -          span 2 × 10–20 · старт 4 кг
 +          span 4 × 6–10 · старт 6 кг
-@@ 123 -1 +0
+@@ 116 -1 +0
 -          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 126 -1 +1
+@@ 119 -1 +1
 -         div.pn Трицепс из за головы на блоке с косичкой
 +         div.pn Махи гантелями в стороны
-@@ 128 -1 +1
+@@ 121 -1 +1
 -          span 2 × 8–12
 +          span 2 × 10–20 · старт 4 кг
-@@ 130 -1 +1
+@@ 123 -1 +1
 -          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Махи гантелями в стороны") Заменить
-@@ 133 -1 +1
+@@ 126 -1 +1
 -         div.pn Обратная бабочка
 +         div.pn Трицепс из за головы на блоке с косичкой
-@@ 137 -0 +1
+@@ 130 -0 +1
 +          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
-@@ 139 -1 +1
+@@ 132 -1 +1
 -         div.pn Разгибания ног в тренажере
 +         div.pn Обратная бабочка
-@@ 143 -1 +0
+@@ 136 -1 +0
 -          button#sw-wed-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
-@@ 161 -1 +1
+@@ 154 -1 +1
 -         div.pn Горизонтальная тяга в тренажере
 +         div.pn Выпады с гантелями
-@@ 163 -1 +1
+@@ 156 -1 +1
 -          span 4 × 6–10 · старт 25 кг
 +          span 4 × 6–10 · старт 10 кг
-@@ 165 -1 +1
+@@ 158 -1 +1
 -          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга в тренажере") Заменить
 +          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Выпады с гантелями") Заменить
-@@ 168 -1 +1
+@@ 161 -1 +1
 -         div.pn Жим ногами
 +         div.pn Отведение ног в тренажере
-@@ 170 -1 +1
+@@ 163 -1 +1
 -          span 4 × 6–10 · старт 80 кг
 +          span 2 × 10–15 · старт 40 кг
-@@ 172 -1 +1
+@@ 165 -1 +1
 -          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
 +          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Отведение ног в тренажере") Заменить
-@@ 189 -0 +7
+@@ 182 -0 +7
 +         div.pn Трицепс из за головы на блоке с косичкой
 +         div.sub.pact
 +          span 2 × 8–12
@@ -1101,7 +1096,7 @@
 +          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") Заменить
 +       div.prow
 +        div.grow
-@@ 192 -1 +1
+@@ 185 -1 +1
 -          button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +          button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 
@@ -1875,10 +1870,10 @@
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 40 -1 +1
+@@ 33 -1 +1
 -          span 3 × 6–10 · старт 60 кг
 +          span 3 × 6–10 · старт 40 кг
-@@ 101 -1 +1
+@@ 94 -1 +1
 -          span 4 × 6–10 · старт 80 кг
 +          span 4 × 6–10 · старт 40 кг
 
@@ -2116,7 +2111,7 @@
 экран: правки к шагу 14
 @@ 2 -12 +1
 +  div.card
-@@ 16 -182 +71
+@@ 16 -175 +71
 +     div.eyebrow Новая тренировка
 +     h2 Среда, 12 ноября
 +   div.row(style="margin-bottom:12px")

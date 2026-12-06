@@ -173,7 +173,7 @@ function inPage(base, isRef, seed, known, pack) {
   const W = () => document.getElementById('onb');
   const ORDER = { build: ['start', 'goal', 'care', 'prog', 'weights', 'done'], own: ['start', 'care', 'prog', 'weights', 'done'], paste: ['start', 'paste', 'care', 'prog', 'weights', 'done'] };   // программа текстом — в мастере новой программы (с 2 декабря 2026)
   /* довести мастер до шага step; path — 'build' (собрать) или 'own' (своя программа), без него — путь, по которому мастер уже идёт,
-     если на нём такой шаг есть, иначе «собрать». Шаг 'tab' — выйти из мастера на вкладку, 'days' — шаг, где выбирается число дней */
+     если на нём такой шаг есть, иначе «собрать». Шаг 'tab' — выйти из мастера на вкладку, 'days' — шаг, где выбираются дни недели */
   /* после нажатия прежний экран ещё мгновение лежит поверх нового (smooth.ts) и уходит через 200 мс; шаг мастера, пройденный помощником,
      читается сразу — прежний слой убирается, как только появится, иначе выражение увидит два мастера */
   const unghost = () => {
@@ -200,14 +200,14 @@ function inPage(base, isRef, seed, known, pack) {
   /* где лежит элемент прежнего блока: выбор цели, вторая группа в приоритете, «Поддерживать» и «Не тренировать», времени и дней — на шаге «Цель и время» (у своей программы дни — на шаге «Программа»),
      «Вернуть прежнюю» и дни действующей программы — на самой вкладке, всё остальное — на шаге «Программа»; «Принять программу» — кнопка последнего шага мастера
      (просьба владельца, 1 декабря 2026): помощник проходит до него шаги «Веса» и «Программа готова» */
-  const TAB = /^#(prog-undo|prog-new|pc-|pd-away)/, GOAL = /^#(pg-|pm2?$|pl2?$|ps2?$|pt$|po-|pd-drop|pd-\d|maint-|avoid-)/;
+  const TAB = /^#(prog-undo|prog-new|pc-|pd-away)/, GOAL = /^#(pg-|pm2?$|pl2?$|ps2?$|pt$|po-|pd-drop|pd-\d|pw-\d|maint-|avoid-)/;   // pw- — дни недели (просьба владельца, 6 декабря 2026)
   const ALIAS = { '#prog-accept': '#onb-accept' };
   const el = (sel, n = 0) => {
     if (!wiz()) return find(sel, n);
     const s = W() && ALIAS[sel] || sel;
     try { return find(s, n); } catch (e) {
       if (TAB.test(sel)) { if (!W()) throw e; at('tab'); return find(sel, n); }
-      at(/^#pd-\d/.test(sel) ? 'days' : GOAL.test(sel) ? 'goal' : sel === '#prog-accept' ? 'done' : 'prog');
+      at(/^#p[dw]-\d/.test(sel) ? 'days' : GOAL.test(sel) ? 'goal' : sel === '#prog-accept' ? 'done' : 'prog');
       return find(ALIAS[sel] || sel, n);
     }
   };

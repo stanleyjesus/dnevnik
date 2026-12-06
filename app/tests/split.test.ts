@@ -1,7 +1,9 @@
 /* Сплит при четырёх днях (решение владельца, 1 декабря 2026, после разбора «Фулл-бади или сплит»; core/rules.ts, splitDays; docs/03, раздел 30).
    Встроенный справочник, профиль без записей, дни «День N». Сборка — как на экране (ui/draft.ts): с выбранным временем лимит недели — самый большой,
    при котором самая длинная тренировка укладывается (fitBudget). При четырёх днях в «Массе» дни 1 и 3 — ноги, грудь и передние дельты, дни 2 и 4 — спина, руки и средние дельты;
-   при двух и трёх днях и под «Силой» и «Гибридом» — всё тело, как было. */
+   при двух и трёх днях и под «Силой» и «Гибридом» — всё тело, как было. С 6 декабря 2026 (просьба владельца) — и при двух днях подряд в «Массе»
+   (Сб и Вс, Вс и Пн — пара «mon-wed» или «wed-mon» из отмеченных дней недели): день 1 — ноги, грудь и передние дельты, день 2 — спина, руки и средние дельты,
+   у каждой мышцы один день. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plain, noBack } from './helpers.ts';
@@ -10,7 +12,7 @@ import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
 import { fitBudget } from '../src/ui/fit.ts';
 import { rebalance } from '../src/core/balance.ts';
-import { SPLIT, dayLinks, inTime, pairClash, splitDays, splitLinks, massProgram } from '../src/core/rules.ts';
+import { SPLIT, dayLinks, inTime, pairClash, splitDays, splitLinks, splitOn, massProgram, twoInRow } from '../src/core/rules.ts';
 import type { Cfg, ExDef, ProgramCfg, ProgSlots } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; program?: ProgramCfg; pairs?: string[]; avoid?: string[]; maint?: string[] };
@@ -141,4 +143,78 @@ test('сплит: замена — дневник выравнивает объ�
   const b = rebalance(pr.cfg, pr.slots, was, { slot: d, ex: to.id }, { z: cfg.zones, ignore: cfg.ignore, budget: +pr.budget! || cfg.caps.week, dayCap: cfg.caps.day, time: 0, rest: cfg.rest, links }, () => {});
   assert.ok(clash() <= before, 'выравнивание не переводит мышцу в другую половину: ' + JSON.stringify(b.moves));
   assert.ok(b.moves.length > 0 || b.lack.length > 0 || b.back.length >= 0);
+}));
+
+/* Два дня подряд (просьба владельца, 6 декабря 2026: «если пользователь выбирает 2 дня и это дни, которые идут друг за другом, то вместо full body предлагаем split»):
+   половины те же, что при четырёх днях, у мышцы один день — второй день подряд пришёлся бы на неотдохнувшие мышцы (Sousa и соавт., 2024) */
+test('два дня подряд «Массы» — сплит: день 1 — ноги, грудь и передние дельты, день 2 — спина, руки и средние дельты, дни во времени', () => withDays(2, () => {
+  const CASES: [string[], string, number][] = [[['mon-wed'], 'even', 0], [['mon-wed'], 'even', 60], [['wed-mon'], 'even', 75], [['mon-wed'], 'even', 90], [['mon-wed'], 'even', 120],
+    [['mon-wed'], 'm:glutes', 0], [['wed-mon'], 'm:glutes', 90], [['mon-wed'], 'm:pecs,arms', 75], [['mon-wed'], 'm:back', 105]];
+  for (const [pairs, focus, time] of CASES) {
+    const at = pairs + ', ' + focus + ', ' + (time || 'без времени'), cfg = Core.mergeCfg(plain(rawOf({ pairs })) as never), { pr } = draft(cfg, focus, time), c = pr.cfg;
+    const main = mainByDay(c, pr.slots), [d1, d2] = Core.SLOTS.map(sl => sl.id);
+    for (const m of A) assert.ok(!main[d2].has(m), at + ': ' + m + ' основная в дне спины и рук\n' + sig(pr.slots));
+    for (const m of B) assert.ok(!main[d1].has(m), at + ': ' + m + ' основная в дне ног и груди\n' + sig(pr.slots));
+    for (const m of A.concat(B)) if (!c.ignore[m]) assert.ok(trainedDays(pr, m) >= 1, at + ': ' + m + ' — без тренировочного дня');
+    for (const sl of Core.SLOTS) assert.ok(pr.slots[sl.id].length > 0, at + ': пустой день ' + sl.id);
+    if (time) for (const sl of Core.SLOTS) assert.ok(inTime(Core.estMinutes(c, pr.slots[sl.id]), time), at + ': ' + sl.id + ' дольше выбранного времени');
+    assert.ok(pr.notes.some(n => n.t.startsWith('Сплит: день 1 — ноги, грудь и передние дельты, день 2 — спина, руки и средние дельты')), at + ': заметка о сплите');
+    assert.ok(!pr.notes.some(n => n.t.startsWith('Один день в неделю')), at + ': один день — не недостача');
+    assert.deepEqual(Core.ruleBreaks(c, pr.after), [], at + ': лимиты');
+  }
+}));
+
+test('два дня подряд: сразу после «Принять» — та же программа', () => withDays(2, () => {
+  for (const [focus, time] of [['even', 0], ['even', 75], ['m:glutes', 90], ['m:pecs,arms', 120]] as [string, number][]) {
+    const raw = rawOf({ pairs: ['mon-wed'] }), a = draft(Core.mergeCfg(plain(raw) as never), focus, time), b = draft(Core.mergeCfg(accept(raw, a.pr, time, a.mode) as never), focus, time);
+    assert.ok(b.pr.same, focus + ', ' + (time || 'без времени') + ': после «Принять» другая программа\n' + sig(a.pr.slots) + '\n→ ' + sig(b.pr.slots));
+    assert.equal(total(b.pr), total(a.pr));
+  }
+}));
+
+test('два дня подряд: числа на встроенном справочнике против «всего тела»', () => withDays(2, () => {
+  /* «Масса», всем поровну: подходов в неделю, разброс мышц и длина дней, минут — без времени, за 1 ч 15 мин и за 2 ч; сначала «всё тело» (дни не подряд), потом сплит.
+     Мышце в сплите — один день, а в дне на неё не больше двух упражнений: без ограничения времени подходов меньше, с ограничением — примерно столько же */
+  const row = (pairs: string[], time: number) => {
+    const { pr } = draft(Core.mergeCfg(plain(rawOf(pairs.length ? { pairs } : {})) as never), 'even', time), v = Core.MUSCLES.filter(m => !pr.cfg.ignore[m.id]).map(m => pr.after.pv[m.id] || 0);
+    return [total(pr), Math.min(...v), Math.max(...v), Core.SLOTS.map(sl => Math.round(Core.estMinutes(pr.cfg, pr.slots[sl.id])))];
+  };
+  assert.deepEqual([0, 75, 120].map(t => [row([], t), row(['mon-wed'], t)]), [
+    [[55, 7.5, 12, [118, 111]], [44, 6, 8, [90, 88]]],
+    [[30, 4, 7, [73, 74]], [29, 4, 6, [72, 50]]],
+    [[56, 8, 11, [112, 115]], [44, 6, 9, [97, 76]]]]);
+}));
+
+test('сплит при двух днях — только когда дни подряд и только в «Массе»', () => {
+  assert.equal(twoInRow(['mon-wed']), true);
+  assert.equal(twoInRow(['wed-mon']), true, 'Вс и Пн');
+  assert.equal(twoInRow([]), false);
+  assert.equal(twoInRow(undefined), false);
+  assert.equal(twoInRow(['wed-fri']), false, 'пара трёх дней');
+  withDays(2, () => {
+    assert.equal(splitOn(2, true, ['mon-wed']), true);
+    assert.equal(splitOn(2, false, ['mon-wed']), false, '«Сила», «Гибрид», «Вручную»');
+    assert.equal(splitOn(2, true, []), false, 'дни не подряд');
+    assert.equal(splitOn(3, true, ['mon-wed']), false, 'три дня — всё тело');
+    const cfg = Core.mergeCfg(plain(rawOf({ pairs: ['mon-wed'] })) as never);
+    assert.deepEqual(splitLinks(cfg, Core.SLOTS, true), [['mon', 'wed']], '«Масса»: пара — сами два дня');
+    assert.deepEqual(splitLinks(cfg, Core.SLOTS, false), [], '«Гибрид»: пар нет');
+    for (const focus of ['l:bench', 's:squat', 'l:pullup']) {
+      const { pr } = draft(cfg, focus, 75);
+      assert.ok(!pr.notes.some(n => n.t.startsWith('Сплит')), focus + ': всё тело');
+    }
+  });
+});
+
+test('три дня, два из них подряд: числа на встроенном справочнике против «всего тела»', () => withDays(3, () => {
+  /* «Масса», всем поровну, дни 1 и 2 подряд (Пн, Вт, Пт): правило «Дни подряд» (rules.ts, pairSplit) — в днях 1 и 2 мышцы делятся, день 3 — всё тело
+     и несёт половину недели каждой мышцы: он длиннее, а с выбранным временем он же ограничивает объём (просьба владельца, 6 декабря 2026) */
+  const row = (pairs: string[], time: number) => {
+    const { pr } = draft(Core.mergeCfg(plain(rawOf(pairs.length ? { pairs } : {})) as never), 'even', time), v = Core.MUSCLES.filter(m => !pr.cfg.ignore[m.id]).map(m => pr.after.pv[m.id] || 0);
+    return [total(pr), Math.min(...v), Math.max(...v), Core.SLOTS.map(sl => Math.round(Core.estMinutes(pr.cfg, pr.slots[sl.id])))];
+  };
+  assert.deepEqual([0, 75, 90].map(t => [row([], t), row(['mon-wed'], t)]), [
+    [[69, 10, 14, [94, 97, 95]], [69, 10, 14, [115, 70, 99]]],
+    [[49, 7, 10, [77, 76, 75]], [49, 7, 10, [77, 58, 76]]],
+    [[63, 8.5, 12.5, [92, 91, 91]], [58, 8, 11, [91, 64, 87]]]]);
 }));
