@@ -199,8 +199,68 @@ export function appRange(e: ExDef | null | undefined, last: Range | null | undef
   if (last && last.length === 2 && last[0] !== 8) return [last[0], last[1]];
   if (e && +e.lo! > 0 && +e.hi! > +e.lo!) return [+e.lo!, +e.hi!];
   const t = e && (e.mode === 'cycle' || (e.pat && e.pat !== 'iso')) ? TYPE.compound : TYPE.iso;
-  const k = Math.min(8, Math.max(t.w, w > 0 ? Math.round(step / w * 100 / 2.5) : 0));
+  const k = Math.min(RANGE_MAX, Math.max(t.w, w > 0 ? Math.round(step / w * 100 / 2.5) : 0));
   return [t.lo, t.lo + k];
+}
+/** Наибольшая ширина диапазона повторов в приложении (решение владельца, 24 ноября 2026): 6–14, 8–16 */
+export const RANGE_MAX = 8;
+/** Диапазон по формуле атлета (plan.ts, formulaRange) для поправки «Диапазон по шагу веса» и кнопки «по формуле шага»: с днями «День N» — не шире
+    RANGE_MAX, как appRange. До 6 декабря 2026 поправка у изоляции шла по формуле первой версии без потолка: «Средние дельты в тренажере» 5 кг при
+    шаге 2.5 кг (+50%) получали 8–28 (ошибка, найдена владельцем); с таблицей дней эталона — как у эталона */
+export const capRange = (r: number[]): Range => appRules() ? [r[0], Math.min(r[1], r[0] + RANGE_MAX)] : [r[0], r[1]];
+/* Крупный шаг веса (просьба владельца, 6 декабря 2026, вариант «8–16 + держать вес»; docs/03, раздел 36). Только с днями «День N» и только у двойной
+   прогрессии. Шаг больше BIG.share веса — например, «Средние дельты в тренажере» 5 → 7.5 кг, +50% — никакой диапазон не шире 8 не перекрывает:
+   после 5 × 16 на 7.5 кг выходит 2–6 повторов, подход шёл на 5 кг обратно, и вес качался 5 ↔ 7.5. Поэтому у такого подхода свой диапазон:
+   - на новом весе: подход перешёл на вес на крупный шаг тяжелее и с тех пор на нём не брал нижнюю границу — нижняя граница BIG.floor (5–16):
+     вес держится от 5 повторов, повторы растут до нижней границы и выше; меньше 5 — вес назад, как раньше;
+   - после неудачной попытки: на новом весе вышло меньше BIG.floor, подход вернулся на прежний вес — верх BIG.top (8–20), пока не возьмёт его,
+     чтобы следующая попытка дала больше повторов.
+   Каждый подход ведётся отдельно, как всегда: на новый вес переходит только подход, взявший верх, остальные остаются на прежнем.
+   Повторы считаются с поправкой на запас, как в поправках подходов (rirOver). Рост мышц примерно одинаков от 5 до 30 повторов, если подход близко
+   к отказу (Schoenfeld и соавт., 2021; Lasevicius и соавт., 2018 — хуже только около 20% максимума) [И]; прибавка повторами работает так же, как
+   прибавка весом (Plotkin и соавт., 2022) [И]; далеко от отказа и с лёгким весом запас угадывается хуже (Halperin и соавт., 2022) [И]. Пороги 20%,
+   5 и 20 повторов — тренерские правила [Т] */
+export const BIG = { share: 0.2, floor: 5, top: 20 };
+/** Шаг с веса w на step крупный — больше BIG.share веса */
+export const bigStep = (w: number, step: number) => w > 0 && step > BIG.share * w + 1e-9;
+/** С веса a на вес b — ровно один шаг снаряда, и он крупный: так прибавляет план, когда подход взял верх. Прибавка в несколько шагов («Недогруз»,
+    вес по ходу тренировки) — не крупный шаг: её дал запас, а не снаряд */
+const oneBig = (a: number, b: number, step: number) => Math.abs(Math.abs(b - a) - step) < 1e-6 && bigStep(Math.min(a, b), step);
+/** Свой диапазон подхода при крупном шаге. hist — этот подход (по номеру) в тренировках этого дня, от старых к новым; range — диапазон упражнения,
+    aim — запас по методике. new — подход на новом весе, retry — после неудачной попытки; null — обычный диапазон */
+export function jumpBand(hist: (SetRec | null | undefined)[], range: Range, aim: number, step: number): Jump | null {
+  if (!appRules() || !hist.length) return null;
+  const last = hist[hist.length - 1];
+  if (!last || last.r == null || !(last.w! > 0)) return null;
+  const [lo, hi] = range, eff = (s: SetRec) => s.r! + (s.q == null ? 0 : rirOver(s.q, aim));
+  let k = hist.length - 1, reached = false;
+  for (; k >= 0; k--) { const s = hist[k]; if (!s || s.r == null || s.w !== last.w) break; if (eff(s) >= lo) reached = true; }
+  const before = k >= 0 ? hist[k] : null;
+  if (!before || before.r == null || !(before.w! > 0)) return null;
+  if (before.w! < last.w! && oneBig(before.w!, last.w!, step) && !reached && lo > BIG.floor) return { kind: 'new', band: [BIG.floor, hi] };
+  if (before.w! > last.w! && oneBig(last.w!, before.w!, step) && eff(before) < Math.min(lo, BIG.floor) && hi < BIG.top) return { kind: 'retry', band: [lo, BIG.top] };
+  return null;
+}
+/** Подход при крупном шаге: new — на новом весе, retry — после неудачной попытки; band — его диапазон */
+export type Jump = { kind: 'new' | 'retry'; band: Range };
+/** Диапазон подхода на тренировке, которую ставит план: j — как прочитан прошлый раз (jumpBand), last — подход прошлого раза, w — вес подхода сейчас
+    (в плане, после поправок, по ходу тренировки). Вес на крупный шаг тяжелее прошлого — на новом весе (5–16); тот же вес — то же, что прошлый раз;
+    на новом весе вышло меньше 5 и вес вернулся на крупный шаг назад — после неудачной попытки (8–20). Так же прочтёт этот подход и следующий план
+    (jumpBand). null — обычный диапазон */
+export function aheadBand(j: Jump | null | undefined, last: SetRec | null | undefined, w: number | null, range: Range, aim: number, step: number): Jump | null {
+  if (!appRules() || !last || last.r == null || w == null || !(last.w! > 0)) return null;
+  const [lo, hi] = range;
+  if (w > last.w! && oneBig(last.w!, w, step)) return lo > BIG.floor ? { kind: 'new', band: [BIG.floor, hi] } : null;
+  if (w === last.w) return j || null;
+  if (w < last.w! && j && j.kind === 'new' && oneBig(w, last.w!, step) && last.r + (last.q == null ? 0 : rirOver(last.q, aim)) < Math.min(lo, BIG.floor)) return hi < BIG.top ? { kind: 'retry', band: [lo, BIG.top] } : null;
+  return null;
+}
+/** Свои диапазоны подходов упражнения при крупном шаге (jumpBand) по тренировкам дня slot до даты before — тем же, откуда план берёт прошлый раз
+    (plan.ts, lastSessionItem): законченным, без недели разгрузки. n — сколько подходов было в прошлый раз */
+export function jumpsOf(workouts: Workout[], exId: string, slot: string | null, before: string | null | undefined, n: number, range: Range, aim: number, step: number) {
+  if (!appRules()) return [];
+  const hist = workouts.filter(w => !w.open && !isDl(w) && w.slot === slot && (!before || w.date < before)).map(w => w.items.find(it => it.ex === exId && it.sets.length)).filter((it): it is Item => !!it).map(it => it.sets.filter(s => !s.warm));
+  return Array.from({ length: n }, (_, i) => jumpBand(hist.map(ss => ss[i]), range, aim, step));
 }
 /** Расчётный максимум одного подхода — Эпли от повторов плюс запас: отмеченный, у подхода по проценту — по проценту,
     иначе запас по методике профиля */
@@ -1116,11 +1176,24 @@ export function liveOf(s: SetRec, range: Range, aim: number, step: number, bar =
   if (pr >= hi + LIVE.high) return { w: +Math.max(s.w! + step, at(Math.round((lo + hi) / 2))).toFixed(3), dir: 1 };
   return null;
 }
+/** Подход при крупном шаге в идущей тренировке: j — как прочитан прошлый раз (jumpBand), last — подход прошлого раза */
+export type LiveJump = { j: Jump | null | undefined; last: SetRec | null | undefined };
+/** Диапазон подхода для веса по ходу (просьба владельца, 6 декабря 2026; раздел 36) при его весе сейчас (aheadBand): подход на новом весе делает
+    следующие легче, только когда в нём меньше BIG.floor повторов (liveOf считает «на нижней границе» уже тяжёлым — поэтому граница на повтор ниже);
+    после неудачной попытки — свой верх 20 */
+const liveBand = (x: LiveJump | null | undefined, w: number | null, range: Range, aim: number, step: number): Range => {
+  const a = x ? aheadBand(x.j, x.last, w, range, aim, step) : null;
+  return !a ? range : a.kind === 'new' ? [a.band[0] - 1, a.band[1]] : a.band;
+};
+/** Диапазон подхода в идущей тренировке при его весе сейчас — для серой подсказки в поле «Повторы»: «5–16» на новом весе, «8–20» после неудачной
+    попытки, иначе диапазон упражнения */
+export const bandAt = (x: LiveJump | null | undefined, w: number | null, range: Range, aim: number, step: number): Range => { const a = x ? aheadBand(x.j, x.last, w, range, aim, step) : null; return a ? a.band : range; };
 /** Веса подходов по ходу тренировки. base — вес подхода без поправки (из плана; null — вес подхода выше), own — вес вписал атлет: его не трогаем.
     Записанный подход (с повторами) остаётся как есть. why — поправка, которая изменила вес хотя бы одного подхода после неё: номер подхода,
     который её дал (i), новый вес (w) и направление (dir); нет такой — null. still — поправок по запасу нет (неделя разгрузки, DELOAD): подход без веса
-    в плане берёт только вес подхода выше (ошибка, найдена владельцем 6 декабря 2026: в неделю разгрузки второй подход упражнения без веса оставался пустым) */
-export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number, bar = 0, still = false) {
+    в плане берёт только вес подхода выше (ошибка, найдена владельцем 6 декабря 2026: в неделю разгрузки второй подход упражнения без веса оставался пустым).
+    jumps — подходы при крупном шаге веса (liveBand) */
+export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[], range: Range, aim: number, step: number, bar = 0, still = false, jumps?: (LiveJump | null)[]) {
   /* Поправки складываются по порядку подходов: каждая — поверх веса, который поставили поправки перед ней, а не поверх плана
      (ошибка, найдена владельцем 3 декабря 2026: 82.5 × 12 с запасом 3 подняло подходы 3 и 4 до 90, а 90 × 8 с запасом 1 вернуло их к плану 65 и 62.5
      вместо 87.5 по Эпли). Подход в диапазоне поправку не даёт — те, что перед ним, остаются */
@@ -1138,7 +1211,7 @@ export function liveSets(sets: SetRec[], base: (number | null)[], own: boolean[]
       w.push(v);
       if (by && (!why || by.i > why.i)) why = { i: by.i, w: v!, dir: by.dir };   // причина — самая поздняя поправка, которая изменила вес
     }
-    if (s.r != null && !still) { const t = liveOf(Object.assign({}, s, { w: w[j] }), range, aim, step, bar); if (t) pushes.push({ i: j, w: t.w, dir: t.dir }); }
+    if (s.r != null && !still) { const t = liveOf(Object.assign({}, s, { w: w[j] }), liveBand(jumps && jumps[j], w[j], range, aim, step), aim, step, bar); if (t) pushes.push({ i: j, w: t.w, dir: t.dir }); }
   });
   return { w, why };
 }
