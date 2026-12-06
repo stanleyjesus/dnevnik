@@ -1,4 +1,4 @@
-/* Крупный шаг веса (просьба владельца, 6 декабря 2026, вариант «8–16 + держать вес»; docs/03, раздел 34): rules.ts, RANGE_MAX, capRange, BIG,
+/* Крупный шаг веса (просьба владельца, 6 декабря 2026, вариант «8–16 + держать вес»; docs/03, раздел 36): rules.ts, RANGE_MAX, capRange, BIG,
    bigStep, jumpBand, aheadBand, jumpsOf, bandAt; план — plan.ts (hints), поправки — adapt.ts, вес по ходу — liveSets.
    Случай владельца: «Средние дельты в тренажере» 5 кг, шаг блока 2.5 кг (+50%), в тренировке стояло «2 × 8–28».
    - Диапазон не шире 8 и в поправке «Диапазон по шагу веса»: 8–16, а не 8–28 (ошибка — у поправки первой версии не было потолка).
@@ -123,12 +123,12 @@ test('шаг не крупный — всё как было', () => withDays(3, 
 test('вес по ходу тренировки: на новом весе следующие легче, только когда меньше 5', () => withDays(3, () => {
   const R: [number, number] = [8, 16], jumps = [{ j: null, last: S(5, 16) }, { j: null, last: S(5, 16) }];
   /* оба подхода на 7.5 (оба взяли 16): 7.5 × 6 — следующий остаётся 7.5; без своего диапазона он стал бы легче */
-  assert.deepEqual(liveSets([S(7.5, 6), { w: 7.5, r: null }], [7.5, 7.5], [false, false], R, 1, 2.5, 0, jumps).w, [7.5, 7.5]);
+  assert.deepEqual(liveSets([S(7.5, 6), { w: 7.5, r: null }], [7.5, 7.5], [false, false], R, 1, 2.5, 0, false, jumps).w, [7.5, 7.5]);
   assert.deepEqual(liveSets([S(7.5, 6), { w: 7.5, r: null }], [7.5, 7.5], [false, false], R, 1, 2.5, 0).w, [7.5, 5]);
   /* 7.5 × 4 — меньше 5: следующий легче */
-  assert.deepEqual(liveSets([S(7.5, 4), { w: 7.5, r: null }], [7.5, 7.5], [false, false], R, 1, 2.5, 0, jumps).w, [7.5, 5]);
+  assert.deepEqual(liveSets([S(7.5, 4), { w: 7.5, r: null }], [7.5, 7.5], [false, false], R, 1, 2.5, 0, false, jumps).w, [7.5, 5]);
   /* после неудачной попытки (8–20): 5 × 18 — следующий не тяжелее; верх 16 + 2 сделал бы его тяжелее */
   const retry = [{ j: { kind: 'retry' as const, band: [8, 20] as [number, number] }, last: S(5, 17) }, { j: null, last: S(5, 15) }];
-  assert.deepEqual(liveSets([S(5, 18), { w: 5, r: null }], [5, 5], [false, false], R, 1, 2.5, 0, retry).w, [5, 5]);
+  assert.deepEqual(liveSets([S(5, 18), { w: 5, r: null }], [5, 5], [false, false], R, 1, 2.5, 0, false, retry).w, [5, 5]);
   assert.deepEqual(liveSets([S(5, 18), { w: 5, r: null }], [5, 5], [false, false], R, 1, 2.5, 0).w, [5, 7.5]);
 }));

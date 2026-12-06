@@ -2,8 +2,9 @@
    Только с днями «День N», только в идущей тренировке и только у упражнения на двойной прогрессии: подход записан, а он вышел на нижней границе
    диапазона или ниже (или легче верха на 2 повтора и больше) — следующим подходам, где повторов ещё нет, дневник ставит вес по этому подходу
    (core/rules.ts, liveSets). Строки причины под подходами нет (просьба владельца, 3 декабря 2026): новый вес виден в полях следующих подходов.
-   Вес, который атлет вписал руками, не трогается.
-   Что было в подходе до поправки, помнится, пока открыта страница: исправил повторы — веса пересчитываются от прежних */
+   Вес, который атлет вписал руками, не трогается; подходы ниже без веса в плане берут его — в каком бы порядке атлет ни заполнял поля (6 декабря 2026).
+   Что было в подходе до поправки, помнится, пока открыта страница: исправил повторы — веса пересчитываются от прежних. Вес 0 в плане подхода — «веса нет»:
+   так пустой вес приходит из записи (core/rules.ts, liveBlank) */
 import { $, C } from './dom.ts';
 import { D } from './render.ts';
 import { S } from './state.ts';
@@ -17,18 +18,20 @@ const dlOn = () => !!S.draft && !!S.draft.dl;
 const own = new WeakSet<SetRec>(), was = new WeakMap<SetRec, number | null>();
 /** Атлет сам вписал вес подхода: дневник его больше не меняет */
 export const ownWeight = (st: SetRec) => { own.add(st); was.delete(st); };
-const calc = (it: Item, step: number, jumps?: LiveJump[]) => liveSets(it.sets, it.sets.map(s => { if (!was.has(s)) was.set(s, s.w == null ? null : s.w); return was.get(s)!; }), it.sets.map(s => own.has(s)), it.range!, rirOf(D.cfg, it.ex), step, barOf(D.cfg, it.ex), jumps);   // гриф снаряда — вес на «гриф + шаг × n» (core/rules.ts, SMALL_BAR); jumps — подходы при крупном шаге веса (core/rules.ts, jumpBand; 6 декабря 2026)
+const calc = (it: Item, step: number, still: boolean, jumps?: LiveJump[]) => liveSets(it.sets, it.sets.map(s => { if (!was.has(s)) was.set(s, s.w == null || s.w === 0 ? null : s.w); return was.get(s)!; }), it.sets.map(s => own.has(s)), it.range!, rirOf(D.cfg, it.ex), step, barOf(D.cfg, it.ex), still, jumps);   // гриф снаряда — вес на «гриф + шаг × n» (core/rules.ts, SMALL_BAR); jumps — подходы при крупном шаге веса (core/rules.ts, jumpBand; 6 декабря 2026)
 /** Серая подсказка в поле «Повторы» подхода j при его весе сейчас: при крупном шаге веса — свой диапазон подхода, «5–16» или «8–20»
     (просьба владельца, 6 декабря 2026; core/rules.ts, bandAt) */
 export const repsHint = (it: Item, j: number, step: number, jumps?: LiveJump[]) => bandAt(jumps && jumps[j], it.sets[j] ? it.sets[j].w : null, it.range!, rirOf(D.cfg, it.ex), step).join('–');
 const repaintHint = (it: Item, idx: number, j: number, step: number, jumps?: LiveJump[]) => { const el = $('r-' + idx + '-' + j) as HTMLInputElement | null; if (el) el.placeholder = repsHint(it, j, step, jumps); };
 /** Атлет вписал вес подхода: подсказка повторов — по этому весу */
 export const weightHint = (it: Item, idx: number, j: number, step: number, jumps?: LiveJump[]) => { if (jumps) repaintHint(it, idx, j, step, jumps); };
-/** Подход записан или исправлен: веса следующих подходов — без перерисовки страницы, чтобы поле ввода не теряло фокус.
-    Гиперэкстензия для поясницы — вес не меняется (1 декабря 2026); неделя разгрузки — тоже */
+/** Подход записан или исправлен, или атлет вписал вес подхода: веса следующих подходов — без перерисовки страницы, чтобы поле ввода не теряло фокус.
+    Подход без веса в плане берёт вес подхода выше — и когда вес вписан после повторов и запаса (ошибка, найдена владельцем 6 декабря 2026: второй подход
+    оставался пустым). Гиперэкстензия — вес не меняется (1 декабря 2026): в её плане «без веса», 0; неделя разгрузки — без поправок по запасу,
+    подход без веса в плане — вес подхода выше */
 export function liveApply(it: Item, idx: number, step: number, jumps?: LiveJump[]) {
-  if (!it.range || backEx(D.cfg, it.ex) || dlOn()) return;
-  const r = calc(it, step, jumps);
+  if (!it.range || backEx(D.cfg, it.ex)) return;
+  const r = calc(it, step, dlOn(), jumps);
   it.sets.forEach((s, j) => {
     if (s.r != null || own.has(s) || s.w === r.w[j]) return;
     s.w = r.w[j];
