@@ -1328,3 +1328,23 @@ export function dlState(workouts: Workout[], date: string): { on: { start: strin
   const on = start && dnum(date) - dnum(start) < DELOAD.days ? { start, end: addDays(start, DELOAD.days - 1) } : null;
   return { on, can: !start || dnum(date) - dnum(start) >= DELOAD.every };
 }
+/* Болит после прошлых тренировок (решение владельца, 6 декабря 2026; docs/03, раздел 34). Только с днями «День N». Перед тренировкой — в окне
+   памятки — вопрос «Что-то болит?» с мышцами, которые в сегодняшнем плане основные (soreList). Отмеченная мышца уходит из сегодняшней тренировки
+   вместе с упражнениями, где она основная (soreDrop): в записи они остаются «не делал» с пометкой sore, у тренировки — отмеченные мышцы (sore).
+   Ушедшее по боли — не пропуск и не провал: «Не делал два раза» его не считает (skips.ts), прошлым разом упражнения оно не служит
+   (plan.ts, lastSessionItem) — в следующий раз день идёт по плану от последнего раза, когда упражнение делали; в прогресс, плато, статус и
+   признаки усталости оно и так не идёт — рабочих подходов нет (stats.ts, sessions). Боль плохо показывает, насколько мышца повреждена
+   (Nosaka и соавт., 2002), а нагрузка на болящую мышцу повреждение не усиливает (Nosaka и Newton, 2002): убрать её — выбор атлета, а не
+   требование здоровья; подстройка подходов по самочувствию перед тренировкой ни пользы, ни вреда не дала (Bartolomei и соавт., 2024) */
+/** Основные мышцы упражнения id в расчёте: их можно отметить «болит»; у гиперэкстензии — ни одной */
+export const soreMains = (cfg: Cfg, id: string) => backEx(cfg, id) ? [] : Object.entries((cfg.ex[id] || {} as ExDef).m || {}).filter(([m, c]) => c >= 1 && !cfg.ignore[m]).map(([m]) => m);
+/** Мышцы, которые можно отметить перед тренировкой: основные в её упражнениях, по порядку справочника мышц */
+export function soreList(cfg: Cfg, items: Item[]): string[] {
+  if (!appRules()) return [];
+  const got = new Set(items.filter(it => !it.skip).flatMap(it => soreMains(cfg, it.ex)));
+  return MUSCLES.map(m => m.id).filter(m => got.has(m));
+}
+/** Номера упражнений тренировки, которые уходят, когда болят мышцы ms: где хоть одна из них основная */
+export const soreDrop = (cfg: Cfg, items: Item[], ms: string[]) => items.map((it, i) => !it.skip && soreMains(cfg, it.ex).some(m => ms.includes(m)) ? i : -1).filter(i => i >= 0);
+/** Упражнение ушло из тренировки по боли — с днями «День N» */
+export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && !!it.sore && !!it.skip;

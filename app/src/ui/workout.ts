@@ -8,7 +8,7 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, backEx, backOf, barOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isTop, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
+import { appRules, backEx, backOf, barOf, bodyFloor, cutAsk, DELOAD, HEAVY, heavyOf, isSore, isTop, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { lightAim } from '../core/rules.ts';   // (в эталоне нет) цель лёгкого дня — запас 2, дня техники — 3 (просьбы владельца, 4 декабря 2026)
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
@@ -138,12 +138,15 @@ export function workoutEditor() {
   if (!car) out.push(add, h('label', { class: 'f' }, h('span', null, 'Заметка к тренировке'), h('textarea', { id: 'wk-note', placeholder: 'Самочувствие, сон, что мешало', oninput: e => { d.note = e.target.value; touch(); } }, d.note || '')));
 
   if (car && d.began) out.push(bigClock(d.began, timerBar(d)));         // (в эталоне нет) наверху тренировки — часы от «Начать тренировку» с подписью «Тренировка идёт» (clock.ts), в той же карточке — отсчёт разминки (timer.ts); отдых — в строке подхода
-  if (car && cards.length) out.push(workCar(d, cards, d.items.map(it => C.exName(D.cfg, it.ex))));
+  /* (в эталоне нет) упражнения, ушедшие по боли (sore.ts), в карусели не показываются: в записи они «не делал» */
+  const vis = d.items.map((_, i) => i).filter(i => !isSore(d.items[i]));
+  if (car && vis.length) out.push(workCar(d, vis.map(i => cards[i]), vis.map(i => C.exName(D.cfg, d.items[i].ex)), vis));
+  else if (car && cards.length) out.push(h('div', { class: 'card empty', id: 'sore-all' }, 'Сегодня всё ушло: болит ' + (d.sore || []).map(m => C.MUSCLE[m] ? C.MUSCLE[m].n.toLowerCase() : m).join(', ') + '. Заверши или отмени тренировку.'));
   if (free) out.push(S.ui.exForm === 'new-in-workout' ? add : h('div', { class: 'card' }, add));   // (в эталоне нет) тренировка без плана: «Добавить упражнение» под упражнениями
 
   /* bottom bar */
   let empty = 0, skipEx = 0;
-  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) skipEx += it.skip || it.sets.length ? 1 : 0; else empty += it.sets.filter(s => s.r == null && !s.skip).length; }   // (в эталоне нет) подходы «не делал» после замены (wkswap.ts) не в счёт
+  for (const it of d.items) { if (isSore(it)) continue; const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) skipEx += it.skip || it.sets.length ? 1 : 0; else empty += it.sets.filter(s => s.r == null && !s.skip).length; }   // (в эталоне нет) подходы «не делал» после замены (wkswap.ts) не в счёт; ушедшее по боли (sore.ts) — тоже
   const bar = h('div', { class: 'wk-bar' });
   const loose = (empty ? 'Без повторов осталось ' + empty + ' ' + C.plural(empty, ['подход', 'подхода', 'подходов']) + ' — в журнал они не попадут. ' : '') + (skipEx ? 'Упражнений без единого подхода: ' + skipEx + ' — будут отмечены «не делал».' : '');
   if (S.ui.confirm === 'finish') bar.appendChild(h('div', { class: 'confirm' }, h('p', null, loose),
@@ -202,7 +205,7 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
       bare ? swapBtn(d, it, idx) : null,   // (в эталоне нет) «Заменить» в идущей тренировке (wkswap.ts)
       bare && !it.skip ? null : h('button', { class: 'icon-btn', title: it.skip ? 'Вернуть в тренировку' : 'Не делал', 'aria-label': it.skip ? 'Вернуть в тренировку' : 'Отметить «не делал»', 'aria-pressed': String(!!it.skip), onclick: () => { it.skip = !it.skip; if (it.skip) it.sets.forEach(s => { s.r = null; s.skip = true; }); else it.sets.forEach(s => { delete s.skip; }); touch(); render(true); } }, icon('skip')),   // (в эталоне нет) в идущей тренировке с днями «День N» кнопки «не делал» нет (просьба владельца, 3 декабря 2026): упражнение без подходов отмечается «не делал» при «Завершить»; «Вернуть» — только у отмеченного раньше
       bare ? null : h('button', { class: 'icon-btn', title: 'Убрать из тренировки', 'aria-label': 'Убрать упражнение', onclick: () => { d.items.splice(idx, 1); touch(); render(true); } }, icon('x')))));
-  if (it.skip) { card.appendChild(h('p', { class: 'sub' }, 'Отмечено «не делал». План: ' + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }
+  if (it.skip) { card.appendChild(h('p', { class: 'sub' }, (isSore(it) ? 'Ушло из тренировки: болело. План: ' : 'Отмечено «не делал». План: ') + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }   // (в эталоне нет) ушедшее по боли (sore.ts)
   const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)
   if (swap) card.appendChild(swap);
   const prop = A ? A.props.find(p => (p.ex === it.ex || (p.swap === it.ex && !d.items.some(x => x.ex === p.ex))) && !p.drop) : null;   // (в эталоне нет) возвращённое упражнение, которое убрала поправка «Не делал два раза», идёт по правилу; замена при долгом плато — по своей поправке
@@ -343,7 +346,7 @@ export function addExercise(id: string) {
 export async function finishWorkout(confirmed: boolean) {
   const d = S.draft as Workout;
   let loose = 0;
-  for (const it of d.items) { const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) loose += it.sets.length ? 1 : 0; else loose += it.sets.filter(s => s.r == null && !s.skip).length; }
+  for (const it of d.items) { if (isSore(it)) continue; const f = it.sets.filter(s => s.r != null).length; if (!f || it.skip) loose += it.sets.length ? 1 : 0; else loose += it.sets.filter(s => s.r == null && !s.skip).length; }   // (в эталоне нет) ушедшее по боли — не «без подходов» (sore.ts)
   if (loose && !confirmed) { S.ui.confirm = 'finish'; render(true); return; }
   const fx = appRules() ? movesOf(d) : [];                           // (в эталоне нет) поправки «Не делал два раза», которые остались в тренировке
   const fact = appRules() && d.began ? byButtons(d, Date.now()) : null;   // (в эталоне нет) время по факту — от «Начать тренировку» до этого нажатия (pace.ts)
