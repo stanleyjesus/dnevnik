@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { LIVE, liveOf, liveSets, RIR_BAND, rirBand, rirOf, rirOver } from '../src/core/rules.ts';
+import { LIVE, liveBlank, liveOf, liveSets, RIR_BAND, rirBand, rirOf, rirOver } from '../src/core/rules.ts';
 import type { SetRec, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
@@ -76,6 +76,13 @@ test('вес по ходу тренировки: веса подходов уп�
   /* веса в плане нет: подход 1 атлет взвесил сам, следующие получают его вес, а после поправки — её */
   assert.deepEqual(liveSets([S(40, 10, 1), S(null, null), S(null, null)], [null, null, null], [true, false, false], R, 1, 2.5), { w: [40, 40, 40], why: null });
   assert.deepEqual(liveSets([S(40, 8, 1), S(null, null), S(null, null)], [null, null, null], [true, false, false], R, 1, 2.5), { w: [40, 37.5, 37.5], why: { i: 0, w: 37.5, dir: -1 } });
+  /* вес вписан после повторов и запаса (ошибка, найдена владельцем 6 декабря 2026: экран не пересчитывал веса после ввода веса — ui/live.ts, liveApply;
+     здесь — что даёт расчёт, когда его зовут): до веса следующим нечего брать, с весом — его */
+  assert.deepEqual(liveSets([S(null, 10, 1), S(null, null), S(null, null)], [null, null, null], no, R, 1, 2.5).w, [null, null, null]);
+  assert.deepEqual(liveSets([S(40, 10, 1), S(null, null), S(null, null)], [null, null, null], [true, false, false], R, 1, 2.5).w, [40, 40, 40]);
+  /* неделя разгрузки (still): поправок по запасу нет, но пустой подход берёт вес подхода выше; вес плана остаётся */
+  assert.deepEqual(liveSets([S(40, 6, 0), S(null, null), S(null, null)], [null, null, null], [true, false, false], R, 1, 2.5, 0, true), { w: [40, 40, 40], why: null });
+  assert.deepEqual(liveSets([S(40, 6, 0), S(40, null), S(37.5, null)], [40, 40, 37.5], no, R, 1, 2.5, 0, true), { w: [40, 40, 37.5], why: null });
   /* записанные подходы не меняются, даже когда подход перед ними дал поправку */
   assert.deepEqual(liveSets([S(40, 8, 1), S(40, 6, 0), S(40, null)], [40, 40, 40], no, R, 1, 2.5).w, [40, 40, 35]);
 });
@@ -100,4 +107,24 @@ test('вес по ходу тренировки на примерных данн
   /* 37.5 × 8 с запасом 1: по Эпли 48.75, на 9 с запасом 1 — 36.6, вниз до 35. Второй подход — 35 вместо 37.5, третий и четвёртый по плану и так 35 */
   const sets = it.sets.map((s, i) => i ? S(s.w, null) : S(s.w, 8, 1));
   assert.deepEqual(liveSets(sets, it.sets.map(s => s.w), sets.map(() => false), it.range!, rirOf(cfg, it.ex), step), { w: [37.5, 35, 35, 35], why: { i: 0, w: 35, dir: -1 } });
+}));
+
+/* после перезагрузки страницы пустой вес приходит из записи нулём («0x?»): у двойной прогрессии в подходе без повторов он снова пустой, а записанный
+   подход, день силовой роли, гиперэкстензия и законченная запись не меняются (ошибка, найдена владельцем 6 декабря 2026; rules.ts, liveBlank) */
+test('вес по ходу тренировки: пустой вес после перезагрузки — снова пустой', () => withDays(3, () => {
+  const cfg = Core.mergeCfg(readJson('data/config.json'));
+  cfg.ex.hyperext = { n: 'Гиперэкстензия', m: { erectors: 1 } } as typeof cfg.ex[string]; cfg.backEx = true;   // гиперэкстензия программы дневника (rules.ts, backEx)
+  const doc = Core.toDoc({ id: 'x', date: '2025-11-19', slot: 'mon', note: '', open: true, items: [
+    { ex: 'leg_curl_seated', cyc: null, range: [8, 12], sets: [S(20, 10, 1), S(null, null), S(null, null)], note: '', skip: false, rir: null },
+    { ex: 'bench', cyc: { pct: 83, reps: 4 }, range: null, sets: [S(null, null), S(null, null)], note: '', skip: false, rir: null },
+    { ex: 'hyperext', cyc: null, range: [12, 15], sets: [S(0, null), S(0, null)], note: '', skip: false, rir: null }] });
+  assert.equal(doc.items[0].sets, '20x10@1 0x? 0x?');
+  const w = Core.fromDoc('x', doc), shut = Core.fromDoc('x', Object.assign({}, doc, { open: false }));
+  liveBlank(w, cfg); liveBlank(shut, cfg);
+  assert.deepEqual(w.items.map(it => it.sets.map(s => s.w)), [[20, null, null], [0, 0], [0, 0]]);
+  assert.deepEqual(shut.items[0].sets.map(s => s.w), [20, 0, 0]);
+  /* без дней «День N» — как у эталона */
+  const ref = Core.fromDoc('x', doc);
+  useDays(null, true); liveBlank(ref, cfg); useDays(3, false);
+  assert.deepEqual(ref.items[0].sets.map(s => s.w), [20, 0, 0]);
 }));
