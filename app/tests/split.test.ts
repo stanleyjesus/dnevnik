@@ -112,6 +112,14 @@ test('сплит — только при четырёх днях «Массы»:
     const cfg = Core.mergeCfg(plain(rawOf()) as never);
     assert.equal(splitLinks(cfg, Core.SLOTS, true).length, 4, '«Масса»: все соседние дни');
     assert.equal(splitLinks(cfg, Core.SLOTS, false).length, 0, '«Гибрид» без дней подряд: пар нет');
+    /* два движения «Гибрида» — тоже всё тело (выбор владельца 6 декабря 2026 «Ноги не подряд»; до него при четырёх днях был сплит) */
+    assert.equal(splitOn(4, true, [], true), false, '«Гибрид» с двумя движениями');
+    assert.equal(splitLinks(cfg, Core.SLOTS, true, true).length, 0, '«Гибрид» с двумя движениями: пар нет');
+    for (const lifts of [['bench', 'squat'], ['squat', 'deadlift']]) {
+      const pr = Core.buildProgram([], cfg, { focus: null, lifts, others: 'plain', prio: '', budget: cfg.caps.week, strength: false });
+      assert.deepEqual(pr.lifts, lifts);
+      assert.ok(!pr.notes.some(n => n.t.startsWith('Сплит')), '«Гибрид»: ' + lifts.join(' и ') + ', 4 дня — всё тело');
+    }
   });
   withDays(3, () => assert.equal(splitLinks(Core.mergeCfg(plain(rawOf()) as never), Core.SLOTS, true).length, 0, '3 дня «Массы»: пар нет'));
 });
