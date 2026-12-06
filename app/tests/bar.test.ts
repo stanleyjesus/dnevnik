@@ -29,9 +29,9 @@ test('«Мелкая штанга»: гриф 8 кг, шаг 2.5; бицепс �
   assert.deepEqual(plain(sample.gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
   assert.equal(Core.gearOf(sample, 'barbell_curl'), 'g_small');
   assert.equal(barOf(sample, 'barbell_curl'), 8);
-  /* свой гриф и свой шаг из записей; неверные значения — по умолчанию */
+  /* свой гриф из записей, шаг — всегда 2.5 (просьба владельца, 6 декабря 2026; gearstep.test.ts); неверные значения — по умолчанию */
   const own = starter(); own.gear = Object.assign({}, own.gear, { g_small: { n: 'Мелкая штанга', step: 1.25, bar: 10 } });
-  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'Мелкая штанга', step: 1.25, bar: 10 });
+  assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 10 });
   own.gear!.g_small = { bar: -3, step: 0 };
   assert.deepEqual(plain(Core.mergeCfg(own).gear.g_small), { n: 'Мелкая штанга', step: 2.5, bar: 8 });
 }));
