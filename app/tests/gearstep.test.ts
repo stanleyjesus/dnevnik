@@ -63,14 +63,14 @@ test('с таблицей дней эталона шаг каждого снар
 /* EZ-гриф (просьба владельца, 6 декабря 2026: «мелкую штангу переименуй в EZ-гриф, а соответствующие ей упражнения … тоже на EZ-штангу»; starter.ts, EZ_WAS) */
 test('EZ-гриф: снаряд и упражнения на нём — с новыми названиями; профиль с прежними читается с новыми, записи не меняются; прежние названия узнаются', () => {
   assert.equal(STARTER_GEAR.g_small.n, 'EZ-гриф');
-  assert.deepEqual([STARTER.barbell_curl.n, STARTER.skullcrusher.n], ['Бицепс с EZ-штангой стоя', 'Французский жим лежа с EZ-штангой']);
+  assert.deepEqual([STARTER.barbell_curl.n, STARTER.preacher_curl.n, STARTER.skullcrusher.n], ['Бицепс с EZ-штангой стоя', 'Сгибания рук на скамье Скотта с EZ-штангой', 'Французский жим лежа с EZ-штангой']);   // скамья Скотта — владелец: «перенеси тоже»
   assert.deepEqual(Object.keys(EZ_WAS), Object.keys(STARTER).filter(id => STARTER[id].gear === 'g_small'), 'прежнее название — у каждого упражнения на EZ-грифе');
   /* прежние названия узнаются: старый профиль, копия, программа текстом */
-  assert.deepEqual(['Бицепс со штангой стоя', 'Французский жим лежа', 'Бицепс с EZ-штангой стоя'].map(n => starterOf('x', n)), ['barbell_curl', 'skullcrusher', 'barbell_curl']);
-  assert.ok(!starterMissing({ x1: { n: 'Бицепс со штангой стоя' }, x2: { n: 'французский жим лежа' } }).some(id => STARTER[id].gear === 'g_small'), 'не добавляются вторым разом');
+  assert.deepEqual(['Бицепс со штангой стоя', 'Французский жим лежа', 'Сгибания рук на скамье Скотта', 'Бицепс с EZ-штангой стоя'].map(n => starterOf('x', n)), ['barbell_curl', 'skullcrusher', 'preacher_curl', 'barbell_curl']);
+  assert.ok(!starterMissing({ x1: { n: 'Бицепс со штангой стоя' }, x2: { n: 'французский жим лежа' }, x3: { n: 'Сгибания рук на скамье Скотта' } }).some(id => STARTER[id].gear === 'g_small'), 'не добавляются вторым разом');
   /* «EZ» внутри фразы — заглавными; места, которые бережёт атлет, — те же */
   assert.deepEqual([lowName('EZ-гриф'), lowName('Бицепс с EZ-штангой стоя'), lowName('Жим лежа')], ['EZ-гриф', 'бицепс с EZ-штангой стоя', 'жим лежа']);
-  assert.deepEqual([zonesOf(STARTER.barbell_curl.n), zonesOf(STARTER.skullcrusher.n)], [zonesOf(EZ_WAS.barbell_curl), zonesOf(EZ_WAS.skullcrusher)]);
+  assert.deepEqual(Object.keys(EZ_WAS).map(id => zonesOf(STARTER[id].n)), Object.values(EZ_WAS).map(n => zonesOf(n)));
   const raw: { ex: Record<string, any>; small?: boolean } = { ex: {
     barbell_curl: { n: 'Бицепс со штангой стоя', pat: 'iso', m: { biceps: 1 }, mode: 'cycle' },                                     // без снаряда: на EZ-гриф дневник кладёт сам
     barbell_curl_light: { n: 'Бицепс со штангой стоя — лёгкий день', pat: 'iso', m: { biceps: 1 }, mode: 'light', of: 'barbell_curl' },
