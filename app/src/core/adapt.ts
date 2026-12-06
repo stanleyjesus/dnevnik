@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, dayRuns, DELOAD, dlState, MAINT, maintOf, ofDay, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -212,7 +212,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     }
     /* isolation: the range must be wide enough to survive one weight step (his own formula) */
     if (kindOf(cfg, it.ex) === 'iso') {
-      const top = prev.reduce((m, p) => Math.max(m, p.w || 0), 0), F = formulaRange(top, step, lo);
+      const top = prev.reduce((m, p) => Math.max(m, p.w || 0), 0), F = capRange(formulaRange(top, step, lo));   // (в эталоне нет) с днями «День N» не шире 8 (rules.ts, capRange; 6 декабря 2026)
       if (top > 0 && F[1] >= hi + 2) {
         push('Диапазон по шагу веса', ['диапазон ' + lo + '–' + hi + ' → ' + F[0] + '–' + F[1] + ': шаг ' + fmt(step) + ' кг — это ' + fmt(step / top * 100, 0) + '% от ' + fmt(top) + ' кг, по твоей формуле на новом весе теряется около ' + (F[1] - F[0]) + ' повторов, и при верхней границе ' + hi + ' подход после повышения падает ниже ' + lo],
           it.sets.map((x, i) => { const g = prev[i] ? suggestSet(prev[i], F, step) : null; return { w: g ? g.w : x.w, tg: g ? g.target.slice() : F.slice() }; }), null, F);
@@ -236,6 +236,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     /* the same rule, read with the logged reserve: 10 reps with 3 left are worth 12, 12 reps to failure are worth 11 */
     prev.forEach((p, i) => {
       if (!sets[i] || !h.sets[i] || p.r == null || stalled[i]) return;
+      const [lo, hi] = h.sets[i].jb ? h.sets[i].jb!.band : [it.range![0], it.range![1]];   // (в эталоне нет) крупный шаг веса: свой диапазон подхода (rules.ts, jumpBand; 6 декабря 2026)
       const aim = appRules() ? rirOf(cfg, it.ex) : TARGET, pr = appRules() ? p.r + (p.q == null ? 0 : rirOver(p.q, aim)) : effReps(p), base = h.sets[i].rule, rule = pr >= hi ? 'up' : pr < lo ? 'down' : 'hold', was = sets[i].w;   // (в эталоне нет) запас по упражнению (вывод 10 аудита); запас в диапазоне — в цели (rules.ts, RIR_BAND; 3 декабря 2026)
       const seen = p.q != null && (appRules() ? rirOver(p.q, aim) !== 0 : p.q !== aim) ? p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q : null;
       if (rule === 'up') {

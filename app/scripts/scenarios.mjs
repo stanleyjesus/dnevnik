@@ -1393,6 +1393,27 @@ export const SCENARIOS = [
     ['вес обратной бабочки — во всех подходах', go('workout') + settle + expect('[...' + exCard('Обратная бабочка') + '.querySelectorAll("input[id^=\\"w-\\"]")].every(e => e.value === "22.5")', 'после перезагрузки во всех подходах 22.5')]
   ] },
 
+  /* крупный шаг веса (просьба владельца, 6 декабря 2026, вариант «8–16 + держать вес»; docs/03, раздел 36): «Средние дельты в тренажере» 5 кг при шаге
+     2.5 кг стояли «2 × 8–28». Здесь то же на разгибаниях ног — первом упражнении дня 2 примерных данных: копия, где они шли по 5 кг, подходы 1 и 2
+     взяли 16. Диапазон — 8–16, а не 8–28; подходы 1 и 2 — на 7.5 кг, третий на 5; у подходов на новом весе серым «5–16»: 6 повторов на 7.5 —
+     следующий остаётся на 7.5 (раньше стал бы легче), меньше 5 — легче, и его подсказка снова «8–16» */
+  { name: 'тренировка: крупный шаг веса', data: 'empty', app: true, steps: [
+    ['копия: разгибания ног по 5 кг', loadCopy('JSON.stringify((p => { for (const w of p.profiles[0].workouts) if (w.slot === "wed") for (const it of w.items) if (it.ex === "leg_ext") it.sets = w.date === "2025-11-05" ? "5x16 5x16 5x14" : "5x14 5x13 5x12"; return p; })(JSON.parse(__t.pack)))')
+      + settle + click('#import-go') + settle + expect('document.getElementById("toast").textContent === "Копия загружена: 24 тренировки"', 'копия загружена')],
+    ['план дня 2', go('workout') + settle + typeDay('#np-date', 0)],
+    ['старт: подходы 1 и 2 на 7.5 кг, у них серым «5–16»', press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + 'const c = document.getElementById("w-0-0").closest(".ex");'
+      + expect('c.querySelector("h3").textContent === "Разгибания ног в тренажере" && c.querySelector(".ex-meta .goal").textContent.startsWith("Цель: ") && c.querySelector(".ex-meta .goal").textContent.includes(" × 8–16 повторов")', 'диапазон 8–16, а не 8–28: не шире 8 и в поправке «Диапазон по шагу веса»')
+      + expect('["w-0-0", "w-0-1", "w-0-2"].map(i => document.getElementById(i).value).join() === "7.5,7.5,5"', 'на 7.5 кг — подходы 1 и 2, взявшие 16; третий остаётся на 5')
+      + expect('["r-0-0", "r-0-1", "r-0-2"].map(i => document.getElementById(i).placeholder).join() === "5–16,5–16,8–16"', 'у подходов на новом весе серым «5–16», у третьего — диапазон упражнения')],
+    ['подход 1: 6 повторов — второй остаётся на 7.5', type('#r-0-0', 6) + type('#q-0-0', 1) + settle
+      + expect('document.getElementById("w-0-1").value === "7.5" && document.getElementById("r-0-1").placeholder === "5–16"', 'на новом весе от 5 повторов — вес держится, следующий не легче')],
+    ['подход 1: 4 повтора — второй легче', type('#r-0-0', 4) + settle
+      + expect('+document.getElementById("w-0-1").value < 7.5 && document.getElementById("r-0-1").placeholder === "8–16"', 'меньше 5 — следующий легче, и его подсказка снова «8–16»')],
+    ['автосохранение', wait(AUTOSAVE)],
+    ['после перезагрузки веса на месте', RELOAD]
+  ] },
+
   /* что задано в силовом дне (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»; docs/03, раздел 25.2): повторы по плану,
      не больше, запас — какой вышел. В строке цели — «3 × 4 повтора, не больше · отметь запас», в поле повторов серым — «до 4», в поле запаса — «1–4» (просьба владельца, 3 декабря 2026), в памятке —
      то же; подходы строками (у подходов бывает разный вес): вписал вес сам — следующие идут за ним. По ходу: запас 4 — следующие тяжелее, 2 и 3 — тот же,
@@ -1709,18 +1730,16 @@ export const SCENARIOS = [
 
   /* Мышца болит долго (решение владельца, 6 декабря 2026; core/rules.ts, SORE; core/balance.ts, soreCut; ui/sore.ts, soreProgram): квадрицепс болел в двух прошлых
      «Днях 2» и болит сегодня — три из шести его тренировок за 3 недели. После «Завершить» дневник сам снижает ему объём в программе на пятую часть: 10 → 8,
-     по подходу у разгибаний ног в «Днях 2 и 3»; жим ногами (по проценту) не трогает. Над «Обзором» одна строка, кнопки «Вернуть» нет */
+     по подходу у разгибаний ног в «Днях 2 и 3»; жим ногами (по проценту) не трогает. Молча: ни строки над «Обзором», ни «Вернуть» (решения владельца) */
   { name: 'тренировка: мышца болит долго', data: 'sore', app: true, steps: [
     ['старт: снова болит квадрицепс', go('workout') + settle + press('Начать тренировку') + settle + click('#sore-quads') + click('#memo-ok') + settle
       + expect('![...document.querySelectorAll("#view .ex h3")].some(h => /Разгибания ног|Жим ногами/.test(h.textContent))', 'его упражнений сегодня нет')],
     ['подходы', allReps() + typeAll('input[id^="r-"]', 10)],
     ['завершить: объём ниже', press('Завершить тренировку') + settle + OUT
-      + expect('document.querySelector("#sore-cut p").textContent === "Квадрицепс — «болит» на 3 из 6 тренировок за 3 недели. Дневник снизил объём: 10 → 8 подходов в неделю."', 'над «Обзором» — что и почему')
-      + expect('!document.querySelector("#sore-cut").textContent.includes("Вернуть") && document.querySelectorAll("#sore-cut button").length === 1', 'кнопки «Вернуть» нет — только «Понятно»')
+      + expect('location.hash === "#overview" && ![...document.querySelectorAll(".banner")].some(b => /снизил|болит|подходов в неделю/.test(b.textContent))', 'над «Обзором» строки нет: дневник снижает объём молча')
       + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];'
       + expect('c.program.sore.quads === __t.day(0) && c.program.since === __t.day(1) && ["wed", "fri"].map(d => c.program.slots[d].find(e => e.ex === "leg_ext").n).join() === "2,2" && !c.program.slots.wed.find(e => e.ex === "leg_press").n', 'в программе: разгибания ног по 2 подхода вместо 3, жим ногами как был, дата снижения')
       + expect('!c.program.prev || !c.program.prev.program', 'прежняя программа для «Вернуть прежнюю» не сохранена: снижение не отменяется')],
-    ['понятно', click('#sore-ok') + settle + expect('!document.getElementById("sore-cut")', 'строки нет')],
     ['следующая тренировка: разгибания ног — два подхода', go('workout') + settle
       + expect('[...document.querySelectorAll("#view .plan-row")].find(r => r.textContent.includes("Разгибания ног")).querySelectorAll(".chip").length === 2', 'в плане «Дня 3» — два подхода')]
   ] },
