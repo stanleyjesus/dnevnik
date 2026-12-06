@@ -1084,19 +1084,35 @@ export const PAIR_PEN = 2.5;
 /** Группы мышц, которые в днях подряд идут вместе: жимы, тяги, ноги и средние дельты. Мышцы одной группы основные в одних и тех же упражнениях
     (приседания — квадрицепс и ягодицы, жим лежа — грудь, трицепс помогает), поэтому день группе выбирается один на всех. Тренерское деление */
 export const PAIR_GROUPS: string[][] = [['chest', 'delt_front', 'triceps'], ['lats', 'upper_back', 'delt_rear', 'biceps'], ['quads', 'glutes', 'hams'], ['delt_mid']];
+/* Ноги не подряд (выбор владельца 6 декабря 2026 на вопрос «Как ставить 4 дня в «Силе» и «Гибриде»?»). В эталоне этого нет.
+   При четырёх днях «всё тело» — «Сила», «Гибрид» (и с двумя движениями), «Масса», где сплита нет, — правило «Дни подряд» касается только ног:
+   квадрицепс, ягодицы и бицепс бедра не основные в двух днях подряд, а верх тела может быть основным в любом дне. Дни подряд — из отмеченных дней недели
+   (days.ts, weekPairs): из четырёх дней недели хоть два всегда рядом. Ногам на восстановление после тяжёлой работы нужно 48–72 ч, верху тела меньше суток
+   (обзор Sousa и соавт., 2024) [И]; всё тело в дни подряд дало тот же прирост силы, что через день (Yang и соавт., 2018) [И] — данных мало, и они
+   расходятся. Почему только ноги [Т]: «Дни подряд» на все мышцы при четырёх днях ставят верх тела в два дня из четырёх и делают дни разными
+   по длине до получаса, а ноги, которые дольше восстанавливаются и дольше идут (отдых 3 мин, разминка), так разносятся почти без цены */
+/** Мышцы, которые не бывают основными в двух днях подряд при четырёх днях «всё тело» */
+export const PAIR_LEGS = PAIR_GROUPS[2];
+/** Правило «Дни подряд» только для ног: четыре дня без сплита */
+export const legsOnly = (days: number) => days === SPLIT.days;
+/** Мышцы, которых правило «Дни подряд» не касается: мышцы вне расчёта, а при четырёх днях без сплита — и всё, кроме ног */
+export const pairIgn = (ign: Record<string, number>, days: number): Record<string, number> =>
+  legsOnly(days) ? Object.assign({}, ign, Object.fromEntries(MUSCLES.filter(m => !PAIR_LEGS.includes(m.id)).map(m => [m.id, 1]))) : ign;
 /** Дни, в которых мышца может быть основной, когда есть дни подряд: каждой группе — не меньше двух дней, без двух дней подряд,
     дни без упражнений не остаются, а стороны каждой пары по объёму примерно равны. fixed — основные мышцы того, что сборка не двигает
     (базовые, лёгкие дни, закреплённое), по дням: его дни группе остаются. Нет такого деления (три дня подряд из трёх) — null: тогда мышца
-    может быть в обоих днях, а сборка пишет заметку */
+    может быть в обоих днях, а сборка пишет заметку. При четырёх днях (legsOnly) делятся только ноги: у остальных мышц дней не задано — любой */
 export function pairSplit(links: [string, string][], days: string[], fixed: (d: string) => string[], vol: (m: string) => number, ign: Record<string, number>): Record<string, string[]> | null {
   if (!links.length) return null;
-  const G = PAIR_GROUPS.map(g => g.filter(m => !ign[m])).filter(g => g.length), V = G.reduce((a, g) => a + g.reduce((t, m) => t + vol(m), 0), 0) || 1;
+  const legs = legsOnly(days.length);   // (в эталоне нет) при четырёх днях без сплита — только ноги, верх тела в любом дне (выбор владельца 6 декабря 2026)
+  const G = (legs ? [PAIR_LEGS] : PAIR_GROUPS).map(g => g.filter(m => !ign[m])).filter(g => g.length), V = G.reduce((a, g) => a + g.reduce((t, m) => t + vol(m), 0), 0) || 1;
+  if (!G.length) return null;
   const subsets: string[][] = [];
   for (let k = 1; k < 1 << days.length; k++) { const s = days.filter((_, i) => k & (1 << i)); if (s.length >= 2 && !links.some(([a, b]) => s.includes(a) && s.includes(b))) subsets.push(s); }
   let best: { sc: number; pick: string[][] } | null = null;
   const pick: string[][] = [];
   const score = () => {
-    if (days.some(d => !pick.some(s => s.includes(d)))) return null;
+    if (!legs && days.some(d => !pick.some(s => s.includes(d)))) return null;   // при четырёх днях — пустого дня нет и так: верх тела в любом
     let sc = 0;
     G.forEach((g, i) => { for (const d of days) if (!pick[i].includes(d) && fixed(d).some(m => g.includes(m))) sc += 4; });
     for (const [a, b] of links) { const side = (x: string, y: string) => G.reduce((t, g, i) => t + (pick[i].includes(x) && !pick[i].includes(y) ? g.reduce((u, m) => u + vol(m), 0) : 0), 0); sc += 2 * Math.abs(side(a, b) - side(b, a)) / V; }

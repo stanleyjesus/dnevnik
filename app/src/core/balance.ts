@@ -22,7 +22,7 @@ import { clone } from './records.ts';
 import { placed } from './gear.ts';
 import { LIB, nudgeMuscle, progTally } from './program.ts';
 import { estMinutes, fmtDur } from './time.ts';
-import { pairClash, pairsOf, SORE, soreMains } from './rules.ts';
+import { legsOnly, pairClash, pairIgn, pairsOf, SORE, soreMains } from './rules.ts';
 import type { Cfg, ExDef, OptOpts, ProgEntry, ProgSlots, Slot } from './types.ts';
 
 /** Сдвиг меньше одного подхода в неделю дневник не показывает и не выравнивает [Т] */
@@ -69,14 +69,17 @@ export function rebalance(c2: Cfg, slots: ProgSlots, before: Record<string, numb
   /* дни подряд: мышца не становится основной в двух соседних днях чаще, чем сразу после замены. (в эталоне нет) При сплите четырёх дней «Массы»
      пары — все соседние дни (o.links, rules.ts, splitLinks): мышца не переходит в другую половину сплита; при двух днях подряд «Массы» пара — сами два дня
      (6 декабря 2026). Дни подряд из настройки все соседними не бывают, а при двух днях их нет */
-  const links = o.links || pairsOf(c2, SLOTS), four = (links.length >= 3 && links.length === SLOTS.length) || (SLOTS.length === 2 && links.length === 1), clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, ign).length : 0, clash0 = clash(slots);
+  const links = o.links || pairsOf(c2, SLOTS), four = (links.length >= 3 && links.length === SLOTS.length) || (SLOTS.length === 2 && links.length === 1);
+  /* (в эталоне нет) при четырёх днях без сплита — только ноги (выбор владельца «Ноги не подряд», 6 декабря 2026; rules.ts, pairIgn) */
+  const pIgn = four ? ign : pairIgn(ign, SLOTS.length), clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, pIgn).length : 0, clash0 = clash(slots);
   const opts: OptOpts = Object.assign({}, o, {
+    pairIgn: pIgn,
     keep: (sl: Slot, e: ProgEntry) => (sl.id === keep.slot && e.ex === keep.ex) || ban.has(sl.id + ':' + e.ex + ':-'),
     fits: (sl: Slot, id: string, sets: number, isAdd: boolean) => {
       if (ban.has(sl.id + ':' + id + ':' + (isAdd ? 'a' : '+'))) return false;
       const L = slots[sl.id].map(e => e.ex === id && !isAdd ? Object.assign({}, e, { n: (e.n || 0) + sets }) : e).concat(isAdd ? [{ ex: id, n: sets }] : []), c = withLib(id);
       if (o.time && mins(L, c) > allow[sl.id] + 0.01) { opts.fitsWhy = 'тренировка не уложится в ' + fmtDur(o.time); return false; }
-      if (links.length && isAdd && clash(Object.assign({}, slots, { [sl.id]: L }), c) > clash0) { opts.fitsWhy = four ? 'мышца оказалась бы в обеих половинах сплита' : 'в днях подряд мышца стала бы основной в обоих днях'; return false; }
+      if (links.length && isAdd && clash(Object.assign({}, slots, { [sl.id]: L }), c) > clash0) { opts.fitsWhy = four ? 'мышца оказалась бы в обеих половинах сплита' : legsOnly(SLOTS.length) ? 'в днях подряд ноги стали бы основными в обоих днях' : 'в днях подряд мышца стала бы основной в обоих днях'; return false; }
       return true;
     }
   });
