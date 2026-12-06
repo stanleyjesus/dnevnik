@@ -14,14 +14,15 @@
    замена действительно переносит нагрузку: присед и ягодичный мост растили ягодицы одинаково, а квадрицепс заметно больше рос от приседа
    (Plotkin и соавт., 2023); менять упражнения можно и полезно, если подходов на мышцу столько же (Fonseca и соавт., 2014; Kassiano и соавт., 2022).
    [Т] Порог в один подход и сами доли 1 и 0.5. Только с днями «День N» и только у программы, которую собрал дневник: в «Вручную» решает атлет
-   swapWeek — то же для замены на тренировке «в программе» (просьба владельца, 29 ноября 2026; ui/wkswap.ts, tests/wkswap.test.ts) */
+   swapWeek — то же для замены на тренировке «в программе» (просьба владельца, 29 ноября 2026; ui/wkswap.ts, tests/wkswap.test.ts)
+   soreCut — тем же ходом кнопки «−» дневник снижает объём мышце, которая болит долго (решение владельца, 6 декабря 2026; rules.ts, SORE; tests/sore.test.ts) */
 import { MUSCLE, MUSCLES, SLOTS } from './catalog.ts';
 import { signed } from './format.ts';
 import { clone } from './records.ts';
 import { placed } from './gear.ts';
 import { LIB, nudgeMuscle, progTally } from './program.ts';
 import { estMinutes, fmtDur } from './time.ts';
-import { pairClash, pairsOf } from './rules.ts';
+import { pairClash, pairsOf, SORE, soreMains } from './rules.ts';
 import type { Cfg, ExDef, OptOpts, ProgEntry, ProgSlots, Slot } from './types.ts';
 
 /** Сдвиг меньше одного подхода в неделю дневник не показывает и не выравнивает [Т] */
@@ -139,4 +140,19 @@ export function swapWeek(cfg: Cfg, slots: ProgSlots, slot: string, swaps: { of: 
     if (o && cfg.ex[x.of] && cfg.ex[x.ex]) tail += balanceText(rebalance(cfg, slots, before, { slot, ex: x.ex }, o, define));
   }
   return { done, tail };
+}
+/** Мышца болит долго (rules.ts, SORE, soreDue): недельный объём мышцы m — на пятую часть ниже, не меньше чем на подход, но не ниже SORE.floor.
+    Подходы снимает ход кнопки «−» у мышцы (nudgeMuscle) — с упражнений, где мышца основная, сначала самых «чистых»; где она только помогает,
+    упражнения не трогаются, базовые и лёгкие дни тоже (число подходов в них задаёт цель). Упражнение в последний подход уходит, только если у мышцы
+    остаются два дня, где она основная. Возвращает неделю и объём мышцы до и после; null — снять нечего */
+export function soreCut(cfg: Cfg, slots: ProgSlots, m: string): { slots: ProgSlots; from: number; to: number } | null {
+  const S2: ProgSlots = JSON.parse(JSON.stringify(slots)), vol = () => progTally(cfg, S2).pv[m] || 0, v0 = vol();
+  const goal = Math.max(SORE.floor, v0 - Math.max(1, Math.round(v0 * SORE.cut)));
+  if (v0 <= goal + 0.01) return null;
+  const main = (id: string) => soreMains(cfg, id).includes(m);
+  const keep = (sl: Slot, e: ProgEntry) => !main(e.ex) || (e.n! <= 1 && !S2[sl.id].some(x => x !== e && main(x.ex)) && SLOTS.filter(s => S2[s.id].some(x => main(x.ex))).length <= 2);
+  for (let i = 0; i < STEPS && vol() > goal + 0.01; i++) if (!nudgeMuscle(cfg, S2, m, -1, { z: cfg.zones, ignore: cfg.ignore, budget: cfg.caps.week, dayCap: cfg.caps.day, keep }, () => {}).ok) break;
+  for (const sl of SLOTS) for (const e of S2[sl.id] || []) delete e.chg;
+  const v1 = vol();
+  return v1 < v0 - 0.01 ? { slots: S2, from: v0, to: v1 } : null;
 }

@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, jumpsOf, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
 import type { Jump, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -19,7 +19,7 @@ export function lastSessionItem(workouts: Workout[], exId: string, slot?: string
     if (w.open) continue;
     /* (в эталоне нет) тренировка недели разгрузки — прошлым разом, только когда другой нет: после неё план берёт подходы и веса тренировки до неё (rules.ts, DELOAD) */
     if (isDl(w)) { for (const it of w.items) if (it.ex === exId && it.sets.length) { dlAny = { w, it }; if (w.slot === slot) dlSame = { w, it }; } continue; }
-    for (const it of w.items) if (it.ex === exId && it.sets.length) { any = { w, it }; if (w.slot === slot) same = { w, it }; }
+    for (const it of w.items) if (it.ex === exId && it.sets.length && !isSore(it)) { any = { w, it }; if (w.slot === slot) same = { w, it }; }   // (в эталоне нет) ушедшее по боли прошлым разом не служит: день идёт от последнего раза, когда упражнение делали (rules.ts, soreDrop)
   }
   return same || any || dlSame || dlAny;
 }

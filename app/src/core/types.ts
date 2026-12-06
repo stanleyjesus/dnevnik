@@ -26,13 +26,13 @@ export interface SetRec { w: number | null; r: number | null; skip?: boolean; wa
 /** Подход по процентам: доля расчётного максимума и число повторов */
 export interface Cyc { pct: number; reps: number }
 /** Упражнение в тренировке: либо диапазон (двойная прогрессия), либо cyc (по процентам); tm — расчётный максимум */
-export interface Item { ex: string; range: Range | null; cyc: Cyc | null; sets: SetRec[]; note: string; skip: boolean; rir: null; tm?: number | null; of?: string; once?: boolean }   // (в эталоне нет) of — какое упражнение плана это заменило на тренировке; once — замена «только сегодня», без неё — «в программе» (ui/wkswap.ts, days.ts: planView)
+export interface Item { ex: string; range: Range | null; cyc: Cyc | null; sets: SetRec[]; note: string; skip: boolean; rir: null; tm?: number | null; of?: string; once?: boolean; sore?: boolean }   // (в эталоне нет) of — какое упражнение плана это заменило на тренировке; once — замена «только сегодня», без неё — «в программе» (ui/wkswap.ts, days.ts: planView); sore — упражнение ушло из тренировки: болит его основная мышца (skip тоже стоит; rules.ts, soreDrop)
 /** Тренировка. slot — день программы; open — ещё идёт */
-export interface Workout { id: string; date: string; slot: string | null; note: string; open: boolean; items: Item[]; min?: number; began?: number; old?: boolean; dl?: boolean }   // (в эталоне нет) min — сколько минут шла тренировка: от «Начать тренировку» до «Завершить» или как поправил атлет; began — когда нажато «Начать тренировку», мс, только у идущей (pace.ts); old — тренировка из прежнего дневника, загруженная поверх своей программы: она в истории и прогрессе, но не в плане (data/backup.ts, mergeBackup); dl — тренировка недели разгрузки: план после неё берёт подходы и веса из тренировки до неё (rules.ts, DELOAD)
+export interface Workout { id: string; date: string; slot: string | null; note: string; open: boolean; items: Item[]; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[] }   // (в эталоне нет) min — сколько минут шла тренировка: от «Начать тренировку» до «Завершить» или как поправил атлет; began — когда нажато «Начать тренировку», мс, только у идущей (pace.ts); old — тренировка из прежнего дневника, загруженная поверх своей программы: она в истории и прогрессе, но не в плане (data/backup.ts, mergeBackup); dl — тренировка недели разгрузки: план после неё берёт подходы и веса из тренировки до неё (rules.ts, DELOAD); sore — мышцы, которые атлет перед тренировкой отметил «болит» (rules.ts, soreDrop)
 /** Упражнение тренировки в том виде, в каком оно лежит в хранилище: подходы и диапазон записаны текстом */
-export interface ItemDoc { ex: string; cyc?: string; tm?: number; rng?: string; sets?: string; note?: string; skip?: boolean; rir?: number; of?: string; once?: boolean }
+export interface ItemDoc { ex: string; cyc?: string; tm?: number; rng?: string; sets?: string; note?: string; skip?: boolean; rir?: number; of?: string; once?: boolean; sore?: boolean }
 /** Тренировка в том виде, в каком она лежит в хранилище */
-export interface WorkoutDoc { date: string; slot: string; items: ItemDoc[]; note?: string; open?: boolean; min?: number; began?: number; old?: boolean; dl?: boolean }
+export interface WorkoutDoc { date: string; slot: string; items: ItemDoc[]; note?: string; open?: boolean; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[] }
 /** Запись веса тела */
 export interface BodyRec { id?: string; date: string; kg: number }
 
@@ -84,7 +84,9 @@ export interface ProgramCfg { name?: string; focus?: string | null; others?: str
   day1?: string;                             // (в эталоне нет) с какой даты дни новой программы идут по порядку с «Дня 1»: её пишет «Принять программу», поправки программы её не трогают (просьба владельца, 2 декабря 2026; days.ts, nextDay)
   /* (в эталоне нет) trim — программу сократил сам дневник: тренировки шли дольше расчёта и не влезали во время (так было до 1 декабря 2026; новые записи его не пишут);
      slowOff — на подсказку «Тренировки идут дольше плана» атлет ответил «Оставить как есть»: про эту программу дневник больше не спрашивает (ui/slow.ts) */
-  trim?: { from: number; to: number; k: number; time: number }; slowOff?: boolean }
+  trim?: { from: number; to: number; k: number; time: number }; slowOff?: boolean;
+  /** (в эталоне нет) когда дневник последний раз снизил мышце объём, потому что она болела долго: мышца → дата тренировки (решение владельца, 6 декабря 2026; rules.ts, SORE) */
+  sore?: Record<string, string> }
 /** Настройка профиля после mergeCfg: все значения по умолчанию подставлены */
 export interface Cfg {
   start: string | null;                       // понедельник первой недели программы

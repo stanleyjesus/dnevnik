@@ -22,7 +22,7 @@ import { exName, isCycle, isLight } from './config.ts';
 import { dayStale } from './days.ts';
 import { planned, tally } from './tally.ts';
 import { estMinutes, fmtDur } from './time.ts';
-import { appRules, byPct, MAX_EX, PACE, sameMuscles, setCap, shown, TIME_EX } from './rules.ts';
+import { appRules, byPct, isSore, MAX_EX, PACE, sameMuscles, setCap, shown, TIME_EX } from './rules.ts';
 import type { Cfg, ExDef, Item, MuscleMap, ProgEntry, ProgSlots, SkipFix, Workout } from './types.ts';
 
 export const SKIP = { times: 2, tag: 'Не делал два раза' };
@@ -64,11 +64,11 @@ export function skipFixes(workouts: Workout[], cfg: Cfg, slot: string, date: str
   /* сколько ты успеваешь: дни, последняя тренировка которых сделана вся, — по оценке дневника с твоим темпом */
   const full = SLOTS.filter(sl => sl.id !== slot && W[sl.id].length).filter(sl => {
     const last = past.filter(w => w.slot === sl.id && !dayStale(cfg, sl.id, w)).slice(-1)[0];
-    return !!last && !(P && last.date < P.since) && last.items.length > 0 && last.items.every(x => !x.skip);
+    return !!last && !(P && last.date < P.since) && last.items.length > 0 && last.items.every(x => !x.skip || isSore(x));   // ушедшее по боли — не «не успел» (rules.ts, soreDrop)
   }).map(sl => est(W[sl.id]));
   const ds = list(recs.map(w => fmtDate(w.date))), f = (id: string) => (cfg.ex[id] || {} as ExDef).uni ? 0.5 : 1;
   /* упражнения плана, не сделанные оба раза; пара сторон (одна рука, другая) идёт вместе, как одно упражнение */
-  const missed = items.filter(it => !it.cyc && cfg.ex[it.ex] && plain(it.ex) && recs.every(w => w.items.some(x => x.ex === it.ex && x.skip)) && W[slot].some(e => e.ex === it.ex)).map(it => it.ex);
+  const missed = items.filter(it => !it.cyc && cfg.ex[it.ex] && plain(it.ex) && recs.every(w => w.items.some(x => x.ex === it.ex && x.skip && !isSore(x))) && W[slot].some(e => e.ex === it.ex)).map(it => it.ex);
   const done: string[] = [];
   for (const E of missed) {
     if (done.includes(E)) continue;

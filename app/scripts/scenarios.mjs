@@ -1711,6 +1711,44 @@ export const SCENARIOS = [
       + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 4', 'жим лежа — снова четыре подхода')]
   ] },
 
+  /* «Что-то болит?» перед тренировкой (решение владельца, 6 декабря 2026; ui/sore.ts, core/rules.ts, soreDrop): в окне после «Начать тренировку» над памяткой —
+     мышцы, которые сегодня основные; отмеченная убирает упражнения, где она основная: в карусели их нет, в записи они «не делал» с пометкой,
+     в «Журнале» — «болело». В примерном журнале последний — «День 1», следующий — «День 2» с разгибаниями ног и жимом ногами */
+  { name: 'тренировка: что-то болит', data: 'seed', app: true, steps: [
+    ['старт: болит квадрицепс', go('workout') + settle + press('Начать тренировку') + settle
+      + expect('document.getElementById("sore-h").textContent === "Что-то болит?" && document.querySelector("#memo-sheet .memo-in").firstElementChild.nextElementSibling.id === "sore"', 'вопрос — наверху окна, над памяткой')
+      + expect('[...document.querySelectorAll("#sore .picks button")].map(b => b.textContent).join() === "Грудь,Верх спины,Задние дельты,Бицепс,Квадрицепс"', 'в списке — только мышцы, которые сегодня основные')
+      + expect('document.getElementById("sore-off").textContent === "Отметь мышцу — её упражнения сегодня уйдут."', 'пока ничего не отмечено — что будет')
+      + click('#sore-quads') + expect('document.getElementById("sore-quads").getAttribute("aria-pressed") === "true"', 'отмечено')
+      + expect('document.getElementById("sore-off").textContent === "Сегодня без: Разгибания ног в тренажере, Жим ногами"', 'под списком — что уйдёт')
+      + click('#memo-ok') + settle
+      + expect('![...document.querySelectorAll("#view .ex h3")].some(h => /Разгибания ног|Жим ногами/.test(h.textContent))', 'в карусели их нет')
+      + expect('document.querySelectorAll("#view .wk-dots > *").length === document.querySelectorAll("#view .wk-car .ex").length && document.querySelectorAll("#view .wk-car .ex").length === 6', 'полос сверху столько же, сколько упражнений')],
+    ['подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['завершить без вопроса о «не делал»', press('Завершить тренировку') + settle
+      + expect('!__t.count("#view .confirm")', 'ушедшее по боли — не «упражнение без единого подхода»')
+      + settle + OUT
+      + expect(savedW + '.filter(w => w.sore).map(w => w.sore.join() + ":" + w.items.filter(i => i.sore && i.skip).map(i => i.ex).join()).join() === "quads:leg_ext,leg_press"', 'в записи — «не делал» с пометкой и мышца у тренировки')],
+    ['журнал: пометка «болело»', go('journal') + settle
+      + expect('[...document.querySelectorAll("#view .wo-h .tag")].filter(t => t.textContent === "болело: квадрицепс").length === 1', 'пометка у одной тренировки')]
+  ] },
+
+  /* Мышца болит долго (решение владельца, 6 декабря 2026; core/rules.ts, SORE; core/balance.ts, soreCut; ui/sore.ts, soreProgram): квадрицепс болел в двух прошлых
+     «Днях 2» и болит сегодня — три из шести его тренировок за 3 недели. После «Завершить» дневник сам снижает ему объём в программе на пятую часть: 10 → 8,
+     по подходу у разгибаний ног в «Днях 2 и 3»; жим ногами (по проценту) не трогает. Молча: ни строки над «Обзором», ни «Вернуть» (решения владельца) */
+  { name: 'тренировка: мышца болит долго', data: 'sore', app: true, steps: [
+    ['старт: снова болит квадрицепс', go('workout') + settle + press('Начать тренировку') + settle + click('#sore-quads') + click('#memo-ok') + settle
+      + expect('![...document.querySelectorAll("#view .ex h3")].some(h => /Разгибания ног|Жим ногами/.test(h.textContent))', 'его упражнений сегодня нет')],
+    ['подходы', allReps() + typeAll('input[id^="r-"]', 10)],
+    ['завершить: объём ниже', press('Завершить тренировку') + settle + OUT
+      + expect('location.hash === "#overview" && ![...document.querySelectorAll(".banner")].some(b => /снизил|болит|подходов в неделю/.test(b.textContent))', 'над «Обзором» строки нет: дневник снижает объём молча')
+      + 'const c = JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1];'
+      + expect('c.program.sore.quads === __t.day(0) && c.program.since === __t.day(1) && ["wed", "fri"].map(d => c.program.slots[d].find(e => e.ex === "leg_ext").n).join() === "2,2" && !c.program.slots.wed.find(e => e.ex === "leg_press").n', 'в программе: разгибания ног по 2 подхода вместо 3, жим ногами как был, дата снижения')
+      + expect('!c.program.prev || !c.program.prev.program', 'прежняя программа для «Вернуть прежнюю» не сохранена: снижение не отменяется')],
+    ['следующая тренировка: разгибания ног — два подхода', go('workout') + settle
+      + expect('[...document.querySelectorAll("#view .plan-row")].find(r => r.textContent.includes("Разгибания ног")).querySelectorAll(".chip").length === 2', 'в плане «Дня 3» — два подхода')]
+  ] },
+
   /* программа второго профиля: приоритет «ягодицы» при лимите 60, известные веса, первая тренировка */
   /* День тренировки по порядку (просьба владельца, 2 декабря 2026; core/days.ts, nextDay): атлет день не выбирает — за днём последней пройденной тренировки
      следующий, по кругу; тренировка, где всё «не делал», день не продвигает; новая программа начинается с «Дня 1». В примерном журнале последний — «День 1» */
