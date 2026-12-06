@@ -5,8 +5,8 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
-import type { SchemeOut } from './rules.ts';
+import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, jumpsOf, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
+import type { Jump, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
 import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } from './types.ts';
@@ -144,6 +144,9 @@ export function startOf(workouts: Workout[], cfg: Cfg, exId: string): { w: numbe
   const w = startWeight(done, cfg, exId, rangeOf(done, cfg, exId));
   return w ? Object.assign({ w, src: +e.work! > 0 && w === barFix(cfg, exId, +e.work!) ? 'work' : src }, of) : null;
 }
+/** (в эталоне нет) Подход в подсказках плана: jb — свой диапазон при крупном шаге веса, по которому прочитан прошлый раз (rules.ts, jumpBand;
+    6 декабря 2026); диапазон подхода этой тренировки — aheadBand от него, прошлого раза и веса подхода */
+export type HintSet = { w: number | null; rule: string; target: number[]; jb?: Jump };
 /* hints for one exercise in a workout being planned or edited */
 export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string | null, before?: string | null) {
   const ex = cfg.ex[exId] || {} as ExDef;
@@ -158,11 +161,17 @@ export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string
   const range = dp ? dp.R : appRules() ? appRange(ex, p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, step) : (p && p.it.range) || (g && GOALS[g].lo ? goalRange(g, 0, step) : [ex.lo || 8, ex.hi || 12]);
   const prevSets = p ? p.it.sets.filter(s => !s.warm) : [];
   /* (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX): 12–15 повторов, вес прошлого раза — без веса, пока атлет сам его не вписал */
-  if (backEx(cfg, exId)) { const R: Range = [BACK_EX.lo, BACK_EX.hi]; return { step, range: R, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => ({ w: s.w == null ? 0 : s.w, rule: 'hold', target: R.slice() })), start: 0 as number | null }; }
+  if (backEx(cfg, exId)) { const R: Range = [BACK_EX.lo, BACK_EX.hi]; return { step, range: R, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map((s): HintSet => ({ w: s.w == null ? 0 : s.w, rule: 'hold', target: R.slice() })), start: 0 as number | null }; }
   /* (в эталоне нет) прошлый раз упражнение шло по проценту, а теперь — по двойной прогрессии: каждый подход начинается с веса от расчётного максимума прошлого раза */
   const bar = barOf(cfg, exId), onIt = <T extends { w: number | null }>(x: T): T => bar > 0 && x.w != null ? Object.assign(x, { w: barFix(cfg, exId, x.w) }) : x;   // (в эталоне нет) снаряд с грифом: вес прошлого раза не на сетке — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
   const tm = dp ? (p && p.it.cyc ? dp.tm : null) : appRules() && p && p.it.cyc && !byPct(cfg, exId) ? logMax(p.it, rirOf(cfg, exId)) : null, w0 = tm ? fromMax(tm, range, rirOf(cfg, exId), step, bar) : null;
-  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map(s => tm ? { w: w0, rule: 'new', target: range.slice() } : onIt(suggestSet(s, range, step))), start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step, bar) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
+  /* (в эталоне нет) крупный шаг веса: подход на новом весе держится от 5 повторов, после неудачной попытки растёт до 20 (rules.ts, jumpBand; 6 декабря 2026) */
+  const J = !tm && !dp && p ? jumpsOf(workouts, exId, p.w.slot, before, prevSets.length, range, rirOf(cfg, exId), step) : [];
+  const jumpSet = (s: SetRec, i: number): HintSet => {
+    const j = J[i], g = onIt(suggestSet(s, j ? j.band : range, step)), a = aheadBand(j, s, g.w, range, rirOf(cfg, exId), step);
+    return j || a ? Object.assign(g, { target: g.rule === 'hold' ? g.target : a ? a.band.slice() : range.slice(), jb: j || undefined }) : g;
+  };
+  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map((s, i): HintSet => tm ? { w: w0, rule: 'new', target: range.slice() } : jumpSet(s, i)), start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step, bar) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
 }
 export function nextSlot(workouts: Workout[], today?: string | null) {
   const done = workouts.filter(w => !w.open && w.slot);
