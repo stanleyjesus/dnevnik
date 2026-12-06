@@ -4,8 +4,10 @@
    и сети; при «уменьшить движение» они стоят (style.css). Серых подписей под карточками (откуда правило — исследование или тренерское — и зачем оно)
    с 2 декабря 2026 нет (просьба владельца): откуда каждое правило, записано в docs/01, раздел 3.
    Карточек «Время пошло» (29 ноября 2026) и «Подбери вес» (28 ноября 2026) с 2 декабря 2026 нет (просьба владельца): памятка перед тренировкой —
-   те же три карточки, что в онбординге. Часы «Тренировка идёт» наверху тренировки (clock.ts) и строка «Подбери вес» у упражнения без веса (live.ts) остались */
+   те же три карточки, что в онбординге. Часы «Тренировка идёт» наверху тренировки (clock.ts) и строка «Подбери вес» у упражнения без веса (live.ts) остались.
+   С 6 декабря 2026 (решение владельца) над памяткой в окне перед тренировкой — вопрос «Что-то болит?» (sore.ts) */
 import { h, sv } from './dom.ts';
+import { soreAsk } from './sore.ts';
 import type { SvgEl } from './types.ts';
 
 const A = { viewBox: '0 0 200 84', 'aria-hidden': 'true' };
@@ -45,10 +47,11 @@ export function showMemo() {
   if (document.getElementById('memo-sheet')) return;
   const was = document.activeElement as HTMLElement | null;
   const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  const close = () => { sheet.remove(); document.removeEventListener('keydown', esc); if (was && was.isConnected) was.focus(); };
+  const sore = soreAsk();                                             // вопрос «Что-то болит?» над памяткой (решение владельца, 6 декабря 2026; sore.ts)
+  const close = () => { sheet.remove(); document.removeEventListener('keydown', esc); if (was && was.isConnected) was.focus(); sore.done(); };
   const ok = h('button', { type: 'button', class: 'btn primary', id: 'memo-ok', onclick: close }, 'Понятно, начинаем');
-  const sheet = h('div', { class: 'memo-sheet', id: 'memo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'memo-h' },
-    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), h('h2', { id: 'memo-h' }, 'Памятка'), memoCards(), ok));
+  const sheet = h('div', { class: 'memo-sheet', id: 'memo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': sore.el ? 'sore-h' : 'memo-h' },
+    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), sore.el, h('h2', { id: 'memo-h' }, 'Памятка'), memoCards(), ok));
   document.body.appendChild(sheet);
   document.addEventListener('keydown', esc);
   ok.focus({ preventScroll: true });   // экран открывается сверху, Enter сразу закрывает

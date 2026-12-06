@@ -5,7 +5,7 @@
      у упражнения, которое заменило другое на тренировке, — «вместо «…»» (просьба владельца, 29 ноября 2026; wkswap.ts). */
 import { C, h, icon, pill, sv } from './dom.ts';
 import { D } from './render.ts';
-import { backEx, dayMarks, statusDays } from '../core/rules.ts';
+import { backEx, dayMarks, isSore, statusDays } from '../core/rules.ts';
 import { dayNo } from '../core/days.ts';
 import { STATUS } from './overview.ts';
 import type { ExStat, Item, Workout, Zones } from '../core/index.ts';
@@ -40,7 +40,7 @@ const MARK: Record<string, [string, string]> = { pr: ['good', 'рекорд'], f
 export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
   const m = it.skip ? null : markOf(w.id, it.ex);
   const name = h('span', { class: 'n' }, C.exName(D.cfg, it.ex), it.of ? h('span', { class: 'muted' }, ' · вместо «' + C.exName(D.cfg, it.of) + '»') : null, it.note ? h('span', { class: 'muted' }, ' · ' + it.note) : null);   // замена на тренировке (wkswap.ts)
-  const tag = it.skip ? h('span', { class: 'tag' }, 'не делал') : m ? pill(MARK[m][0], MARK[m][1]) : null;
+  const tag = it.skip ? h('span', { class: 'tag' }, isSore(it) ? 'болело' : 'не делал') : m ? pill(MARK[m][0], MARK[m][1]) : null;   // ушло из тренировки по боли (sore.ts)
   if (it.skip) return h('div', { class: 'wo-row wo-fold' }, h('div', { class: 'wo-sum' }, name, tag));
   return h('details', { class: 'wo-row wo-fold' }, h('summary', { class: 'wo-sum' }, name, tag, h('span', { class: 'wo-more', 'aria-hidden': 'true' })),
     h('div', { class: 'chips' }, chips));
