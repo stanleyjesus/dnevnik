@@ -199,6 +199,13 @@ test('сплит при двух днях — только когда дни п�
     const cfg = Core.mergeCfg(plain(rawOf({ pairs: ['mon-wed'] })) as never);
     assert.deepEqual(splitLinks(cfg, Core.SLOTS, true), [['mon', 'wed']], '«Масса»: пара — сами два дня');
     assert.deepEqual(splitLinks(cfg, Core.SLOTS, false), [], '«Гибрид»: пар нет');
+    assert.equal(splitOn(2, true, ['mon-wed'], true), false, '«Гибрид» с двумя движениями');
+    assert.deepEqual(splitLinks(cfg, Core.SLOTS, true, true), [], '«Гибрид» с двумя движениями: пар нет');
+    for (const lifts of [['bench', 'leg_press'], ['bench', 'pullup']]) {
+      const pr = Core.buildProgram([], cfg, { focus: null, lifts, others: 'plain', prio: '', budget: cfg.caps.week, strength: false });
+      assert.deepEqual(pr.lifts, lifts);
+      assert.ok(!pr.notes.some(n => n.t.startsWith('Сплит')), '«Гибрид»: ' + lifts.join(' и ') + ' — всё тело');
+    }
     for (const focus of ['l:bench', 's:squat', 'l:pullup']) {
       const { pr } = draft(cfg, focus, 75);
       assert.ok(!pr.notes.some(n => n.t.startsWith('Сплит')), focus + ': всё тело');

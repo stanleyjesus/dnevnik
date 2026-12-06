@@ -905,7 +905,7 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
        какая где — по базовым и лёгким дням, которые сборка не двигает; соседние дни — разные половины, поэтому пары — все соседние дни,
        и дни подряд из настройки соблюдены сами */
     const fixedMain = (d: string) => slots[d].filter(e => { const k = kindOf(c2, e.ex); return (k !== 'compound' && k !== 'iso') || !!e.pin; }).flatMap(e => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]));
-    const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength, cfg0.pairs) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
+    const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength, cfg0.pairs, two) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
     const pairLinks = four ? splitPairs(SLOTS) : pairsOf(cfg0, SLOTS);
     const split = four || (pairLinks.length ? pairSplit(pairLinks, SLOTS.map(x => x.id), fixedMain, m => prio[m] ? PRIO_K : maint[m] ? MAINT.k : 1, cfg.ignore) : null);
     const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || cfg.ignore[m] || !split[m] || split[m].includes(d));
