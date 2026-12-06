@@ -95,7 +95,7 @@ export function progDraft(cfg: Cfg, cur: ProgSlots, empty: boolean, lifts: strin
       let tail = '';
       if (was) {
         for (const sl of C.SLOTS) for (const x2 of pr.slots[sl.id]) delete x2.lack;
-        const b = rebalance(pr.cfg, pr.slots, was, { slot, ex: x.id }, { z: cfg.zones, ignore: cfg.ignore, budget: st.budget, dayCap: cfg.caps.day, time, rest: D.cfg.rest, links: splitLinks(cfg, C.SLOTS, !lift && !solo && !triad && !strong) }, (id, def) => { pr.create[id] = def; pr.cfg.ex[id] = C.placed(pr.cfg, Object.assign({ n: id }, def)); });
+        const b = rebalance(pr.cfg, pr.slots, was, { slot, ex: x.id }, { z: cfg.zones, ignore: cfg.ignore, budget: st.budget, dayCap: cfg.caps.day, time, rest: D.cfg.rest, links: splitLinks(cfg, C.SLOTS, !lift && !solo && !triad && !strong, !!pair) }, (id, def) => { pr.create[id] = def; pr.cfg.ex[id] = C.placed(pr.cfg, Object.assign({ n: id }, def)); });
         for (const mv of b.moves) pr.hand.push(mv);
         tail = balanceText(b);
         const me = pr.slots[slot].find(y => y.ex === x.id);

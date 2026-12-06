@@ -13,7 +13,7 @@ import { ADDS } from './adapt.ts';
 import { DAY_E, DAY_H, DAY_L, DAY_M, DL_LIGHT, SOLO, STRONG } from './strength.ts';
 import { STARTER, STARTER_GEAR, lowName } from './starter.ts';
 import { DAYS, awayDays, dayNo } from './days.ts';
-import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
+import { armLift, avoidOf, BACK_EX, backEx, backSets, zonesOf, prioGroups, VARY_PEN, BASE_SETS, EVEN, swappable, GLUTE_PEN, GLUTE_WORK, HEAVY, HOLD, MAINT, maintAim, maintOf, MAX_EX, ORDER, TIME_EX, TYPE, appEx, appRules, applyRoles, asStored, canTarget, dayGap, dayOrder, fillTop, PAIR_PEN, pairClash, pairSplit, pairsOf, dayLinks, splitDays, splitOn, splitPairs, splitWords, heavyOf, inTime, MANY_EX, OFF_APP, isDeadlift, isoLift, lightFor, LONG_K, moreTime, programRoles, restOf, REST, rirText, roomFor, sameMuscles, stopOf, stretchOf, triadIds, PACE, warmTime, warmSets, freshFor, setCap, capWords, soloDaysOf } from './rules.ts';
 import { estMinutes, fmtDur } from './time.ts';
 import type { Tally } from './tally.ts';
 import type { Roles } from './rules.ts';
@@ -131,7 +131,7 @@ export function optimise(c2: Cfg, slots: ProgSlots, o: OptOpts, define: (id: str
   /* (в эталоне нет) с выбранным временем на тренировку второй день весит больше: время заполняется подходами раньше, чем второй день достаётся всем мышцам,
      а он — требование владельца (решение 23 ноября 2026). Штраф за недостающий день 10 вместо 4, и ради второго дня баланс объёма может уступить 3 вместо 0.5 за шаг */
   const FQ = { sets: 2, days: 2, pen: o.time ? 10 : 4, slack: o.time ? 3 : 0.5 };
-  const twice = (m: string) => !ign[m] && days.length >= FQ.days && tgt(m) >= FQ.sets * FQ.days;
+  const twice = (m: string) => !ign[m] && (o.split && o.split[m] ? o.split[m].length : days.length) >= FQ.days && tgt(m) >= FQ.sets * FQ.days;   // (в эталоне нет) сплит при двух днях подряд: у мышцы один день, второго не ищется
   const trainedDays = (m: string, dOf: DayOf) => SLOTS.filter(sl => dOf(sl.id, m) >= FQ.sets - 0.01).length;
   const thinOf = (dOf: DayOf) => MUSCLES.filter(m => twice(m.id) && trainedDays(m.id, dOf) < FQ.days).map(m => m.id);
   const miss = (dOf: DayOf) => MUSCLES.reduce((a, m) => a + (twice(m.id) ? Math.max(0, FQ.days - trainedDays(m.id, dOf)) : 0), 0);
@@ -905,8 +905,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
        какая где — по базовым и лёгким дням, которые сборка не двигает; соседние дни — разные половины, поэтому пары — все соседние дни,
        и дни подряд из настройки соблюдены сами */
     const fixedMain = (d: string) => slots[d].filter(e => { const k = kindOf(c2, e.ex); return (k !== 'compound' && k !== 'iso') || !!e.pin; }).flatMap(e => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]));
-    const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
-    const pairLinks = four ? dayLinks(SLOTS) : pairsOf(cfg0, SLOTS);
+    const four = splitOn(SLOTS.length, byRole && !opts.focus && !opts.strength, cfg0.pairs, two) ? splitDays(SLOTS.map(x => x.id), cfg.ignore, fixedMain) : null;
+    const pairLinks = four ? splitPairs(SLOTS) : pairsOf(cfg0, SLOTS);
     const split = four || (pairLinks.length ? pairSplit(pairLinks, SLOTS.map(x => x.id), fixedMain, m => prio[m] ? PRIO_K : maint[m] ? MAINT.k : 1, cfg.ignore) : null);
     const allowedIn = (id: string, d: string) => !split || Object.entries(mOf(id)).every(([m, c]) => c < 1 || cfg.ignore[m] || !split[m] || split[m].includes(d));
     /* 8а. Выравнивание дней. (в эталоне нет) Дни 1…N: когда дней не три или в неделе появился новый день, тренировки выравниваются по длине —
@@ -1339,7 +1339,8 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
          упражнение, которое сборка не двигает, или упражнение, где основные мышцы из разных половин */
       const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, cfg.ignore).map(x => x.m))];
       const m = SLOTS.filter(sl => slots[sl.id].length).map(sl => estMinutes(c2, slots[sl.id])), uneven = m.length > 1 && Math.max(...m) - Math.min(...m) > EVEN.min;
-      note('Сплит: ' + splitWords(four) + (both.length ? ' · в обеих половинах: ' + names(both) : ''), 'При четырёх днях мышцы делятся на две половины: у каждой мышцы два дня в неделе, а в дне меньше упражнений и больше подходов в каждом. При равном объёме за неделю сплит растит мышцы и силу так же, как «всё тело» (исследования); какие мышцы вместе — тренерское правило. Соседние дни — разные половины, так что тренироваться можно и дни подряд.' + (both.length ? ' ' + names(both).replace(/^./, c => c.toUpperCase()) + ' — в обеих половинах: так стоят упражнения, которые сборка не двигает.' : '') + (uneven ? ' Половины по объёму разные, поэтому и дни разной длины.' : ''));
+      const two = SLOTS.length === 2;   // (в эталоне нет) два дня подряд (просьба владельца, 6 декабря 2026): у мышцы один день
+      note('Сплит: ' + splitWords(four) + (both.length ? ' · в обеих половинах: ' + names(both) : ''), (two ? 'Два дня идут подряд, поэтому мышцы делятся на две половины: у каждой мышцы один день в неделе, и второй день не приходится на неотдохнувшие мышцы.' : 'При четырёх днях мышцы делятся на две половины: у каждой мышцы два дня в неделе, а в дне меньше упражнений и больше подходов в каждом.') + ' При равном объёме за неделю сплит растит мышцы и силу так же, как «всё тело» (исследования); какие мышцы вместе — тренерское правило.' + (two ? '' : ' Соседние дни — разные половины, так что тренироваться можно и дни подряд.') + (both.length ? ' ' + names(both).replace(/^./, c => c.toUpperCase()) + ' — в обеих половинах: так стоят упражнения, которые сборка не двигает.' : '') + (uneven ? ' Половины по объёму разные, поэтому и дни разной длины.' : ''));
     }
     else if (pairLinks.length) {
       const both = [...new Set(pairClash(pairLinks, d => slots[d].map(e => e.ex), mOf, cfg.ignore).map(x => x.m))];

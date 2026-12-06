@@ -67,8 +67,9 @@ export function rebalance(c2: Cfg, slots: ProgSlots, before: Record<string, numb
   const allow: Record<string, number> = {};
   if (o.time) for (const sl of SLOTS) allow[sl.id] = Math.max(o.time, slots[sl.id].length ? mins(slots[sl.id]) : 0);
   /* дни подряд: мышца не становится основной в двух соседних днях чаще, чем сразу после замены. (в эталоне нет) При сплите четырёх дней «Массы»
-     пары — все соседние дни (o.links, rules.ts, splitLinks): мышца не переходит в другую половину сплита. Дни подряд из настройки все соседними не бывают */
-  const links = o.links || pairsOf(c2, SLOTS), four = links.length >= 3 && links.length === SLOTS.length, clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, ign).length : 0, clash0 = clash(slots);
+     пары — все соседние дни (o.links, rules.ts, splitLinks): мышца не переходит в другую половину сплита; при двух днях подряд «Массы» пара — сами два дня
+     (6 декабря 2026). Дни подряд из настройки все соседними не бывают, а при двух днях их нет */
+  const links = o.links || pairsOf(c2, SLOTS), four = (links.length >= 3 && links.length === SLOTS.length) || (SLOTS.length === 2 && links.length === 1), clash = (S: ProgSlots, c: Cfg = c2) => links.length ? pairClash(links, d => (S[d] || []).map(e => e.ex), id => (c.ex[id] && c.ex[id].m) || {}, ign).length : 0, clash0 = clash(slots);
   const opts: OptOpts = Object.assign({}, o, {
     keep: (sl: Slot, e: ProgEntry) => (sl.id === keep.slot && e.ex === keep.ex) || ban.has(sl.id + ':' + e.ex + ':-'),
     fits: (sl: Slot, id: string, sets: number, isAdd: boolean) => {

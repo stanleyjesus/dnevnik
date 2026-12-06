@@ -1126,16 +1126,20 @@ export const SPLIT = {
   a: ['quads', 'glutes', 'hams', 'chest', 'delt_front'], an: 'ноги, грудь и передние дельты',
   b: ['lats', 'upper_back', 'delt_rear', 'biceps', 'triceps', 'delt_mid'], bn: 'спина, руки и средние дельты'
 };
-/** Сплит действует: дни «День N», ровно SPLIT.days дней, сборка «Массы» (не «Сила», не «Гибрид», не «Вручную») */
-export const splitOn = (days: number, mass: boolean) => appRules() && mass && days === SPLIT.days;
+/** Сплит действует: дни «День N», ровно SPLIT.days дней, сборка «Массы» (не «Сила», не «Гибрид», не «Вручную»), а с 6 декабря 2026 — и два дня подряд
+    «Массы». two — два движения «Гибрида» (lifts): у них всё тело, как у «Гибрида» с одним движением, и при двух днях подряд, и при четырёх днях
+    (до 6 декабря 2026 при четырёх днях был сплит: условие сборки их не отделяло; выбор владельца «Ноги не подряд» — в «Силе» и «Гибриде» всё тело) */
+export const splitOn = (days: number, mass: boolean, pairs?: string[], two = false) => appRules() && mass && !two && (days === SPLIT.days || (days === 2 && twoInRow(pairs)));
+/** Два дня программы идут подряд (Сб и Вс, Вс и Пн): пара «mon-wed» или «wed-mon» в настройке — её пишут отмеченные дни недели (days.ts, weekPairs) */
+export const twoInRow = (pairs?: string[]) => !!pairs && pairs.some(p => p === 'mon-wed' || p === 'wed-mon');
 /** Дни, в которых мышца может быть основной при сплите: одна половина — дни 1 и 3, другая — 2 и 4. Какая где — по упражнениям, которые сборка
     не двигает (fixed — их основные мышцы по дням: базовые, лёгкие дни): так, чтобы против своей половины их стояло меньше; поровну — первая половина
     в днях 1 и 3. Мышцы вне расчёта не делятся. Половина, в которой все мышцы вне расчёта, — сплита нет (null): иначе два дня остались бы пустыми */
 export function splitDays(days: string[], ign: Record<string, number>, fixed?: (d: string) => string[]): Record<string, string[]> | null {
-  if (days.length !== SPLIT.days) return null;
+  if (days.length !== SPLIT.days && days.length !== 2) return null;
   const A = SPLIT.a.filter(m => !ign[m]), B = SPLIT.b.filter(m => !ign[m]);
   if (!A.length || !B.length) return null;
-  const odd = [days[0], days[2]], even = [days[1], days[3]];
+  const odd = days.filter((_, i) => i % 2 === 0), even = days.filter((_, i) => i % 2 === 1);
   const against = (aDays: string[]) => days.reduce((t, d) => t + (fixed ? fixed(d) : []).filter(m => (aDays.includes(d) ? B : A).includes(m)).length, 0);
   const aDays = against(even) < against(odd) ? even : odd, bDays = aDays === odd ? even : odd;
   const out: Record<string, string[]> = {};
@@ -1146,14 +1150,16 @@ export function splitDays(days: string[], ign: Record<string, number>, fixed?: (
 /** Как поделены дни при сплите, словами: «дни 1 и 3 — …, 2 и 4 — …» */
 export function splitWords(map: Record<string, string[]>) {
   const a = SPLIT.a.find(m => map[m]), d = (x: string[]) => x.map(dayNo).join(' и ');
-  const aDays = map[a!], bDays = map[SPLIT.b.find(m => map[m])!];
-  return [[aDays, SPLIT.an], [bDays, SPLIT.bn]].sort((x, y) => dayNo((x[0] as string[])[0]) - dayNo((y[0] as string[])[0])).map((x, i) => (i ? '' : 'дни ') + d(x[0] as string[]) + ' — ' + x[1]).join(', ');
+  const aDays = map[a!], bDays = map[SPLIT.b.find(m => map[m])!], one = aDays.length === 1;
+  return [[aDays, SPLIT.an], [bDays, SPLIT.bn]].sort((x, y) => dayNo((x[0] as string[])[0]) - dayNo((y[0] as string[])[0])).map((x, i) => (one ? 'день ' : i ? '' : 'дни ') + d(x[0] as string[]) + ' — ' + x[1]).join(', ');
 }
 /** Программа «Массы»: так её узнаёт выравнивание после замены (balance.ts) — нет цели «Силы» и «Гибрида», и собрал её дневник, а не атлет */
 export const massProgram = (P: ProgramCfg | null | undefined) => !!P && !P.focus && !P.strength && !P.lean;
 /** Пары дней, в которых мышца не может быть основной в обоих: при сплите — все соседние дни (половины чередуются), иначе — дни подряд из настройки */
-export const splitLinks = (cfg: Cfg, slots: { id: string }[], mass: boolean): [string, string][] =>
-  splitOn(slots.length, mass) && splitDays(slots.map(s => s.id), cfg.ignore || {}) ? dayLinks(slots) : pairsOf(cfg, slots);
+export const splitLinks = (cfg: Cfg, slots: { id: string }[], mass: boolean, two = false): [string, string][] =>
+  splitOn(slots.length, mass, cfg.pairs, two) && splitDays(slots.map(s => s.id), cfg.ignore || {}) ? splitPairs(slots) : pairsOf(cfg, slots);
+/** Пары соседних дней сплита: при четырёх днях — все соседние по кругу, при двух — сами два дня */
+export const splitPairs = (slots: { id: string }[]): [string, string][] => slots.length === 2 ? [[slots[0].id, slots[1].id]] : dayLinks(slots);
 /* Вес по ходу тренировки (просьба владельца, 28 ноября 2026; docs/03, раздел 25). Только с днями «День N», только двойная прогрессия
    в идущей тренировке. Подход записан, а повторы с поправкой на запас (повторы + запас − запас по методике; запас не отмечен — как по методике)
    на нижней границе диапазона или ниже: следующий тем же весом из-за усталости почти наверняка выйдет ниже. Тогда подходам, в которых повторов

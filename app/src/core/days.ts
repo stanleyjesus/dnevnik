@@ -31,6 +31,41 @@ export const daysOf = (raw: { days?: number } | null | undefined) => { const v =
 /** Номер дня по идентификатору: mon — 1, wed — 2, fri — 3, d4 — 4; чужой идентификатор — 0 */
 export const dayNo = (id: string) => DAY_IDS.indexOf(id) + 1;
 
+/* Дни недели (просьба владельца, 6 декабря 2026): в мастере атлет отмечает не число дней, а сами дни — Пн, Ср, Пт. День программы остаётся «Днём N»:
+   «День 1» — первый отмеченный день от понедельника, «День 2» — второй и так далее; тренировки идут по порядку, как раньше (nextDay).
+   Отмеченные дни лежат в настройке профиля (week, числа 1–7 от понедельника); из них — число дней (days) и дни подряд (pairs; просьба владельца тем же днём):
+   два дня подряд — «Масса» сплитом, у мышцы один день (core/rules.ts, splitOn, пара «mon-wed» или «wed-mon» — Вс и Пн); при трёх днях — правило
+   «Дни подряд» (в двух соседних днях мышца основная только в одном, core/rules.ts, pairsOf); при четырёх днях мастер их не пишет (ui/onboard.ts) */
+/** Короткие названия дней недели: 1 — понедельник … 7 — воскресенье */
+export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+/** Отмеченные дни недели из настройки, как она лежит в хранилище: целые 1–7 без повторов, по порядку недели; негодное — пусто */
+export const weekList = (raw: unknown): number[] => Array.isArray(raw) ? [...new Set(raw.filter((x): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= 7))].sort((a, b) => a - b) : [];
+/** Дни подряд по отмеченным дням недели: строки «mon-wed», как в настройке pairs. День программы i — i-й отмеченный день; пара — соседние дни программы по кругу,
+    между которыми в календаре сутки (Вс и Пн — тоже). При двух днях — одна пара: «mon-wed» (Сб и Вс) или «wed-mon» (Пн и Вс) */
+export function weekPairs(week: number[]): string[] {
+  const n = week.length, out: string[] = [];
+  if (n < 2) return out;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (i !== j && (week[j] - week[i] + 7) % 7 === 1 && (n > 2 || !out.length)) out.push(DAY_IDS[i] + '-' + DAY_IDS[j]); }
+  return out;
+}
+/** Какие дни недели отмечены при n днях: сохранённые, если их ровно n; иначе (профиль, где дни недели ещё не выбирали, или число дней поменяли
+    без них — программой текстом, «Вернуть прежнюю») — первые по календарю дни с теми же днями подряд, что сохранены (pairs), а если таких нет — дни через равные
+    промежутки, как стоят дни программы (POS): 2 — Пн, Чт; 3 — Пн, Ср, Пт; 4 — Пн, Вт, Чт, Пт */
+export function weekOf(raw: { week?: unknown; pairs?: unknown } | null | undefined, n: number): number[] {
+  const k = DAY_COUNTS.includes(n) ? n : 3, saved = weekList(raw && raw.week);
+  if (saved.length === k) return saved;
+  const links = k < 3 ? ['mon-wed', 'wed-mon'] : DAY_IDS.slice(0, k).map((id, i, a) => id + '-' + a[(i + 1) % k]);
+  const want = (Array.isArray(raw && raw.pairs) ? (raw!.pairs as unknown[]) : []).filter((x): x is string => typeof x === 'string' && links.includes(x)).sort().join();
+  const fits = (w: number[]) => weekPairs(w).sort().join() === want;
+  if (fits(POS[k])) return POS[k].slice();
+  const pick = (from: number, left: number, got: number[]): number[] | null => {
+    if (!left) return fits(got) ? got : null;
+    for (let d = from; d <= 7 - left + 1; d++) { const w = pick(d + 1, left - 1, got.concat(d)); if (w) return w; }
+    return null;
+  };
+  return pick(1, k, []) || POS[k].slice();
+}
+
 /** Переписать таблицу дней: n дней «День 1…n» без привязки к дням недели; week — вернуть таблицу эталона */
 export function useDays(n?: number | null, week?: boolean) {
   const k = week ? WEEK.length : daysOf({ days: n as number });
