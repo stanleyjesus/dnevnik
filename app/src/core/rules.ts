@@ -447,24 +447,44 @@ export function barFix(cfg: Cfg, id: string, w: number | null | undefined): numb
       режима (сразу после тяжёлых), затем упражнения мышц в приоритете и закреплённое упражнение «на массу».
    2. На каждой ступени многосуставные — до изоляции.
    3. Соседние упражнения — на разные основные мышцы, если можно иначе, не нарушая 1 и 2.
-   Из раскладок с наименьшим числом соседей на одни мышцы берётся ближайшая к прежнему порядку: раньше остаётся то, что стояло раньше.
+   4. (7 декабря 2026, просьба владельца: жим гантелей под углом и следом жим гантелей сидя) Если и так можно, соседние упражнения не нагружают
+      одну мышцу и тогда, когда в одном она основная, а в другом помогает: жим на грудь и жим на плечи — передние дельты и трицепс, тяга и бицепс.
+      Правило 3 важнее: раскладка с меньшим числом соседей на одни основные мышцы лучше при любом числе соседей по помогающим.
+   Из раскладок с наименьшим числом таких соседей берётся ближайшая к прежнему порядку: раньше остаётся то, что стояло раньше, —
+   5. (тем же днём) но не та, где разминочных подходов больше, чем в прежнем порядке (warmSets: мышце, которая уже работала, разминка не нужна), если можно
+      иначе: развести упражнения, не удлиняя тренировку, — жим в тренажёре на грудь перед жимом гантелей сидя разминает передние дельты.
    Правая и левая сторона одного упражнения стоят рядом и считаются одним упражнением */
 /** Ступени порядка в дне: движение цели, базовое, лёгкий день, мышцы в приоритете и упражнение «на массу», остальное; у двух последних изоляция — следующая ступень */
 export const ORDER = { goal: 0, base: 1, light: 2, prio: 3, rest: 5 };
+/** Веса порядка дня (dayOrder): сосед по основной мышце хуже всех соседей по помогающим вместе, сосед по помогающей — хуже любой разминки
+    (в дне не больше 16 упражнений, у упражнения не больше 4 разминочных подходов, WARM) */
+export const ORDER_W = { main: 4096, help: 128 };
 /** Порядок дня. tier — ступень упражнения (меньше — раньше), mains — его основные мышцы, side — общий ключ у правой и левой стороны
-    одного упражнения (null — не сторона). Если менять нечего, возвращает тот же массив, иначе новый */
-export function dayOrder<T>(L: T[], tier: (e: T) => number, mains: (e: T) => string[], side: (e: T) => string | null): T[] {
-  type U = { at: number; t: number; m: string[]; items: T[] };
+    одного упражнения (null — не сторона), works — все мышцы, которые оно нагружает, и помогающие (без него — только основные),
+    warm — сколько у него разминочных подходов, когда его основная мышца ещё не работала (fresh) и когда уже работала (без него — разминку не считает).
+    Если менять нечего, возвращает тот же массив, иначе новый */
+export function dayOrder<T>(L: T[], tier: (e: T) => number, mains: (e: T) => string[], side: (e: T) => string | null, works?: (e: T) => string[], warm?: (e: T, fresh: boolean) => number): T[] {
+  type U = { at: number; t: number; m: string[]; w: string[]; items: T[] };
   const units: U[] = [], open: Record<string, U> = {};
   L.forEach((e, at) => {
     const k = side(e);
     if (k != null && open[k]) { open[k].items.push(e); delete open[k]; return; }
-    const u: U = { at, t: tier(e), m: mains(e), items: [e] };
+    const u: U = { at, t: tier(e), m: mains(e), w: (works || mains)(e), items: [e] };
     if (k != null) open[k] = u;
     units.push(u);
   });
   units.sort((a, b) => (a.t - b.t) || (a.at - b.at));
-  const n = units.length, clash = (a: number, b: number) => a >= 0 && units[a].m.some(m => units[b].m.includes(m)) ? 1 : 0;
+  /* соседи: на одну основную мышцу — ORDER_W.main; мышца основная в одном и помогает в другом — ORDER_W.help (7 декабря 2026) */
+  const n = units.length, clash = (a: number, b: number) => a < 0 ? 0 : units[a].m.some(m => units[b].m.includes(m)) ? ORDER_W.main
+    : units[a].m.some(m => units[b].w.includes(m)) || units[b].m.some(m => units[a].w.includes(m)) ? ORDER_W.help : 0;
+  /* разминка упражнения j, когда уже стоят упражнения маски mask: мышцы, которые они нагружают, разогреты (как в estMinutes) */
+  const hot = new Map<number, Set<string>>(), hotOf = (mask: number) => {
+    let s = hot.get(mask);
+    if (!s) { s = new Set(); for (let i = 0; i < n; i++) if (mask & (1 << i)) for (const m of units[i].w) s.add(m); hot.set(mask, s); }
+    return s;
+  };
+  const warmUp = (mask: number, j: number) => { if (!warm) return 0; const s = hotOf(mask); return warm(units[j].items[0], units[j].m.some(m => !s.has(m))); };
+  const step = (mask: number, last: number, j: number) => clash(last, j) + warmUp(mask, j);
   let seq = units.map((u, i) => i);
   if (n > 2 && n <= 16) {
     /* перебор с запоминанием: что уже стоит (маска) и что стоит последним; дальше можно ставить только упражнения самой ранней ступени из оставшихся */
@@ -475,14 +495,19 @@ export function dayOrder<T>(L: T[], tier: (e: T) => number, mains: (e: T) => str
       const key = mask * 17 + last + 1, got = memo.get(key);
       if (got !== undefined) return got;
       let v = Infinity;
-      for (const j of next(mask)) v = Math.min(v, clash(last, j) + cost(mask | (1 << j), j));
+      for (const j of next(mask)) v = Math.min(v, step(mask, last, j) + cost(mask | (1 << j), j));
       memo.set(key, v);
       return v;
     };
+    /* из раскладок с наименьшим числом соседей — ближайшая к прежнему порядку, у которой разминки не больше, чем в прежнем порядке
+       (а если меньше нельзя — не больше наименьшей): cost — соседи (кратно ORDER_W.help) плюс разминка (меньше ORDER_W.help) */
+    const H = ORDER_W.help, part = (k: number) => k - k % H;
+    let budget = cost(0, -1) % H;
+    if (warm) { let w0 = 0; for (let i = 0, mask = 0; i < n; mask |= 1 << i, i++) w0 += warmUp(mask, i); budget = Math.max(budget, w0); }
     seq = [];
-    for (let mask = 0, last = -1; mask !== full;) {
-      const aim = cost(mask, last), j = next(mask).find(j => clash(last, j) + cost(mask | (1 << j), j) === aim)!;
-      seq.push(j); mask |= 1 << j; last = j;
+    for (let mask = 0, last = -1, spent = 0; mask !== full;) {
+      const aim = part(cost(mask, last)), j = next(mask).find(j => { const r = cost(mask | (1 << j), j); return clash(last, j) + part(r) === aim && spent + warmUp(mask, j) + r % H <= budget; })!;
+      spent += warmUp(mask, j); seq.push(j); mask |= 1 << j; last = j;
     }
   }
   const out = seq.flatMap(i => units[i].items);
