@@ -490,11 +490,13 @@ export function buildProgram(workouts: Workout[], cfg: Cfg, opts?: BuildOpts) {
      (на встроенном справочнике с мышцами в приоритете — на 2–5 минут). Поэтому попытка уровня проверяет время уже переставленных дней (attempt, settle) */
   const ownM = MUSCLES.filter(m => !cfg.ignore[m.id]).map(m => m.id), pmO = group && !ownM.every(m => group.m.includes(m)) ? group.m.filter(m => !cfg.ignore[m]) : aimM.length && !ownM.every(m => aimM.includes(m)) ? aimM : [];
   const mainsE = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] >= 1).map(x => x[0]);
+  const worksE = (e: ProgEntry) => Object.entries(mOf(e.ex)).filter(x => x[1] > 0).map(x => x[0]);   // и помогающие: жим на грудь и жим на плечи не подряд (7 декабря 2026)
   /* (в эталоне нет) у «Гибрида» с двумя движениями первыми — оба: тяжёлый день одного, за ним лёгкий день другого, до остальных базовых (1 декабря 2026) */
   const goalIds = focus ? [focus] : mix2 ? aims : [], lightGoal = (e: ProgEntry) => mix2 && aims.some(g => e.ex === g + '_light');
   const tierE = (e: ProgEntry) => { const k = kindOf(c2, e.ex); return backEx(c2, e.ex) ? ORDER.rest + 2 : lightGoal(e) ? ORDER.goal + 0.5 : goalIds.some(g => e.ex === g || e.ex === g + '_light' || e.ex === g + '_mid' || e.ex === g + '_easy') ? ORDER.goal : k === 'base' ? ORDER.base : k === 'light' ? ORDER.light : (e.pin || mainsE(e).some(m => pmO.includes(m)) ? ORDER.prio : ORDER.rest) + (k === 'iso' ? 1 : 0); };
   const sideE = (e: ProgEntry) => (c2.ex[e.ex] || {} as ExDef).uni ? JSON.stringify(Object.entries(mOf(e.ex)).sort()) : null;
-  const orderOf = (L: ProgEntry[]) => dayOrder(L, tierE, mainsE, sideE);
+  const warmE = (e: ProgEntry, fresh: boolean) => warmSets(c2, e.ex, fresh);   // и без лишней разминки: развести упражнения, не удлиняя день (7 декабря 2026)
+  const orderOf = (L: ProgEntry[]) => dayOrder(L, tierE, mainsE, sideE, worksE, warmE);
   /* a day for a new exercise: no heavy work for the same muscles that day, at most one new exercise a day, the shortest day first */
   const pickDay = (def: ExDef, skip?: ((sl: Slot) => boolean) | null) => {
     const T = now();

@@ -11,7 +11,7 @@ import { useDays } from '../src/core/days.ts';
 import { withStarter } from '../src/core/starter.ts';
 import { AUTO } from '../src/core/goals.ts';
 import { DAY_H, DAY_L, DAY_M } from '../src/core/strength.ts';
-import { HOLD, ORDER, REST, TYPE, appRange, appRules, byPct, dayOrder, logMax, restOf } from '../src/core/rules.ts';
+import { HOLD, ORDER, ORDER_W, REST, TYPE, appRange, appRules, byPct, dayOrder, logMax, restOf, warmSets } from '../src/core/rules.ts';
 import type { BuildOpts, Cfg, ExDef, Item, ProgEntry, ProgSlots, SetRec, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; program?: unknown };
@@ -255,6 +255,54 @@ test('порядок в дне: пример из разбора — базов�
   assert.deepEqual(ids(dayOrder(['w_r', 'barbell_curl', 'w_l', 'lat_pulldown'].map(ex => ({ ex })), e => e.ex === 'lat_pulldown' ? ORDER.rest : ORDER.rest + 1, wm, side)), ['lat_pulldown', 'w_r', 'w_l', 'barbell_curl']);
 });
 
+/* Просьба владельца 7 декабря 2026: в дне стояли жим гантелей под углом 45 и следом жим гантелей сидя. У первого основная — грудь, у второго — передние
+   дельты, и правило «соседние — на разные основные мышцы» их не разводило, хотя передние дельты и трицепс работают в обоих. Теперь соседние не нагружают
+   одну мышцу и тогда, когда в одном она основная, а в другом помогает, — если можно иначе; соседи по основным мышцам по-прежнему хуже (ORDER_W), а разминочных подходов не больше, чем в прежнем порядке */
+test('порядок в дне: жим на грудь и жим на плечи не подряд, если между ними можно поставить тягу', () => withDays(3, () => {
+  const cfg = Core.mergeCfg(withStarter(null)), m = (e: ProgEntry) => Object.entries(cfg.ex[e.ex].m || {});
+  const mains = (e: ProgEntry) => m(e).filter(x => x[1] >= 1).map(x => x[0]), works = (e: ProgEntry) => m(e).filter(x => x[1] > 0).map(x => x[0]);
+  const tier = (e: ProgEntry) => e.ex === 'barbell_curl' ? ORDER.goal : e.ex === 'back_ext' ? ORDER.rest + 2 : ORDER.rest + (Core.kindOf(cfg, e.ex) === 'iso' ? 1 : 0);   // гиперэкстензия — последней (program.ts, tierE)
+  const order = (L: string[], w?: typeof works) => ids(dayOrder(L.map(ex => ({ ex })), tier, mains, () => null, w));
+  /* день 1 со снимка владельца: «Сила: бицепс», жимы стоят подряд; без помогающих мышц порядок не меняется */
+  const day = ['barbell_curl', 'incline_db', 'db_ohp', 'rdl', 'lat_pulldown', 'leg_curl_seated', 'lat_raise_machine', 'face_pull', 'back_ext'];
+  assert.deepEqual(order(day), day, 'по одним основным мышцам — как было');
+  assert.deepEqual(order(day, works), ['barbell_curl', 'incline_db', 'rdl', 'db_ohp', 'lat_pulldown', 'leg_curl_seated', 'lat_raise_machine', 'face_pull', 'back_ext']);
+  /* сосед по основной мышце хуже двух соседей по помогающим: жим лежа не встаёт рядом с жимом под углом, даже если жим сидя окажется между ними */
+  assert.deepEqual(order(['incline_db', 'bench', 'db_ohp'], works), ['incline_db', 'db_ohp', 'bench']);
+  /* развести нельзя — порядок прежний: многосуставные до изоляции важнее */
+  assert.deepEqual(order(['bench', 'db_ohp', 'tri_pushdown'], works), ['bench', 'db_ohp', 'tri_pushdown']);
+  /* вертикальную и горизонтальную тягу разводит жим лежа; первой — вертикальная тяга в тренажёре, а не тяга штанги в наклоне: та со свободным весом
+     и разминалась бы двумя подходами, а после вертикальной тяги верх спины уже работал. Без счёта разминки — тяга штанги первой, разминки больше прежнего */
+  const T: Record<string, number> = { bench: ORDER.prio, barbell_row: ORDER.prio, pulldown_neutral: ORDER.prio, step_up: ORDER.rest, hip_thrust: ORDER.rest, leg_curl_seated: ORDER.rest + 1 };
+  const six = ['bench', 'step_up', 'hip_thrust', 'barbell_row', 'pulldown_neutral', 'leg_curl_seated'].map(ex => ({ ex })), tierT = (e: ProgEntry) => T[e.ex], warmOf = (e: ProgEntry, fresh: boolean) => warmSets(cfg, e.ex, fresh);
+  assert.deepEqual(ids(dayOrder(six, tierT, mains, () => null, works)).slice(0, 3), ['barbell_row', 'bench', 'pulldown_neutral']);
+  assert.deepEqual(ids(dayOrder(six, tierT, mains, () => null, works, warmOf)).slice(0, 3), ['pulldown_neutral', 'bench', 'barbell_row']);
+  /* разведение не удлиняет тренировку: на 300 случайных днях встроенного справочника соседей не больше, чем в лучшей раскладке (перебор), а разминочных
+     подходов не больше, чем в прежнем порядке, если такая раскладка есть, иначе — не больше наименьшего (как считает estMinutes: мышца, которая уже работала, не разминается) */
+  const pool = Object.keys(cfg.ex).filter(id => !cfg.ex[id].uni && cfg.ex[id].mode !== 'cycle' && cfg.ex[id].mode !== 'light' && id !== 'back_ext');
+  const tier2 = (e: ProgEntry) => ORDER.rest + (Core.kindOf(cfg, e.ex) === 'iso' ? 1 : 0);
+  const price = (L: ProgEntry[]) => {
+    let main = 0, help = 0, warm = 0; const hot = new Set<string>();
+    L.forEach((e, i) => {
+      const a = i ? L[i - 1] : null;
+      if (a && mains(a).some(m => mains(e).includes(m))) main++;
+      else if (a && (mains(a).some(m => works(e).includes(m)) || mains(e).some(m => works(a).includes(m)))) help++;
+      warm += warmOf(e, mains(e).some(m => !hot.has(m))); for (const m of works(e)) hot.add(m);
+    });
+    return { clash: main * ORDER_W.main + help * ORDER_W.help, warm };
+  };
+  const perms = <X,>(L: X[]): X[][] => L.length < 2 ? [L] : L.flatMap((x, i) => perms(L.filter((_, j) => j !== i)).map(r => [x].concat(r)));
+  let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let k = 0; k < 300; k++) {
+    const ids0: string[] = []; while (ids0.length < 5 + k % 3) { const id = pool[Math.floor(rnd() * pool.length)]; if (!ids0.includes(id)) ids0.push(id); }
+    const L = ids0.map(ex => ({ ex })), sorted = L.slice().sort((a, b) => tier2(a) - tier2(b)), got = price(dayOrder(L, tier2, mains, () => null, works, warmOf));
+    const all = perms(sorted).filter(P => P.every((e, i) => !i || tier2(P[i - 1]) <= tier2(e))).map(price), best = Math.min(...all.map(x => x.clash));
+    const minWarm = Math.min(...all.filter(x => x.clash === best).map(x => x.warm));
+    assert.equal(got.clash, best, ids0.join() + ': соседи');
+    assert.ok(got.warm <= Math.max(price(sorted).warm, minWarm), ids0.join() + ': разминка ' + got.warm + ' при прежней ' + price(sorted).warm);
+  }
+}));
+
 test('порядок в дне: сборка расставляет дни черновика, заметка называет дни, где переставлено прежнее', () => withDays(3, () => {
   const W = seedW(), raw = seedRaw(), pr = Core.buildProgram(W, Core.mergeCfg(raw), {});
   /* день 2 начинался с разгибаний ног — изоляции перед жимом ногами на те же мышцы; теперь первым базовое, разгибания — после многосуставных */
@@ -268,9 +316,10 @@ test('порядок в дне: сборка расставляет дни че�
   /* после «Принять» сборка совпадает с принятой и ничего не переставляет */
   const again = Core.buildProgram(W, acceptAs(raw, pr, '2025-11-12'), {});
   assert.ok(again.same, 'сразу после «Принять» сборка предлагает другую программу'); assert.deepEqual(orderNote(again), []);
-  /* мышцы в приоритете — сразу после базового, раньше многосуставных на другие мышцы */
+  /* мышцы в приоритете — сразу после базового, раньше многосуставных на другие мышцы; трицепс не сразу за жимом лежа, молотки — не перед вертикальной
+     тягой: трицепс помогает в жиме, бицепс — в тяге (с 7 декабря 2026; до того — трицепс, молотки) */
   const arms = Core.buildProgram(W, Core.mergeCfg(raw), { prio: 'arms' });
-  assert.deepEqual(ids(arms.slots.mon).slice(0, 4), ['bench', 'tri_overhead', 'hammer', 'lat_pulldown']);
+  assert.deepEqual(ids(arms.slots.mon).slice(0, 4), ['bench', 'hammer', 'tri_overhead', 'lat_pulldown']);
   assert.deepEqual(ids(arms.slots.fri).slice(0, 4), ['pullup', 'tri_pushdown', 'bayesian_curl', 'x_thrust']);
   /* гибрид: упражнение на массу — сразу после базового своего дня; лёгкий день жима — раньше базового на поддержании */
   const pb = Core.buildProgram(W, Core.mergeCfg(raw), { focus: 'bench' }), mass = Core.SLOTS.find(sl => pb.slots[sl.id].some(e => e.pin))!;
