@@ -385,7 +385,10 @@ test('дней стало больше после программы, приня
     for (const id of LIFTS) assert.equal(daysWith(pr, id).length, 1, n + ' дня, ' + id + ': базовое стоит ' + daysWith(pr, id).join(', '));
     /* подтягивания, которыми программа пожертвовала при двух днях, вернулись — в день без другого базового */
     assert.deepEqual(daysWith(pr, 'pullup'), ['fri'], 'подтягивания вернулись на отдельный день');
-    assert.equal(pr.slots.fri[0].ex, 'pullup'); assert.deepEqual([pr.slots.fri[0].isNew, pr.slots.fri[0].from, pr.dropped], [true, undefined, []]);
+    /* при трёх днях в день 3 переехал и лёгкий день жима (ровные промежутки, 8 декабря 2026) — он первым, подтягивания следом */
+    const at = pr.slots.fri.findIndex(e => e.ex === 'pullup'), pu = pr.slots.fri[at];
+    assert.deepEqual(pr.slots.fri.slice(0, at).map(e => e.ex), n === 3 ? ['bench_light'] : [], n + ' дня: ' + pr.slots.fri.map(e => e.ex).join(', '));
+    assert.deepEqual([pu.isNew, pu.from, pr.dropped], [true, undefined, []]);
     const back = pr.notes.find(v => v.t === 'Подтягивания — в день 3');
     assert.ok(back && back.x!.includes('Дней в неделе стало больше'), titles(pr).join(' | '));
   });

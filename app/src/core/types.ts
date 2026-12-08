@@ -103,6 +103,7 @@ export interface Cfg {
   rest: number;                               // отдых между подходами, секунды
   care?: string[];                            // (только приложение) что беречь: больные места по id из ZONES (rules.ts)
   pairs?: string[];                           // (только приложение) дни программы подряд: пары id дней, «mon-wed» (rules.ts, pairsOf)
+  week?: number[];                            // (только приложение) дни недели, отмеченные в мастере, 1 — понедельник (days.ts, weekList): по ним промежутки между днями (rules.ts, dayPlaces)
   maint?: string[];                           // (только приложение) группы мышц на поддержании по id из MAINT_GROUPS (rules.ts, maintOf)
   avoid?: string[];                           // (только приложение) группы мышц «Не тренировать» по id из MAINT_GROUPS: с днями «День N» их мышцы вне расчёта (rules.ts, avoidOf)
   backEx?: boolean;                           // (только приложение) гиперэкстензия: false — атлет выключил, нет поля — по умолчанию включена у программы дневника, true — в копии настройки сборки (rules.ts, backOn)

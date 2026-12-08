@@ -107,16 +107,17 @@ test('сила в одном движении, становая тяга, три
   withDays(3, () => {
     const pr = Core.buildProgram(W, cfg, Object.assign({ focus: 'deadlift' }, STRONG80));
     sound(pr, 80);
-    assert.deepEqual([loads(pr), total(pr), pr.name, pr.focus, pr.strength, pr.triad], [[24, 21, 26], 71, 'Сила: становая тяга', 'deadlift', true, null]);
-    /* два дня — тяжёлый и лёгкий, среднего нет; у становой лёгкий день 3 × 6 на 79% (выводы аудита, 25 ноября 2026) */
-    assert.deepEqual([daysWith(pr, 'deadlift'), daysWith(pr, 'deadlift_light'), daysWith(pr, 'deadlift_mid')], [['wed'], ['mon'], []]);
+    assert.deepEqual([loads(pr), total(pr), pr.name, pr.focus, pr.strength, pr.triad], [[22, 25, 24], 71, 'Сила: становая тяга', 'deadlift', true, null]);
+    /* два дня — тяжёлый и лёгкий, среднего нет; у становой лёгкий день 3 × 6 на 79% (выводы аудита, 25 ноября 2026). С 8 декабря 2026 — с ровными промежутками
+       (выбор владельца; rules.ts, evenLifts): тяжёлый день 1, лёгкий день 3 — 4 и 3 суток (до того тяжёлый день 2, лёгкий день 1, дни 24 / 21 / 26) */
+    assert.deepEqual([daysWith(pr, 'deadlift'), daysWith(pr, 'deadlift_light'), daysWith(pr, 'deadlift_mid')], [['mon'], ['fri'], []]);
     assert.deepEqual([span(pr, aim), span(pr, tracked(cfg).filter(m => !aim.includes(m)))], ['12–13', '8–10']);
     assert.deepEqual([Object.keys(pr.create).slice(0, 2), pr.goals], [['deadlift', 'deadlift_light'], { deadlift: 'auto' }]);
     assert.deepEqual([pr.create.deadlift_mid, plain(Core.lightOf(pr.cfg, 'deadlift_light'))], [undefined, DL_LIGHT]);
-    assert.equal(pr.notes.find(n => n.t === 'Сила: Становая тяга — два раза в неделю')!.x!.split('. ').slice(0, 3).join('. '), 'Тяжёлый день — в день 2: 3 × 4 одним весом, вес решает запас в последнем подходе. Лёгкий день — в день 1: 3 × 6 на 79%. В обоих днях запас около 2 повторов, вес лёгкого дня идёт за тяжёлым');
+    assert.equal(pr.notes.find(n => n.t === 'Сила: Становая тяга — два раза в неделю')!.x!.split('. ').slice(0, 3).join('. '), 'Тяжёлый день — в день 1: 3 × 4 одним весом, вес решает запас в последнем подходе. Лёгкий день — в день 3: 3 × 6 на 79%. В обоих днях запас около 2 повторов, вес лёгкого дня идёт за тяжёлым');
     assert.ok(pr.notes.find(n => n.t === 'Сила: Становая тяга — два раза в неделю')!.x!.includes('Всего 6 подходов движения в неделю'));
     assert.deepEqual(['bench', 'leg_press', 'pullup'].map(id => pr.cfg.ex[id].mode), [undefined, undefined, undefined]);
-    for (const t of ['Сила: Становая тяга — два раза в неделю', 'Мышцы цели — от 12 до 13, остальные — от 8 до 10 подходов в неделю', 'Жим ногами, Жим лежа и Подтягивания — по двойной прогрессии', 'Становая тяга — в программу в день 2']) assert.ok(titles(pr).includes(t), t + ' | ' + titles(pr).join(' | '));
+    for (const t of ['Сила: Становая тяга — два раза в неделю', 'Мышцы цели — от 12 до 13, остальные — от 8 до 10 подходов в неделю', 'Жим лежа, Жим ногами и Подтягивания — по двойной прогрессии', 'Становая тяга — в программу в день 1']) assert.ok(titles(pr).includes(t), t + ' | ' + titles(pr).join(' | '));
     const why = pr.notes.find(n => n.t.endsWith('— по двойной прогрессии'))!.x!;
     assert.ok(why.startsWith('Под «Силой» по проценту идёт только цель. Остальные базовые — обычные многосуставные: 6–10 повторов с запасом 1'), why);
     assert.ok(!titles(pr).some(t => t.startsWith('Не в программе')), 'под «Силой» базовыми не жертвуют');
@@ -132,15 +133,17 @@ test('все восемь движений «Силы», три дня, лими
        С 4 декабря 2026 у многосуставных, кроме становой и подтягиваний, третий день — день техники 3 × 8 на 73% (просьба владельца; rules.ts, soloDaysOf):
        подходов в неделе на 1–3 больше, мышцам цели — на полподхода больше, тренировки — до 1 ч 45 мин. У жима лежа груди 15.5: поиск не снимает подход
        в жиме гантелей — передним дельтам стало бы меньше 8. До того — жим лежа 69, 22 / 23 / 24, 12–12, 8–10, 1 ч 40 мин; приседания 71, 24 / 21 / 26, 12–14;
-       жим ногами 70, 23 / 22 / 25, 12–12, 1 ч 40 мин; ягодичный мост 71, 25 / 21 / 25, 12–12, 8–10, 1 ч 40 мин; жим стоя 68, 23 / 20 / 25, 1 ч 40 мин */
+       жим ногами 70, 23 / 22 / 25, 12–12, 1 ч 40 мин; ягодичный мост 71, 25 / 21 / 25, 12–12, 8–10, 1 ч 40 мин; жим стоя 68, 23 / 20 / 25, 1 ч 40 мин.
+       С 8 декабря 2026 у становой и бицепса тяжёлый день переехал из дня 2 в день 1, лёгкий — в день 3 (ровные промежутки; rules.ts, evenLifts):
+       до того 24 / 21 / 26 и 22 / 24 / 25 */
     bench: [71, [22, 23, 26], '15.5–15.5', '7.8–10', '1 ч 45 мин'],
     squat: [72, [26, 22, 24], '12.5–14.5', '8–10', '1 ч 45 мин'],
     leg_press: [72, [25, 23, 24], '13.5–13.5', '7.8–10', '1 ч 45 мин'],
     pullup: [69, [24, 25, 20], '12–12', '8–12', '1 ч 40 мин'],
-    deadlift: [71, [24, 21, 26], '12–13', '8–10', '1 ч 45 мин'],
+    deadlift: [71, [22, 25, 24], '12–13', '8–10', '1 ч 45 мин'],
     hip_thrust: [72, [25, 21, 26], '12.5–12.5', '8–10.8', '1 ч 45 мин'],
     ohp: [70, [24, 22, 24], '12.5–12.5', '8–10', '1 ч 45 мин'],
-    barbell_curl: [71, [22, 24, 25], '14–14', '8–10', '1 ч 45 мин']
+    barbell_curl: [71, [23, 24, 24], '14–14', '8–10', '1 ч 45 мин']
   };
   withDays(3, () => {
     for (const t of TARGETS) {
@@ -226,14 +229,14 @@ test('изоляция в силовой роли, бицепс со штанг�
   withDays(3, () => {
     const pr = Core.buildProgram(W, cfg, Object.assign({ focus: 'barbell_curl' }, STRONG80));
     sound(pr, 80);
-    assert.deepEqual([loads(pr), total(pr), pr.name], [[22, 24, 25], 71, 'Сила: бицепс с EZ-штангой стоя']);   // (до 3 декабря 2026 — 24 / 24 / 23; rules.ts, REST)
-    assert.deepEqual([daysWith(pr, 'barbell_curl'), daysWith(pr, 'barbell_curl_light')], [['wed'], ['mon']]);
+    assert.deepEqual([loads(pr), total(pr), pr.name], [[23, 24, 24], 71, 'Сила: бицепс с EZ-штангой стоя']);   // (до 3 декабря 2026 — 24 / 24 / 23; rules.ts, REST; до 8 декабря 2026 — 22 / 24 / 25, тяжёлый день 2, лёгкий день 1)
+    assert.deepEqual([daysWith(pr, 'barbell_curl'), daysWith(pr, 'barbell_curl_light')], [['mon'], ['fri']]);
     assert.deepEqual([span(pr, ['biceps']), span(pr, tracked(cfg).filter(m => m !== 'biceps'))], ['14–14', '8–10']);
     assert.deepEqual([isoLift(pr.cfg, 'barbell_curl'), isoLift(pr.cfg, 'barbell_curl_light'), isoLift(pr.cfg, 'bench'), isoLift(ref, 'barbell_curl')], [true, true, false, false]);
     assert.ok(titles(pr).includes('Сила: Бицепс с EZ-штангой стоя — два раза в неделю'), titles(pr).join(' | '));
-    /* принятая программа: в день 2 — тяжёлый день 3 × 6 на 79%, в день 1 — лёгкий 3 × 8 на 75% */
+    /* принятая программа: в день 1 — тяжёлый день 3 × 6 на 79%, в день 3 — лёгкий 3 × 8 на 75% (до 8 декабря 2026 — в днях 2 и 1) */
     const acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-13'));
-    const heavy = Core.plan(W, acc, 'wed', '2025-11-17').items.find(it => it.ex === 'barbell_curl')!, light = Core.plan(W, acc, 'mon', '2025-11-17').items.find(it => it.ex === 'barbell_curl_light')!;
+    const heavy = Core.plan(W, acc, 'mon', '2025-11-17').items.find(it => it.ex === 'barbell_curl')!, light = Core.plan(W, acc, 'fri', '2025-11-17').items.find(it => it.ex === 'barbell_curl_light')!;
     /* со 2 декабря 2026 схема — по шагу веса (docs/03, раздел 25.3): на примерных данных максимум бицепса по подходам — 39 кг, шаг штанги 2.5 кг — 6.4%
        от него, больше 5%: оба дня — двойная прогрессия, 3 × 6–8 и 3 × 8–10 (до 4 декабря 2026 — 10–12). Тяжёлый — с весов журнала, лёгкий — по Эпли
        от того же максимума на середину диапазона с запасом 1: 39 / (1 + 10/30) = 29.25. Со 2 декабря 2026 бицепс со штангой — на «Мелкой штанге» (гриф 8,
@@ -300,7 +303,8 @@ test('среднего дня сборка не ставит: в програм�
     for (const opts of [Object.assign({ focus: 'deadlift' }, STRONG80), { focus: 'deadlift' }] as BuildOpts[]) {
       const pr = Core.buildProgram(W, Core.mergeCfg(plain(m24)), opts), what = JSON.stringify(opts);
       sound(pr, +(opts.budget || 100));
-      assert.deepEqual([daysWith(pr, 'deadlift'), daysWith(pr, 'deadlift_light'), daysWith(pr, 'deadlift_mid')], [['wed'], ['mon'], []], what);
+      /* с 8 декабря 2026 тяжёлый день переезжает из дня 2 в день 1, лёгкий — в день 3: ровные промежутки (rules.ts, evenLifts); до того — дни 2 и 1 */
+      assert.deepEqual([daysWith(pr, 'deadlift'), daysWith(pr, 'deadlift_light'), daysWith(pr, 'deadlift_mid')], [['mon'], ['fri'], []], what);
       const gone = pr.notes.find(n => n.t === 'Убрано: Становая тяга — средний день');
       assert.equal(gone && gone.x, 'Среднего дня больше нет: движение цели идёт два дня в неделю — тяжёлый и лёгкий.', what + ': ' + titles(pr).join(' | '));
     }
@@ -310,7 +314,7 @@ test('среднего дня сборка не ставит: в програм�
     for (const id of Object.keys(slots)) slots[id] = slots[id].map(e => e.ex === 'deadlift_mid' ? { ex: 'deadlift_light' } : e);
     const again = Core.buildProgram(W, Core.mergeCfg(old), Object.assign({ focus: 'deadlift' }, STRONG80));
     sound(again, 80);
-    assert.deepEqual([daysWith(again, 'deadlift'), daysWith(again, 'deadlift_light'), daysWith(again, 'deadlift_mid'), 'deadlift_mid' in again.create], [['wed'], ['mon'], [], false]);
+    assert.deepEqual([daysWith(again, 'deadlift'), daysWith(again, 'deadlift_light'), daysWith(again, 'deadlift_mid'), 'deadlift_mid' in again.create], [['mon'], ['fri'], [], false]);
   });
 });
 
