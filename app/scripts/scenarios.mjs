@@ -758,31 +758,32 @@ export const SCENARIOS = [
       + expect('[...document.getElementById("ps").options].map(o => o.textContent).join("|") === "Пауэрлифтерская тройка|Жим лежа|Приседания со штангой|Жим ногами|Подтягивания|Становая тяга|Ягодичный мост со штангой|Жим штанги стоя|Бицепс с EZ-штангой стоя"', 'названия: того, чего в справочнике нет, — по встроенному')],
     ['выбрать становую тягу', pick('#ps', 's:deadlift') + settle + expect(goalIs('force') + ' && ' + listIs('ps', 's:deadlift') + ' && ' + capOf + ' === 80 && ' + progTitle + ' === "Сила: становая тяга"', 'цель «Сила», становая тяга, лимит 80')
       + 'const r = ' + draftRows + ';'
-      + expect('r[1][0].startsWith("Становая тяга") && /сила по запасу|тяжёлый день/.test(r[1][0]) && r[0][0].startsWith("Становая тяга — лёгкий день") && !r.flat().some(t => t.includes("средний день"))', 'тяжёлый день — первым в день 2, лёгкий — первым в день 1, среднего нет (выводы аудита)')
+      /* с 8 декабря 2026 — ровные промежутки (выбор владельца; rules.ts, evenLifts): тяжёлый в день 1, лёгкий в день 3 — 4 и 3 суток, а не 2 и 5 */
+      + expect('r[0][0].startsWith("Становая тяга") && /сила по запасу|тяжёлый день/.test(r[0][0]) && r[2][0].startsWith("Становая тяга — лёгкий день") && !r[1].some(t => t.startsWith("Становая тяга")) && !r.flat().some(t => t.includes("средний день"))', 'тяжёлый день — первым в день 1, лёгкий — первым в день 3, среднего нет (выводы аудита; ровные промежутки)')
       + expect('!r.flat().some(t => t.includes("поддержание")) && !(__t.at("goal"), document).getElementById("po-grow")', 'остальные базовые — обычные упражнения, переключателя нет')],
     ['что изменилось и почему', 'const t = ' + WHY + ';'
-      + expect('t.includes("Становая тяга — в программу в день 2") && t.includes("В программе этого упражнения не было. Оно — цель программы")', 'становой не было: сборка поставила её первой в день без другого базового')
+      + expect('t.includes("Становая тяга — в программу в день 1") && t.includes("В программе этого упражнения не было. Оно — цель программы") && t.includes("промежутки по неделе были ровнее всего")', 'становой не было: сборка поставила её первой в день без другого базового, с ровными промежутками')
       + expect('t.includes("Сила: Становая тяга — два раза в неделю") && t.includes("Мышцы цели — от 12 до 13, остальные — от 8 до 10 подходов в неделю") && t.includes("Мышцы цели (бицепс бедра и ягодицы)")', 'мышцам цели — в полтора раза больше остальных')
-      + expect('t.includes("Жим ногами, Жим лежа и Подтягивания — по двойной прогрессии")', 'остальные базовые — обычные многосуставные')
+      + expect('t.includes("Жим лежа, Жим ногами и Подтягивания — по двойной прогрессии")', 'остальные базовые — обычные многосуставные')
       + expect('!t.includes("undefined")', 'в заметках нет «undefined»')],
     ['принять программу', click('#prog-accept') + settle + accepted + 'const c = ' + cfgMain + ';'
       + expect('c.ex.deadlift && c.ex.deadlift.n === "Становая тяга" && c.ex.deadlift.gear === "barbell" && c.ex.deadlift.goal === "auto" && !c.ex.deadlift.mode && c.ex.deadlift_light && c.ex.deadlift_light.of === "deadlift" && !c.ex.deadlift_mid', 'становая — в справочнике, на штанге, с силой по запасу и лёгким днём; среднего дня нет (выводы аудита); роль базового — в программе, а не в справочнике')
       + expect('c.program.strength === true && c.program.focus === "deadlift" && c.program.budget === 80 && !c.program.triad', 'в записи программы: сила, цель — становая, лимит 80')
       + expect('c.ex.bench.mode === "cycle" && c.ex.leg_press.mode === "cycle" && c.ex.pullup.mode === "cycle"', 'остальные базовые в справочнике — как были')
       + expect('(__t.at("tab"), document).querySelector("#view section.card").textContent.includes("Сила: «Становая тяга». Оно идёт два дня из трёх — тяжёлый день и лёгкий")', 'строка о программе в «Действует сейчас»')],
-    ['день 2: план — становая первой, веса ещё нет', go('workout') + settle + press('Среда') + settle + typeDay('#np-date', 0) + settle
-      + expect('document.querySelector("#view .plan-row .n").textContent.startsWith("Становая тяга") && !document.querySelector("#view").innerText.includes("Основа —")', 'план дня 2 — по принятой программе: первой — становая; строки «Основа — …» над планом нет (просьба владельца, 1 декабря 2026)')],
-    ['день 2: старт', press('Начать тренировку') + settle + expect('!!document.querySelector("#cw-deadlift, #cw-deadlift-0") && document.querySelector("#cw-deadlift, #cw-deadlift-0").value === ""', 'вес становой не задан: её нет в журнале')],
-    ['день 2: вес становой и подходы', type('#cw-deadlift, #cw-deadlift-0', 120) + settle + allReps() + typeAll('input[id^="cq-"]', 2) + typeAll('input[id^="r-"]', 10)],
-    ['день 2: завершить', FINISH],
+    ['день 1: план — становая первой, веса ещё нет', go('workout') + settle + press('Понедельник') + settle + typeDay('#np-date', 0) + settle
+      + expect('document.querySelector("#view .plan-row .n").textContent.startsWith("Становая тяга") && !document.querySelector("#view").innerText.includes("Основа —")', 'план дня 1 — по принятой программе: первой — становая; строки «Основа — …» над планом нет (просьба владельца, 1 декабря 2026)')],
+    ['день 1: старт', press('Начать тренировку') + settle + expect('!!document.querySelector("#cw-deadlift, #cw-deadlift-0") && document.querySelector("#cw-deadlift, #cw-deadlift-0").value === ""', 'вес становой не задан: её нет в журнале')],
+    ['день 1: вес становой и подходы', type('#cw-deadlift, #cw-deadlift-0', 120) + settle + allReps() + typeAll('input[id^="cq-"]', 2) + typeAll('input[id^="r-"]', 10)],
+    ['день 1: завершить', FINISH],
     ['журнал: становая записана', go('journal') + settle + journal(25) + expect('[...document.querySelectorAll(".wo")].some(w => w.textContent.includes("Становая тяга") && w.textContent.includes("120"))', 'в журнале — тренировка со становой 120 кг')],
-    ['день 3: становой нет — у неё два дня, тяжёлый и лёгкий', go('workout') + settle + press('Пятница') + settle + typeDay('#np-date', 2) + settle
-      + expect('!document.querySelector("#view").innerText.includes("Становая тяга") && document.querySelectorAll("#view .plan-row").length > 0', 'в дне 3 становой нет: «Сила: <движение>» — два дня (выводы аудита, 25 ноября 2026)')],
-    ['день 1: лёгкий день становой — от её максимума', press('Понедельник') + settle + typeDay('#np-date', 5) + settle
+    ['день 2: становой нет — у неё два дня, тяжёлый и лёгкий', go('workout') + settle + press('Среда') + settle + typeDay('#np-date', 2) + settle
+      + expect('!document.querySelector("#view").innerText.includes("Становая тяга") && document.querySelectorAll("#view .plan-row").length > 0', 'в дне 2 становой нет: «Сила: <движение>» — два дня (выводы аудита, 25 ноября 2026)')],
+    ['день 3: лёгкий день становой — от её максимума', press('Пятница') + settle + typeDay('#np-date', 4) + settle
       + expect('document.querySelector("#view").innerText.includes("Становая тяга — лёгкий день") && document.querySelector("#view").innerText.includes("3 × 6 по 115 кг")', 'лёгкий день становой — 3 × 6 на 79% от 144.6 кг: 115 кг, легче тяжёлого дня, хотя легче 120 кг становую ещё не записывали')],
     /* 3 × 4 по 120 кг с запасом 2 — максимум по подходам 144 кг, шаг 2.5 кг — 1.7% от него: с 2 декабря 2026 тяжёлый день — top set + backoff
        (docs/03, раздел 25.3), тяжёлый подход — 86% того же максимума, 123.8 — до шага 125 кг; лёгкие — от него */
-    ['неделя 2, день 2: top set от того же максимума', press('Среда') + settle + typeDay('#np-date', 7) + settle + press('Начать тренировку') + settle
+    ['неделя 2, день 1: top set от того же максимума', press('Понедельник') + settle + typeDay('#np-date', 7) + settle + press('Начать тренировку') + settle
       /* пояснения о прошлом разе в идущей тренировке нет (просьба владельца, 26 ноября 2026): правило видно по весу */
       + expect('document.getElementById("cw-deadlift-0").value === "125" && +document.getElementById("cw-deadlift-1").value < 125 && document.getElementById("cw-deadlift-0").closest(".ex").querySelector(".ex-meta .goal").textContent.startsWith("Цель: 1 × 4 тяжёлый") && !document.querySelector("#view").innerText.includes("прошлый раз")', 'шаг меньше 2.5% максимума — тяжёлый подход 125 кг (86% от 144), лёгкие легче; без пояснения о прошлом разе')]
   ] },

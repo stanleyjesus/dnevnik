@@ -4,6 +4,7 @@ import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
 import { ezNames, smallMove } from './starter.ts';
 import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, pairList, smallGear } from './rules.ts';
+import { weekList } from './days.ts';
 import type { Cfg, ExDef } from './types.ts';
 
 /* ---------- config ---------- */
@@ -42,6 +43,8 @@ export function mergeCfg(raw: any): Cfg {
   c.rest = +raw.rest >= 30 && +raw.rest <= 600 ? +raw.rest : 120;   // seconds of rest between sets, for the time estimate
   /* (в эталоне нет) что беречь и дни программы подряд (решение владельца, 25 ноября 2026; rules.ts, ZONES и pairsOf): поля есть, только когда что-то отмечено */
   { const care = careList(raw.care), pairs = pairList(raw.pairs); if (care.length) c.care = care; if (pairs.length) c.pairs = pairs; }
+  /* (в эталоне нет) дни недели из мастера (просьба владельца, 6 декабря 2026): по ним сборка считает промежутки между днями (8 декабря 2026; rules.ts, dayPlaces) */
+  { const week = weekList(raw.week); if (week.length) c.week = week; }
   if (raw.backEx === false) c.backEx = false;                        // (в эталоне нет) гиперэкстензия выключена (rules.ts, backOn): с 3 декабря 2026 она всем по умолчанию, поэтому хранится только «выключена»; прежнее true — как нет поля
   { const maint = maintList(raw.maint); if (maint.length) c.maint = maint; }   // (в эталоне нет) мышцы на поддержании (пункт 11 вопросов владельца, 28 ноября 2026; rules.ts, maintOf)
   { const avoid = avoidList(raw.avoid, c.maint); if (avoid.length) { c.avoid = avoid; Object.assign(c.ignore, avoidOf(c)); } }   // (в эталоне нет) «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts, avoidOf): с днями «День N» их мышцы вне расчёта

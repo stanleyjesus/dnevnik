@@ -1089,6 +1089,9 @@ export function pairsOf(cfg: Cfg, slots: { id: string }[]): [string, string][] {
 }
 /** Место дня в неделе с учётом дней подряд: между днями подряд — сутки, остальное поровну. По нему лёгкий день встаёт подальше от тяжёлого */
 export function dayPlaces(cfg: Cfg, slots: { id: string; dow: number }[]): Record<string, number> {
+  /* (в приложении) дни недели отмечены в мастере — места те, что отмечены: день i — i-й отмеченный (8 декабря 2026; days.ts, weekOf) */
+  const wk = cfg.week;
+  if (appRules() && wk && wk.length === slots.length) return Object.fromEntries(slots.map((s, i) => [s.id, wk[i]]));
   const P = pairsOf(cfg, slots), n = slots.length;
   if (!P.length) return Object.fromEntries(slots.map(s => [s.id, s.dow]));
   const free = n - P.length, rest = 7 - P.length, out: Record<string, number> = {};
@@ -1104,6 +1107,35 @@ export function dayPlaces(cfg: Cfg, slots: { id: string; dow: number }[]): Recor
 export function dayGap(cfg: Cfg, slots: { id: string; dow: number }[], a: string, b: string) {
   const at = dayPlaces(cfg, slots), d = Math.abs((at[a] || 0) - (at[b] || 0));
   return Math.min(d, 7 - d);
+}
+/** (в приложении) Тяжёлый и лёгкий день движений цели — с ровными промежутками по неделе (выбор владельца «Ровные промежутки», 8 декабря 2026;
+    docs/03, раздел 15.5, «Ровные промежутки»). k движений; H[i] и L[i] — номера дней тяжёлого и лёгкого дня i-го движения (тяжёлые — в разных днях, лёгкий — не в своём).
+    Лучшая раскладка — без двух лёгких дней в одной тренировке; ни одно движение — не в двух днях подряд (gap — сутки по кругу недели, подряд — сутки);
+    в каждой паре дней подряд силовых дней поровну — иначе в дне без них мышцы движений не могут быть основными (правило «Дни подряд», раздел 19),
+    и объём проседает; потом — самый длинный короткий промежуток между тяжёлым и лёгким днём; потом — самая большая сумма промежутков. Тяжёлые дни остаются, где стоят (home), если с ними так выходит; иначе — первое движение в более ранний день,
+    потом меньше переездов. Дальше — лёгкие дни, которые уже стоят (light), и pref — чем меньше, тем лучше (силовых движений и нагрузки в днях лёгких) */
+export function evenLifts(n: number, k: number, gap: (a: number, b: number) => number, okH: (d: number) => boolean, okL: (d: number) => boolean,
+  home: (number | undefined)[], light: (number | undefined)[], pref: (L: number[]) => number[]): { H: number[]; L: number[] } | null {
+  const all: { H: number[]; L: number[]; key: number[] }[] = [];
+  const go = (H: number[], L: number[]) => {
+    if (H.length === k) {
+      const g = H.map((h, i) => gap(h, L[i])), cnt = (d: number) => H.filter(x => x === d).length + L.filter(x => x === d).length;
+      let tilt = 0;
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (gap(a, b) === 1) tilt += Math.abs(cnt(a) - cnt(b));
+      all.push({ H, L, key: [new Set(L).size - L.length, Math.min(...g) > 1 ? 0 : -1, -tilt, Math.min(...g), g.reduce((a, b) => a + b, 0)] });
+      return;
+    }
+    for (let h = 0; h < n; h++) if (okH(h) && !H.includes(h)) for (let l = 0; l < n; l++) if (l !== h && okL(l)) go(H.concat(h), L.concat(l));
+  };
+  go([], []);
+  if (!all.length) return null;
+  const cmp = (a: number[], b: number[]) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0); return 0; };
+  const top = all.reduce((m, x) => cmp(x.key, m) > 0 ? x.key : m, all[0].key), best = all.filter(x => !cmp(x.key, top));
+  const stay = best.filter(x => x.H.every((h, i) => h === home[i]));
+  const moves = (x: { H: number[] }) => x.H.filter((h, i) => h !== home[i]).length, lmoves = (x: { L: number[] }) => x.L.filter((l, i) => light[i] != null && l !== light[i]).length;
+  const pool = stay.length ? stay : best.slice().sort((a, b) => cmp(a.H, b.H) || (moves(a) - moves(b)));
+  const pick = pool.filter(x => !cmp(x.H, pool[0].H)).sort((a, b) => (lmoves(a) - lmoves(b)) || cmp(pref(a.L), pref(b.L)))[0];
+  return { H: pick.H, L: pick.L };
 }
 /** Мышцы, основные в обоих днях пары подряд: основная — с долей 1 хотя бы в одном упражнении дня; мышцы вне расчёта не считаются.
     ids — упражнения дня по его id; повтор мышцы в разных парах считается в каждой */
