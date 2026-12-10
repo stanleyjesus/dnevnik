@@ -20,8 +20,9 @@ const own = new WeakSet<SetRec>(), was = new WeakMap<SetRec, number | null>();
 export const ownWeight = (st: SetRec) => { own.add(st); was.delete(st); };
 const calc = (it: Item, step: number, still: boolean, jumps?: LiveJump[]) => liveSets(it.sets, it.sets.map(s => { if (!was.has(s)) was.set(s, s.w == null || s.w === 0 ? null : s.w); return was.get(s)!; }), it.sets.map(s => own.has(s)), it.range!, rirOf(D.cfg, it.ex), step, barOf(D.cfg, it.ex), still, jumps);   // гриф снаряда — вес на «гриф + шаг × n» (core/rules.ts, SMALL_BAR); jumps — подходы при крупном шаге веса (core/rules.ts, jumpBand; 6 декабря 2026)
 /** Серая подсказка в поле «Повторы» подхода j при его весе сейчас: при крупном шаге веса — свой диапазон подхода, «5–16» или «8–20»
-    (просьба владельца, 6 декабря 2026; core/rules.ts, bandAt) */
-export const repsHint = (it: Item, j: number, step: number, jumps?: LiveJump[]) => bandAt(jumps && jumps[j], it.sets[j] ? it.sets[j].w : null, it.range!, rirOf(D.cfg, it.ex), step).join('–');
+    (просьба владельца, 6 декабря 2026; core/rules.ts, bandAt). «5–16» — только когда вес для атлета новый: ни один подход прошлого раза в этом дне
+    и ни один записанный сегодня не взял на нём или тяжелее нижнюю границу (просьба владельца, 10 декабря 2026; core/rules.ts, seenAt) */
+export const repsHint = (it: Item, j: number, step: number, jumps?: LiveJump[]) => { const x = jumps && jumps[j]; return bandAt(x, it.sets[j] ? it.sets[j].w : null, it.range!, rirOf(D.cfg, it.ex), step, x ? (x.all || []).concat(it.sets.filter((s, i) => i !== j && s.r != null)) : undefined).join('–'); };
 const repaintHint = (it: Item, idx: number, j: number, step: number, jumps?: LiveJump[]) => { const el = $('r-' + idx + '-' + j) as HTMLInputElement | null; if (el) el.placeholder = repsHint(it, j, step, jumps); };
 /** Атлет вписал вес подхода: подсказка повторов — по этому весу */
 export const weightHint = (it: Item, idx: number, j: number, step: number, jumps?: LiveJump[]) => { if (jumps) repaintHint(it, idx, j, step, jumps); };
@@ -37,8 +38,8 @@ export function liveApply(it: Item, idx: number, step: number, jumps?: LiveJump[
     s.w = r.w[j];
     const el = $('w-' + idx + '-' + j);
     if (el) el.value = s.w == null ? '' : C.fmt(s.w, 3);
-    if (jumps) repaintHint(it, idx, j, step, jumps);
   });
+  if (jumps) it.sets.forEach((s, j) => { if (s.r == null) repaintHint(it, idx, j, step, jumps); });   // подсказка повторов — и по записанным подходам: вес, взятый на нижней границе, уже не новый (10 декабря 2026)
 }
 /** Подсказка подбора веса у упражнения без веса */
 export const PICK = 'Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход';

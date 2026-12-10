@@ -132,3 +132,34 @@ test('вес по ходу тренировки: на новом весе сле
   assert.deepEqual(liveSets([S(5, 18), { w: 5, r: null }], [5, 5], [false, false], R, 1, 2.5, 0, false, retry).w, [5, 5]);
   assert.deepEqual(liveSets([S(5, 18), { w: 5, r: null }], [5, 5], [false, false], R, 1, 2.5, 0).w, [5, 7.5]);
 }));
+
+/* Подсказка «5–верх» — только когда вес для атлета новый (просьба владельца, 10 декабря 2026). Случай владельца: «Бицепс Bayesian curl», блок, шаг 2.5,
+   2 × 8–14; второй подход перешёл с 11.25 на 13.75 (+22%), а первый — на 16.25: 16.25 × 11 с запасом 0. Серым у второго стояло «5–14». Правило веса то же:
+   подход на новом весе держится от 5 повторов, меняется только подсказка (bandAt, seenAt) */
+test('подсказка «5–верх» — только на весе, новом для атлета', () => withDays(3, () => {
+  const EXB = 'bayesian_curl', W = log(['16.25x12@1 11.25x14@1'], EXB), date = day(1);
+  const cfg = cfgOf(); cfg.ex[EXB].gear = 'cable';
+  const h = Core.hints(W, cfg, EXB, 'mon', date), it = applyAdapt(adapt(W, cfg, 'mon', date), {}).items.find(x => x.ex === EXB)!;
+  assert.deepEqual([it.range, it.sets.map(s => s.w), h.step], [[8, 14], [16.25, 13.75], 2.5]);
+  const R = it.range as [number, number], jumps = h.prevSets.map((s, i) => ({ j: h.sets[i] && h.sets[i].jb, last: s, all: h.prevSets }));
+  /* вес второго подхода — план, а не поправка по ходу: 16.25 × 11 с запасом 0 — 10 с поправкой на запас, в 8–14 */
+  const L = liveSets([S(16.25, 11, 0), { w: 13.75, r: null }], [16.25, 13.75], [false, false], R, 1, 2.5, 0, false, jumps);
+  assert.deepEqual(L.w, [16.25, 13.75]);
+  /* без прошлого раза и сегодняшних подходов — «5–14», как раньше */
+  assert.deepEqual(bandAt(jumps[1], 13.75, R, 1, 2.5), [5, 14]);
+  /* в прошлый раз первый подход взял 12 на 16.25 — вес не новый: «8–14» */
+  assert.deepEqual(bandAt(jumps[1], 13.75, R, 1, 2.5, h.prevSets), [8, 14]);
+  /* сегодня первый подход: 16.25 × 11 с запасом 0 — тоже не новый */
+  assert.deepEqual(bandAt({ j: null, last: S(11.25, 14, 1) }, 13.75, R, 1, 2.5, [S(16.25, 11, 0)]), [8, 14]);
+  /* махи 5 → 7.5: никто не брал 8 на 7.5 и тяжелее — «5–16»; 7.5 × 6 сегодня — всё ещё новый; 7.5 × 9 — уже нет */
+  const M: [number, number] = [8, 16], x = { j: null, last: S(5, 16), all: [S(5, 16), S(5, 16)] };
+  assert.deepEqual(bandAt(x, 7.5, M, 1, 2.5, x.all), [5, 16]);
+  assert.deepEqual(bandAt(x, 7.5, M, 1, 2.5, x.all.concat(S(7.5, 6, 1))), [5, 16]);
+  assert.deepEqual(bandAt(x, 7.5, M, 1, 2.5, x.all.concat(S(7.5, 9, 1))), [8, 16]);
+  /* 6 с запасом 4 — как 9: нижняя граница взята */
+  assert.deepEqual(bandAt(x, 7.5, M, 1, 2.5, x.all.concat(S(7.5, 6, 4))), [8, 16]);
+  /* после неудачной попытки — «8–20», как было */
+  assert.deepEqual(bandAt({ j: { kind: 'new', band: [5, 16] }, last: S(7.5, 4) }, 5, M, 1, 2.5, [S(7.5, 9)]), [8, 20]);
+  /* правило веса не меняется: 7.5 × 6 — следующий на 7.5, хотя подсказка у него «8–16», если кто-то уже брал 8 */
+  assert.deepEqual(liveSets([S(7.5, 6), { w: 7.5, r: null }], [7.5, 7.5], [false, false], M, 1, 2.5, 0, false, [x, x]).w, [7.5, 7.5]);
+}));
