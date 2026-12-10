@@ -7,7 +7,7 @@ import { dbErr, toast } from './toast.ts';
 import { D, render } from './render.ts';
 import { barChart, chartHost, lineChart, setChip, spark } from './charts.ts';
 import { goalTag } from './overview.ts';
-import { appRules, dayDelta, dayGroups, prevInDay } from '../core/rules.ts';
+import { appRules, dayDelta, dayRuns, lineCtx, prevInDay } from '../core/rules.ts';
 import { statusPill } from './marks.ts';
 import type { ExStat, Slot } from '../core/index.ts';
 type Sess = ExStat['ss'][number];
@@ -36,7 +36,7 @@ export function vProgress() {
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Какие упражнения показать' }, h('button', { 'aria-pressed': String(!ui.exAll), onclick: () => { ui.exAll = false; render(true); } }, 'В программе'), h('button', { 'aria-pressed': String(ui.exAll), onclick: () => { ui.exAll = true; render(true); } }, 'Все'))),
     exerciseDetail(sel, start),
     h('div', { class: 'ex-grid' }, shown.map(s => {
-      const st = s.active ? statusPill(s) : null, dd = dayDelta(s);   // (в эталоне нет) статус и прирост — по дням (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays и dayDelta)
+      const st = s.active ? statusPill(s) : null, dd = dayDelta(s, lineCtx(D.cfg, D.WA, s.id));   // (в эталоне нет) статус и прирост — по дням (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays и dayDelta), переехавшее — с историей старого дня (10 декабря 2026)
       return h('button', { class: 'ex-card', 'aria-pressed': String(s.id === ui.exSel), onclick: () => { ui.exSel = s.id; ui.hist = false; render(true); const el = $('ex-detail'); if (el) el.scrollIntoView({ block: 'nearest' }); } },
         h('span', { class: 'nm', text: C.exName(D.cfg, s.id) }),
         h('div', { class: 'ln' }, h('span', { class: 'big' }, C.fmt(s.last.best.w) + ' × ' + s.last.best.r), spark(s.ss.map(x => x.metric), s.active ? null : 'var(--deemph)')),
@@ -47,7 +47,7 @@ export function vProgress() {
   return out;
 }
 export function exerciseDetail(s: ExStat, start: number) {
-  const ui = S.ui, cyc = C.isCycle(D.cfg, s.id) && (!appRules() || s.ss.every(x => x.item.cyc)), st = s.active ? statusPill(s) : null, dd = dayDelta(s);   // (в эталоне нет) с днями «День N» у базового бывают записи и по двойной прогрессии: тогда график — как у подсобки; статус — по тренду (rules.ts, statusOf)
+  const ui = S.ui, cyc = C.isCycle(D.cfg, s.id) && (!appRules() || s.ss.every(x => x.item.cyc)), st = s.active ? statusPill(s) : null, at = lineCtx(D.cfg, D.WA, s.id), dd = dayDelta(s, at);   // (в эталоне нет) с днями «День N» у базового бывают записи и по двойной прогрессии: тогда график — как у подсобки; статус — по тренду (rules.ts, statusOf)
   const wave = cyc && !appRules();   // (в эталоне нет) с днями «День N» максимум у всех упражнений — по подходам: подписи как у подсобки
   const ex = D.cfg.ex[s.id] || { m: {} };
   const mus = Object.entries(ex.m || {}).sort((a, b) => b[1] - a[1]).map(e => (C.MUSCLE[e[0]] || {}).n + (e[1] < 1 ? ' ½' : '')).join(', ');
@@ -69,16 +69,16 @@ export function exerciseDetail(s: ExStat, start: number) {
     chart = chartHost((el, W) => lineChart(el, W, { label: 'Рабочий вес', start, unit: ' кг', series: ([{ name: 'Самый тяжёлый подход', color: 'var(--s1)', end: true, pts: mine.map(x => ({ x: day(x), y: x.top.w! })) }] as Series[]).concat(was(x => x.top.w!)), dots: rest.length ? { name: 'Остальные подходы', pts: rest } : null,
       tip: x => { const q = s.ss.find(k => day(k) === x); return q ? q.sets.map((t, i) => ({ color: t === q.top ? 'var(--s1)' : 'var(--deemph)', v: C.fmt(t.w) + ' × ' + t.r, k: 'подход ' + (i + 1) })) : []; } }));
   }
-  const rows = s.ss.slice().reverse(), lim = ui.hist ? rows.length : 6;   // (в эталоне нет) с днями «День N» в строке тренировки — только лучший подход, по нему считается максимум (просьба владельца, 26 ноября 2026); «К прошлой» — к прошлой тренировке того же дня (просьба владельца, 29 ноября 2026; core/rules.ts, prevInDay); в «Дате» — только дата, без дня программы (просьба владельца, 3 декабря 2026)
+  const rows = s.ss.slice().reverse(), lim = ui.hist ? rows.length : 6;   // (в эталоне нет) с днями «День N» в строке тренировки — только лучший подход, по нему считается максимум (просьба владельца, 26 ноября 2026); «К прошлой» — к прошлой тренировке того же дня (просьба владельца, 29 ноября 2026; core/rules.ts, prevInDay), у переехавшего в другой день — к последней в старом (10 декабря 2026); в «Дате» — только дата, без дня программы (просьба владельца, 3 декабря 2026)
   const tbl = h('table', null, h('thead', null, h('tr', null, h('th', null, 'Дата'), h('th', { style: 'text-align:left' }, appRules() ? 'Лучший подход' : 'Подходы'), h('th', null, wave ? 'Максимум' : 'Расч. 1ПМ'), h('th', null, 'К прошлой'))),
-    h('tbody', null, rows.slice(0, lim).map((x, i) => { const p = prevInDay(s.ss, s.ss.length - 1 - i); return h('tr', prior.length && isOld(x) ? { class: 'old' } : null, h('td', null, C.fmtDate(x.date) + (appRules() || prior.length && isOld(x) ? '' : ', ' + ((C.SLOT[x.slot!] || {} as Slot).s || ''))), h('td', { class: 'wrapc' }, h('div', { class: 'chips', style: 'justify-content:flex-start' }, appRules() ? setChip(x.best) : x.item.sets.map(t => setChip(t)))), h('td', null, C.fmt(x.metric, 1)), h('td', null, p ? C.signed(C.pct(x.metric, p.metric), 1) + '%' : '–')); })));
+    h('tbody', null, rows.slice(0, lim).map((x, i) => { const p = prevInDay(s.ss, s.ss.length - 1 - i, at); return h('tr', prior.length && isOld(x) ? { class: 'old' } : null, h('td', null, C.fmtDate(x.date) + (appRules() || prior.length && isOld(x) ? '' : ', ' + ((C.SLOT[x.slot!] || {} as Slot).s || ''))), h('td', { class: 'wrapc' }, h('div', { class: 'chips', style: 'justify-content:flex-start' }, appRules() ? setChip(x.best) : x.item.sets.map(t => setChip(t)))), h('td', null, C.fmt(x.metric, 1)), h('td', null, p ? C.signed(C.pct(x.metric, p.metric), 1) + '%' : '–')); })));
   return h('div', { class: 'card', id: 'ex-detail' },
     h('div', { class: 'sec-h' }, h('div', null, h('h3', { style: 'font-size:18px', text: C.exName(D.cfg, s.id) }), h('p', { class: 'sub' }, (mus || 'мышцы не указаны') + (goalTag(D.cfg, s.id) ? ' · ' + goalTag(D.cfg, s.id) : ''))),
       h('div', { class: 'row' }, st ? pill(st[0], st[1]) : h('span', { class: 'tag' }, 'не в программе'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Что показать на графике' }, h('button', { 'aria-pressed': String(ui.metric === 'w'), onclick: () => { ui.metric = 'w'; render(true); } }, 'Рабочий вес'), h('button', { 'aria-pressed': String(ui.metric === 'e1'), onclick: () => { ui.metric = 'e1'; render(true); } }, 'Максимум')))),
     h('div', { class: 'kv' },
       h('div', null, h('b', null, C.fmt(s.last.best.w) + ' × ' + s.last.best.r), h('span', null, 'лучший подход, ' + C.fmtDate(s.last.date))),
       h('div', null, h('b', null, C.fmt(s.last.metric, 1) + ' кг'), h('span', null, wave ? 'расчётный максимум по волне' : 'расчётный 1ПМ (по Эпли)')),
-      h('div', null, h('b', null, C.signed(dd.delta) + '%'), h('span', null, 'с ' + C.fmtDate(dd.first.date) + (appRules() && dayGroups(s.ss).length > 1 ? ', ' + ((C.SLOT[dd.first.slot!] || {} as Slot).n || '').toLowerCase() : '') + ' (' + C.fmt(dd.first.best.w) + ' × ' + dd.first.best.r + ')')),   // (в эталоне нет) с днями «День N» прирост — в дне последней тренировки
+      h('div', null, h('b', null, C.signed(dd.delta) + '%'), h('span', null, 'с ' + C.fmtDate(dd.first.date) + (appRules() && dayRuns(s.ss, at).length > 1 ? ', ' + ((C.SLOT[s.last.slot!] || {} as Slot).n || '').toLowerCase() : '') + ' (' + C.fmt(dd.first.best.w) + ' × ' + dd.first.best.r + ')')),   // (в эталоне нет) с днями «День N» прирост — в линии дня последней тренировки; день назван, когда упражнение идёт сейчас в нескольких днях
       h('div', null, h('b', null, s.n), h('span', null, C.plural(s.n, ['тренировка', 'тренировки', 'тренировок'])))),
     chart,
     h('div', { class: 'scroll-x', style: 'margin-top:10px' }, tbl),
