@@ -1265,8 +1265,9 @@ export function liveOf(s: SetRec, range: Range, aim: number, step: number, bar =
   if (pr >= hi + LIVE.high) return { w: +Math.max(s.w! + step, at(Math.round((lo + hi) / 2))).toFixed(3), dir: 1 };
   return null;
 }
-/** Подход при крупном шаге в идущей тренировке: j — как прочитан прошлый раз (jumpBand), last — подход прошлого раза */
-export type LiveJump = { j: Jump | null | undefined; last: SetRec | null | undefined };
+/** Подход при крупном шаге в идущей тренировке: j — как прочитан прошлый раз (jumpBand), last — подход прошлого раза, all — все рабочие подходы
+    прошлого раза в этом дне (для подсказки: seenAt) */
+export type LiveJump = { j: Jump | null | undefined; last: SetRec | null | undefined; all?: (SetRec | null | undefined)[] };
 /** Диапазон подхода для веса по ходу (просьба владельца, 6 декабря 2026; раздел 36) при его весе сейчас (aheadBand): подход на новом весе делает
     следующие легче, только когда в нём меньше BIG.floor повторов (liveOf считает «на нижней границе» уже тяжёлым — поэтому граница на повтор ниже);
     после неудачной попытки — свой верх 20 */
@@ -1274,9 +1275,17 @@ const liveBand = (x: LiveJump | null | undefined, w: number | null, range: Range
   const a = x ? aheadBand(x.j, x.last, w, range, aim, step) : null;
   return !a ? range : a.kind === 'new' ? [a.band[0] - 1, a.band[1]] : a.band;
 };
+/** Вес w в упражнении уже не новый для атлета: подход на нём или тяжелее взял нижнюю границу lo — повторы с поправкой на запас, как в jumpBand */
+export const seenAt = (sets: (SetRec | null | undefined)[], w: number, lo: number, aim: number) => sets.some(s => !!s && !s.warm && s.r != null && s.w != null && s.w >= w - 1e-9 && s.r + (s.q == null ? 0 : rirOver(s.q, aim)) >= lo);
 /** Диапазон подхода в идущей тренировке при его весе сейчас — для серой подсказки в поле «Повторы»: «5–16» на новом весе, «8–20» после неудачной
-    попытки, иначе диапазон упражнения */
-export const bandAt = (x: LiveJump | null | undefined, w: number | null, range: Range, aim: number, step: number): Range => { const a = x ? aheadBand(x.j, x.last, w, range, aim, step) : null; return a ? a.band : range; };
+    попытки, иначе диапазон упражнения. seen — другие подходы упражнения: прошлого раза в этом дне и записанные сегодня. Если один из них на этом весе
+    или тяжелее взял нижнюю границу, вес для атлета не новый, и «5» в подсказке только путает — подсказка как строка цели (просьба владельца,
+    10 декабря 2026: «Бицепс Bayesian curl», подход 1 — 16.25 × 11, подход 2 на 13.75 после 11.25 — серым стояло «5–14»). Правило веса то же:
+    подход на новом весе держится от 5 повторов (aheadBand, liveBand) */
+export const bandAt = (x: LiveJump | null | undefined, w: number | null, range: Range, aim: number, step: number, seen?: (SetRec | null | undefined)[]): Range => {
+  const a = x ? aheadBand(x.j, x.last, w, range, aim, step) : null;
+  return a && !(a.kind === 'new' && w != null && seen && seenAt(seen, w, range[0], aim)) ? a.band : range;
+};
 /** Веса подходов по ходу тренировки. base — вес подхода без поправки (из плана; null — вес подхода выше), own — вес вписал атлет: его не трогаем.
     Записанный подход (с повторами) остаётся как есть. why — поправка, которая изменила вес хотя бы одного подхода после неё: номер подхода,
     который её дал (i), новый вес (w) и направление (dir); нет такой — null. still — поправок по запасу нет (неделя разгрузки, DELOAD): подход без веса
