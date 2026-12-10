@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lineLast, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
 import type { Jump, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -150,7 +150,7 @@ export type HintSet = { w: number | null; rule: string; target: number[]; jb?: J
 /* hints for one exercise in a workout being planned or edited */
 export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string | null, before?: string | null) {
   const ex = cfg.ex[exId] || {} as ExDef;
-  const p = lastSessionItem(workouts, exId, slot, before);
+  const p = appRules() && slot ? lineLast(workouts, cfg, exId, slot, before, lastSessionItem(workouts, exId, slot, before), lastSessionItem(workouts, exId, null, before)) : lastSessionItem(workouts, exId, slot, before);   // (в эталоне нет) переехавшее в другой день — с последнего раза в любом дне (rules.ts, lineLast; 10 декабря 2026)
   let step = stepOf(workouts, cfg, exId);
   const g = goalOf(cfg, exId);
   /* (в эталоне нет) тяжёлый и лёгкий день силовой роли при крупном шаге — двойная прогрессия (rules.ts, schemePlan; 2 декабря 2026): диапазон — от схемы базового,

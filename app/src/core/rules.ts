@@ -10,7 +10,7 @@ import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, STARTER_GEAR, exKey, starterOf } from './starter.ts';
 import { DAY_E, DAY_H, DAY_L, DL_LIGHT, EASY_AIM, ISO, ISO_LIGHT, LIGHT_AIM, SOLO, TARGETS, TRIAD } from './strength.ts';
-import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SetRec, Workout } from './types.ts';
+import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SessRef, SetRec, Workout } from './types.ts';
 
 /** Цель запаса и спад тяжёлого дня — как у силы по запасу первой версии (goals.ts, AUTO.aim и AUTO.down) */
 const AUTO_AIM = 2, AUTO_DOWN = 5;
@@ -311,14 +311,74 @@ export function trendStatus(ss: Session[], rir: number): 'up' | 'flat' | 'down' 
    по Эпли (раздел 15.1, пункт 9); на нём индекс силы и графики «Прогресса» */
 /** Тренировки упражнения в одном дне программы, по порядку */
 export const ofDay = (ss: Session[], slot: string | null | undefined) => ss.filter(x => (x.slot || '') === (slot || ''));
-/** Тренировки упражнения по дням: ряд на каждый день, где оно было, по номеру дня */
-export function dayGroups(ss: Session[]) {
-  const by: Record<string, Session[]> = {};
-  for (const x of ss) (by[x.slot || ''] || (by[x.slot || ''] = [])).push(x);
-  return Object.keys(by).sort((a, b) => dayNo(a) - dayNo(b)).map(slot => ({ slot, ss: by[slot] }));
+/* Переезд в другой день (выбор владельца «Переезд с историей», 10 декабря 2026; docs/03, раздел 27.1). После пересборки программы упражнение
+   часто встаёт в другой день. План и так продолжал его с последнего раза в любом дне (plan.ts, lastSessionItem), а оценка по дням начинала историю
+   заново: «–» в «К прошлой», прирост «0% с <даты>», статус, отметки журнала и «Плато» копились с нуля, и «Плато» не было видно 5–6 недель. Теперь история
+   дня — линия: тренировка продолжает прошлую тренировку того же дня, а если упражнение переехало сюда из другого дня — последнюю тренировку до неё
+   в любом дне; с ней переезжает и всё, что было до неё. Переезд — смена дня, когда дни не идут рядом: новый день не был в ходу за 2 недели до последней
+   тренировки в старом, старый не вернулся за 2 недели после первой в новом, а у недавней смены, где будущего ещё не видно, старого дня нет и в принятой
+   программе. Одно упражнение в двух днях недели (махи в первый и третий день) — по-прежнему каждый день отдельно. На новом месте в тренировке результат
+   может немного сдвинуться (Simão и соавт., 2012), но мышца и сила те же — обнулять историю незачем; само правило и 2 недели — тренерские */
+export const MOVE = { days: 14 };
+/** Тренировка в линии: день и дата */
+type Run = { slot: string | null; date: string };
+/** Что видно о днях упражнения кроме его тренировок: at — дни принятой программы, где оно стоит (progDays); seen — все тренировки, где оно было,
+    и сделанное, и «не делал», и ушедшее по боли (lineCtx): день, где упражнение было в плане, в ходу, даже если его там не сделали */
+export type LineCtx = { at: Set<string>; seen?: Run[] | null };
+const slotOf = (x: Run) => x.slot || '';
+/** Дни принятой программы, где стоит упражнение id */
+export function progDays(cfg: Cfg | null | undefined, id: string): Set<string> {
+  const P = cfg && cfg.program, out = new Set<string>();
+  if (P && P.slots) for (const sl of Object.keys(P.slots)) if ((P.slots[sl] || []).some(e => e.ex === id)) out.add(sl);
+  return out;
 }
-/** Дни, в которых упражнение идёт сейчас: последняя тренировка дня — не раньше чем за 4 недели до последней тренировки упражнения */
-export const dayRuns = (ss: Session[]) => { const D = ss.length ? dnum(ss[ss.length - 1].date) : 0; return dayGroups(ss).filter(g => D - dnum(g.ss[g.ss.length - 1].date) <= PLATEAU.days); };
+/** Линия упражнения id по записям: дни программы и все законченные тренировки, где оно было */
+export const lineCtx = (cfg: Cfg | null | undefined, workouts: Workout[], id: string): LineCtx => ({ at: progDays(cfg, id), seen: workouts.filter(w => !w.open && w.items.some(it => it.ex === id)) });
+const NO_CTX: LineCtx = { at: new Set() };
+/** Прошлый раз тренировки x в её линии — индекс в ss, −1 — нет. x — тренировка ss[i] или новая тренировка после ряда (i = ss.length) */
+export function lineBack(ss: Run[], i: number, ctx: LineCtx = NO_CTX, x: Run = ss[i]): number {
+  if (i <= 0) return -1;
+  const p = ss[i - 1], A = slotOf(p), B = slotOf(x), D = (y: Run) => dnum(y.date);
+  if (A === B) return i - 1;
+  const dx = D(x), dp = D(p);
+  let side = false, later = false, end = Math.max(dx, D(ss[ss.length - 1]));
+  for (const y of ctx.seen || ss) {
+    const dy = D(y), sy = slotOf(y);
+    end = Math.max(end, dy);
+    if (sy === B && dy < dx && dp - dy <= MOVE.days) side = true;   // новый день был в ходу за 2 недели до последней тренировки в старом
+    if (sy === A && dy > dx) { later = true; if (dy - dx <= MOVE.days) side = true; }   // старый день вернулся за 2 недели после первой в новом
+  }
+  if (!side && !later && ctx.at.has(A) && end - dx <= MOVE.days) side = true;   // недавняя смена: старый день остался в программе
+  if (!side) return i - 1;
+  for (let j = i - 1; j >= 0; j--) if (slotOf(ss[j]) === B) return j;
+  return -1;
+}
+/** Прошлые разы всех тренировок ряда (lineBack) */
+const lineBacks = (ss: Run[], ctx: LineCtx) => ss.map((_, i) => lineBack(ss, i, ctx));
+/* линия, которая кончается тренировкой j: она и её прошлые разы по порядку */
+const chain = <T>(ss: T[], bk: number[], j: number) => { const out: T[] = []; for (; j >= 0; j = bk[j]) out.unshift(ss[j]); return out; };
+/** Линия тренировки ss[i]: она и её прошлые разы, по порядку */
+export const lineOf = <T extends Run>(ss: T[], i: number, ctx: LineCtx = NO_CTX) => chain(ss, lineBacks(ss, ctx), i);
+/** Линия, которую продолжит новая тренировка в дне slot на дату date: её прошлые разы, по порядку; пусто — продолжать нечего */
+export function lineFor<T extends Run>(ss: T[], slot: string, date: string, ctx: LineCtx = NO_CTX): T[] {
+  const j = lineBack(ss, ss.length, ctx, { slot, date });
+  return j < 0 ? [] : chain(ss, lineBacks(ss, ctx), j);
+}
+/** Линии упражнения по дням: на каждый день, где оно было, — линия его последней тренировки; день, откуда упражнение переехало, — в линии нового дня */
+export function dayLines<T extends Session>(ss: T[], ctx: LineCtx = NO_CTX) {
+  const bk = lineBacks(ss, ctx), last: Record<string, number> = {}, moved = new Set<number>();
+  ss.forEach((x, i) => { last[slotOf(x)] = i; if (bk[i] >= 0 && slotOf(ss[bk[i]]) !== slotOf(x)) moved.add(bk[i]); });
+  return Object.keys(last).filter(sl => !moved.has(last[sl])).sort((a, b) => dayNo(a) - dayNo(b)).map(slot => ({ slot, ss: chain(ss, bk, last[slot]) }));
+}
+/** Прошлый раз упражнения для плана дня slot на дату before (plan.ts, hints): same — прошлый раз в этом дне, any — в любом дне (lastSessionItem).
+    Упражнение, которое переехало в этот день или вернулось в него из другого, — с последнего раза в любом дне (lineBack), а не со старой записи этого дня */
+export function lineLast(workouts: Workout[], cfg: Cfg, exId: string, slot: string, before: string | null | undefined, same: SessRef | null, any: SessRef | null) {
+  if (!appRules() || !same || !any || same.w === any.w) return same || any;
+  const past = workouts.filter(w => !(before && !(w.date < before))), runs = past.filter(w => !w.open && !isDl(w) && w.items.some(it => it.ex === exId && it.sets.length && !isSore(it)));
+  return lineBack(runs, runs.length, lineCtx(cfg, past, exId), { slot, date: before || runs[runs.length - 1].date }) === runs.length - 1 ? any : same;
+}
+/** Дни, в которых упражнение идёт сейчас: последняя тренировка линии дня — не раньше чем за 4 недели до последней тренировки упражнения */
+export const dayRuns = <T extends Session>(ss: T[], ctx: LineCtx = NO_CTX) => { const D = ss.length ? dnum(ss[ss.length - 1].date) : 0; return dayLines(ss, ctx).filter(g => D - dnum(g.ss[g.ss.length - 1].date) <= PLATEAU.days); };
 /** Статус ряда тренировок по рекордам — правило exStats (раздел 4) на одном дне: от четырёх тренировок три без рекорда — застой,
     а если последняя ниже рекорда больше чем на 5% — откат, иначе растёт; при двух-трёх — растёт, если последняя выше первой */
 export function runStatus(ss: Session[]): 'up' | 'flat' | 'down' | 'new' {
@@ -328,11 +388,11 @@ export function runStatus(ss: Session[]): 'up' | 'flat' | 'down' | 'new' {
   if (n >= 4) return n - 1 - pr >= 3 ? (ss[n - 1].metric < ss[pr].metric * 0.95 ? 'down' : 'flat') : 'up';
   return n >= 2 && ss[n - 1].metric > ss[0].metric ? 'up' : 'new';
 }
-/** Отметки тренировок упражнения в журнале по каждому дню отдельно, ключ — id тренировки: новый максимум в этом дне — рекорд (pr); от четвёртой
-    тренировки дня три подряд без рекорда — застой (flat), а если максимум ниже рекордного больше чем на 5% — откат (down) */
-export function dayMarks(ss: Session[]) {
+/** Отметки тренировок упражнения в журнале по каждому дню отдельно, ключ — id тренировки: новый максимум в линии дня — рекорд (pr); от четвёртой
+    тренировки линии три подряд без рекорда — застой (flat), а если максимум ниже рекордного больше чем на 5% — откат (down) */
+export function dayMarks(ss: Session[], ctx: LineCtx = NO_CTX) {
   const out: Record<string, 'pr' | 'flat' | 'down'> = {};
-  for (const g of dayGroups(ss)) {
+  for (const g of dayLines(ss, ctx)) {
     let pr = 0;
     g.ss.forEach((x, i) => {
       if (i && x.metric > g.ss[pr].metric * 1.0005) { pr = i; out[x.wid] = 'pr'; }
@@ -346,24 +406,24 @@ const WORST = ['new', 'up', 'flat', 'down'];
 /** Статус, который показывает «Прогресс», и дни, к которым он относится. С днями «День N» у каждого дня, где упражнение идёт сейчас (dayRuns), свой статус —
     по тренду (trendStatus), а где тренда не видно — по рекордам дня (runStatus); показывается худший: откат, застой, растёт, мало данных.
     days — дни с застоем или откатом, когда он не во всех днях (иначе пусто). У лёгкого дня — «лёгкий день»; с таблицей дней эталона — как раньше */
-export function statusDays(cfg: Cfg, s: { id: string, ss: Session[], status: string }): { st: string; days: string[] } {
+export function statusDays(cfg: Cfg, s: { id: string, ss: Session[], status: string }, ctx: LineCtx = { at: progDays(cfg, s.id) }): { st: string; days: string[] } {
   if (!appRules() || s.status === 'light') return { st: s.status, days: [] };
-  const rir = rirOf(cfg, s.id), runs = dayRuns(s.ss).map(g => ({ slot: g.slot, st: trendStatus(g.ss, rir) || runStatus(g.ss) }));
+  const rir = rirOf(cfg, s.id), runs = dayRuns(s.ss, ctx).map(g => ({ slot: g.slot, st: trendStatus(g.ss, rir) || runStatus(g.ss) }));
   if (!runs.length) return { st: s.status, days: [] };
   const st = runs.reduce((w, r) => WORST.indexOf(r.st) > WORST.indexOf(w) ? r.st : w, 'new'), days = runs.filter(r => r.st === st).map(r => r.slot);
   return { st, days: (st === 'flat' || st === 'down') && days.length < runs.length ? days : [] };
 }
 /** Статус, который показывает «Прогресс» (statusDays) */
-export const statusOf = (cfg: Cfg, s: { id: string, ss: Session[], status: string }) => statusDays(cfg, s).st;
-/** Прирост максимума на «Прогрессе»: с днями «День N» — от первой тренировки дня последней тренировки до неё, n — тренировок в этом дне;
+export const statusOf = (cfg: Cfg, s: { id: string, ss: Session[], status: string }, ctx?: LineCtx) => statusDays(cfg, s, ctx).st;
+/** Прирост максимума на «Прогрессе»: с днями «День N» — от первой тренировки линии последней тренировки до неё, n — тренировок в линии (lineOf);
     с таблицей дней эталона — от первой тренировки упражнения, как раньше */
-export function dayDelta<T extends Session>(s: { ss: T[], first: T, last: T, n: number, delta: number }) {
+export function dayDelta<T extends Session>(s: { ss: T[], first: T, last: T, n: number, delta: number }, ctx: LineCtx = NO_CTX) {
   if (!appRules()) return { delta: s.delta, first: s.first, n: s.n };
-  const d = ofDay(s.ss, s.last.slot);
+  const d = lineOf(s.ss, s.ss.length - 1, ctx);
   return { delta: pct(s.last.metric, d[0].metric), first: d[0], n: d.length };
 }
-/** Прошлая тренировка того же дня перед тренировкой i ряда ss (с таблицей дней эталона — просто прошлая); null — её нет */
-export const prevInDay = <T extends Session>(ss: T[], i: number): T | null => { for (let j = i - 1; j >= 0; j--) if (!appRules() || (ss[j].slot || '') === (ss[i].slot || '')) return ss[j]; return null; };
+/** Прошлый раз тренировки i ряда ss в линии её дня (lineBack; с таблицей дней эталона — просто прошлая); null — его нет */
+export const prevInDay = <T extends Session>(ss: T[], i: number, ctx: LineCtx = NO_CTX): T | null => { const j = appRules() ? lineBack(ss, i, ctx) : i - 1; return j >= 0 ? ss[j] : null; };
 /** Пункт 5: в каком-то подходе вес ниже, чем в том же подходе прошлый раз, а запас в нём не отмечен */
 export const cutAsk = (sets: SetRec[], prev: SetRec[]) => sets.some((k, i) => !k.skip && k.w != null && k.q == null && !!prev[i] && prev[i].w != null && k.w < prev[i].w! - 1e-6);
 /** Плато или откат упражнения двойной прогрессии перед тренировкой date: ss — его тренировки до неё по порядку, rir — запас по методике;

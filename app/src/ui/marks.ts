@@ -5,7 +5,7 @@
      у упражнения, которое заменило другое на тренировке, — «вместо «…»» (просьба владельца, 29 ноября 2026; wkswap.ts). */
 import { C, h, icon, pill, sv } from './dom.ts';
 import { D } from './render.ts';
-import { backEx, dayMarks, isSore, statusDays } from '../core/rules.ts';
+import { backEx, dayMarks, isSore, lineCtx, statusDays } from '../core/rules.ts';
 import { dayNo } from '../core/days.ts';
 import { STATUS } from './overview.ts';
 import type { ExStat, Item, Workout, Zones } from '../core/index.ts';
@@ -29,7 +29,7 @@ function markOf(wid: string, ex: string) {
     seen = D; marks = new Map();
     for (const s of D.stats) {
       if (C.isLight(D.cfg, s.id) || backEx(D.cfg, s.id)) continue;   // (в эталоне нет) гиперэкстензия для поясницы — без веса, рекордов и застоя у неё нет (1 декабря 2026)
-      for (const [wid, m] of Object.entries(dayMarks(s.ss))) marks.set(wid + '|' + s.id, m);
+      for (const [wid, m] of Object.entries(dayMarks(s.ss, lineCtx(D.cfg, D.WA, s.id)))) marks.set(wid + '|' + s.id, m);
     }
   }
   return marks.get(wid + '|' + ex) || null;
@@ -49,6 +49,6 @@ export function journalRow(w: Workout, it: Item, chips: HTMLElement[]) {
    (просьба владельца, 29 ноября 2026; core/rules.ts, statusDays) */
 export function statusPill(s: ExStat): string[] {
   if (backEx(D.cfg, s.id)) return ['info', 'для спины'];           // (в эталоне нет) гиперэкстензия без веса (core/rules.ts, backEx); 1–2 декабря 2026 — «для поясницы»
-  const sd = statusDays(D.cfg, s), st = STATUS[sd.st], nos = sd.days.map(dayNo).filter(Boolean);
+  const sd = statusDays(D.cfg, s, lineCtx(D.cfg, D.WA, s.id)), st = STATUS[sd.st], nos = sd.days.map(dayNo).filter(Boolean);
   return nos.length ? [st[0], st[1] + ': ' + (nos.length > 1 ? 'дни ' : 'день ') + nos.join(', ')] : st;
 }
