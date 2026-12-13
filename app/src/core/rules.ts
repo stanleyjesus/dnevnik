@@ -477,12 +477,26 @@ export const FIXED_STEP: Readonly<Record<string, number>> = { barbell: 2.5, g_sm
 export const fixedStep = (g: string) => appRules() && FIXED_STEP[g] ? FIXED_STEP[g] : null;
 /** Снаряд, которого на «Упражнениях» нет: настраивать в нём нечего (только с днями «День N») */
 export const quietGear = (g: string) => g === 'barbell' && fixedStep(g) != null;
+/* Олимпийский гриф 20 кг (ошибка, найдена владельцем 13 декабря 2026: у румынской тяги с рабочим весом 25 кг разминка «Р» была 12.5 × 6 и 20 × 3 —
+   12.5 кг на штангу не поставить, пустой гриф весит 20). С днями «День N» у упражнения на «Штанге» вес — гриф 20 кг с блинами: так же, как у «EZ-грифа»
+   (SMALL_BAR), только гриф не задаётся — «в каждом зале стандартный гриф 20 килограмм» (владелец, 6 декабря 2026; FIXED_STEP). Вес на нём не легче
+   20 кг везде, где правило округляет вес: разминка «Р» (при рабочем 25 — один подход на пустом грифе 20 × 6, при рабочем 20 — разминки нет), вес
+   по ходу тренировки и в силовом дне, стартовый вес, поправки. Сетка та же: 20 кратно шагу 2.5. Кроме упражнений, где записывают не вес грифа
+   с блинами: тяга Т-бара (гриф одним концом на полу — пишут блины) и гиперэкстензия (блин в руках); у них, как было, от шага.
+   Это точность веса, а не методика: правила считают как раньше [В] */
+/** Вес олимпийского грифа, кг */
+export const OLY_BAR = 20;
+/** Упражнения на «Штанге», где вес — не гриф с блинами: встроенные по id, свои — по названию */
+const LOOSE_BAR = new Set(['tbar_row', 'back_ext']), LOOSE_NAME = /т-?бар|t-?bar|landmine|лендмайн|гиперэкст|блин/i;
+/** Вес упражнения id на «Штанге» — гриф с блинами (с днями «День N») */
+export const olyBar = (cfg: Cfg, id: string) => { const e = cfg.ex[id]; return !!e && e.gear === 'barbell' && !LOOSE_BAR.has(id) && !LOOSE_NAME.test(e.n || ''); };
 /** Гриф снаряда упражнения id, кг; у лёгкого дня — гриф его базового; снаряд без грифа и таблица дней эталона — 0 */
 export function barOf(cfg: Cfg, id: string): number {
   if (!appRules()) return 0;
   const e = cfg.ex[id];
   if (!e) return 0;
   if (e.mode === 'light') return e.of && e.of !== id ? barOf(cfg, e.of) : 0;
+  if (e.gear === 'barbell') return olyBar(cfg, id) ? OLY_BAR : 0;   // олимпийский гриф 20 кг (13 декабря 2026); у «Штанги» гриф не задаётся
   const g = e.gear && cfg.gear ? cfg.gear[e.gear] : null;
   return g && +g.bar! > 0 ? +g.bar! : 0;
 }
@@ -736,7 +750,7 @@ export interface WarmSet { pct: number; r: number; w: number | null }
 export function warmPlan(cfg: Cfg, id: string, n: number, w: number | null | undefined, step: number): WarmSet[] {
   const L = n <= 0 ? [] : WARM_STEPS[n] || WARM_STEPS[n >= 4 ? 4 : n >= 2 ? 2 : 1];
   if (!w || w <= 0 || withBody(cfg, id)) return L.map(([pct, r]) => ({ pct, r, w: null }));
-  const out: WarmSet[] = [], bar = barOf(cfg, id);                   // гриф: разминка не легче пустого грифа и на «гриф + шаг × n» (SMALL_BAR)
+  const out: WarmSet[] = [], bar = barOf(cfg, id);                   // гриф: разминка не легче пустого грифа и на «гриф + шаг × n» (SMALL_BAR, OLY_BAR)
   for (const [pct, r] of L) {
     const x = bar > 0 ? onBar(w * pct / 100, step, bar, -1) : step > 0 ? Math.floor(w * pct / 100 / step + 1e-9) * step : Math.floor(w * pct / 100);
     const v = Math.round(x * 1000) / 1000;
