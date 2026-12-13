@@ -122,9 +122,9 @@ test('лёгкий день слушает запас: первый раз — �
   withDays(3, () => {
     const pr = Core.buildProgram(W, Core.mergeCfg(plain(raw)), Object.assign({ focus: 'bench' }, STRONG80)), acc = Core.mergeCfg(acceptAs(raw, pr, '2025-11-12'));
     const hs = daysWith(pr, 'bench')[0], ls = daysWith(pr, 'bench_light')[0];
-    const W1 = Core.sortW(W.concat(one('2025-11-12', hs, { ex: 'bench', cyc: '83/4', sets: '100x4@2 100x4@2 100x4@2' })));
+    const W1 = Core.sortW(W.concat(one('2025-11-12', hs, { ex: 'bench', cyc: '83/4', sets: '105x4@2 105x4@2 105x4@2' })));   // тяжёлый 105: подходы легче следующего тяжёлого дня — 100, граница лёгкого дня (13 декабря 2026) таблицу ниже не трогает
     const L0 = Core.planLight(W1, acc, 'bench_light', null), tm = +L0.tm!.toFixed(2);
-    assert.deepEqual([L0.w, L0.reps, L0.pct, L0.steps, L0.verdict], [95, 6, 79, 0, null], '79% от 120.5 — 95.2, до шага — 95 кг');
+    assert.deepEqual([L0.w, L0.reps, L0.pct, L0.steps, L0.verdict], [100, 6, 79, 0, null], '79% от 126.5 — 99.9, к ближнему шагу — 100 кг');
     const at = (sets: string, cyc = '79/6') => { const L = Core.planLight(Core.sortW(W1.concat(one('2025-11-13', ls, { ex: 'bench_light', cyc, tm, sets }))), acc, 'bench_light', null); return [L.w, L.verdict, L.steps]; };
     assert.deepEqual(at('95x6@2 95x6@2 95x6@2'), [95, 'hold', 0], 'запас 2 — цель: тот же вес');
     assert.deepEqual(at('95x6@2 95x6@2 95x6@1'), [95, 'hold', 0], 'запас 1 — тот же: в пределах ошибки отметки');
@@ -133,9 +133,9 @@ test('лёгкий день слушает запас: первый раз — �
     assert.deepEqual(at('95x6@2 95x6@2 95x5'), [90, 'down', -1], 'не все повторы — так же');
     assert.deepEqual(at('90x6@5 90x6@5 90x6@5'), [97.5, 'up', 3], 'запас 5 — три шага');
     assert.deepEqual(at('95x6@2 97.5x6@1 95x6@3'), [97.5, 'up', 1], 'решает последний подход');
-    assert.deepEqual(at('97.5x6@6 97.5x6@6 97.5x6@6'), [100, 'up', 1], 'не тяжелее тяжёлого дня без шага: 102.5 − 2.5');
+    assert.deepEqual(at('97.5x6@6 97.5x6@6 97.5x6@6'), [100, 'up', 1], 'не тяжелее подходов легче следующего тяжёлого дня: 107.5 при запасе 1 → 100 (до 13 декабря 2026 — шаг ниже тяжёлого, 105)');
     assert.deepEqual(at('95x6 95x6 95x6'), [95, 'hold', 0], 'запас не отмечен — как расчётный 2, тот же');
-    assert.deepEqual(at('90x8@2 90x8@2 90x8@3', '75/8'), [95, null, 0], 'прошлый раз — прежняя схема 3 × 8: снова 79% от максимума');
+    assert.deepEqual(at('90x8@2 90x8@2 90x8@3', '75/8'), [100, null, 0], 'прошлый раз — прежняя схема 3 × 8: снова 79% от максимума');
   });
 });
 
