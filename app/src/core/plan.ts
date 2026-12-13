@@ -5,8 +5,8 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
-import type { Jump, SchemeOut } from './rules.ts';
+import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
+import type { Jump, LightCap, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
 import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } from './types.ts';
@@ -96,21 +96,23 @@ export function planLight(workouts: Workout[], cfg: Cfg, exId: string, before?: 
   }
   const bar = barOf(cfg, exId);                                     // (в эталоне нет) снаряд с грифом — к ближнему «гриф + шаг × n» (rules.ts, SMALL_BAR)
   const share = (t: number, pct: number) => { const v = bar > 0 ? onBar(t * pct / 100, q, bar, 0) : +roundTo(t * pct / 100, q).toFixed(3); return min != null && v < min ? min : v; };
-  let w = tm ? share(tm, LIGHT.pct) : null, steps = 0, verdict: string | null = null, rz: number | null = null, marked = false;
+  let w = tm ? share(tm, LIGHT.pct) : null, steps = 0, verdict: string | null = null, rz: number | null = null, marked = false, held: LightCap['by'] | null = null;
   if (appRules()) {                                                  // (в эталоне нет) лёгкий и средний день — от своего последнего подхода той же таблицей, что тяжёлый (rules.ts, cycleNext; 2 декабря 2026)
     const all = sessions(workouts.filter(x => !x.open && (!before || x.date < before)), cfg, exId), ss = all.filter(s => s.item.cyc), last = all.length && !all[all.length - 1].item.cyc ? null : ss[ss.length - 1];   // после двойной прогрессии при крупном шаге — снова доля максимума (rules.ts, schemeOf)
     const same = last && last.item.cyc!.reps === LIGHT.reps;         // схема дня сменилась (3 × 8 → 3 × 6, 4 декабря 2026) — снова доля максимума: вес на другие повторы прошлый подход не задаёт
     const N = same ? cycleNext(last!.item.sets, last!.item.cyc!.reps, Math.max(0, estRir(last!.item.cyc!.pct, last!.item.cyc!.reps)), q, null, last!.item.skip, bar, lightAim(cfg, exId)) : null;   // цель — запас 2, у дня техники 3 (rules.ts, lightAim)
     if (N) {
-      const cap = c && c.w ? +(c.w - q).toFixed(3) : null;
+      /* легче тяжёлого дня хотя бы на шаг; у top set + backoff — не тяжелее его подходов легче, как их ставит план следующего тяжёлого дня: у них та же задача —
+         6 повторов с запасом 2, — а граница «шаг ниже тяжёлого подхода» с ростом веса сжималась в процентах (просьба владельца, 13 декабря 2026; rules.ts, lightCap) */
+      const cap = lightCap(c, q);
       verdict = N.verdict; rz = N.rz; marked = N.marked; steps = N.steps;
       w = N.w;
-      if (cap != null && w > cap + 1e-9) { w = cap; if (verdict === 'up') steps = Math.max(0, Math.round((cap - N.top) / q)); }   // легче тяжёлого дня; уступка тяжёлому дню — не решение запаса
+      if (cap && w > cap.w + 1e-9) { w = cap.w; held = cap.by; steps = Math.round((cap.w - N.top) / q); }   // уступка тяжёлому дню — не решение запаса: шаги — к весу плана, бывает и ниже прошлого
       if (min != null && w < min) w = min;
       w = Math.max(barLow(q, bar), +w.toFixed(3));
     }
   }
-  return { pct: LIGHT.pct, reps: LIGHT.reps, sets: LIGHT.sets, w, tm, of: par, steps, verdict, rz, marked };
+  return { pct: LIGHT.pct, reps: LIGHT.reps, sets: LIGHT.sets, w, tm, of: par, steps, verdict, rz, marked, held };   // held — граница тяжёлого дня удержала вес (lightWhy)
 }
 /* ---------- weights the athlete names before there is a journal: a one-rep maximum or a working weight ---------- */
 /* the maximum an exercise without sessions is planned from: the named one, else the working weight raised by Epley over its reps plus the method's reserve */

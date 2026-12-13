@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { plain, readJson } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
-import { BODY, backOf, cycleNext, dpRange, isTop, schemeOf, TOP, topSets } from '../src/core/rules.ts';
+import { BODY, backOf, cycleNext, dpRange, isTop, lightCap, lightWhy, schemeOf, TOP, topSets } from '../src/core/rules.ts';
 import type { Cfg, ExDef, ItemDoc, SetRec, Workout } from '../src/core/types.ts';
 
 type Raw = { ex: Record<string, ExDef>; gear?: Record<string, { n: string; step: number }> };
@@ -149,4 +149,40 @@ test('двойная прогрессия при крупном шаге: жим
   /* изоляция в силовой роли: 3 × 6–8 и 3 × 8–10 (до 4 декабря 2026 — 10–12) */
   const W4 = log(rec(D1, 'barbell_curl', { cyc: '79/6', sets: '30x6@2 30x6@2 30x6@2' }));
   assert.deepEqual([item(W4, c, 'barbell_curl', D2).range, item(W4, c, 'barbell_curl_light', D2).range], [[6, 8], [8, 10]]);
+}));
+
+test('лёгкий день не тяжелее подходов легче тяжёлого дня: разница с тяжёлым подходом в процентах не тает (просьба владельца, 13 декабря 2026)', () => withDays(3, () => {
+  const c = cfg0(), day = (k: number) => new Date(Date.UTC(2025, 8, 1 + k)).toISOString().slice(0, 10);
+  const doc = (date: string, slot: string, ex: string, cyc: string, sets: string) => Core.fromDoc(date, { date, slot, items: [{ ex, cyc, sets }] });
+  /* тяжёлый 120 × 4 с запасом 2, подходы легче 115; лёгкий день 115 × 6 с запасом 3 — запас говорит «выше», 117.5; до 13 декабря граница была шаг ниже
+     тяжёлого подхода (122.5 − 2.5 = 120), теперь — подходы легче следующего тяжёлого дня: 122.5 при запасе 1 → по Эпли на 6 с запасом 2 — 112.5 */
+  const W = Core.sortW([doc(day(0), 'mon', 'bench', '86/4', '120x4@2 115x6@2 115x6@2'), doc(day(4), 'fri', 'bench_light', '79/6', '115x6@3 115x6@3 115x6@3')]);
+  const p = Core.planCycle(W, c, 'bench', day(7)), L = Core.planLight(W, c, 'bench_light', day(11));
+  assert.deepEqual([p.w, p.back, L.w, L.verdict, L.held, L.steps], [122.5, 112.5, 112.5, 'up', 'back', -1]);
+  assert.equal(lightWhy(L.verdict!, L.rz, L.marked, L.steps, L.held), 'в прошлый раз запас 3 в последнем подходе: вес ниже — лёгкий день не тяжелее подходов легче в тяжёлом дне');
+  assert.deepEqual(item(W, c, 'bench_light', day(11)).w, [112.5, 112.5, 112.5]);
+  /* граница не мешает — лёгкий день по своему запасу, held нет */
+  const W2 = Core.sortW([W[0], doc(day(4), 'fri', 'bench_light', '79/6', '105x6@3 105x6@3 105x6@3')]), L2 = Core.planLight(W2, c, 'bench_light', day(11));
+  assert.deepEqual([L2.w, L2.verdict, L2.held, L2.steps, lightWhy(L2.verdict!, L2.rz, L2.marked, L2.steps, L2.held)], [107.5, 'up', null, 1, 'в прошлый раз запас 3 в последнем подходе: плюс шаг']);
+  /* подтягивания с подходами легче на весе тела (другие повторы), прямые подходы и таблица дней эталона — шаг ниже тяжёлого дня, как было;
+     упёрся в неё при запасе «выше» — «вес тот же», а не «плюс шаг» */
+  assert.deepEqual([lightCap({ w: 84, scheme: 'top', back: 80, backReps: 4 }, 1), lightCap({ w: 100, scheme: 'straight', back: null }, 2.5), lightCap({ w: 122.5, scheme: 'top', back: 112.5, backReps: 6 }, 2.5), lightCap(null, 2.5)],
+    [{ by: 'heavy', w: 83 }, { by: 'heavy', w: 97.5 }, { by: 'back', w: 112.5 }, null]);
+  assert.equal(lightWhy('up', 3, true, 0, 'heavy'), 'в прошлый раз запас 3 в последнем подходе: вес тот же — лёгкий день не тяжелее тяжёлого дня');
+  /* выдуманный атлет, у которого всё идёт «хорошо»: тяжёлый подход от 100 кг каждый раз с запасом 2, подходы легче с запасом 2, лёгкий день с запасом 3.
+     Обе прибавляют по шагу в неделю; без границы разница оставалась 7.5 кг — при 200 кг лёгкий день был бы 192.5 (3.75%), тяжелее подходов
+     легче (190). С границей — 187.5, и лёгкий день ни в одну неделю не тяжелее подходов легче той же недели */
+  let L3: Workout[] = [], top = 0, light = 0, back = 0;
+  const gap: number[] = [];
+  for (let i = 0; top < 200; i++) {
+    const pc = Core.planCycle(L3, c, 'bench', day(7 * i));
+    top = pc.w ?? 100; back = backOf(S(top, 4, 2), 2.5)!.w;
+    L3 = Core.sortW(L3.concat(doc(day(7 * i), 'mon', 'bench', '86/4', top + 'x4@2 ' + back + 'x6@2 ' + back + 'x6@2')));
+    light = Core.planLight(L3, c, 'bench_light', day(7 * i + 4)).w!;
+    L3 = Core.sortW(L3.concat(doc(day(7 * i + 4), 'fri', 'bench_light', '79/6', [light, light, light].map(w => w + 'x6@3').join(' '))));
+    assert.ok(light <= back, 'неделя ' + (i + 1) + ': лёгкий день ' + light + ' тяжелее подходов легче ' + back);
+    gap.push(1 - light / top);
+  }
+  assert.deepEqual([top, back, light, gap.length], [200, 190, 187.5, 41]);
+  assert.ok(Math.min(...gap) > 0.05, 'разница с тяжёлым подходом — больше 5% (без границы к 200 кг она сжималась до 3.75%): ' + Math.min(...gap).toFixed(3));
 }));
