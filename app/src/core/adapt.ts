@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, pickOf, pickSets, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -163,13 +163,14 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
 
     const h = hints(workouts, cfg, it.ex, slot, date), prev = h.prevSets, lo = it.range![0], hi = it.range![1], step = h.step;
     if (!prev.length) return;
+    const pre = pickSets(prev, [lo, hi], rirOf(cfg, it.ex));   // (в эталоне нет) пробный подход прошлого раза — как подход, чей вес он берёт (rules.ts, pickOf; 13 декабря 2026)
     if (deload) {
       const n = Math.max(1, Math.ceil(prev.length / 2));
-      push('Разгрузка', [n + ' ' + plural(n, ['подход', 'подхода', 'подходов']) + ' вместо ' + prev.length + ' на весах прошлого раза, ' + (appRules() ? 'запас на повтор больше' : 'по 2 повтора в запасе')], prev.slice(0, n).map(p => ({ w: p.w, tg: [lo, Math.max(lo, (p.r == null ? lo : p.r) - (appRules() ? DELOAD.rir : 2))] })));   // (в эталоне нет) с днями «День N» запас на повтор больше (rules.ts, DELOAD)
+      push('Разгрузка', [n + ' ' + plural(n, ['подход', 'подхода', 'подходов']) + ' вместо ' + prev.length + ' на весах прошлого раза, ' + (appRules() ? 'запас на повтор больше' : 'по 2 повтора в запасе')], pre.slice(0, n).map(p => ({ w: p.w, tg: [lo, Math.max(lo, (p.r == null ? lo : p.r) - (appRules() ? DELOAD.rir : 2))] })));   // (в эталоне нет) с днями «День N» запас на повтор больше (rules.ts, DELOAD)
       return;
     }
     if (s && gap >= 14 && h.sets.some(x => x.rule === 'up')) {
-      push('После перерыва', [q(gap) + ' без этого упражнения: веса прошлого раза, без повышения'], prev.map(p => ({ w: p.w, tg: [Math.max(lo, Math.min(hi, p.r == null ? lo : p.r)), hi] })));
+      push('После перерыва', [q(gap) + ' без этого упражнения: веса прошлого раза, без повышения'], pre.map(p => ({ w: p.w, tg: [Math.max(lo, Math.min(hi, p.r == null ? lo : p.r)), hi] })));
       return;
     }
     /* (в эталоне нет) первая тренировка двойной прогрессии при крупном шаге после прямых подходов или top set: веса — от того же максимума (rules.ts, schemePlan;
@@ -203,7 +204,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
         }
       } else {
         push(plat.tag, [why + ': все подходы −10%, повторы набираются заново до верха диапазона'],
-          prev.map(p => { const k = Math.max(1, Math.round(p.w! * 0.1 / step)); return { w: Math.max(0, +(p.w! - k * step).toFixed(3)), tg: [Math.min(hi, (p.r == null ? lo : p.r) + 2), hi] }; }));
+          pre.map(p => { const k = Math.max(1, Math.round(p.w! * 0.1 / step)); return { w: Math.max(0, +(p.w! - k * step).toFixed(3)), tg: [Math.min(hi, (p.r == null ? lo : p.r) + 2), hi] }; }));
         return;
       }
     }
@@ -223,7 +224,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       const top = prev.reduce((m, p) => Math.max(m, p.w || 0), 0), F = capRange(formulaRange(top, step, lo));   // (в эталоне нет) с днями «День N» не шире 8 (rules.ts, capRange; 6 декабря 2026)
       if (top > 0 && F[1] >= hi + 2) {
         push('Диапазон по шагу веса', ['диапазон ' + lo + '–' + hi + ' → ' + F[0] + '–' + F[1] + ': шаг ' + fmt(step) + ' кг — это ' + fmt(step / top * 100, 0) + '% от ' + fmt(top) + ' кг, по твоей формуле на новом весе теряется около ' + (F[1] - F[0]) + ' повторов, и при верхней границе ' + hi + ' подход после повышения падает ниже ' + lo],
-          it.sets.map((x, i) => { const g = prev[i] ? suggestSet(prev[i], F, step) : null; return { w: g ? g.w : x.w, tg: g ? g.target.slice() : F.slice() }; }), null, F);
+          ((G) => { const k = pickOf(prev, F, rirOf(cfg, it.ex)); for (let i = k.length - 1; i >= 0; i--) { const j = k[i]; if (j >= 0 && G[j] && G[i] && G[j].w != null && !(G[i].w != null && G[i].w! >= G[j].w!)) G[i] = { w: G[j].w, tg: F.slice() }; } return G; })(it.sets.map((x, i) => { const g = prev[i] ? suggestSet(prev[i], F, step) : null; return { w: g ? g.w : x.w, tg: g ? g.target.slice() : F.slice() }; })), null, F);   // (в эталоне нет) пробный подход — вес подхода тяжелее после него (rules.ts, pickOf)
         return;
       }
     }
@@ -243,7 +244,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
     }
     /* the same rule, read with the logged reserve: 10 reps with 3 left are worth 12, 12 reps to failure are worth 11 */
     prev.forEach((p, i) => {
-      if (!sets[i] || !h.sets[i] || p.r == null || stalled[i]) return;
+      if (!sets[i] || !h.sets[i] || p.r == null || stalled[i] || h.sets[i].of != null) return;   // (в эталоне нет) пробный подход идёт за подходом, чей вес взял (ниже)
       const [lo, hi] = h.sets[i].jb ? h.sets[i].jb!.band : [it.range![0], it.range![1]];   // (в эталоне нет) крупный шаг веса: свой диапазон подхода (rules.ts, jumpBand; 6 декабря 2026)
       const aim = appRules() ? rirOf(cfg, it.ex) : TARGET, pr = appRules() ? p.r + (p.q == null ? 0 : rirOver(p.q, aim)) : effReps(p), base = h.sets[i].rule, rule = pr >= hi ? 'up' : pr < lo ? 'down' : 'hold', was = sets[i].w;   // (в эталоне нет) запас по упражнению (вывод 10 аудита); запас в диапазоне — в цели (rules.ts, RIR_BAND; 3 декабря 2026)
       const seen = p.q != null && (appRules() ? rirOver(p.q, aim) !== 0 : p.q !== aim) ? p.r + ' ' + plural(p.r, ['повтор', 'повтора', 'повторов']) + ' с запасом ' + p.q : null;
@@ -266,6 +267,8 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
         tag(kept ? 'Перегруз' : 'Отказ');
       }
     });
+    /* (в эталоне нет) пробный подход прошлого раза — за подходом, чей вес он взял, и после его поправки: не легче его (rules.ts, pickOf; 13 декабря 2026) */
+    for (let i = h.sets.length - 1; i >= 0; i--) { const j = h.sets[i].of; if (j != null && sets[i] && sets[j] && sets[j].w != null && sets[j].w! > (sets[i].w || 0)) sets[i] = { w: sets[j].w, tg: [lo, hi] }; }
     /* (в эталоне нет) плато, запас проверен: +1 подход мышце ниже 12 в неделю — в пределах лимитов дня и недели; «Мало объёма» ей в этот раз уже не прибавляет */
     if (stuck && stuck.kind === 'add') {
       if (sets.length < setCap(ex) && room >= (ex.uni ? 0.5 : 1) - 0.01 && fitsDay(ex, 1)) { room -= ex.uni ? 0.5 : 1; sets.push({ w: sets[sets.length - 1].w, tg: [lo, hi] }); used[stuck.m!] = true; }
