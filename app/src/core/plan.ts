@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lineLast, lightFor, logMax, onBar, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
 import type { Jump, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -145,8 +145,9 @@ export function startOf(workouts: Workout[], cfg: Cfg, exId: string): { w: numbe
   return w ? Object.assign({ w, src: +e.work! > 0 && w === barFix(cfg, exId, +e.work!) ? 'work' : src }, of) : null;
 }
 /** (в эталоне нет) Подход в подсказках плана: jb — свой диапазон при крупном шаге веса, по которому прочитан прошлый раз (rules.ts, jumpBand;
-    6 декабря 2026); диапазон подхода этой тренировки — aheadBand от него, прошлого раза и веса подхода */
-export type HintSet = { w: number | null; rule: string; target: number[]; jb?: Jump };
+    6 декабря 2026); диапазон подхода этой тренировки — aheadBand от него, прошлого раза и веса подхода. of — пробный подход прошлого раза: номер
+    подхода, чей вес он взял (rules.ts, pickOf; 13 декабря 2026) */
+export type HintSet = { w: number | null; rule: string; target: number[]; jb?: Jump; of?: number };
 /* hints for one exercise in a workout being planned or edited */
 export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string | null, before?: string | null) {
   const ex = cfg.ex[exId] || {} as ExDef;
@@ -171,7 +172,10 @@ export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string
     const j = J[i], g = onIt(suggestSet(s, j ? j.band : range, step)), a = aheadBand(j, s, g.w, range, rirOf(cfg, exId), step);
     return j || a ? Object.assign(g, { target: g.rule === 'hold' ? g.target : a ? a.band.slice() : range.slice(), jb: j || undefined }) : g;
   };
-  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map((s, i): HintSet => tm ? { w: w0, rule: 'new', target: range.slice() } : jumpSet(s, i)), start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step, bar) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
+  const sets = prevSets.map((s, i): HintSet => tm ? { w: w0, rule: 'new', target: range.slice() } : jumpSet(s, i));
+  /* (в эталоне нет) пробный подход прошлого раза — вес подхода тяжелее после него, каким его ставит план, если своё правило даёт меньше (rules.ts, pickOf; 13 декабря 2026) */
+  if (!tm) { const k = pickOf(prevSets, range, rirOf(cfg, exId)); for (let i = k.length - 1; i >= 0; i--) { const u = k[i] >= 0 ? sets[k[i]].w : null; if (u != null && !(sets[i].w != null && sets[i].w! >= u)) sets[i] = { w: u, rule: 'up', target: range.slice(), of: k[i] }; } }   // с конца: подход, за которым идёт пробный, уже догнал свой следующий
+  return { step, range, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets, start: p ? null : dp ? (dp.tm ? fromMax(dp.tm, range, rirOf(cfg, exId), step, bar) : null) : startWeight(workouts, cfg, exId, range), dp: dp ? dp.sets : 0 };
 }
 export function nextSlot(workouts: Workout[], today?: string | null) {
   const done = workouts.filter(w => !w.open && w.slot);
