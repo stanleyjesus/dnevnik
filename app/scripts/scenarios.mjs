@@ -37,7 +37,7 @@ export const pickAt = (sel, index, n = 0) => '__t.pickAt(' + J(sel) + ', ' + n +
    У эталона это пункт списка «Как собрать», у приложения — кнопка цели и пункт уточняющего списка: помощник знает оба вида */
 export const mode = what => 'await __t.mode(' + J(what) + ');';
 /* дни недели в мастере (просьба владельца, 6 декабря 2026): отметить ровно эти дни, 1 — понедельник. Помощник снимает лишние и нажимает недостающие так,
-   чтобы дней всегда было от двух до четырёх; кнопки ищет на шаге, где выбираются дни (у собранной программы — «Цель и время», у своей — «Программа») */
+   чтобы дней всегда было от двух до четырёх; кнопки ищет на шаге, где выбираются дни (у собранной программы — «Цель и дни», у своей — «Программа») */
 export const wdays = (...want) => 'for (let k = 0; k < 10; k++) { const on = [1, 2, 3, 4, 5, 6, 7].filter(d => (__t.at("days"), document).getElementById("pw-" + d).getAttribute("aria-pressed") === "true"), w = ' + J(want) + ', add = w.filter(d => !on.includes(d)), del = on.filter(d => !w.includes(d));'
   + ' if (!add.length && !del.length) break; __t.click("#pw-" + (del.length && (on.length > 2 || !add.length) ? del[0] : add[0]), 0); ' + 'await __t.settle(); }';
 /* какие дни недели отмечены в мастере: «Пн,Ср,Пт» */
@@ -86,7 +86,7 @@ const allReps = (strict = false) => 'if (__t.count(".cyc-sets button")) __t.clic
 const SWAP = '#view button[id^="sw-"]:not([id$="-to"])';
 /* новая программа на «Программе» — последняя карточка; пометки строк, которых у программы, которую собрал дневник, нет.
    С днями «День N» новая программа собирается в мастере (просьба владельца, 28 ноября 2026): выражение сначала доводит его до шага, где лежит то,
-   что оно читает (__t.at; у эталона и с днями артефакта ничего не делает): выбор цели, времени и дней — шаг «Цель и время», дни и таблица мышц — шаг «Программа» */
+   что оно читает (__t.at; у эталона и с днями артефакта ничего не делает): выбор цели, времени и дней — шаг «Цель и дни», дни и таблица мышц — шаг «Программа» */
 const AT = step => '__t.at(' + J(step) + '), ';
 const DRAFT = '(' + AT('prog') + '[...document.querySelectorAll("#view section.card")].pop())';
 const NO_TAGS = '![...d.querySelectorAll(".prow .tag")].some(t => /^(новое|перенос|[+−]\\d)/.test(t.textContent))';
@@ -147,7 +147,8 @@ const firstRows = '[...' + DRAFT + '.querySelectorAll(".pday")].map(d => (d.quer
 const draftRows = '[...' + DRAFT + '.querySelectorAll(".pday")].map(d => [...d.querySelectorAll(".prow .pn")].map(x => x.textContent))';
 /* выбор сценария на «Программе»: какая кнопка цели нажата (mass, force, mix, hand), какие цели есть, что стоит в уточняющем списке и из чего он состоит */
 const goalIs = g => '(' + AT('goal') + 'document.getElementById("pg-' + g + '").getAttribute("aria-pressed") === "true" && document.querySelectorAll("#pg button[aria-pressed=true]").length === 1)';
-const goals = '(' + AT('goal') + '[...document.querySelectorAll("#pg button")].map(b => b.textContent).join())';
+/* название цели — первая строка кнопки: в мастере под ним — что цель даёт (18 декабря 2026) */
+const goals = '(' + AT('goal') + '[...document.querySelectorAll("#pg button")].map(b => b.firstChild.textContent).join())';
 const listIs = (id, value) => '(' + AT('goal') + 'document.getElementById(' + J(id) + ').value === ' + J(value) + ')';
 const listOf = id => '(' + AT('goal') + '[...document.getElementById(' + J(id) + ').options].map(o => o.value).join())';
 /* С днями «День N» на шаге «Программа» мастера нет таблицы мышц, счётчика свободных подходов и заметок сборки (выбор владельца, 28 ноября 2026):
@@ -174,7 +175,7 @@ const nowLoad = wizOr('((' + draftLine + '.match(/сейчас ([\\d.,]+)/) || [
 /* новая программа совпадает с принятой: «Принять программу» выключена, а на последнем шаге мастера вместо неё — «Открыть тренировку» (принимать нечего) */
 /* названия дней на вкладке (действующая программа, where = 'tab') или в мастере (новая, 'prog') */
 const dayNames = where => '[...(' + AT(where) + 'document).querySelectorAll("#view .pday-h b")].map(b => b.textContent).join()';
-const sameProg = '(' + AT('done') + '(e => e ? e.disabled : !document.getElementById("onb-accept") && !!document.getElementById("onb-go"))(document.getElementById("prog-accept")))';
+const sameProg = '(' + AT('weights') + '(e => e ? e.disabled : !document.getElementById("onb-accept") && !!document.getElementById("onb-go"))(document.getElementById("prog-accept")))';
 const accepted = expect('document.getElementById("toast").textContent.startsWith("Программа принята")', 'сообщение «Программа принята»');
 const cfgMain = '(JSON.parse(' + stored + ').find(x => x[0] === "config/main") || [0, {}])[1]';
 const journal = n => expect('document.querySelectorAll(".wo").length === ' + n, 'записей в журнале: ' + n);
@@ -406,7 +407,7 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll(".card.empty .btn")].map(b => b.id + ":" + b.textContent).join() === "onb-again:Собрать программу,import-first:Загрузить резервную копию"', 'в карточке две кнопки: «Собрать программу» и «Загрузить резервную копию»') + expect('!(' + tabsOff + ')', 'вкладки на месте')
       /* (просьба владельца, 28 ноября 2026) блоки статистики видны и без тренировок — с подписью, когда в них появятся числа */
       + expect('document.querySelector("#soon-tiles").textContent === "Тренировок записано0пока ни одной" + "Индекс силы–появится после первой тренировки" && document.getElementById("soon-muscles").textContent.includes("Появится, когда пройдёт первая неделя с тренировками")', 'плитки и «Нагрузка по мышцам» на месте, с подписью «появится»')],
-    ['собрать программу: снова онбординг', click('#onb-again') + settle + expect(onbAt(1, 6) + ' && ' + tabsOff, 'онбординг сразу на шаге «Цель», шаг 1 из 6, без вкладок: тур уже был')],
+    ['собрать программу: снова онбординг', click('#onb-again') + settle + expect(onbAt(1, 4) + ' && ' + tabsOff, 'онбординг сразу на шаге «Цель и дни», шаг 1 из 4, без вкладок: тур уже был')],
     ['и снова пропустить', click('#onb-skip') + settle + expect('!!document.querySelector(".card.empty")', 'карточка «В дневнике пока пусто»')],
     ...APP_TABS.slice(1).map(v => opens(v)),
     ['настройка: справочник заполнен и разложен по снарядам', go('setup') + settle + expect(chips + ' === 78', '78 упражнений на снарядах') + expect(looseN + ' === "0"', '«без снаряда» пусто')
@@ -810,24 +811,24 @@ export const SCENARIOS = [
       + expect(progTitle + ' === "Приоритет: плечи"', 'название программы')],
     ['масса: спина в приоритете', pick('#pm', 'm:back') + settle + expect(goalIs('mass') + ' && ' + listIs('pm', 'm:back'), 'цель та же, в списке — спина')
       + expect(progTitle + ' === "Приоритет: спина"', 'название программы')
-      + expect('(' + AT('goal') + '!document.querySelector("#maint-back, #avoid-back") && !!document.getElementById("maint-chest"))', 'спины в строках «Минимальный объём» и «Не тренировать» нет: она в приоритете (просьба владельца, 1 декабря 2026)')],
+      + expect('(' + AT('prog') + '!document.querySelector("#maint-back, #avoid-back") && !!document.getElementById("maint-chest"))', 'спины в строках «Минимальный объём» и «Не тренировать» нет: она в приоритете (просьба владельца, 1 декабря 2026)')],
     /* (просьба владельца, 29 ноября 2026) вторая группа в приоритете — список «Ещё в приоритете»: без групп внутри спины и вокруг неё («Верх тела») */
     ['масса: ещё в приоритете — руки', expect(listOf('pm2') + ' === "m:back,m:back,pecs,m:back,delts,m:back,arms,m:back,thighs,m:back,glutes" && ' + listIs('pm2', 'm:back'), 'во втором списке — «Нет» и пять остальных групп')
       + expect('(' + AT('goal') + '[...document.getElementById("pm2").options].map(o => o.textContent).join("|") === "Нет|Грудь|Плечи|Руки|Бёдра|Ягодицы")', 'названия пунктов')
       + pick('#pm2', 'm:back,arms') + settle + expect(listIs('pm', 'm:back') + ' && ' + listIs('pm2', 'm:back,arms'), 'в приоритете спина и руки') + expect(progTitle + ' === "Приоритет: спина, руки"', 'название программы')
-      + expect('(' + AT('goal') + '[...document.querySelectorAll("#pv-maint button")].map(b => b.textContent).join() === "Грудь,Плечи,Бёдра,Ягодицы")', 'в строках ниже — четыре группы: спина и руки в приоритете')],
+      + expect('(' + AT('prog') + '[...document.querySelectorAll("#pv-maint button")].map(b => b.textContent).join() === "Грудь,Плечи,Бёдра,Ягодицы")', 'в строках ниже — четыре группы: спина и руки в приоритете')],
     ['масса: вторую группу убрать', pick('#pm2', 'm:back') + settle + expect(listIs('pm2', 'm:back') + ' && ' + progTitle + ' === "Приоритет: спина"', 'снова одна спина')
-      + expect('(' + AT('goal') + '!!document.getElementById("maint-arms") && !!document.getElementById("avoid-arms"))', 'руки снова в строках')],
+      + expect('(' + AT('prog') + '!!document.getElementById("maint-arms") && !!document.getElementById("avoid-arms"))', 'руки снова в строках')],
     /* «Не тренировать» (просьба владельца, 29 ноября 2026): мышцы группы — вне расчёта, упражнений, где они основные, сборка не ставит */
-    ['не тренировать: грудь', click('#avoid-chest') + settle + expect('JSON.stringify(' + cfgMain + '.avoid) === \'["chest"]\' && (' + AT('goal') + 'document.getElementById("avoid-chest").getAttribute("aria-pressed") === "true")', 'грудь отмечена и сохранена в настройке профиля')
+    ['не тренировать: грудь', click('#avoid-chest') + settle + expect('JSON.stringify(' + cfgMain + '.avoid) === \'["chest"]\' && (' + AT('prog') + 'document.getElementById("avoid-chest").getAttribute("aria-pressed") === "true")', 'грудь отмечена и сохранена в настройке профиля')
       + expect('!' + draftRows + '.flat().some(n => /^(Жим лежа|Жим гантелей лежа|Жим гантелей под углом|Жим штанги под углом|Жим в тренажере на грудь|Бабочка|Сведение|Разводка)(?! узким)/.test(n))', 'в программе нет упражнений, где грудь основная')],
     ['грудь — минимальный объём: из «Не тренировать» уходит', click('#maint-chest') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["chest"]\' && !("avoid" in ' + cfgMain + ')', 'группа — в одной из двух строк')],
     ['грудь снова растёт', click('#maint-chest') + settle + expect('!("maint" in ' + cfgMain + ') && !("avoid" in ' + cfgMain + ') && ' + progTitle + ' === "Приоритет: спина"', 'отметок нет')],
     /* (просьба владельца, 1 декабря 2026) группа, отмеченная до того, как её выбрали в приоритет: в строках её нет, она растёт; отметка в настройке остаётся
        и снова видна, когда группа уходит из приоритета */
     ['руки — минимальный объём, потом в приоритет', click('#maint-arms') + settle + pick('#pm2', 'm:back,arms') + settle
-      + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && (' + AT('goal') + '!document.getElementById("maint-arms") && !!document.getElementById("maint-chest")) && ' + progTitle + ' === "Приоритет: спина, руки"', 'рук в строках нет, в приоритете — спина и руки, отметка сохранена')],
-    ['руки из приоритета: отметка снова видна', pick('#pm2', 'm:back') + settle + expect('(' + AT('goal') + 'document.getElementById("maint-arms").getAttribute("aria-pressed") === "true")', 'руки снова на минимальном объёме') + click('#maint-arms') + settle
+      + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && (' + AT('prog') + '!document.getElementById("maint-arms") && !!document.getElementById("maint-chest")) && ' + progTitle + ' === "Приоритет: спина, руки"', 'рук в строках нет, в приоритете — спина и руки, отметка сохранена')],
+    ['руки из приоритета: отметка снова видна', pick('#pm2', 'm:back') + settle + expect('(' + AT('prog') + 'document.getElementById("maint-arms").getAttribute("aria-pressed") === "true")', 'руки снова на минимальном объёме') + click('#maint-arms') + settle
       + expect('!("maint" in ' + cfgMain + ') && ' + progTitle + ' === "Приоритет: спина"', 'отметку сняли')],
     ['лимит недели — сам', expect(noPicks + ' && ' + capOf + ' === 100', 'списка «Подходов в неделю» нет: лимит недели — 100, потолок методики')],
     ['гибрид: первая цель', click('#pg-mix') + settle + expect(goalIs('mix') + ' && ' + listOf('pl') + ' === "l:bench,l:squat,l:leg_press,l:pullup,l:deadlift,l:hip_thrust,l:ohp,l:barbell_curl" && ' + listIs('pl', 'l:bench') + ' && !document.querySelector("#pm, #ps")', 'цель «Гибрид»: в списке восемь движений, выбрано первое')
@@ -879,8 +880,8 @@ export const SCENARIOS = [
   /* только в приложении: цель, которой нет в справочнике, — из встроенного (решение владельца, 24 ноября 2026, пункт 8). Упражнение, вокруг которого выбран
      «Гибрид» или «Сила», убрано из справочника, — выбор остаётся, а сборка ставит его сама; без базовых в справочнике цели «Сила» и «Гибрид» остаются;
      после «Принять» цель возвращается в справочник со своим снарядом */
-  /* только в приложении: онбординг пустого профиля (решение владельца, 25 ноября 2026). Цель и время — что беречь — программа — шаг веса, вес тела
-     и известные веса — готовая программа. Пустые упражнения со штангой и гантелями дневник оценивает по похожим (жим лежа 100 на раз — гантели лёжа
+  /* только в приложении: онбординг пустого профиля (решение владельца, 25 ноября 2026). С 18 декабря 2026 (примерка владельца): цель и дни — программа
+     с «Есть ограничения?» и фигурой мышц — шаг веса, вес тела и известные веса с «Принять программу» — памятка. Пустые упражнения со штангой и гантелями дневник оценивает по похожим (жим лежа 100 на раз — гантели лёжа
      с 30 кг), тренажёры и блоки — нет. Больное плечо — красная пилюля у жимов, стоп-упражнение сборка не ставит; подтягиваний меньше нижней границы
      диапазона — вместо них вертикальная тяга, хватает — старт от веса тела (решения владельца, 25 ноября 2026, пункты 2 и 3) */
   { name: 'онбординг: собрать программу', data: 'empty', app: true, steps: [
@@ -898,36 +899,38 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#onb .tour-dots i")].map(i => i.className).join() === ",,,,on" && !document.getElementById("onb-tour-skip") && !document.getElementById("onb-tour-next")', '«Пропустить» и «Дальше» нет')
       + expect('[...document.querySelectorAll("#onb .tour-foot .btn")].map(b => b.id + ":" + b.textContent).join() === "onb-build:Собрать программу,onb-import:Загрузить резервную копию"', 'внизу две кнопки: «Собрать программу» и «Загрузить резервную копию»')],
     ['пальцем влево на последней — она же', TOUR_SWIPE(-120) + settle + expect(tourAt(4), 'дальше последней не листается')],
-    ['собрать программу: цель и время', click('#onb-build') + settle + expect(onbAt(1, 6), 'шаг 1 из 6: тур шагом не считается') + expect(goalIs('mass') + ' && ' + listIs('pm', 'even'), 'цель «Масса», «Всем поровну»')
+    ['собрать программу: цель и дни', click('#onb-build') + settle + expect(onbAt(1, 4), 'шаг 1 из 4: тур шагом не считается') + expect(goalIs('mass') + ' && ' + listIs('pm', 'even'), 'цель «Масса», «Всем поровну»')
+      + expect('document.querySelector("#onb h2").textContent === "Цель и дни" && document.getElementById("onb-next").textContent === "Показать программу"', 'шаг «Цель и дни», внизу — «Показать программу» (примерка, 18 декабря 2026)')
       + expect(goals + ' === "Масса,Сила,Гибрид"', 'кнопки цели без «Вручную»: своя программа — на старте мастера новой программы')
+      + expect('[...document.querySelectorAll("#pg button small")].map(e => e.textContent).join("|") === "Максимальный рост мышц|Максимальный рост силы в движении|Умеренный рост силы и массы"', 'под каждой целью — что она даёт (слова владельца, 18 декабря 2026)')
       + expect('document.querySelector("#pw > span").textContent === "Дни недели" && [...document.querySelectorAll("#pw button")].map(b => b.textContent).join() === "Пн,Вт,Ср,Чт,Пт,Сб,Вс" && [...document.querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Ср,Пт"', 'дни недели вместо числа дней (просьба владельца, 6 декабря 2026): семь кнопок, отмечены Пн, Ср и Пт — три дня')
       + expect('!document.getElementById("pd") && !document.getElementById("pp") && !("week" in ' + cfgMain + ')', 'кнопок «2, 3, 4» и «Дни подряд» нет; пока ничего не нажато, в настройке дней недели нет')
-      + expect('["maint", "avoid"].every(k => [...document.querySelectorAll("#pv-" + k + " button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы") && !document.querySelector("#pv button[aria-pressed=true]")', '«Минимальный объём» и «Не тренировать» — по шесть групп, ничего не отмечено (просьба владельца, 29 ноября 2026; название — 1 декабря 2026)')
-      + expect('[...document.querySelectorAll("#pv .pf > span")].map(x => x.textContent).join() === "Минимальный объём,Не тренировать"', 'подписи строк')
+      + expect('!document.getElementById("pv") && !document.getElementById("care")', '«Минимальный объём», «Не тренировать» и что беречь — не здесь, а в «Есть ограничения?» на шаге «Программа» (18 декабря 2026)')
       + expect('/^Если время не важно: тренировки до \\d ч( \\d+ мин)?$/.test(document.getElementById("pt-hint").textContent)', 'под «не ограничено» — самая долгая тренировка черновика (просьба владельца, 3 декабря 2026)')],
-    ['три дня: дальше, что беречь', click('#onb-next') + settle + expect(onbAt(2, 6), 'шаг 2 из 6')],
-    /* с 6 декабря 2026 (просьба владельца) дней подряд на шаге «Программа» нет: они — из дней недели на шаге «Цель и время» */
-    ['дальше: программа', click('#onb-next') + settle + expect(onbAt(3, 6), 'шаг 3 из 6')
-      + expect('!document.getElementById("pp") && !document.querySelector("#onb > .note")', 'над днями ни строки «Дни подряд», ни текста: только карточки дней')],
+    /* с 6 декабря 2026 (просьба владельца) дней подряд на шаге «Программа» нет: они — из дней недели на шаге «Цель и дни».
+       С 18 декабря 2026 (примерка владельца) под заголовком — цель, дни недели и подходы в неделю, под днями — «Есть ограничения?» и фигура мышц */
+    ['показать программу', click('#onb-next') + settle + expect(onbAt(2, 4) + ' && document.querySelector("#onb h2").textContent === "Твоя программа"', 'шаг 2 из 4: «Твоя программа»')
+      + expect('!document.getElementById("pp") && /^Масса · Пн, Ср, Пт · \\d+(\\.5)? подход(а|ов)? в неделю$/.test(document.querySelector("#onb > .note").textContent)', 'над днями — ни строки «Дни подряд», только «Масса · Пн, Ср, Пт · N подходов в неделю»')
+      + expect('!document.getElementById("onb-fold-limits").open && document.querySelector("#onb-fold-limits > summary b").textContent === "Есть ограничения?" && !!document.querySelector("#onb-fold-limits #care") && !!document.querySelector("#onb-fold-limits #pv")', '«Есть ограничения?» свёрнуто, в нём — что болит, стоп-упражнения и группы мышц')
+      + expect('!!document.querySelector("#onb-body-map svg") && document.querySelector("#onb-body-map .eyebrow").textContent.startsWith("Нагрузка мышц за неделю: ") && /^Рабочая зона — 10–\u206020 подходов на мышцу в неделю: в ней (все \\d+ мышц[аы]? программы|\\d+ мышц[аы]? из \\d+)\\.$/.test(document.getElementById("onb-zone").textContent)', 'под днями — фигура с нагрузкой мышц за неделю и сколько мышц в рабочей зоне')],
     /* (просьба владельца, 1 декабря 2026) у упражнения программы — «Как делать», тот же экран, что в идущей тренировке;
        с 4 декабря 2026 (просьба владельца: карточки дней мастера — как везде) «Как делать» и «Заменить» — словами в строке схемы, а не своей строкой и не кнопкой справа */
     ['как делать: первое упражнение дня 1', expect('[...document.querySelectorAll("#onb-days > .pslot:nth-child(1) .prow")].every(p => p.querySelector(".pn + .sub.pact > .howto-btn"))', 'у каждого упражнения дня 1 — «Как делать» в строке схемы подходов')
       + expect('[...document.querySelectorAll("#onb-days .prow")].every(p => [...p.children].every(c => c.classList.contains("grow")) && !p.querySelector(".howto-row") && [...p.querySelectorAll("[id^=sw-]")].every(b => b.parentElement.classList.contains("pact")))', 'у строки упражнения — только название и строка схемы: ни кнопки справа, ни строки «Как делать»')
       + click('#howto-mon-0') + settle + expect('document.getElementById("howto-h").textContent === document.querySelector("#onb-days > .pslot:nth-child(1) .prow .pn").firstChild.textContent && document.querySelectorAll("#howto-sheet .howto-steps li").length === 3', 'экран «Как делать» с названием упражнения и тремя строками о технике')],
-    ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet") && ' + onbAt(3, 6), 'экрана нет, мастер на шаге 4')],
+    ['«Понятно» закрывает', click('#howto-ok') + settle + expect('!document.getElementById("howto-sheet") && ' + onbAt(2, 4), 'экрана нет, мастер на шаге «Программа»')],
     /* (просьба владельца, 28 ноября 2026, пункт 7) в «Массе» базовые на двойной прогрессии — в заменах: у приседаний есть жим ногами */
     ['замены приседаний: жим ногами', 'const b = [...document.querySelectorAll("#view .prow")].find(p => p.querySelector(".pn").textContent.startsWith("Приседания со штангой"));' + '__t.click("#" + b.querySelector("[id^=sw-]").id, 0);' + settle
       + expect('[...document.querySelectorAll("#view .swaprow .ex-card .nm")].some(n => n.textContent.startsWith("Жим ногами"))', 'в списке замен приседаний — жим ногами')],
     ['отмена замены', click('#view .prow.swapping [id^="sw-"]') + settle + expect('!document.querySelector("#view .swaprow")', 'список замен закрыт')],
     ['назад к дню 1', click('#onb-dot-mon') + settle + expect('document.querySelector(".pdots button").getAttribute("aria-current") === "true"', 'открыт день 1')],
-    ['назад: что беречь', click('#onb-back') + settle + expect(onbAt(2, 6), 'шаг 2 из 6')],
-    ['назад: цель и время', click('#onb-back') + settle + expect(onbAt(1, 6), 'шаг 1 из 6')],
+    ['назад: цель и дни', click('#onb-back') + settle + expect(onbAt(1, 4), 'шаг 1 из 4')],
     ['назад: последняя карточка тура', click('#onb-back') + settle + expect(tourAt(4), 'с шага «Цель» «Назад» ведёт к последней карточке тура')
-      + click('#onb-build') + settle + expect(onbAt(1, 6) + ' && ' + goalIs('mass'), 'снова шаг «Цель»')],
+      + click('#onb-build') + settle + expect(onbAt(1, 4) + ' && ' + goalIs('mass'), 'снова шаг «Цель»')],
     /* дни недели (просьбы владельца, 6 декабря 2026): из отмеченных — число дней и дни подряд: два дня подряд — «Масса» сплитом, при трёх днях —
        «Дни подряд» (мышца основная только в одном из двух), при четырёх днях — у «Силы» и «Гибрида» ноги не в двух днях подряд (выбор владельца «Ноги не подряд» тем же днём) */
     ['вторник вместо среды: дни 1 и 2 подряд', click('#pw-3') + settle + click('#pw-2') + settle
-      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,5]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && !("days" in ' + cfgMain + ') && ' + onbAt(1, 6), 'отмечены Пн, Вт, Пт: три дня, дни 1 и 2 подряд — в настройке профиля, мастер на том же шаге')
+      + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,5]" && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed"]\' && !("days" in ' + cfgMain + ') && ' + onbAt(1, 4), 'отмечены Пн, Вт, Пт: три дня, дни 1 и 2 подряд — в настройке профиля, мастер на том же шаге')
       + expect('[...document.querySelectorAll("#pw button[aria-pressed=true]")].map(b => b.textContent).join() === "Пн,Вт,Пт"', 'на экране — Пн, Вт, Пт')],
     ['пятый день нельзя', click('#pw-4') + settle + click('#pw-6') + settle + expect(toastIs('Не больше четырёх дней в неделю: сначала сними другой день'), 'сообщение')
       + expect('JSON.stringify(' + cfgMain + '.week) === "[1,2,4,5]" && ' + cfgMain + '.days === 4 && JSON.stringify(' + cfgMain + '.pairs) === \'["mon-wed","fri-d4"]\' && document.getElementById("pw-6").getAttribute("aria-pressed") === "false"', 'четыре дня — Пн, Вт, Чт, Пт, дни 1–2 и 3–4 подряд (по ним у «Силы» и «Гибрида» ноги не подряд); суббота не отмечена')],
@@ -944,11 +947,13 @@ export const SCENARIOS = [
     ['время на тренировку: полтора часа', pick('#pt', 90) + settle + expect(cfgMain + '.time === 90', 'время 90 минут в настройке профиля')
       + expect('document.getElementById("pt-hint").textContent === "Для большинства, кто тренируется больше года"', 'полтора часа: для большинства после первого года')
       + expect('!document.getElementById("onb-sum") && !document.querySelector("#onb > .note")', 'под выбором ни итога, ни пояснения цели: текст убран (просьба владельца, 25 ноября 2026)')],
-    ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(2, 6), 'шаг 2 из 6') + expect('[...document.querySelectorAll("#care .picks[aria-label=\'Что болит\'] button")].map(b => b.textContent).join() === "Плечо,Локоть,Запястье,Поясница,Тазобедренный сустав,Колено"', 'шесть мест')
-      + expect('!document.querySelector("#care [id^=maint-], #care [id^=avoid-], #pv")', '«Минимальный объём» и «Не тренировать» — не здесь, а на шаге «Цель и время» (выбор владельца, 29 ноября 2026)')],
-    ['болит плечо', click('#care-shoulder') + settle + expect('document.getElementById("care-shoulder").getAttribute("aria-pressed") === "true" && JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\'', 'плечо отмечено и сохранено в настройке профиля')],
+    ['показать программу: ограничения', click('#onb-next') + settle + expect(onbAt(2, 4) + ' && /^Гибрид · Пн, Пт · /.test(document.querySelector("#onb > .note").textContent)', 'шаг 2 из 4, «Гибрид · Пн, Пт · …»')
+      + click('#onb-fold-limits > summary') + settle + expect('document.getElementById("onb-fold-limits").open && [...document.querySelectorAll("#care .picks[aria-label=\'Что болит\'] button")].map(b => b.textContent).join() === "Плечо,Локоть,Запястье,Поясница,Тазобедренный сустав,Колено"', '«Есть ограничения?» раскрыто: шесть мест')
+      + expect('["maint", "avoid"].every(k => [...document.querySelectorAll("#pv-" + k + " button")].map(b => b.textContent).join() === "Грудь,Спина,Плечи,Руки,Бёдра,Ягодицы") && !document.querySelector("#pv button[aria-pressed=true]")', '«Минимальный объём» и «Не тренировать» — по шесть групп, ничего не отмечено (просьба владельца, 29 ноября 2026; название — 1 декабря 2026; с 18 декабря 2026 — здесь)')
+      + expect('[...document.querySelectorAll("#pv .pf > span")].map(x => x.textContent).join() === "Минимальный объём,Не тренировать"', 'подписи строк')],
+    ['болит плечо', click('#care-shoulder') + settle + expect('document.getElementById("care-shoulder").getAttribute("aria-pressed") === "true" && JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\' && document.getElementById("onb-fold-limits").open', 'плечо отмечено и сохранено в настройке профиля, «Есть ограничения?» осталось раскрытым')],
     ['стоп-упражнение: приседания со штангой', pick('#stop-add', 'squat') + settle + expect(cfgMain + '.ex.squat.stop === true && document.getElementById("stop-list").textContent.startsWith("Приседания со штангой")', 'приседания — стоп-упражнение')],
-    ['дальше: программа', click('#onb-next') + settle + expect(onbAt(3, 6), 'шаг 3 из 6') + 'const r = ' + draftRows + ';'
+    ['программа пересобрана сразу', expect(onbAt(2, 4), 'тот же шаг 2 из 4') + 'const r = ' + draftRows + ';'
       + expect('r.length === 2 && r[0][0].startsWith("Жим лежа") && r[1][0].startsWith("Жим лежа — лёгкий день")', 'два дня: день 1 — жим лежа на силу, день 2 — его лёгкий день')
       + expect('!r.flat().some(n => n.startsWith("Приседания со штангой"))', 'стоп-упражнения в программе нет')
       + expect('!document.getElementById("pp")', 'при двух днях выбора «Дни подряд» нет')
@@ -969,10 +974,10 @@ export const SCENARIOS = [
       + expect('[...document.querySelectorAll("#view .swaprow .ex-card .nm")].map(n => n.textContent).includes("Жим штанги под угломПлечо") && [...document.querySelectorAll("#view .swaprow .ex-card .nm")].some(n => !n.querySelector(".tag.crit"))', 'в списке замен — жим штанги под углом с пилюлей «Плечо», остальные без неё')],
     ['заменить упражнение', click('#view .swaprow .ex-card') + settle + expect('document.getElementById("toast").textContent.includes("→")', 'сообщение о замене')
       + expect('!document.querySelector("#view .swaprow") && [...document.querySelectorAll("#view .prow.changed .sub")].some(e => e.textContent.includes("вместо «"))', 'список закрыт, у замены — «вместо «…»»')],
-    /* (просьба и выбор владельца, 1 декабря 2026) программа принимается только на шаге «Программа готова», за ним — памятка */
-    ['дальше: веса, программа ещё не принята', click('#onb-next') + settle + expect(onbAt(4, 6), 'шаг 4 из 6: веса') + expect('!("program" in ' + cfgMain + ') && !document.getElementById("onb-accept")', 'программы в хранилище пока нет, «Принять» — на шаге «Программа готова»')
+    /* (просьбы владельца, 1 и 18 декабря 2026) программа принимается только на последнем шаге, «Веса», за ним — памятка; шага «Программа готова» нет */
+    ['дальше: веса, программа ещё не принята', click('#onb-next') + settle + expect(onbAt(3, 4), 'шаг 3 из 4: веса') + expect('!("program" in ' + cfgMain + ') && document.getElementById("onb-accept").textContent === "Принять программу" && !document.getElementById("onb-next")', 'программы в хранилище пока нет, внизу — «Принять программу»')
       + expect('!!document.getElementById("bw-reps-pullup") && !document.getElementById("kw-work-pullup")', 'у подтягиваний — «сколько раз подряд», а не рабочий вес')
-      + expect('document.querySelector("#onb-noweights .nm").textContent === "Не знаю — подберу на тренировке"', 'сверху — «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026)')],
+      + expect('document.querySelector("#onb-noweights .nm").textContent === "Не знаю — подберу на тренировке" && document.querySelector("#onb-noweights .sub").textContent === "Принять программу без весов"', 'сверху — «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026): принимает программу без весов (18 декабря 2026)')],
     /* (просьба владельца, 2 декабря 2026) шаг веса снарядов — свёрнутой строкой с обычным шагом, «Дальше» его не требует */
     ['шаг веса: обычный, строкой — раскрыть', expect('!document.getElementById("onb-fold-gear").open && ["тренажёр 2.5", "гантель 2"].every(g => document.getElementById("onb-gear-sum").textContent.split(" · ").includes(g))', 'шаг веса свёрнут, в строке — обычный шаг снарядов программы (снаряды — в порядке упражнений программы)')
       + expect('!document.getElementById("onb-gear-sum").textContent.split(" · ").some(g => g.startsWith("штанга")) && !document.getElementById("onb-step-barbell")', 'штанги нет: её шаг всегда 2.5 (просьба владельца, 6 декабря 2026)')
@@ -986,10 +991,6 @@ export const SCENARIOS = [
     ['вес тела 80', type('#onb-bw-kg', 80) + settle + expect('document.getElementById("onb-bw-kg").value === "80" && document.getElementById("bw-out-pullup").textContent === "сколько раз подряд получается сейчас"', 'вес тела записан, у подтягиваний — подсказка')],
     ['подтягиваний 4: вместо них тяга', type('#bw-reps-pullup', 4) + settle + expect('document.getElementById("bw-out-pullup").textContent === "меньше 6 — пока вместо них «Вертикальная тяга в тренажере»"', 'строка «меньше 6 — пока вместо них …»')
       + expect('!("program" in ' + cfgMain + ')', 'программа не принята: замена ляжет в неё при «Принять»')],
-    ['не знаю: программа готова, вместо подтягиваний тяга', click('#onb-noweights') + settle + expect(onbAt(5, 6), 'шаг 5 из 6') + 'const r = ' + draftRows + ';'
-      + expect('!r.flat().some(n => n.startsWith("Подтягивания")) && r[0].some(n => n.startsWith("Вертикальная тяга"))', 'в днях программы вместо подтягиваний вертикальная тяга')
-      + expect('[...document.querySelectorAll("#onb .why b")].map(b => b.textContent).join() === "Вместо «Подтягивания» пока «Вертикальная тяга в тренажере»"', 'пояснение о замене')],
-    ['назад: веса', click('#onb-back') + settle + expect(onbAt(4, 6), 'шаг 4 из 6')],
     /* с 28 ноября 2026 (разные упражнения по дням, rules.ts, VARY_PEN) вертикальная тяга стоит во втором дне сама, а подтягивания — в первом */
     ['подтягиваний 8: они вернулись', type('#bw-reps-pullup', 8) + settle + 'const c = ' + cfgMain + ';'
       + expect('c.ex.pullup.work === 80 && c.ex.pullup.workR === 8 && document.getElementById("bw-out-pullup").textContent.startsWith("старт: 80 кг")', 'старт подтягиваний — вес тела на 8 повторов')],
@@ -998,12 +999,7 @@ export const SCENARIOS = [
       /* с 2 декабря 2026 (отдых перед рабочими 2 мин) в программе на это время жима штанги стоя может не быть: проверяется, что каждое — с весом */
       + expect('(t => t.startsWith("по нему дневник оценит: жим гантелей сидя ≈ ") && t.replace("по нему дневник оценит: ", "").split(", ").every(s => / ≈ [\\d.]+ кг$/.test(s)))(document.getElementById("kw-kin-bench").textContent)', 'под жимом — что по нему оценит дневник, с весами')
       + expect('[...document.querySelectorAll("#onb .kw-out")].filter(e => /в тренажере|на блоке|блока/.test(e.parentNode.querySelector(".kw-n").textContent)).every(e => e.textContent === "вес подберёшь на первой тренировке")', 'тренажёры и блоки не оцениваются')],
-    ['дальше: программа готова', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6') + expect('document.getElementById("view").textContent.includes("старт ≈ ")', 'в программе есть старт по оценке')
-      + 'const r = ' + draftRows + ';' + expect('r[0].some(n => n.startsWith("Подтягивания")) && !r[0].some(n => n.startsWith("Вертикальная тяга")) && !document.querySelector("#onb .why")', 'подтягивания снова в дне 1, пояснения о замене нет')
-      + expect('document.querySelectorAll("#onb-days > .pslot .pday").length === 2 && ' + DOT + '(0) && ' + OPEN + '(0)', 'дни — та же карусель, открыт день 1')
-      + expect('!!document.querySelector("#onb-body-map svg") && document.querySelector("#onb-body-map .eyebrow").textContent.startsWith("Нагрузка мышц за неделю: ")', 'фигура с нагрузкой мышц за неделю')
-      + expect('document.getElementById("onb-accept").textContent === "Принять программу" && !document.getElementById("onb-next") && !("program" in ' + cfgMain + ')', 'на этом шаге — «Принять программу», программы в хранилище ещё нет')],
-    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(6, 6), 'шаг 6 из 6') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelectorAll("#onb .memo .memo-i p").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки, у каждой — заголовок и текст, без серой подписи')
+    ['принять программу: памятка', click('#onb-accept') + settle + accepted + expect(onbAt(4, 4), 'шаг 4 из 4') + expect('document.querySelectorAll("#onb .memo .memo-i").length === 3 && document.querySelectorAll("#onb .memo .memo-i p").length === 3 && document.querySelector("#onb h2").textContent === "Памятка"', 'памятка: три карточки, у каждой — заголовок и текст, без серой подписи')
       + expect('!document.getElementById("onb-back") && document.getElementById("onb-end").textContent === "В дневник" && !document.getElementById("onb-skip")', 'программа принята: «Назад» и «Пропустить» нет, сверху — «В дневник»')
       + 'const c = ' + cfgMain + ', mon = c.program.slots.mon.map(e => e.ex);' + expect('c.program.focus === "bench" && mon.includes("pullup") && !mon.includes("lat_pulldown")', 'программа вокруг жима лежа в хранилище, подтягивания в дне 1')],
     ['открыть первую тренировку', click('#onb-go') + settle + expect('location.hash === "#workout" && !(' + tabsOff + ')', 'вкладка «Тренировка», вкладки на месте')
@@ -1068,10 +1064,10 @@ export const SCENARIOS = [
     /* (просьба владельца, 29 ноября 2026) «Что беречь» — только в мастере новой программы: в «Настройке» этой карточки нет */
     ['упражнения и профили: что беречь — не здесь', go('setup') + settle + expect('!document.getElementById("care-card") && !document.getElementById("care")', 'на «Упражнениях» нет «Что беречь»')
       + go('profiles') + settle + expect(cardsH2 + ' === "Профили,Данные" && !document.getElementById("care-card") && !document.getElementById("care")', 'на «Профилях» нет «Что беречь»')],
-    ['мастер: что беречь', go('program') + settle + '__t.at("care");' + settle + expect('__t.wizStep() === "build:care" && !!document.getElementById("care-knee")', 'шаг «Что беречь» мастера новой программы')],
+    ['мастер: что беречь', go('program') + settle + '__t.at("prog");' + settle + expect('__t.wizStep() === "build:prog" && !!document.querySelector("#onb-fold-limits #care-knee")', 'что беречь — в «Есть ограничения?» на шаге «Программа» мастера новой программы (с 18 декабря 2026; до того — свой шаг)')],
     ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && document.getElementById("care-knee").getAttribute("aria-pressed") === "true"', 'колено отмечено и сохранено')],
     /* (пункт 11 вопросов владельца, 28 ноября 2026, вариант «Поддерживать»; с 1 декабря 2026 — «Минимальный объём») группы мышц на поддержании: треть уровня, не меньше четырёх в неделю;
-       с 29 ноября 2026 (выбор владельца) — на шаге «Цель и время» мастера, рядом с «Не тренировать» */
+       с 29 ноября 2026 (выбор владельца) — на шаге «Цель и время» мастера, рядом с «Не тренировать»; с 18 декабря 2026 — в «Есть ограничения?» на шаге «Программа» */
     /* «Всем поровну»: у дневника неделей позже в программе ягодицы в приоритете, а группы в приоритете в строках нет (1 декабря 2026) */
     ['руки — минимальный объём', go('program') + settle + pick('#pm', 'even') + settle + click('#maint-arms') + settle + expect('JSON.stringify(' + cfgMain + '.maint) === \'["arms"]\' && document.getElementById("maint-arms").getAttribute("aria-pressed") === "true"', 'руки отмечены и сохранены в настройке профиля')],
     ['всё на минимальном объёме нельзя', click('#maint-chest') + settle + click('#maint-back') + settle + click('#maint-delts') + settle + click('#maint-thighs') + settle + click('#maint-glutes') + settle
@@ -1085,16 +1081,16 @@ export const SCENARIOS = [
     /* (3 декабря 2026, владелец: «сделай как предлагаешь») гиперэкстензия — всем по умолчанию: под местами кнопка «Гиперэкстензия», включена; в двух днях
        без веса; при больной пояснице — красная пилюля и «сначала к врачу»; выключил — гиперэкстензии в программе нет (до этого — кнопка «Гиперэкстензия для поясницы»
        только при отмеченной пояснице, выключенная) */
-    ['мастер: болит поясница', '__t.at("care");' + settle + click('#care-lowback') + settle
+    ['мастер: болит поясница', '__t.at("prog");' + settle + click('#care-lowback') + settle
       + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee","lowback"]\' && !("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'поясница отмечена, гиперэкстензия включена по умолчанию')
       + expect('document.getElementById("care-back").textContent.includes("сначала к врачу")', 'подпись: острая боль, в ногу, немеет — сначала к врачу')],
     /* уступает мышцам (выбор владельца, 3 декабря 2026): у дневника неделей позже с ней дни разошлись бы по длине больше чем на 10 минут — её нет, с заметкой */
     ['программа: гиперэкстензия в двух днях', 'const d = ' + DRAFT + ', b = [...d.querySelectorAll(".pday .prow")].filter(r => r.querySelector(".pn").textContent.startsWith("Гиперэкстензия")), w = ' + WHY + '.split("\\n");'
       + 'sessionStorage.setItem("hx", String(b.length));'
       + expect('(b.length === 2 && b.every(r => [...r.querySelectorAll(".tag.crit")].some(t => t.textContent === "Поясница")) && w.some(l => l.startsWith("Гиперэкстензия в день"))) || (b.length === 0 && w.some(l => l.startsWith("Гиперэкстензии нет")))', 'в двух днях, с красной пилюлей «Поясница» и заметкой «Гиперэкстензия в день …»; а когда с ней дни разошлись бы по длине — её нет, заметка «Гиперэкстензии нет»')],
-    ['гиперэкстензия выключена', '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false"', 'выключена и сохранена в настройке профиля')
+    ['гиперэкстензия выключена', '__t.at("prog");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false"', 'выключена и сохранена в настройке профиля')
       + 'const d = ' + DRAFT + ';' + expect('![...d.querySelectorAll(".pday .prow .pn")].some(x => x.textContent.startsWith("Гиперэкстензия"))', 'в программе гиперэкстензии нет')],
-    ['поясница не болит — кнопка остаётся', '__t.at("care");' + settle + click('#care-lowback') + settle
+    ['поясница не болит — кнопка остаётся', '__t.at("prog");' + settle + click('#care-lowback') + settle
       + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\' && ' + cfgMain + '.backEx === false && document.getElementById("care-backex").getAttribute("aria-pressed") === "false" && !document.getElementById("care-back").textContent.includes("сначала к врачу")', 'отметка снята, кнопка на месте, выключена, без подписи о враче')],
     ['гиперэкстензия снова включена', click('#care-backex') + settle + expect('!("backEx" in ' + cfgMain + ') && document.getElementById("care-backex").getAttribute("aria-pressed") === "true"', 'включена: в настройке поля нет')
       + 'const d = ' + DRAFT + ';' + expect('[...d.querySelectorAll(".pday .prow .pn")].filter(x => x.textContent.startsWith("Гиперэкстензия")).length === +sessionStorage.getItem("hx")', 'снова как до выключения')],
@@ -1104,22 +1100,23 @@ export const SCENARIOS = [
   /* только в приложении: онбординг, своя программа — дни заполняются из справочника. С 18 декабря 2026 первый вход начинается с тура (просьбы владельца),
      своей программы в нём нет: пустой дневник собирает свою в мастере новой программы на «Программе» */
   { name: 'онбординг: своя программа', data: 'empty', app: true, steps: [
-    ['своя программа: что беречь', go('program') + settle + click('#prog-new') + settle + click('#onb-own') + settle + expect(onbAt(2, 5) + ' && !!document.getElementById("care")', 'шаг 2 из 5: что беречь')],
-    ['болит плечо, стоп — приседания', click('#care-shoulder') + settle + pick('#stop-add', 'squat') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\' && ' + cfgMain + '.ex.squat.stop === true', 'плечо и стоп-упражнение сохранены')],
-    ['дальше: своя программа', click('#onb-next') + settle + expect(onbAt(3, 5), 'шаг 3 из 5: своя программа') + expect('!!document.getElementById("pa-mon") && document.getElementById("onb-next").disabled && !document.getElementById("onb-accept")', 'список упражнений в днях, «Дальше» выключена: дни пусты')
+    /* с 18 декабря 2026 (примерка владельца) что беречь — в свёрнутом «Есть ограничения?» на шаге «Программа», шага «Что беречь» нет; «Принять» — на шаге «Веса» */
+    ['своя программа: дни и ограничения', go('program') + settle + click('#prog-new') + settle + click('#onb-own') + settle + expect(onbAt(2, 3) + ' && document.querySelector("#onb h2").textContent === "Твоя программа"', 'шаг 2 из 3: своя программа')
+      + expect('!document.getElementById("onb-fold-limits").open && !!document.querySelector("#onb-fold-limits #care") && !document.getElementById("pv") && !document.getElementById("care-backex")', '«Есть ограничения?» свёрнуто: что болит и стоп-упражнения, без групп мышц и гиперэкстензии — программу раскладывает атлет')
+      + expect('!!document.getElementById("pa-mon") && document.getElementById("onb-next").disabled && !document.getElementById("onb-accept")', 'список упражнений в днях, «Дальше» выключена: дни пусты')],
+    ['болит плечо, стоп — приседания', click('#onb-fold-limits > summary') + settle + click('#care-shoulder') + settle + pick('#stop-add', 'squat') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["shoulder"]\' && ' + cfgMain + '.ex.squat.stop === true', 'плечо и стоп-упражнение сохранены')
       + expect('![...document.querySelectorAll("#pa-mon option")].some(o => o.value === "squat")', 'приседаний в списке дня нет: стоп-упражнение')],
     ['в день 1', pick('#pa-mon', 'db_bench') + click('#pb-mon') + settle + expect('!document.getElementById("onb-next").disabled', '«Дальше» включена')],
     ['в день 2', pick('#pa-wed', 'bench') + click('#pb-wed') + settle + expect('[...document.querySelectorAll(".pday .prow .tag.crit")].map(t => t.closest(".pn").firstChild.textContent + ":" + t.textContent).join() === "Жим лежа:Плечо"', 'у жима лежа — пилюля «Плечо», у жима гантелей — нет')],
-    ['назад: что беречь, дни на месте', click('#onb-back') + settle + expect(onbAt(2, 5), 'шаг 2 из 5') + click('#care-knee') + settle + click('#onb-next') + settle
-      + expect(onbAt(3, 5) + ' && document.querySelectorAll(".pday .prow").length === 2', 'отметка колена не стёрла дни своей программы')],
-    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(4, 5), 'шаг 4 из 5: веса') + expect('!("program" in ' + cfgMain + ')', 'программы в хранилище пока нет: её примет шаг «Программа готова»')],
-    ['назад: дни на месте', click('#onb-back') + settle + expect(onbAt(3, 5) + ' && document.querySelectorAll(".pday .prow").length === 2 && !!document.getElementById("onb-next")', 'шаг 3 из 5, дни своей программы на месте, кнопка «Дальше»')],
-    ['снова веса', click('#onb-next') + settle + expect(onbAt(4, 5), 'шаг 4 из 5')
-      + expect('[...document.querySelectorAll("#onb-main .kw-n")].map(e => e.firstChild.textContent).join() === "Жим лежа" && !!document.querySelector("#onb-fold-rest #kw-work-db_bench")', 'на виду — жим лежа, жим гантелей — в свёрнутом списке')],
+    ['болит колено: дни на месте', click('#care-knee') + settle
+      + expect(onbAt(2, 3) + ' && JSON.stringify(' + cfgMain + '.care) === \'["shoulder","knee"]\' && document.querySelectorAll(".pday .prow").length === 2', 'отметка колена не стёрла дни своей программы')],
+    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(3, 3), 'шаг 3 из 3: веса') + expect('!("program" in ' + cfgMain + ') && !!document.getElementById("onb-accept")', 'программы в хранилище пока нет: её примет «Принять программу» на этом шаге')],
+    ['назад: дни на месте', click('#onb-back') + settle + expect(onbAt(2, 3) + ' && document.querySelectorAll(".pday .prow").length === 2 && !!document.getElementById("onb-next")', 'шаг 2 из 3, дни своей программы на месте, кнопка «Дальше»')],
+    ['снова веса', click('#onb-next') + settle + expect(onbAt(3, 3), 'шаг 3 из 3')
+      + expect('[...document.querySelectorAll("#onb-main .kw-n")].map(e => e.firstChild.textContent).join() === "Жим лежа" && !!document.querySelector("#onb-fold-rest #kw-work-db_bench")', 'на виду — жим лежа, жим гантелей — в свёрнутом списке')
+      + expect('document.getElementById("onb-accept").textContent === "Принять программу" && document.getElementById("onb-cancel").textContent === "Отмена" && !("program" in ' + cfgMain + ')', 'внизу — «Принять программу»; до неё мастер можно отменить')],
     ['жим лежа: рабочий вес', type('#kw-work-bench', 80) + type('#kw-workR-bench', 8) + settle + outIs('db_bench', 'старт: ≈ 32 кг на 6–10 повторов — оценка по «Жим лежа»')
       + expect('document.getElementById("kw-kin-bench").textContent === "по нему дневник оценит: жим гантелей лежа ≈ 32 кг"', 'под жимом лежа — оценка жима гантелей')],
-    ['готово', click('#onb-next') + settle + expect(onbAt(5, 5), 'шаг 5 из 5')
-      + expect('!!document.getElementById("onb-accept") && document.getElementById("onb-cancel").textContent === "Отмена" && !("program" in ' + cfgMain + ')', 'на шаге «Программа готова» — «Принять программу»; до неё мастер можно отменить')],
     ['принять программу', click('#onb-accept') + settle + accepted + expect('location.hash === "#program" && !document.getElementById("onb")', 'мастер закончен: вкладка «Программа», памятки у новой программы нет')
       + expect(cfgMain + '.program.slots.mon[0].ex === "db_bench"', 'программа в хранилище')],
     ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка") && !(' + tabsOff + ')', 'обычный обзор с вкладками')
@@ -1131,27 +1128,28 @@ export const SCENARIOS = [
      программа текстом — в мастере новой программы на «Программе» */
   { name: 'онбординг: программа текстом', data: 'empty', app: true, steps: [
     ['первый вход: тур, потом две кнопки', go('overview') + settle + click('#onb-tour-skip') + settle + expect(tourAt(4) + ' && [...document.querySelectorAll("#onb .tour-foot .btn")].map(b => b.id + ":" + b.textContent).join() === "onb-build:Собрать программу,onb-import:Загрузить резервную копию" && !document.getElementById("onb-own") && !document.getElementById("onb-paste")', 'в первом входе — тур и в конце две кнопки: собрать программу, загрузить резервную копию; своей программы и текста нет (просьба владельца, 18 декабря 2026)')
-      + go('program') + settle + click('#prog-new') + settle + expect(onbAt(1, 6) + ' && !!document.getElementById("onb-paste") && !document.getElementById("onb-import")', 'мастер новой программы: есть «Вставить программу текстом», загрузки копии нет')],
-    ['программа текстом', click('#onb-paste') + settle + expect(onbAt(2, 6), 'шаг 2 из 6: программа текстом') + expect('document.getElementById("onb-next").disabled', '«Дальше» выключена, пока текст не разобран')],
+      + go('program') + settle + click('#prog-new') + settle + expect(onbAt(1, 4) + ' && !!document.getElementById("onb-paste") && !document.getElementById("onb-import")', 'мастер новой программы: есть «Вставить программу текстом», загрузки копии нет')],
+    ['программа текстом', click('#onb-paste') + settle + expect(onbAt(2, 4), 'шаг 2 из 4: программа текстом') + expect('document.getElementById("onb-next").disabled', '«Дальше» выключена, пока текст не разобран')],
     ['пусто: разбирать нечего', click('#onb-parse') + settle + expect('document.getElementById("toast").textContent.startsWith("Не нашёл упражнений")', 'сообщение «Не нашёл упражнений»')],
     ['вставить и разобрать', type('#onb-text', PASTED) + click('#onb-parse') + settle
       + expect('[...document.querySelectorAll("[id^=onb-pick-]")].map(e => e.id.slice(9) + "=" + e.value).join() === "0-0=bench,0-1=pulldown_cable,0-2=,1-0=squat,1-1=rdl"', 'узнаны жим лежа, тяга верхнего блока, приседания и румынская тяга; отжиманий на брусьях в справочнике нет (пуловер с гантелью в нём с 28 ноября 2026)')
       + expect('document.getElementById("onb-parsed").textContent.includes("Дней: 2.") && !document.getElementById("onb-next").disabled', 'два дня, «Дальше» включена')],
     ['отжимания на брусьях — новым упражнением', pick('#onb-pick-0-2', '+new') + settle + expect('!!document.getElementById("onb-gear-0-2")', 'у нового — выбор снаряда')
       + expect('document.getElementById("onb-gear-0-2").value === "machine" && ![...document.getElementById("onb-gear-0-2").options].some(o => o.value === "none")', 'по названию снаряд не угадан — в выборе первый снаряд, «Без снаряда» нет (6 декабря 2026)') + pick('#onb-gear-0-2', 'dumbbell')],
-    ['дальше: что беречь', click('#onb-next') + settle + expect(onbAt(3, 6) + ' && !!document.getElementById("care")', 'шаг 3 из 6: что беречь')],
-    ['болит колено', click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\'', 'колено отмечено')],
-    ['дальше: дни программы', click('#onb-next') + settle + expect(onbAt(4, 6), 'шаг 4 из 6') + 'const r = ' + draftRows + ';'
-      + expect('r.length === 2 && r[0].length === 3 && r[0][0].startsWith("Жим лежа") && r[0][2].startsWith("Отжимания на брусьях") && r[1][0].startsWith("Приседания со штангой")', 'два дня, как в тексте, отжимания на брусьях — в первом')
+    ['дальше: дни программы', click('#onb-next') + settle + expect(onbAt(3, 4) + ' && !!document.querySelector("#onb-fold-limits #care")', 'шаг 3 из 4: дни программы, что беречь — в «Есть ограничения?»') + 'const r = ' + draftRows + ';'
+      + expect('r.length === 2 && r[0].length === 3 && r[0][0].startsWith("Жим лежа") && r[0][2].startsWith("Отжимания на брусьях") && r[1][0].startsWith("Приседания со штангой")', 'два дня, как в тексте, отжимания на брусьях — в первом')],
+    ['болит колено', click('#onb-fold-limits > summary') + settle + click('#care-knee') + settle + expect('JSON.stringify(' + cfgMain + '.care) === \'["knee"]\'', 'колено отмечено')
       + expect('[...document.querySelectorAll(".pday .prow .tag.crit")].map(t => t.textContent).join() === "Колено"', 'у приседаний — пилюля «Колено»')],
-    ['назад: разбор на месте', click('#onb-back') + settle + expect(onbAt(3, 6), 'шаг 3 из 6: что беречь') + click('#onb-back') + settle + expect(onbAt(2, 6) + ' && document.getElementById("onb-pick-0-2").value === "+new"', 'шаг 2, выбор сохранился')
-      + click('#onb-next') + settle + click('#onb-next') + settle + expect(onbAt(4, 6), 'снова шаг 4')],
-    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(5, 6), 'шаг 5 из 6: веса')
+    ['назад: разбор на месте', click('#onb-back') + settle + expect(onbAt(2, 4) + ' && document.getElementById("onb-pick-0-2").value === "+new"', 'шаг 2, выбор сохранился')
+      + click('#onb-next') + settle + expect(onbAt(3, 4), 'снова шаг 3')],
+    ['дальше: веса', click('#onb-next') + settle + expect(onbAt(4, 4), 'шаг 4 из 4: веса')
       + 'const c = ' + cfgMain + ', nx = Object.values(c.ex).find(e => e.n === "Отжимания на брусьях");' + expect('!nx && !("program" in c) && document.getElementById("onb").textContent.includes("Отжимания на брусьях")', 'новое упражнение — в шаге «Веса», а в справочник оно придёт с программой при «Принять»')
       + expect('c.days === 2 && c.ex.bench.work === 80 && c.ex.bench.workR === 6 && c.ex.squat.work === 100', 'в настройке: два дня, вес из текста у жима и приседаний, отжимания на брусьях — с гантелью')
-      + expect('document.getElementById("kw-work-bench").value === "80"', 'вес жима из текста — в поле рабочего веса')],
-    ['шаг веса и дальше', expect('!document.getElementById("onb-step-barbell") && document.getElementById("onb-step-dumbbell").value === "2" && !document.getElementById("onb-fold-gear").open', 'шаг веса снарядов — в свёрнутой строке, в поле стоит; у штанги шага нет — всегда 2.5') + click('#onb-next') + settle + expect(onbAt(6, 6), 'шаг 6 из 6')],
-    ['принять программу', click('#onb-accept') + settle + accepted + expect('location.hash === "#program" && !document.getElementById("onb")', 'мастер закончен: вкладка «Программа»')
+      + expect('document.getElementById("kw-work-bench").value === "80"', 'вес жима из текста — в поле рабочего веса')
+      + expect('!document.getElementById("onb-step-barbell") && document.getElementById("onb-step-dumbbell").value === "2" && !document.getElementById("onb-fold-gear").open', 'шаг веса снарядов — в свёрнутой строке, в поле стоит; у штанги шага нет — всегда 2.5')
+      + expect('document.querySelector("#onb-noweights .sub").textContent === "Принять программу без весов" && !!document.getElementById("onb-accept")', '«Не знаю — подберу на тренировке» принимает программу без весов, внизу — «Принять программу»')],
+    /* (18 декабря 2026) «Веса» — последний шаг: «Не знаю — подберу на тренировке» сразу принимает программу */
+    ['не знаю: программа принята', click('#onb-noweights') + settle + accepted + expect('location.hash === "#program" && !document.getElementById("onb")', 'мастер закончен: вкладка «Программа»')
       + 'const c = ' + cfgMain + ', nx = Object.entries(c.ex).find(e => e[1].n === "Отжимания на брусьях");' + expect('nx && nx[1].gear === "dumbbell" && c.program.slots.mon.some(e => e.ex === nx[0])', 'новое упражнение со своим снарядом — в справочнике и в дне 1 программы')],
     ['обзор: первая тренировка', go('overview') + settle + expect('!document.getElementById("onb") && document.getElementById("view").textContent.includes("Первая тренировка")', 'обычный обзор: мастер первого входа не открывается')]
   ] },
@@ -1200,8 +1198,8 @@ export const SCENARIOS = [
      тем же днём (просьба владельца) время — до 2 ч 30 мин, отдых дневник ставит упражнению сам, а списка «Подходов в неделю» нет: подходы — от времени, дней и цели.
      Числа — те же, что в app/tests/fit.test.ts для дней «День 1…3» */
   { name: 'программа: время на тренировку', data: 'seed', app: true, steps: [
-    /* числа fit.test.ts посчитаны без гиперэкстензии (noBack): здесь её выключают тоже — в шаге «Что беречь» мастера (3 декабря 2026) */
-    ['без гиперэкстензии', go('program') + settle + '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
+    /* числа fit.test.ts посчитаны без гиперэкстензии (noBack): здесь её выключают тоже — в «Есть ограничения?» мастера (3 декабря 2026; до 18 декабря 2026 — шаг «Что беречь») */
+    ['без гиперэкстензии', go('program') + settle + '__t.at("prog");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
     ['программа: время не ограничено', go('program') + settle + expect(listOf('pt') + ' === "0,60,75,90,105,120,135,150" && ' + listIs('pt', '0'), 'список времени: не ограничено и от часа до двух с половиной; выбрано «не ограничено»')
       + expect('[...document.getElementById("pt").options].map(o => o.textContent).join("|") === "не ограничено|до 1 ч|до 1 ч 15 мин|до 1 ч 30 мин|до 1 ч 45 мин|до 2 ч|до 2 ч 15 мин|до 2 ч 30 мин"', 'названия пунктов')
       + expect(noPicks + ' && ' + capOf + ' === 100 && !("time" in ' + cfgMain + ')', 'списков «Подходов в неделю» и отдыха нет, лимит недели — 100, времени в настройке нет')
@@ -1244,8 +1242,8 @@ export const SCENARIOS = [
      при двух днях базовое из убранного дня переезжает, при четырёх новый день заполняется, а дни выравниваются по длине.
      Прежние записи не меняются и остаются в журнале со своим днём; новая тренировка записывается в выбранный день */
   { name: 'дни: два, три и четыре дня в неделю', data: 'seed', app: true, steps: [
-    /* числа и заметки — как в days.test.ts, где сборка идёт без гиперэкстензии (noBack): её выключают в шаге «Что беречь» мастера (3 декабря 2026) */
-    ['без гиперэкстензии', go('program') + settle + '__t.at("care");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
+    /* числа и заметки — как в days.test.ts, где сборка идёт без гиперэкстензии (noBack): её выключают в «Есть ограничения?» мастера (3 декабря 2026; до 18 декабря 2026 — шаг «Что беречь») */
+    ['без гиперэкстензии', go('program') + settle + '__t.at("prog");' + settle + click('#care-backex') + settle + expect(cfgMain + '.backEx === false', 'гиперэкстензия выключена')],
     ['программа: три дня — Пн, Ср, Пт', go('program') + settle + expect('[...(__t.at("days"), document).querySelectorAll("#pw button")].map(b => b.textContent).join() === "Пн,Вт,Ср,Чт,Пт,Сб,Вс" && ' + WEEK_ON + ' === "Пн,Ср,Пт"', 'дни недели (просьба владельца, 6 декабря 2026): без отметки — Пн, Ср и Пт, три дня')
       + expect(dayNames('tab') + ' === "День 1,День 2,День 3" && ' + dayNames('prog') + ' === "День 1,День 2,День 3"', 'дни названы «День 1…3» и в действующей программе, и в новой')
       + expect('!/Понедельник|Среда|Пятница/.test(document.getElementById("view").textContent)', 'дни программы — «День N»: полных названий дней недели на экране нет')
@@ -1265,7 +1263,7 @@ export const SCENARIOS = [
       + expect('t.includes("Один день в неделю") && t.includes("в каждой тренировке уже по девять упражнений")', 'второй день достался не всем мышцам — и названа настоящая причина')],
     ['два дня и полтора часа на тренировку', pick('#pt', 90) + settle + expect(noPicks + ' && ' + capOf + ' === 100 && ' + dayMins + '.length === 2 && Math.max(...' + dayMins + ') <= 90', 'лимит по времени, обе тренировки не длиннее полутора часов')],
     ['время снова не ограничено', pick('#pt', 0) + settle + expect(capOf + ' === 100', 'лимит — лимит профиля')],
-    ['своя программа при дне вне недели: принять можно', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && (__t.at("done"), !!document.getElementById("onb-accept"))', '«Принять программу» на последнем шаге: неделя из двух дней — уже другая программа')
+    ['своя программа при дне вне недели: принять можно', mode('manual') + settle + expect('__t.wizStep() === "own:prog" && (__t.at("weights"), !!document.getElementById("onb-accept"))', '«Принять программу» на последнем шаге: неделя из двух дней — уже другая программа')
       + expect(draftRows + '.every(d => !d.some(t => t.startsWith("Подтягивания")))', 'в своей программе дневник неделю не пересобирает: подтягиваний в днях нет, пока их не добавишь')
       + expect('!!(__t.at("tab"), document).getElementById("pd-away")', 'на вкладке подсказка о третьем дне на месте')],
     /* в «Гибриде» остальные базовые по умолчанию — как подсобка (вывод 5 аудита): по проценту идёт только жим, и подтягивания переезжают, как в «Массе» */

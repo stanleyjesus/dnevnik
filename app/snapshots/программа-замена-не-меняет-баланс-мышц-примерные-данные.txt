@@ -27,7 +27,8 @@
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
   a(href="#more" aria-current="page") Ещё
-поля: —
+поля: целиком
+  stop-add=
 сообщение: ""
 курсор: "sw-mon-2-to"
 файл: ""
@@ -68,18 +69,17 @@
     div.onb-steps(aria-hidden="true")
      i.on
      i.on
-     i.on
      i.on.now
-     i
      i
     div.onb-top
      span
-      b Готово на 67%
+      b Готово на 75%
      button#onb-cancel.btn.ghost.sm(type="button") Отмена
     div.sec-h
      div
-      div#onb-n.eyebrow Шаг 4 из 6
-      h2 Программа
+      div#onb-n.eyebrow Шаг 3 из 4
+      h2 Твоя программа
+    p.note(style="margin-bottom:12px") Масса · Пн, Ср, Пт · 86 подходов в неделю
     div.pdots
      button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
      button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -279,6 +279,87 @@
            button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
       span.plab(aria-hidden="true") День 3
       span.pnotch(aria-hidden="true")
+    details#onb-fold-limits.onb-box.gear-box.onb-fold(style="margin-top:12px")
+     summary
+      span.onb-sum
+       b Есть ограничения?
+       span.sub Что болит, чего не делаешь, какие мышцы не качать
+     div#care
+      div.eyebrow(style="margin-bottom:4px") Что болит
+      p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
+      div.picks(role="group" aria-label="Что болит")
+       button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
+       button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
+       button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
+       button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
+       button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
+       button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
+      div#care-back
+       div.eyebrow(style="margin:14px 0 4px") Разгибатели спины
+       p.note(style="margin-bottom:8px") Без веса в конце двух тренировок: по 2 подхода, без становой и румынской тяги — по 3. Нет станка или нельзя — выключи.
+       div.picks
+        button#care-backex.btn.sm(type="button" aria-pressed="true") Гиперэкстензия
+      div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
+      p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
+      select#stop-add(aria-label="Добавить стоп-упражнение")
+       option(value="" selected="") Добавить стоп-упражнение…
+       option(value="pec_fly") Бабочка
+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+       option(value="barbell_curl") Бицепс с EZ-штангой стоя
+       option(value="bayesian_curl") Бицепс Bayesian curl
+       option(value="lat_pulldown") Вертикальная тяга в тренажере
+       option(value="row_machine") Горизонтальная тяга в тренажере
+       option(value="tbar_row") Горизонтальная тяга Т-бар
+       option(value="incline_db") Жим гантелей под углом 45
+       option(value="bench") Жим лежа
+       option(value="leg_press") Жим ногами
+       option(value="wrist_cable_l") Кисть на блоке левая
+       option(value="wrist_cable_r") Кисть на блоке правая
+       option(value="wrist_db_l") Кисть с гантелью левая рука
+       option(value="wrist_db_r") Кисть с гантелью правая рука
+       option(value="lat_raise_db") Махи с гантелями на плечи
+       option(value="hammer") Молотки с гантелями
+       option(value="pullup") Подтягивания
+       option(value="abs") Пресс
+       option(value="leg_ext") Разгибания ног в тренажере
+       option(value="lat_raise_machine") Средние дельты в тренажере
+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+       option(value="tri_pushdown") Трицепс с косичкой на блоке
+     div#pv
+      div#pv-maint.pf(style="margin-bottom:10px")
+       span Минимальный объём
+       div.picks(role="group" aria-label="Минимальный объём")
+        button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
+        button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
+        button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
+        button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
+        button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
+        button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
+      div#pv-avoid.pf(style="margin-bottom:10px")
+       span Не тренировать
+       div.picks(role="group" aria-label="Не тренировать")
+        button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
+        button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
+        button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
+        button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
+        button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
+        button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
+     p.sub(style="margin:8px 0 0") Меняешь — программа выше пересобирается сразу.
+    div#onb-body-map(style="margin-top:14px")
+     div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 86 подходов
+     p#onb-zone.sub(style="margin:4px 0 8px") Рабочая зона — 10–⁠20 подходов на мышцу в неделю: в ней все 11 мышц программы.
+     div.bodymap.flip
+      div.flip-in
+       figure.bm-fig
+        svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#0870108049
+        figcaption Вид спереди
+       figure.bm-fig(inert="")
+        svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#fd42080ea7
+        figcaption Вид сзади
+      button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
+       span Вид спереди
     div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
      button#onb-back.btn(type="button") Назад
      button#onb-next.btn.primary(type="button") Дальше
@@ -287,30 +368,42 @@
 сообщение: "День 1: Вертикальная тяга в тренажере → Пуловер на верхнем блоке. Объём мышц выровнен: верх спины +0.5, бицепс +2. Не хватает: верх спины −1.5 — другие упражнения сдвинули бы соседние мышцы"
 курсор: ""
 экран: правки к шагу 1
-@@ 42 -1 +1
+@@ 16 -1 +1
+-   p.note(style="margin-bottom:12px") Масса · Пн, Ср, Пт · 86 подходов в неделю
++   p.note(style="margin-bottom:12px") Масса · Пн, Ср, Пт · 89 подходов в неделю
+@@ 41 -1 +1
 -       div.prow.swapping
 +       div.prow.changed
-@@ 44 -1 +1
+@@ 43 -1 +1
 -         div.pn Вертикальная тяга в тренажере
 +         div.pn Пуловер на верхнем блоке
-@@ 46 -1 +1
+@@ 45 -1 +1
 -          span 4 × 6–10
 +          span 4 × 10–15 · вместо «Вертикальная тяга в тренажере»
-@@ 48 -7 +2
+@@ 47 -7 +2
 +          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Пуловер на верхнем блоке") Заменить
 +         div.sub(style="color:var(--warn)") Не хватает: верх спины −1.5 в неделю — другие упражнения сдвинули бы соседние мышцы
-@@ 95 -1 +1
+@@ 94 -1 +1
 -        span.sub 28 подходов · ≈ 1 ч 50 мин
 +        span.sub 30 подходов · ≈ 1 ч 55 мин
-@@ 131 -1 +1
+@@ 130 -1 +1
 -          span 3 × 8–12
 +          span 4 × 8–12
-@@ 138 -1 +1
+@@ 137 -1 +1
 -          span 2 × 8–12
 +          span 3 × 8–12
-@@ 154 -1 +1
+@@ 153 -1 +1
 -        span.sub 28 подходов · ≈ 1 ч 50 мин
 +        span.sub 29 подходов · ≈ 1 ч 55 мин
-@@ 193 -1 +1
+@@ 192 -1 +1
 -          span 3 × 8–16
 +          span 4 × 8–16
+@@ 284 -1 +1
+-    div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 86 подходов
++    div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 89 подходов
+@@ 289 -1 +1
+-       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#0870108049
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#d0fa832cb0
+@@ 292 -1 +1
+-       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#fd42080ea7
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#a8db131e08

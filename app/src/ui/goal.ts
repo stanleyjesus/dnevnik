@@ -17,6 +17,8 @@ import type { ProgUi } from './types.ts';
 /** Цель программы: масса (поровну или с группой мышц в приоритете), сила (все базовые два раза в неделю или одно базовое три раза), гибрид (пауэрбилдинг вокруг одного базового), вручную */
 export type Goal = 'mass' | 'force' | 'mix' | 'hand';
 const GOALS: [Goal, string][] = [['mass', 'Масса'], ['force', 'Сила'], ['mix', 'Гибрид'], ['hand', 'Вручную']];
+/* (в эталоне нет) в мастере под целью — что она даёт, в двух словах (слова владельца, 18 декабря 2026): выбор цели — это выбор результата */
+const GOAL_LINE: Partial<Record<Goal, string>> = { mass: 'Максимальный рост мышц', force: 'Максимальный рост силы в движении', mix: 'Умеренный рост силы и массы' };
 /** Какой цели принадлежит режим сборки */
 export const goalOf = (focus: string): Goal => focus === 'manual' ? 'hand' : focus === 's' || focus === 'p' || focus.startsWith('s:') ? 'force' : focus.startsWith('l:') ? 'mix' : 'mass';
 /** Базовое, вокруг которого выбран режим: у гибрида ('l:<базовое>') и у силы в одном базовом ('s:<базовое>'); у двух движений — первое */
@@ -99,7 +101,7 @@ export function goalPicker(st: ProgUi, cfg: Cfg, lifts: string[], pick: (focus: 
   const keepTwo = (v: string) => two && v.startsWith(kind) && v.slice(2) !== two ? v + ',' + two : v;
   return [
     h('div', { class: 'pf', id: 'pg' }, h('span', null, 'Цель'), h('div', { class: 'seg multi', role: 'group', 'aria-label': 'Цель программы' },
-      goals.map(g => h('button', { type: 'button', id: 'pg-' + g[0], 'aria-pressed': String(g[0] === now), onclick: () => { if (g[0] !== now) pick(to[g[0]]); } }, g[1])))),
+      goals.map(g => h('button', { type: 'button', id: 'pg-' + g[0], 'aria-pressed': String(g[0] === now), onclick: () => { if (g[0] !== now) pick(to[g[0]]); } }, g[1], noHand && GOAL_LINE[g[0]] ? h('small', null, GOAL_LINE[g[0]]) : null)))),
     now === 'mass' ? list('pm', 'Мышцы в приоритете', [['even', 'Всем поровну']].concat(prioList(C.PRIOS).filter(g => g.m.some(m => !cfg.ignore[m])).map(g => ['m:' + g.id, g.n])),   // (в эталоне нет) группы, все мышцы которой «Не тренировать», нет; с днями «День N» — только отдельные группы (1 декабря 2026; core/rules.ts, prioList)
       first ? 'm:' + first : st.focus, withSecond)
       : now === 'mix' ? list('pl', 'Базовое в приоритете', lifts.map(id => ['l:' + id, name(id)]), one ? 'l:' + one : st.focus, keepTwo)

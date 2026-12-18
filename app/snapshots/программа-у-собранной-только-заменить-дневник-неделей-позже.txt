@@ -27,7 +27,8 @@
   a(href="#journal") Журнал
   a(href="#progress") Прогресс
   a(href="#more" aria-current="page") Ещё
-поля: —
+поля: целиком
+  stop-add=
 сообщение: ""
 курсор: ""
 файл: ""
@@ -76,18 +77,17 @@
     div.onb-steps(aria-hidden="true")
      i.on
      i.on
-     i.on
      i.on.now
-     i
      i
     div.onb-top
      span
-      b Готово на 67%
+      b Готово на 75%
      button#onb-cancel.btn.ghost.sm(type="button") Отмена
     div.sec-h
      div
-      div#onb-n.eyebrow Шаг 4 из 6
-      h2 Программа
+      div#onb-n.eyebrow Шаг 3 из 4
+      h2 Твоя программа
+    p.note(style="margin-bottom:12px") Масса · Пн, Ср, Пт · 84 подхода в неделю
     div.pdots
      button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
      button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -293,6 +293,97 @@
            button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
       span.plab(aria-hidden="true") День 3
       span.pnotch(aria-hidden="true")
+    details#onb-fold-limits.onb-box.gear-box.onb-fold(style="margin-top:12px")
+     summary
+      span.onb-sum
+       b Есть ограничения?
+       span.sub Что болит, чего не делаешь, какие мышцы не качать
+     div#care
+      div.eyebrow(style="margin-bottom:4px") Что болит
+      p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
+      div.picks(role="group" aria-label="Что болит")
+       button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
+       button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
+       button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
+       button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
+       button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
+       button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
+      div#care-back
+       div.eyebrow(style="margin:14px 0 4px") Разгибатели спины
+       p.note(style="margin-bottom:8px") Без веса в конце двух тренировок: по 2 подхода, без становой и румынской тяги — по 3. Нет станка или нельзя — выключи.
+       div.picks
+        button#care-backex.btn.sm(type="button" aria-pressed="true") Гиперэкстензия
+      div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
+      p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
+      select#stop-add(aria-label="Добавить стоп-упражнение")
+       option(value="" selected="") Добавить стоп-упражнение…
+       option(value="pec_fly") Бабочка
+       option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
+       option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
+       option(value="barbell_curl") Бицепс с EZ-штангой стоя
+       option(value="bayesian_curl") Бицепс Bayesian curl
+       option(value="lat_pulldown") Вертикальная тяга в тренажере
+       option(value="lunge") Выпады с гантелями
+       option(value="back_ext") Гиперэкстензия
+       option(value="row_machine") Горизонтальная тяга в тренажере
+       option(value="tbar_row") Горизонтальная тяга Т-бар
+       option(value="chest_press") Жим в тренажере на грудь
+       option(value="db_bench") Жим гантелей лежа
+       option(value="incline_db") Жим гантелей под углом 45
+       option(value="db_ohp") Жим гантелей сидя
+       option(value="bench") Жим лежа
+       option(value="leg_press") Жим ногами
+       option(value="wrist_cable_l") Кисть на блоке левая
+       option(value="wrist_cable_r") Кисть на блоке правая
+       option(value="wrist_db_l") Кисть с гантелью левая рука
+       option(value="wrist_db_r") Кисть с гантелью правая рука
+       option(value="lat_raise") Махи гантелями в стороны
+       option(value="lat_raise_db") Махи с гантелями на плечи
+       option(value="hammer") Молотки с гантелями
+       option(value="abduction") Отведение ног в тренажере
+       option(value="pullup") Подтягивания
+       option(value="abs") Пресс
+       option(value="squat") Приседания со штангой
+       option(value="leg_ext") Разгибания ног в тренажере
+       option(value="rdl") Румынская тяга
+       option(value="lat_raise_machine") Средние дельты в тренажере
+       option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
+       option(value="tri_pushdown") Трицепс с косичкой на блоке
+       option(value="hip_thrust") Ягодичный мост со штангой
+     div#pv
+      div#pv-maint.pf(style="margin-bottom:10px")
+       span Минимальный объём
+       div.picks(role="group" aria-label="Минимальный объём")
+        button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
+        button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
+        button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
+        button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
+        button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
+        button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
+      div#pv-avoid.pf(style="margin-bottom:10px")
+       span Не тренировать
+       div.picks(role="group" aria-label="Не тренировать")
+        button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
+        button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
+        button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
+        button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
+        button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
+        button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
+     p.sub(style="margin:8px 0 0") Меняешь — программа выше пересобирается сразу.
+    div#onb-body-map(style="margin-top:14px")
+     div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 84 подхода
+     p#onb-zone.sub(style="margin:4px 0 8px") Рабочая зона — 10–⁠20 подходов на мышцу в неделю: в ней все 11 мышц программы.
+     div.bodymap.flip
+      div.flip-in
+       figure.bm-fig
+        svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#807d907f92
+        figcaption Вид спереди
+       figure.bm-fig(inert="")
+        svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#33f22cc574
+        figcaption Вид сзади
+      button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
+       svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
+       span Вид спереди
     div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
      button#onb-back.btn(type="button") Назад
      button#onb-next.btn.primary(type="button") Дальше
@@ -303,10 +394,10 @@
 @@ 2 -1 +1
 -  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-@@ 29 -1 +1
+@@ 28 -1 +1
 -       div.prow
 +       div.prow.swapping
-@@ 35 -1 +10
+@@ 34 -1 +10
 -          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим лежа") Заменить
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="true" aria-label="Не заменять: Жим лежа") Отмена
 +        div.stack.swaprow(style="gap:6px")
@@ -323,16 +414,16 @@
 сообщение: "День 1: Жим лежа → Жим в тренажере на грудь"
 курсор: ""
 экран: правки к шагу 2
-@@ 29 -1 +1
+@@ 28 -1 +1
 -       div.prow.swapping
 +       div.prow.changed
-@@ 31 -1 +1
+@@ 30 -1 +1
 -         div.pn Жим лежа
 +         div.pn Жим в тренажере на грудь
-@@ 33 -1 +1
+@@ 32 -1 +1
 -          span 4 × 6–10
 +          span 4 × 6–10 · вместо «Жим лежа»
-@@ 35 -10 +1
+@@ 34 -10 +1
 +          button#sw-mon-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим в тренажере на грудь") Заменить
 
 === 4. вручную: все кнопки
@@ -340,496 +431,541 @@
   pa-mon=pec_fly
   pa-wed=pec_fly
   pa-fri=leg_curl_seated
+  stop-add=
 сообщение: ""
-экран: целиком
-  div.wrap.stack
-   section#onb.card(data-step="prog" data-path="own" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on
-     i.on
-     i.on.now
-     i
-     i
-    div.onb-top
-     span
-      b Готово на 60%
-     button#onb-cancel.btn.ghost.sm(type="button") Отмена
-    div.sec-h
-     div
-      div#onb-n.eyebrow Шаг 3 из 5
-      h2 Твоя программа
-    div.row(style="align-items:flex-end;margin-bottom:10px")
-     div#pw.pf
-      span Дни недели
-      div.picks(role="group" aria-label="Дни тренировок")
-       button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
-       button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
-       button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
-       button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
-       button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
-       button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
-       button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
-    div.pdots
-     button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
-     button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
-     button#onb-dot-fri(type="button" aria-label="День 3" aria-current="false")
-    div#onb-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-     div.pslot(data-off="0")
-      div.pclip
-       div.pday
-        div.pday-h
-         b День 1
-         span.sub 22 подхода · ≈ 1 ч 25 мин
-        div.prow
-         div.grow
-          div.pn Жим лежа
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-mon-0.linkbtn(type="button" aria-label="Заменить упражнение: Жим лежа") заменить
-          div.howto-row
-           button#howto-mon-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим лежа")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Вертикальная тяга в тренажере
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-mon-1.linkbtn(type="button" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") заменить
-          div.howto-row
-           button#howto-mon-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Вертикальная тяга в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Вертикальная тяга в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Вертикальная тяга в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Вертикальная тяга в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Бицепс бедра сидя в тренажере
-          div.sub
-           | "4 × 8–12 · "
-           button#sw-mon-2.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") заменить
-          div.howto-row
-           button#howto-mon-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс бедра сидя в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс бедра сидя в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс бедра сидя в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс бедра сидя в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Средние дельты в тренажере
-          div.sub
-           | "4 × 8–12 · "
-           button#sw-mon-3.linkbtn(type="button" aria-label="Заменить упражнение: Средние дельты в тренажере") заменить
-          div.howto-row
-           button#howto-mon-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Средние дельты в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Средние дельты в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Средние дельты в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Средние дельты в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Трицепс из за головы на блоке с косичкой
-          div.sub
-           | "3 × 8–13 · "
-           button#sw-mon-4.linkbtn(type="button" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") заменить
-          div.howto-row
-           button#howto-mon-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Трицепс из за головы на блоке с косичкой")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Трицепс из за головы на блоке с косичкой")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Трицепс из за головы на блоке с косичкой")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Трицепс из за головы на блоке с косичкой")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Молотки с гантелями
-          div.sub
-           | "3 × 8–13 · "
-           button#sw-mon-5.linkbtn(type="button" aria-label="Заменить упражнение: Молотки с гантелями") заменить
-          div.howto-row
-           button#howto-mon-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Молотки с гантелями")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Молотки с гантелями")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Молотки с гантелями")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Молотки с гантелями")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-mon.grow(aria-label="Упражнение для дня: День 1" style="min-width:0")
-          option(value="pec_fly") Бабочка
-          option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-          option(value="barbell_curl") Бицепс с EZ-штангой стоя
-          option(value="bayesian_curl") Бицепс Bayesian curl
-          option(value="lunge") Выпады с гантелями
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="tbar_row") Горизонтальная тяга Т-бар
-          option(value="chest_press") Жим в тренажере на грудь
-          option(value="db_bench") Жим гантелей лежа
-          option(value="incline_db") Жим гантелей под углом 45
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="leg_press") Жим ногами
-          option(value="wrist_cable_l") Кисть на блоке левая
-          option(value="wrist_cable_r") Кисть на блоке правая
-          option(value="wrist_db_l") Кисть с гантелью левая рука
-          option(value="wrist_db_r") Кисть с гантелью правая рука
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="abduction") Отведение ног в тренажере
-          option(value="pullup") Подтягивания
-          option(value="abs") Пресс
-          option(value="squat") Приседания со штангой
-          option(value="leg_ext") Разгибания ног в тренажере
-          option(value="rdl") Румынская тяга
-          option(value="tri_pushdown") Трицепс с косичкой на блоке
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-mon.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 1
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="1")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 2
-         span.sub 21 подход · ≈ 1 ч 35 мин
-        div.prow
-         div.grow
-          div.pn Разгибания ног в тренажере
-          div.sub
-           | "3 × 8–12 · "
-           button#sw-wed-0.linkbtn(type="button" aria-label="Заменить упражнение: Разгибания ног в тренажере") заменить
-          div.howto-row
-           button#howto-wed-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Жим ногами
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-wed-1.linkbtn(type="button" aria-label="Заменить упражнение: Жим ногами") заменить
-          div.howto-row
-           button#howto-wed-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Жим ногами")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим ногами")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Жим гантелей под углом 45
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-wed-2.linkbtn(type="button" aria-label="Заменить упражнение: Жим гантелей под углом 45") заменить
-          div.howto-row
-           button#howto-wed-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Жим гантелей под углом 45")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Жим гантелей под углом 45")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Жим гантелей под углом 45")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим гантелей под углом 45")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Горизонтальная тяга Т-бар
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-wed-3.linkbtn(type="button" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") заменить
-          div.howto-row
-           button#howto-wed-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Горизонтальная тяга Т-бар")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Горизонтальная тяга Т-бар")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Горизонтальная тяга Т-бар")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Горизонтальная тяга Т-бар")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Бицепс с EZ-штангой стоя
-          div.sub
-           | "3 × 8–12 · "
-           button#sw-wed-4.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс с EZ-штангой стоя") заменить
-          div.howto-row
-           button#howto-wed-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс с EZ-штангой стоя")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс с EZ-штангой стоя")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс с EZ-штангой стоя")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс с EZ-штангой стоя")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Кисть на блоке правая
-          div.sub
-           | "3 × 8–15 · "
-           button#sw-wed-5.linkbtn(type="button" aria-label="Заменить упражнение: Кисть на блоке правая") заменить
-          div.howto-row
-           button#howto-wed-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть на блоке правая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть на блоке правая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть на блоке правая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть на блоке правая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Кисть на блоке левая
-          div.sub
-           | "3 × 8–16 · "
-           button#sw-wed-6.linkbtn(type="button" aria-label="Заменить упражнение: Кисть на блоке левая") заменить
-          div.howto-row
-           button#howto-wed-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть на блоке левая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть на блоке левая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть на блоке левая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть на блоке левая")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-wed.grow(aria-label="Упражнение для дня: День 2" style="min-width:0")
-          option(value="pec_fly") Бабочка
-          option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
-          option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-          option(value="bayesian_curl") Бицепс Bayesian curl
-          option(value="lat_pulldown") Вертикальная тяга в тренажере
-          option(value="lunge") Выпады с гантелями
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="chest_press") Жим в тренажере на грудь
-          option(value="db_bench") Жим гантелей лежа
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="bench") Жим лежа
-          option(value="wrist_db_l") Кисть с гантелью левая рука
-          option(value="wrist_db_r") Кисть с гантелью правая рука
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="hammer") Молотки с гантелями
-          option(value="abduction") Отведение ног в тренажере
-          option(value="pullup") Подтягивания
-          option(value="abs") Пресс
-          option(value="squat") Приседания со штангой
-          option(value="rdl") Румынская тяга
-          option(value="lat_raise_machine") Средние дельты в тренажере
-          option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-          option(value="tri_pushdown") Трицепс с косичкой на блоке
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-wed.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 2
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="2")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 3
-         span.sub 24 подхода · ≈ 1 ч 35 мин
-        div.prow
-         div.grow
-          div.pn Подтягивания
-          div.sub
-           | "4 × 6–10 · "
-           button#sw-fri-0.linkbtn(type="button" aria-label="Заменить упражнение: Подтягивания") заменить
-          div.howto-row
-           button#howto-fri-0.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Подтягивания")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Бабочка
-          div.sub
-           | "4 × 8–12 · "
-           button#sw-fri-1.linkbtn(type="button" aria-label="Заменить упражнение: Бабочка") заменить
-          div.howto-row
-           button#howto-fri-1.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Бабочка")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бабочка")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бабочка")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бабочка")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Бицепс бедра на тренажере лежа на животе
-          div.sub
-           | "3 × 8–12 · "
-           button#sw-fri-2.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") заменить
-          div.howto-row
-           button#howto-fri-2.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс бедра на тренажере лежа на животе")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс бедра на тренажере лежа на животе")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс бедра на тренажере лежа на животе")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс бедра на тренажере лежа на животе")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Трицепс с косичкой на блоке
-          div.sub
-           | "4 × 8–12 · "
-           button#sw-fri-3.linkbtn(type="button" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") заменить
-          div.howto-row
-           button#howto-fri-3.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Трицепс с косичкой на блоке")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Трицепс с косичкой на блоке")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Трицепс с косичкой на блоке")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Трицепс с косичкой на блоке")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Бицепс Bayesian curl
-          div.sub
-           | "3 × 8–16 · "
-           button#sw-fri-4.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс Bayesian curl") заменить
-          div.howto-row
-           button#howto-fri-4.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс Bayesian curl")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс Bayesian curl")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс Bayesian curl")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс Bayesian curl")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Разгибания ног в тренажере
-          div.sub
-           | "3 × 8–12 · "
-           button#sw-fri-5.linkbtn(type="button" aria-label="Заменить упражнение: Разгибания ног в тренажере") заменить
-          div.howto-row
-           button#howto-fri-5.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Разгибания ног в тренажере")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Кисть с гантелью правая рука
-          div.sub
-           | "3 × 8–15 · "
-           button#sw-fri-6.linkbtn(type="button" aria-label="Заменить упражнение: Кисть с гантелью правая рука") заменить
-          div.howto-row
-           button#howto-fri-6.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть с гантелью правая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть с гантелью правая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть с гантелью правая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть с гантелью правая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.prow
-         div.grow
-          div.pn Кисть с гантелью левая рука
-          div.sub
-           | "3 × 8–16 · "
-           button#sw-fri-7.linkbtn(type="button" aria-label="Заменить упражнение: Кисть с гантелью левая рука") заменить
-          div.howto-row
-           button#howto-fri-7.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
-         div.pctl
-          button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть с гантелью левая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
-          button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть с гантелью левая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
-          button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть с гантелью левая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть с гантелью левая рука")
-           svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-fri.grow(aria-label="Упражнение для дня: День 3" style="min-width:0")
-          option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-          option(value="barbell_curl") Бицепс с EZ-штангой стоя
-          option(value="lat_pulldown") Вертикальная тяга в тренажере
-          option(value="lunge") Выпады с гантелями
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="tbar_row") Горизонтальная тяга Т-бар
-          option(value="chest_press") Жим в тренажере на грудь
-          option(value="db_bench") Жим гантелей лежа
-          option(value="incline_db") Жим гантелей под углом 45
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="bench") Жим лежа
-          option(value="leg_press") Жим ногами
-          option(value="wrist_cable_l") Кисть на блоке левая
-          option(value="wrist_cable_r") Кисть на блоке правая
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="hammer") Молотки с гантелями
-          option(value="abduction") Отведение ног в тренажере
-          option(value="abs") Пресс
-          option(value="squat") Приседания со штангой
-          option(value="rdl") Румынская тяга
-          option(value="lat_raise_machine") Средние дельты в тренажере
-          option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-fri.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 3
-      span.pnotch(aria-hidden="true")
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     button#onb-back.btn(type="button") Назад
-     button#onb-next.btn.primary(type="button" disabled="") Дальше
+экран: правки к шагу 2
+@@ 2 -1 +1
+-  section#onb.card(data-step="prog" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
++  section#onb.card(data-step="prog" data-path="own" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
+@@ 5 -1 +0
+-    i.on
+@@ 10 -1 +1
+-     b Готово на 75%
++     b Готово на 67%
+@@ 14 -1 +1
+-     div#onb-n.eyebrow Шаг 3 из 4
++     div#onb-n.eyebrow Шаг 2 из 3
+@@ 16 -1 +12
+-   p.note(style="margin-bottom:12px") Масса · Пн, Ср, Пт · 84 подхода в неделю
++   p.note(style="margin-bottom:12px") Пн, Ср, Пт · 67 подходов в неделю
++   div.row(style="align-items:flex-end;margin-bottom:10px")
++    div#pw.pf
++     span Дни недели
++     div.picks(role="group" aria-label="Дни тренировок")
++      button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
++      button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
++      button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
++      button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
++      button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
++      button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
++      button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
+@@ 27 -2 +2
+-        span.sub 27 подходов · ≈ 1 ч 45 мин
+-       div.prow.swapping
++        span.sub 22 подхода · ≈ 1 ч 25 мин
++       div.prow
+@@ 31 -2 +4
+-         div.sub.pact
+-          span 4 × 6–10
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-mon-0.linkbtn(type="button" aria-label="Заменить упражнение: Жим лежа") заменить
++         div.howto-row
+@@ 34 -10 +3
++        div.pctl
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим лежа")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 47 -2 +4
+-         div.sub.pact
+-          span 4 × 6–10
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-mon-1.linkbtn(type="button" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") заменить
++         div.howto-row
+@@ 50 -1 +9
+-          button#sw-mon-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Вертикальная тяга в тренажере") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Вертикальная тяга в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Вертикальная тяга в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Вертикальная тяга в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Вертикальная тяга в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 53 -3 +5
+-         div.pn Румынская тяга
+-         div.sub.pact
+-          span 2 × 6–10
++         div.pn Бицепс бедра сидя в тренажере
++         div.sub
++          | "4 × 8–12 · "
++          button#sw-mon-2.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") заменить
++         div.howto-row
+@@ 57 -1 +9
+-          button#sw-mon-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Румынская тяга") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс бедра сидя в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс бедра сидя в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс бедра сидя в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс бедра сидя в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 61 -2 +4
+-         div.sub.pact
+-          span 4 × 8–12
++         div.sub
++          | "4 × 8–12 · "
++          button#sw-mon-3.linkbtn(type="button" aria-label="Заменить упражнение: Средние дельты в тренажере") заменить
++         div.howto-row
+@@ 64 -1 +9
+-          button#sw-mon-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Средние дельты в тренажере") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Средние дельты в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Средние дельты в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Средние дельты в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Средние дельты в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 67 -3 +5
+-         div.pn Бицепс бедра сидя в тренажере
+-         div.sub.pact
+-          span 4 × 8–12
++         div.pn Трицепс из за головы на блоке с косичкой
++         div.sub
++          | "3 × 8–13 · "
++          button#sw-mon-4.linkbtn(type="button" aria-label="Заменить упражнение: Трицепс из за головы на блоке с косичкой") заменить
++         div.howto-row
+@@ 71 -1 +9
+-          button#sw-mon-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра сидя в тренажере") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Трицепс из за головы на блоке с косичкой")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Трицепс из за головы на блоке с косичкой")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Трицепс из за головы на блоке с косичкой")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Трицепс из за головы на блоке с косичкой")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 74 -3 +5
+-         div.pn Трицепс из за головы на блоке с косичкой
+-         div.sub.pact
+-          span 3 × 8–13
++         div.pn Молотки с гантелями
++         div.sub
++          | "3 × 8–13 · "
++          button#sw-mon-5.linkbtn(type="button" aria-label="Заменить упражнение: Молотки с гантелями") заменить
++         div.howto-row
+@@ 78 -13 +41
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Молотки с гантелями")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Молотки с гантелями")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Молотки с гантелями")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Молотки с гантелями")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-mon.grow(aria-label="Упражнение для дня: День 1" style="min-width:0")
++         option(value="pec_fly") Бабочка
++         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
++         option(value="barbell_curl") Бицепс с EZ-штангой стоя
++         option(value="bayesian_curl") Бицепс Bayesian curl
++         option(value="lunge") Выпады с гантелями
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="tbar_row") Горизонтальная тяга Т-бар
++         option(value="chest_press") Жим в тренажере на грудь
++         option(value="db_bench") Жим гантелей лежа
++         option(value="incline_db") Жим гантелей под углом 45
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="leg_press") Жим ногами
++         option(value="wrist_cable_l") Кисть на блоке левая
++         option(value="wrist_cable_r") Кисть на блоке правая
++         option(value="wrist_db_l") Кисть с гантелью левая рука
++         option(value="wrist_db_r") Кисть с гантелью правая рука
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="abduction") Отведение ног в тренажере
++         option(value="pullup") Подтягивания
++         option(value="abs") Пресс
++         option(value="squat") Приседания со штангой
++         option(value="leg_ext") Разгибания ног в тренажере
++         option(value="rdl") Румынская тяга
++         option(value="tri_pushdown") Трицепс с косичкой на блоке
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-mon.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
+@@ 98 -1 +1
+-        span.sub 28 подходов · ≈ 1 ч 55 мин
++        span.sub 21 подход · ≈ 1 ч 35 мин
+@@ 101 -3 +5
+-         div.pn Жим ногами
+-         div.sub.pact
+-          span 4 × 6–10
++         div.pn Разгибания ног в тренажере
++         div.sub
++          | "3 × 8–12 · "
++          button#sw-wed-0.linkbtn(type="button" aria-label="Заменить упражнение: Разгибания ног в тренажере") заменить
++         div.howto-row
+@@ 105 -1 +7
+-          button#sw-wed-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим ногами") Заменить
++        div.pctl
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 108 -3 +5
+-         div.pn Горизонтальная тяга Т-бар
+-         div.sub.pact
+-          span 4 × 6–10
++         div.pn Жим ногами
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-wed-1.linkbtn(type="button" aria-label="Заменить упражнение: Жим ногами") заменить
++         div.howto-row
+@@ 112 -1 +5
+-          button#sw-wed-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Жим ногами")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим ногами")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 115 -3 +5
+-         div.pn Жим гантелей сидя
+-         div.sub.pact
+-          span 4 × 6–10
++         div.pn Жим гантелей под углом 45
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-wed-2.linkbtn(type="button" aria-label="Заменить упражнение: Жим гантелей под углом 45") заменить
++         div.howto-row
+@@ 119 -0 +9
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Жим гантелей под углом 45")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Жим гантелей под углом 45")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Жим гантелей под углом 45")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Жим гантелей под углом 45")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 121 -3 +5
+-         div.pn Ягодичный мост со штангой
+-         div.sub.pact
+-          span 4 × 6–10
++         div.pn Горизонтальная тяга Т-бар
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-wed-3.linkbtn(type="button" aria-label="Заменить упражнение: Горизонтальная тяга Т-бар") заменить
++         div.howto-row
+@@ 125 -1 +9
+-          button#sw-wed-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Ягодичный мост со штангой") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Горизонтальная тяга Т-бар")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Горизонтальная тяга Т-бар")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Горизонтальная тяга Т-бар")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Горизонтальная тяга Т-бар")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 128 -3 +5
+-         div.pn Разгибания ног в тренажере
+-         div.sub.pact
+-          span 2 × 8–12
++         div.pn Бицепс с EZ-штангой стоя
++         div.sub
++          | "3 × 8–12 · "
++          button#sw-wed-4.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс с EZ-штангой стоя") заменить
++         div.howto-row
+@@ 132 -1 +9
+-          button#sw-wed-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс с EZ-штангой стоя")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс с EZ-штангой стоя")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс с EZ-штангой стоя")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс с EZ-штангой стоя")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 135 -3 +5
+-         div.pn Бицепс с EZ-штангой стоя
+-         div.sub.pact
+-          span 2 × 8–12
++         div.pn Кисть на блоке правая
++         div.sub
++          | "3 × 8–15 · "
++          button#sw-wed-5.linkbtn(type="button" aria-label="Заменить упражнение: Кисть на блоке правая") заменить
++         div.howto-row
+@@ 139 -1 +9
+-          button#sw-wed-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс с EZ-штангой стоя") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть на блоке правая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть на блоке правая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть на блоке правая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть на блоке правая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 142 -3 +5
+-         div.pn Обратная бабочка
+-         div.sub.pact
+-          span 2 × 8–12
++         div.pn Кисть на блоке левая
++         div.sub
++          | "3 × 8–16 · "
++          button#sw-wed-6.linkbtn(type="button" aria-label="Заменить упражнение: Кисть на блоке левая") заменить
++         div.howto-row
+@@ 146 -14 +40
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть на блоке левая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть на блоке левая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть на блоке левая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть на блоке левая")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-wed.grow(aria-label="Упражнение для дня: День 2" style="min-width:0")
++         option(value="pec_fly") Бабочка
++         option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
++         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++         option(value="bayesian_curl") Бицепс Bayesian curl
++         option(value="lat_pulldown") Вертикальная тяга в тренажере
++         option(value="lunge") Выпады с гантелями
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="chest_press") Жим в тренажере на грудь
++         option(value="db_bench") Жим гантелей лежа
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="bench") Жим лежа
++         option(value="wrist_db_l") Кисть с гантелью левая рука
++         option(value="wrist_db_r") Кисть с гантелью правая рука
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="hammer") Молотки с гантелями
++         option(value="abduction") Отведение ног в тренажере
++         option(value="pullup") Подтягивания
++         option(value="abs") Пресс
++         option(value="squat") Приседания со штангой
++         option(value="rdl") Румынская тяга
++         option(value="lat_raise_machine") Средние дельты в тренажере
++         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++         option(value="tri_pushdown") Трицепс с косичкой на блоке
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-wed.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
+@@ 167 -1 +1
+-        span.sub 29 подходов · ≈ 1 ч 50 мин
++        span.sub 24 подхода · ≈ 1 ч 35 мин
+@@ 171 -2 +4
+-         div.sub.pact
+-          span 4 × 6–10
++         div.sub
++          | "4 × 6–10 · "
++          button#sw-fri-0.linkbtn(type="button" aria-label="Заменить упражнение: Подтягивания") заменить
++         div.howto-row
+@@ 174 -1 +3
+-          button#sw-fri-0.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Подтягивания") Заменить
++        div.pctl
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Подтягивания")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 177 -3 +5
+-         div.pn Жим гантелей под углом 45
+-         div.sub.pact
+-          span 4 × 6–10
++         div.pn Бабочка
++         div.sub
++          | "4 × 8–12 · "
++          button#sw-fri-1.linkbtn(type="button" aria-label="Заменить упражнение: Бабочка") заменить
++         div.howto-row
+@@ 181 -1 +9
+-          button#sw-fri-1.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Жим гантелей под углом 45") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Бабочка")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бабочка")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бабочка")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бабочка")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 185 -2 +4
+-         div.sub.pact
+-          span 3 × 8–12
++         div.sub
++          | "3 × 8–12 · "
++          button#sw-fri-2.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") заменить
++         div.howto-row
+@@ 188 -1 +9
+-          button#sw-fri-2.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс бедра на тренажере лежа на животе") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс бедра на тренажере лежа на животе")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс бедра на тренажере лежа на животе")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс бедра на тренажере лежа на животе")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс бедра на тренажере лежа на животе")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 191 -3 +5
+-         div.pn Бабочка
+-         div.sub.pact
+-          span 4 × 8–12
++         div.pn Трицепс с косичкой на блоке
++         div.sub
++          | "4 × 8–12 · "
++          button#sw-fri-3.linkbtn(type="button" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") заменить
++         div.howto-row
+@@ 195 -1 +9
+-          button#sw-fri-3.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бабочка") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Трицепс с косичкой на блоке")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Трицепс с косичкой на блоке")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Трицепс с косичкой на блоке")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Трицепс с косичкой на блоке")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 198 -3 +5
+-         div.pn Трицепс с косичкой на блоке
+-         div.sub.pact
+-          span 2 × 8–12
++         div.pn Бицепс Bayesian curl
++         div.sub
++          | "3 × 8–16 · "
++          button#sw-fri-4.linkbtn(type="button" aria-label="Заменить упражнение: Бицепс Bayesian curl") заменить
++         div.howto-row
+@@ 202 -1 +9
+-          button#sw-fri-4.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Трицепс с косичкой на блоке") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Бицепс Bayesian curl")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Бицепс Bayesian curl")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Бицепс Bayesian curl")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Бицепс Bayesian curl")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 205 -3 +5
+-         div.pn Бицепс Bayesian curl
+-         div.sub.pact
+-          span 4 × 8–16
++         div.pn Разгибания ног в тренажере
++         div.sub
++          | "3 × 8–12 · "
++          button#sw-fri-5.linkbtn(type="button" aria-label="Заменить упражнение: Разгибания ног в тренажере") заменить
++         div.howto-row
+@@ 209 -1 +9
+-          button#sw-fri-5.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Бицепс Bayesian curl") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Разгибания ног в тренажере")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 212 -3 +5
+-         div.pn Разгибания ног в тренажере
+-         div.sub.pact
+-          span 4 × 8–12
++         div.pn Кисть с гантелью правая рука
++         div.sub
++          | "3 × 8–15 · "
++          button#sw-fri-6.linkbtn(type="button" aria-label="Заменить упражнение: Кисть с гантелью правая рука") заменить
++         div.howto-row
+@@ 216 -1 +9
+-          button#sw-fri-6.btn.ghost.sm(type="button" aria-expanded="false" aria-label="Заменить упражнение: Разгибания ног в тренажере") Заменить
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть с гантелью правая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть с гантелью правая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть с гантелью правая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть с гантелью правая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
+@@ 219 -3 +5
+-         div.pn Обратная бабочка
+-         div.sub.pact
+-          span 2 × 8–12
++         div.pn Кисть с гантелью левая рука
++         div.sub
++          | "3 × 8–16 · "
++          button#sw-fri-7.linkbtn(type="button" aria-label="Заменить упражнение: Кисть с гантелью левая рука") заменить
++         div.howto-row
+@@ 223 -6 +39
++        div.pctl
++         button.icon-btn(title="Выше" aria-label="Переместить выше: Кисть с гантелью левая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#80e6a5957f
++         button.icon-btn(title="Меньше подходов" aria-label="Меньше подходов: Кисть с гантелью левая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#3475e0ccd2
++         button.icon-btn(title="Больше подходов" aria-label="Больше подходов: Кисть с гантелью левая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         button.icon-btn(title="Убрать из программы" aria-label="Убрать из программы: Кисть с гантелью левая рука")
++          svg(viewBox="0 0 24 24" aria-hidden="true") …#a4d43fd373
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-fri.grow(aria-label="Упражнение для дня: День 3" style="min-width:0")
++         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++         option(value="barbell_curl") Бицепс с EZ-штангой стоя
++         option(value="lat_pulldown") Вертикальная тяга в тренажере
++         option(value="lunge") Выпады с гантелями
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="tbar_row") Горизонтальная тяга Т-бар
++         option(value="chest_press") Жим в тренажере на грудь
++         option(value="db_bench") Жим гантелей лежа
++         option(value="incline_db") Жим гантелей под углом 45
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="bench") Жим лежа
++         option(value="leg_press") Жим ногами
++         option(value="wrist_cable_l") Кисть на блоке левая
++         option(value="wrist_cable_r") Кисть на блоке правая
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="hammer") Молотки с гантелями
++         option(value="abduction") Отведение ног в тренажере
++         option(value="abs") Пресс
++         option(value="squat") Приседания со штангой
++         option(value="rdl") Румынская тяга
++         option(value="lat_raise_machine") Средние дельты в тренажере
++         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-fri.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
+@@ 235 -1 +1
+-      span.sub Что болит, чего не делаешь, какие мышцы не качать
++      span.sub Что болит, чего не делаешь
+@@ 246 -5 +0
+@@ 288 -20 +0
+@@ 309 -2 +2
+-    div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 84 подхода
+-    p#onb-zone.sub(style="margin:4px 0 8px") Рабочая зона — 10–⁠20 подходов на мышцу в неделю: в ней все 11 мышц программы.
++    div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 67 подходов
++    p#onb-zone.sub(style="margin:4px 0 8px") Рабочая зона — 10–⁠20 подходов на мышцу в неделю: в ней 5 мышц из 11.
+@@ 314 -1 +1
+-       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#807d907f92
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#8d2b12e7e6
+@@ 317 -1 +1
+-       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#33f22cc574
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#90a767e4f8
+@@ 324 -1 +1
+-    button#onb-next.btn.primary(type="button") Дальше
++    button#onb-next.btn.primary(type="button" disabled="") Дальше

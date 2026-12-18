@@ -4,20 +4,22 @@
         в конце — «Собрать программу» (шаг «Цель») и «Загрузить резервную копию»; своей программы и текста в первом входе нет;
      1. Старт — только в мастере новой программы: собрать программу, разложить свою по дням или вставить её текстом;
         текст дневник делит на дни и упражнения (core/paste.ts), названия сверяет со справочником, незнакомые атлет выбирает сам;
-     2. Цель — масса, сила или гибрид с тем же уточняющим списком, что на «Программе», дни недели (с 6 декабря 2026 вместо числа дней), время на тренировку (отдых между подходами дневник ставит упражнению сам);
-     2а. Что беречь — больные места и стоп-упражнения (care.ts; решение владельца, 25 ноября 2026), только когда программу собирает дневник;
+     2. Цель и дни — масса, сила или гибрид, у каждой цели строка, что она даёт (18 декабря 2026), с тем же уточняющим списком, что на «Программе»,
+        дни недели (с 6 декабря 2026 вместо числа дней), время на тренировку (отдых между подходами дневник ставит упражнению сам); «Показать программу»;
      3. Программа — дни собранного черновика (тот же черновик и те же правки, что на «Программе», draft.ts); у упражнения, которое знает
         встроенный справочник, — «Как делать», тот же экран, что в идущей тренировке (howto.ts; просьба владельца, 1 декабря 2026);
-     4. Веса — ничего не обязательно, сверху «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026); на виду главные движения —
+        под днями — свёрнутое «Есть ограничения?»: что болит, стоп-упражнения, гиперэкстензия (care.ts), «Минимальный объём» и «Не тренировать»
+        (до 18 декабря 2026 — отдельный шаг «Что беречь» и строки на шаге цели), и фигура с нагрузкой мышц за неделю (до того — на шаге «Программа готова»);
+     4. Веса — последний шаг до «Принять программу»; ничего не обязательно, сверху «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026) — оно сразу принимает программу; на виду главные движения —
         силовая роль и самое тяжёлое упражнение каждой семьи оценки (mainIds), по ним дневник оценивает похожие со штангой и гантелями
         (core/rules.ts, kinMax); остальные упражнения программы и шаг веса снарядов (по умолчанию обычный) — свёрнутыми строками;
         что не названо и не оценено, подбирается на первой тренировке;
         вес тела и сколько раз подряд атлет подтягивается (решение владельца, 25 ноября 2026, пункт 3 разбора): старт подтягиваний — вес тела
         на столько повторов, а меньше нижней границы диапазона — вместо них встаёт первая замена на те же мышцы (вертикальная тяга) с пояснением;
-     5. Готово — программа с весами старта;
-     6. Памятка — только в первом входе.
-   Программа принимается только на шаге «Готово» — кнопкой «Принять программу» (просьба и выбор владельца, 1 декабря 2026); в первом входе за ней —
-   памятка и первая тренировка. До неё черновик шага «Программа» живёт в S.ui.prog и после этого шага не пересобирается: шаги «Веса» и «Готово» считают
+     5. Памятка — только в первом входе.
+   Программа принимается на последнем шаге, «Веса», — кнопкой «Принять программу» (просьбы владельца, 18 декабря 2026: шага «Программа готова» нет,
+   с 1 декабря 2026 до этого «Принять» было на нём); в первом входе за ней — памятка и первая тренировка.
+   До неё черновик шага «Программа» живёт в S.ui.prog и после этого шага не пересобирается: шаг «Веса» считает
    старт, диапазоны и роли упражнений по копии настройки с этим черновиком (look; putProgram в draft.ts — то, что запишет «Принять»), а замена
    упражнения с весом тела ложится в программу при «Принять» (held). Шаг веса снарядов, известные веса и вес тела сохраняются сразу: это знание
    о зале и об атлете, а не о программе; у упражнения, которое придёт в справочник вместе с программой, известный вес ждёт «Принять» в его описании.
@@ -25,7 +27,7 @@
    (общие сценарии сверки с артефактом) пустой «Обзор» прежний. «Пропустить» возвращает прежний пустой «Обзор» до перезагрузки.
    Новая программа (просьба владельца, 28 ноября 2026): с днями «День N» блока сборки на «Программе» нет — кнопка «Собрать новую программу»
    открывает этот же мастер (kind 'new') прямо на вкладке «Программа», без вкладок. Шаги те же, без переноса записей из файла и без памятки
-   (она и так встречает каждую тренировку); «Отмена» на любом шаге оставляет действующую программу, «Принять программу» на последнем шаге, «Готово»,
+   (она и так встречает каждую тренировку); «Отмена» на любом шаге оставляет действующую программу, «Принять программу» на последнем шаге, «Веса»,
    принимает новую и открывает «Программу». Ушёл на другую вкладку — мастер ждёт на том же шаге. Сборка, замены и «Принять» — те же,
    что были в блоке: черновик общий (draft.ts).
    Таблицы мышц с «−» и «+» в мастере нет (выбор владельца, 28 ноября 2026): подходы мышцам ставит дневник */
@@ -41,7 +43,7 @@ import { careBox, muscleRows } from './care.ts';
 import { memoCards } from './memo.ts';
 import { carousel } from './carousel.ts';   // дни программы каруселью   // что беречь и дни подряд (решение владельца, 25 ноября 2026)
 import { progDraft, progFocus, progLifts, putProgram } from './draft.ts';
-import { goalPicker, modeBudget, othersOf } from './goal.ts';
+import { goalOf, goalPicker, modeBudget, othersOf } from './goal.ts';
 import { rulesBox } from './program.ts';
 import { TIMES, timeHint, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
@@ -56,12 +58,12 @@ import type { Built, El, Kid, RawCfg, View } from './types.ts';
 
 declare const __DEV__: boolean;
 
-type Step = 'tour' | 'start' | 'goal' | 'care' | 'paste' | 'prog' | 'weights' | 'done' | 'memo';
+type Step = 'tour' | 'start' | 'goal' | 'paste' | 'prog' | 'weights' | 'memo';
 /** Программа из текста: text — как вставлен, days — разбор, pick — что взять в строке «день-строка» (id, '' — не брать, NEW — новое упражнение),
     gear — снаряд нового упражнения, fill — разбор ещё не разложен в черновик */
 interface Paste { text: string; days: PasteDay[] | null; pick: Record<string, string>; gear: Record<string, string>; fill: boolean }
 /** Мастер открытого профиля: gen — поколение профиля (storage.ts, openProfile), path — собрать, своя или текстом, focus — режим сборки,
-    fold — какие свёрнутые блоки шага «Веса» открыты, took — программа принята в мастере (на шаге «Программа готова»);
+    fold — какие свёрнутые блоки шагов «Программа» и «Веса» открыты, took — программа принята в мастере (на шаге «Веса»);
     reps — сколько раз подряд атлет делает упражнение с весом тела, away — такие упражнения, которые пока заменены: id → чем (замена ложится в программу при «Принять»),
     day — какой день программы открыт в карусели шага «Программа» (с 0), card — какая карточка тура открыта (с 0) */
 interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; fold: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number; card: number }
@@ -100,7 +102,7 @@ export function onbNew() {
   O = blank('new', progFocus(cfg.program, progLifts(cfg), C.SLOTS.every(sl => !cur[sl.id].length)));
   render();
 }
-/* ушли с «Программы» после «Принять» — мастер новой программы закончен; до «Принять» (а оно — на шаге «Программа готова») он ждёт: вернувшись, атлет продолжает с того же шага */
+/* ушли с «Программы» после «Принять» — мастер новой программы закончен; до «Принять» (а оно — на шаге «Веса») он ждёт: вернувшись, атлет продолжает с того же шага */
 addEventListener('hashchange', () => { if (O && O.kind === 'new' && O.took && location.hash !== '#program') { O.done = true; S.ui.prog = null; } });
 /* (только при разработке) сценарии сверки экранов читают у черновика мастера то, чего на шаге «Программа» нет (выбор владельца, 28 ноября 2026):
    название, лимит недели, подходы в неделю у черновика и сейчас, правки и заметки сборки — у эталона и с таблицей дней эталона это видно в блоке «Новая программа» */
@@ -128,7 +130,7 @@ export function startLine(id: string, c: Cfg = S.cfg) {   // мастер до �
   return 'старт: ' + w + ' на ' + C.rangeOf(D.W, c, id).join('–') + ' повторов' + (by ? ' — ' + by : s.src === 'work' ? '' : ' (от максимума ' + C.fmt(C.knownMax(c, id), 1) + ')');
 }
 
-const seq = (o: Onb): Step[] => (o.path === 'own' ? ['start', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : o.path === 'paste' ? ['start', 'paste', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : ['start', 'goal', 'care', 'prog', 'weights', 'done', 'memo'] as Step[]).filter(x => x === 'memo' ? o.kind === 'first' : x !== 'start' || o.kind === 'new');   // у новой программы памятки нет: она встречает каждую тренировку; в первом входе вместо старта — тур, у него нет номера шага
+const seq = (o: Onb): Step[] => (o.path === 'own' ? ['start', 'prog', 'weights', 'memo'] as Step[] : o.path === 'paste' ? ['start', 'paste', 'prog', 'weights', 'memo'] as Step[] : ['start', 'goal', 'prog', 'weights', 'memo'] as Step[]).filter(x => x === 'memo' ? o.kind === 'first' : x !== 'start' || o.kind === 'new');   // у новой программы памятки нет: она встречает каждую тренировку; в первом входе вместо старта — тур, у него нет номера шага
 const to = (step: Step) => { O!.step = step; O!.day = 0; render(); };   // на шаг «Программа» мастер приходит к первому дню
 function skip() { skipped.add(S.profile); O!.done = true; render(); }
 /* новая программа: «Отмена» — действующая программа остаётся */
@@ -140,7 +142,7 @@ let shown = '';   // шаг, который на экране: появлени�
 function frame(title: string, text: string | null, body: Kid[], back: (() => void) | null, next: Kid) {
   const o = O!, all = seq(o), n = all.indexOf(o.step) + 1, enter = shown !== o.step;
   shown = o.step;
-  /* программа принимается только на шаге «Программа готова» (просьба владельца, 1 декабря 2026): до него на любом шаге — «Отмена» или «Пропустить»,
+  /* программа принимается только на последнем шаге, «Веса» (просьбы владельца, 1 и 18 декабря 2026): до него на любом шаге — «Отмена» или «Пропустить»,
      в первом входе после него — памятка с «В дневник» */
   const end = o.kind === 'new' ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-cancel', onclick: cancel }, 'Отмена')
     : o.took ? h('button', { type: 'button', class: 'btn ghost sm', id: 'onb-end', onclick: () => finish('overview') }, 'В дневник')
@@ -225,7 +227,7 @@ function vStart(): View {
   return [frame('Новая программа', 'Текущая действует, пока не примешь новую.', [
     h('div', { class: 'stack', style: 'gap:8px' },
       opt('onb-build', 'Собрать программу', 'Под твою цель и время.', build),
-      opt('onb-own', 'Своя программа', 'Свои упражнения по дням, начиная с текущих.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('care'); }),
+      opt('onb-own', 'Своя программа', 'Свои упражнения по дням, начиная с текущих.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('prog'); }),
       opt('onb-paste', 'Вставить программу текстом', 'Из заметок — дневник разложит сам.', () => { O!.path = 'paste'; O!.focus = 'manual'; to('paste'); }))], null, h('span'))];
 }
 /* тур первого входа (tour.ts): карточка появляется справа, когда листают вперёд, и слева — назад или с шага «Цель» */
@@ -270,7 +272,7 @@ function vPaste(): View {
     /* вес из текста — рабочий вес с повторами, если своего у упражнения ещё нет; его видно и можно поправить в шаге «Веса» */
     const named = days!.flatMap((d, k) => d.items.map((it, i) => ({ it, id: P.pick[k + '-' + i] }))).filter(x => x.id && x.id !== NEW && x.it.w && x.it.lo && !(+S.cfg.ex[x.id].work! > 0) && !(+S.cfg.ex[x.id].max! > 0));
     if (named.length && !(await saveCfg(raw => { for (const x of named) if (raw.ex[x.id] && !raw.ex[x.id].work) { raw.ex[x.id].work = x.it.w; raw.ex[x.id].workR = x.it.lo; } }))) return;
-    S.ui.prog = null; S.ui.plan = null; P.fill = true; to('care');
+    S.ui.prog = null; S.ui.plan = null; P.fill = true; to('prog');
   };
   return [frame('Программа текстом', 'Дни — строками «День 1», «День 2», под ними упражнения по одному в строке.', [
     h('textarea', { id: 'onb-text', rows: 9, placeholder: EXAMPLE, 'aria-label': 'Программа текстом', oninput: e => { P.text = e.target.value; } }, P.text),
@@ -294,7 +296,7 @@ function timeNote(d: ReturnType<typeof draft>, time: number) {
 
 function vGoal(): View {
   const cfg = D.cfg, d = draft(), st = d.st, time = timeOf(S.cfgRaw), now = O!.kind === 'new';   // новая программа: и то, что было в блоке сборки на «Программе»
-  return [frame('Цель и время', null, [
+  return [frame('Цель и дни', null, [
     h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' },
       goalPicker(st, cfg, progLifts(cfg), d.pick, true),
       /* «Гибрид»: базовых больше, чем дней, — каким жертвовать (решение владельца, 23 ноября 2026). Раньше это было в блоке сборки на «Программе» (просьба владельца, 28 ноября 2026).
@@ -308,17 +310,9 @@ function vGoal(): View {
       h('label', { class: 'f' }, h('span', null, 'Время на тренировку'), h('select', { id: 'pt', onchange: async e => { const v = +e.target.value; await saveCfg(raw => { if (v) raw.time = v; else delete raw.time; }); if (!v) { st.budget = modeBudget(st.focus, cfg.caps.week); delete st.keep; } st.draft = null; render(true); } },
         [0].concat(TIMES.includes(time) || !time ? TIMES : TIMES.concat(time).sort((a, b) => a - b)).map(v => h('option', { value: v, selected: v === time, text: v ? 'до ' + C.fmtDur(v) : 'не ограничено' }))))),
     timeNote(d, time),                                                 // кому какое время подходит (просьба владельца, 3 декабря 2026)
-    muscleRows(),                                                      // «Минимальный объём» и «Не тренировать» — рядом с приоритетом (выбор владельца, 29 ноября 2026; care.ts)
+    /* «Минимальный объём» и «Не тренировать» с 18 декабря 2026 — на шаге «Программа», в «Есть ограничения?» (до того — здесь, под приоритетом; выбор владельца, 29 ноября 2026) */
     now ? fitNote(d) : null],
-    () => { if (O!.kind === 'first') { O!.card = TOUR_N - 1; to('tour'); } else to('start'); }, h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('care') }, 'Дальше'))];
-}
-
-/* что беречь: больные места и стоп-упражнения; ничего не отмечать — тоже ответ. На всех трёх путях — перед днями программы:
-   у собранной после «Цели и времени», у своей — сразу после первого шага, у программы текстом — после разбора текста */
-function vCare(): View {
-  const path = O!.path;
-  return [frame('Что беречь', 'Нечего отмечать — жми «Дальше».', [careBox(false, path === 'build')],   // выключатель гиперэкстензии — у программы, которую собирает дневник (с 3 декабря 2026 — включена по умолчанию)
-    () => to(path === 'own' ? 'start' : path === 'paste' ? 'paste' : 'goal'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('prog') }, 'Дальше'))];
+    () => { if (O!.kind === 'first') { O!.card = TOUR_N - 1; to('tour'); } else to('start'); }, h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('prog') }, 'Показать программу'))];
 }
 
 /* дни программы — карусель (carousel.ts); открытый день хранится в мастере (O.day) */
@@ -326,23 +320,49 @@ function dayCarousel(days: HTMLElement[]): Kid[] {
   return carousel(days, O!, { id: 'onb-days', dot: i => 'onb-dot-' + C.SLOTS[i].id, lab: i => C.SLOTS[i].n, aria: 'Дни программы' });
 }
 
+/* строка под заголовком шага «Программа» (примерка, 18 декабря 2026): цель, дни недели и подходы в неделю — «Масса · Пн, Ср, Пт · 74 подхода в неделю» */
+function progLine(pr: Built, own: boolean) {
+  const days = weekOf(S.cfgRaw, C.SLOTS.length).map(d => WEEKDAYS[d - 1]).join(', '), sets = total(pr.after.load);
+  return [own ? '' : GOAL_WORD[goalOf(O!.focus)] || '', days, sets ? loadText(sets) + ' в неделю' : ''].filter(Boolean).join(' · ');
+}
+const GOAL_WORD: Partial<Record<ReturnType<typeof goalOf>, string>> = { mass: 'Масса', force: 'Сила', mix: 'Гибрид' };
+/* под фигурой — сколько мышц программы в рабочей зоне (примерка, 18 декабря 2026: польза программы видна до «Принять»). Считается, а не обещается:
+   мышцы вне расчёта и «Не тренировать» не в счёт, у «Минимального объёма» и под «Силой» мышцы бывают ниже зоны — так и написано числом */
+function zoneLine(cfg: Cfg, pv: Record<string, number>) {
+  const ms = C.MUSCLES.filter(m => !cfg.ignore[m.id]), n = ms.filter(m => C.zone(pv[m.id] || 0, cfg.zones) === 'opt').length, z = cfg.zones;
+  if (!ms.length || !n) return null;
+  return h('p', { class: 'sub', id: 'onb-zone', style: 'margin:4px 0 8px' }, 'Рабочая зона — ' + z.opt + '–\u2060' + z.high + ' подходов на мышцу в неделю: '
+    + (n === ms.length ? 'в ней все ' + n + ' ' + C.plural(n, ['мышца', 'мышцы', 'мышц']) + ' программы.' : 'в ней ' + n + ' ' + C.plural(n, ['мышца', 'мышцы', 'мышц']) + ' из ' + ms.length + '.'));
+}
 function vProg(): View {
-  const d = draft(), pr = d.pr, P = D.cfg.program, own = O!.path !== 'build', now = O!.kind === 'new';
-  /* программа принимается на шаге «Программа готова» (просьба владельца, 1 декабря 2026); дальше — пока есть что принять: дни не пусты, или действует прежняя */
+  const o = O!, d = draft(), pr = d.pr, P = D.cfg.program, own = o.path !== 'build', now = o.kind === 'new';
+  /* программа принимается на последнем шаге, «Веса» (просьбы владельца, 1 и 18 декабря 2026); дальше — пока есть что принять: дни не пусты, или действует прежняя */
   const next = h('button', { type: 'button', class: 'btn primary', id: 'onb-next', disabled: !d.changed && !P, onclick: () => to('weights') }, 'Дальше');
-  return [frame(own ? 'Твоя программа' : 'Программа', null, [   // на шаге только дни программы (просьба владельца, 25 ноября 2026)
+  /* «Есть ограничения?» (примерка, 18 декабря 2026): что болит, стоп-упражнения и гиперэкстензия (careBox) и у программы, которую собирает дневник,
+     «Минимальный объём» и «Не тренировать» (muscleRows) — свёрнуто: большинству отмечать нечего. До 18 декабря 2026 — шаг «Что беречь» и строки на шаге цели */
+  const limits = h('details', { class: 'onb-box gear-box onb-fold', id: 'onb-fold-limits', style: 'margin-top:12px', open: !!o.fold.limits, ontoggle: e => { o.fold.limits = e.target.open; } },
+    h('summary', null, h('span', { class: 'onb-sum' }, h('b', null, 'Есть ограничения?'), h('span', { class: 'sub' }, own ? 'Что болит, чего не делаешь' : 'Что болит, чего не делаешь, какие мышцы не качать'))),
+    careBox(false, !own),                                              // выключатель гиперэкстензии — у программы, которую собирает дневник (с 3 декабря 2026 — включена по умолчанию)
+    own ? null : muscleRows(),
+    own ? null : h('p', { class: 'sub', style: 'margin:8px 0 0' }, 'Меняешь — программа выше пересобирается сразу.'));
+  const sets = total(pr.after.load);
+  return [frame('Твоя программа', progLine(pr, own), [
     /* у своей программы дни недели — здесь; строки «Дни подряд» у программы, которую собрал дневник, с 6 декабря 2026 нет (daysRow) */
     own ? h('div', { class: 'row', style: 'align-items:flex-end;margin-bottom:10px' }, daysRow()) : null,
     now && !own ? fitNote(d) : null,
     /* у упражнения — «Как делать» (просьба владельца, 1 декабря 2026): понять, что за упражнение, пока выбираешь замену */
     dayCarousel(C.SLOTS.map(sl => own ? progDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], null, d.edit, null, true) : builtDay(pr.cfg, sl, pr.slots[sl.id], pr.after.load[sl.id], d.edit, true))),
     /* новая программа (просьба владельца, 28 ноября 2026): из блока под днями черновика — только нарушения лимитов; таблицы мышц с «−» и «+»,
-       счётчика свободных подходов и заметок сборки нет (выбор владельца тем же днём). В первом входе шаг прежний: только дни (просьба владельца, 25 ноября 2026) */
-    now ? rulesBox(C.ruleBreaks(pr.cfg, pr.after)) : null],
-    () => to('care'), next)];
+       счётчика свободных подходов и заметок сборки нет (выбор владельца тем же днём) */
+    now ? rulesBox(C.ruleBreaks(pr.cfg, pr.after)) : null,
+    limits,
+    /* фигура с нагрузкой мышц за неделю — под днями (до 18 декабря 2026 — на шаге «Программа готова»; просьба владельца, 25 ноября 2026) */
+    sets ? h('div', { id: 'onb-body-map', style: 'margin-top:14px' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Нагрузка мышц за неделю: ' + loadText(sets)),
+      zoneLine(pr.cfg, pr.after.pv), bodyMap(pr.after.pv, { z: pr.cfg.zones, ignore: pr.cfg.ignore, sel: null, pick: null })) : null],
+    () => to(o.path === 'own' ? 'start' : o.path === 'paste' ? 'paste' : 'goal'), next)];
 }
 
-/* Программа, которую примет «Принять программу» на шаге «Программа готова» (просьба владельца, 1 декабря 2026): черновик шага «Программа» —
+/* Программа, которую примет «Принять программу» на шаге «Веса» (просьбы владельца, 1 и 18 декабря 2026): черновик шага «Программа» —
    после него черновик не пересобирается, правки и замены атлета на месте, — и замены упражнений с весом тела с шага «Веса»:
    упражнение меняется в днях на первую замену с теми же подходами, а где замена уже стоит, подходы прибавляются к ней */
 function held(): Built {
@@ -357,7 +377,7 @@ function held(): Built {
   }
   return Object.assign({}, pr, { slots });
 }
-/* настройка, какой её сделает «Принять программу»: по ней шаги «Веса» и «Готово» считают старт, диапазоны и роли упражнений (базовое в силовой роли) */
+/* настройка, какой её сделает «Принять программу»: по ней шаг «Веса» считает старт, диапазоны и роли упражнений (базовое в силовой роли) */
 function look(fin: Built): Cfg {
   const raw = C.clone(S.cfgRaw || {}) as RawCfg;
   if (!raw.ex) raw.ex = {};
@@ -417,7 +437,7 @@ function kinText(cfg: Cfg, lead: string, need: string[]): string {
   return 'по нему дневник оценит: ' + fol.map(id => { const s = C.startOf(D.W, cfg, id); return low(C.exName(cfg, id)) + (s && s.src === 'est' ? ' ≈ ' + C.fmt(s.w) + ' кг' : ''); }).join(', ');
 }
 function vWeights(): View {
-  const o = O!, cfg = look(held()), ids = progIds(cfg), done = D.W.filter(w => !w.open);
+  const o = O!, fin = held(), cfg = look(fin), ids = progIds(cfg), done = D.W.filter(w => !w.open), view = o.kind === 'new' ? 'program' : 'memo';
   /* штанга и «без снаряда» — шаг 2.5, настраивать нечего; у «Мелкой штанги» — только гриф (просьба владельца, 6 декабря 2026; core/rules.ts, FIXED_STEP) */
   const gears = [...new Set(ids.map(id => C.gearOf(cfg, id)))].filter(g => !fixedStep(g) || cfg.gear[g].bar != null);
   const logged = (id: string) => !!C.lastSessionItem(done, id, null, null);
@@ -520,9 +540,11 @@ function vWeights(): View {
       h('span', { class: 'grow', style: 'min-width:0' }, cfg.gear[g].n),
       h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-step-' + g, placeholder: 'кг', 'aria-label': 'Шаг веса, кг: ' + cfg.gear[g].n, value: C.fmt(cfg.gear[g].step, 3), onchange: e => setStep(g, e.target.value) }),
       h('span', { class: 'sub', style: 'min-width:96px' }, 'кг')), barRow(g)]))) : null;
-  /* «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026): ни одно поле шага не обязательно, вес без названного подберётся на первой тренировке */
-  const skipW = h('button', { type: 'button', class: 'ex-card', id: 'onb-noweights', style: 'margin-bottom:12px', onclick: () => to('done') },
-    h('span', { class: 'nm' }, 'Не знаю — подберу на тренировке'), h('span', { class: 'sub' }, 'Веса можно не вводить.'));
+  /* «Не знаю — подберу на тренировке» (просьба владельца, 2 декабря 2026): ни одно поле шага не обязательно, вес без названного подберётся на первой тренировке.
+     Шаг последний (18 декабря 2026), поэтому кнопка сразу принимает программу, как «Принять программу» внизу; принимать нечего — открывает тренировку */
+  const same = sameProg(fin);
+  const skipW = h('button', { type: 'button', class: 'ex-card', id: 'onb-noweights', style: 'margin-bottom:12px', onclick: () => same ? finish('workout') : take(view) },
+    h('span', { class: 'nm' }, 'Не знаю — подберу на тренировке'), h('span', { class: 'sub' }, same ? 'Открыть тренировку без весов' : 'Принять программу без весов'));
   return [frame('Веса', null, [
     skipW,
     gearBox,                                                           // шаг веса — сразу под «Не знаю» (просьба владельца, 2 декабря 2026)
@@ -532,30 +554,22 @@ function vWeights(): View {
     bodyBox,
     rest.length ? fold('rest', h('span', { class: 'onb-sum' }, h('b', null, main.length ? 'Остальные упражнения' : 'Веса упражнений'), h('span', { class: 'sub' }, rest.length + ' — вес можно не вводить')),
       h('div', { class: 'kw', id: main.length ? 'onb-rest' : 'known' }, head, rest.map(row))) : null],
-    () => to('prog'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('done') }, 'Дальше'))];
+    () => to('prog'), takeBtn(same, view))];
 }
 
-/* программа готова: дни с весами старта — той же каруселью, под ними фигура с недельной нагрузкой мышц (просьба владельца, 25 ноября 2026) */
-function vDone(): View {
-  const o = O!, fin = held(), cfg = look(fin), cur = C.currentSlots(D.W, cfg), t = C.progTally(cfg, cur);
-  const tip = (x: string, y: string) => h('div', { class: 'why' }, h('b', null, x), h('div', { class: 'sub' }, y));
-  return [frame('Программа готова', null, [
-    dayCarousel(C.SLOTS.map(sl => progDay(cfg, sl, cur[sl.id], t.load[sl.id], null, null, null))),
-    Object.keys(o.away).filter(id => cfg.ex[id] && cfg.ex[o.away[id].to]).map(id => tip('Вместо «' + C.exName(cfg, id) + '» пока «' + C.exName(cfg, o.away[id].to) + '»',
-      'У тебя пока ' + o.reps[id] + ' повторов, нужно от ' + C.rangeOf(D.W, cfg, id)[0] + '. Вернёшь кнопкой «Заменить» на «Программе».')),
-    h('div', { id: 'onb-body-map', style: 'margin-top:14px' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Нагрузка мышц за неделю: ' + loadText(total(t.load))),
-      bodyMap(t.pv, { z: cfg.zones, ignore: cfg.ignore, sel: null, pick: null }))],
-    () => to('weights'), takeBtn(fin, o.kind === 'new' ? 'program' : 'memo'))];
-}
 /* последний шаг первого входа — памятка: на чём держать внимание в подходе (просьба владельца, 26 ноября 2026); та же встречает каждую тренировку.
    Программа уже принята, поэтому «Назад» нет */
 function vMemo(): View {
   return [frame('Памятка', null, [memoCards()], null, h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть первую тренировку'))];
 }
-/* «Принять программу» — только на шаге «Программа готова» (просьба владельца, 1 декабря 2026): в первом входе за ней — памятка и первая тренировка,
-   у новой программы — «Программа» с ней и «Вернуть прежнюю». Новая программа совпала с действующей — принимать нечего, остаётся открыть тренировку */
-function takeBtn(fin: Built, view: string) {
-  const pr = S.ui.prog && S.ui.prog.draft, same = !!pr && pr.same && progSig(fin.slots) === progSig(pr.cur) && !!D.cfg.program;
+/* «Принять программу» — только на последнем шаге, «Веса» (просьбы владельца, 1 и 18 декабря 2026; до 18 декабря — на шаге «Программа готова»):
+   в первом входе за ней — памятка и первая тренировка, у новой программы — «Программа» с ней и «Вернуть прежнюю».
+   Новая программа совпала с действующей — принимать нечего, остаётся открыть тренировку */
+function sameProg(fin: Built) {
+  const pr = S.ui.prog && S.ui.prog.draft;
+  return !!pr && pr.same && progSig(fin.slots) === progSig(pr.cur) && !!D.cfg.program;
+}
+function takeBtn(same: boolean, view: string) {
   return same ? h('button', { type: 'button', class: 'btn primary', id: 'onb-go', onclick: () => finish('workout') }, 'Открыть тренировку')
     : h('button', { type: 'button', class: 'btn primary', id: 'onb-accept', onclick: () => take(view) }, 'Принять программу');
 }
@@ -564,7 +578,7 @@ async function take(view: string) {
   o.took = true;                                                       // перерисовка внутри acceptProgram показывает уже памятку (первый вход) или вкладку (новая программа)
   if (memo) { o.step = 'memo'; o.day = 0; } else o.done = true;
   await acceptProgram(fin, null);
-  if (!S.cfg.program) { o.took = false; o.done = false; o.step = 'done'; render(); return; }
+  if (!S.cfg.program) { o.took = false; o.done = false; o.step = 'weights'; render(); return; }
   was = null;
   if (!memo) finish(view);
 }
@@ -572,6 +586,6 @@ async function take(view: string) {
 /** Мастер вместо пустого «Обзора» (kind 'first') или вместо «Программы» (kind 'new', onbNew) */
 export function vOnboard(kind: Onb['kind'] = 'first'): View {
   if (!O || O.gen !== S.gen || O.kind !== kind) { shown = ''; O = blank(kind, 'even'); }
-  const v = O.step === 'goal' ? vGoal() : O.step === 'care' ? vCare() : O.step === 'paste' ? vPaste() : O.step === 'prog' ? vProg() : O.step === 'weights' ? vWeights() : O.step === 'done' ? vDone() : O.step === 'memo' ? vMemo() : O.step === 'tour' ? vTour() : vStart();
+  const v = O.step === 'goal' ? vGoal() : O.step === 'paste' ? vPaste() : O.step === 'prog' ? vProg() : O.step === 'weights' ? vWeights() : O.step === 'memo' ? vMemo() : O.step === 'tour' ? vTour() : vStart();
   return v;
 }
