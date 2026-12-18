@@ -80,23 +80,27 @@
      i.on.now
      i
      i
-     i
-     i
     div.onb-top
      span
-      b Готово на 33%
+      b Готово на 50%
      button#onb-cancel.btn.ghost.sm(type="button") Отмена
     div.sec-h
      div
-      div#onb-n.eyebrow Шаг 2 из 6
-      h2 Цель и время
+      div#onb-n.eyebrow Шаг 2 из 4
+      h2 Цель и дни
     div.row(style="align-items:flex-end;margin-bottom:10px")
      div#pg.pf
       span Цель
       div.seg.multi(role="group" aria-label="Цель программы")
-       button#pg-mass(type="button" aria-pressed="true") Масса
-       button#pg-force(type="button" aria-pressed="false") Сила
-       button#pg-mix(type="button" aria-pressed="false") Гибрид
+       button#pg-mass(type="button" aria-pressed="true")
+        | Масса
+        small Максимальный рост мышц
+       button#pg-force(type="button" aria-pressed="false")
+        | Сила
+        small Максимальный рост силы в движении
+       button#pg-mix(type="button" aria-pressed="false")
+        | Гибрид
+        small Умеренный рост силы и массы
      label.f
       span Мышцы в приоритете
       select#pm
@@ -129,40 +133,22 @@
        option(value="135") до 2 ч 15 мин
        option(value="150") до 2 ч 30 мин
     p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
-    div#pv
-     div#pv-maint.pf(style="margin-bottom:10px")
-      span Минимальный объём
-      div.picks(role="group" aria-label="Минимальный объём")
-       button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
-       button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
-       button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
-       button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
-       button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-       button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
-     div#pv-avoid.pf(style="margin-bottom:10px")
-      span Не тренировать
-      div.picks(role="group" aria-label="Не тренировать")
-       button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
-       button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
-       button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
-       button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
-       button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-       button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
     div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
      button#onb-back.btn(type="button") Назад
-     button#onb-next.btn.primary(type="button") Дальше
+     button#onb-next.btn.primary(type="button") Показать программу
 
 === 2. сила: пауэрлифтерская тройка
 поля: целиком
   ps=p
   pt=0
 экран: правки к шагу 1
-@@ 22 -2 +2
--      button#pg-mass(type="button" aria-pressed="true") Масса
--      button#pg-force(type="button" aria-pressed="false") Сила
-+      button#pg-mass(type="button" aria-pressed="false") Масса
-+      button#pg-force(type="button" aria-pressed="true") Сила
-@@ 26 -9 +11
+@@ 20 -1 +1
+-      button#pg-mass(type="button" aria-pressed="true")
++      button#pg-mass(type="button" aria-pressed="false")
+@@ 23 -1 +1
+-      button#pg-force(type="button" aria-pressed="false")
++      button#pg-force(type="button" aria-pressed="true")
+@@ 30 -9 +11
 +     span Базовые на силу
 +     select#ps
 +      option(value="p" selected="") Пауэрлифтерская тройка
@@ -174,28 +160,28 @@
 +      option(value="s:hip_thrust") Ягодичный мост со штангой
 +      option(value="s:ohp") Жим штанги стоя
 +      option(value="s:barbell_curl") Бицепс с EZ-штангой стоя
-@@ 56 -1 +1
+@@ 60 -1 +1
 -   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 55 мин
 +   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 50 мин
 
 === 3. что изменилось и почему
-поля: —
+поля: целиком
+  stop-add=
 экран: правки к шагу 2
 @@ 2 -1 +1
 -  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
 +  section#onb.card(data-step="prog" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-@@ 5 -0 +2
+@@ 5 -0 +1
 +    i.on
-+    i.on
-@@ 8 -2 +0
+@@ 7 -1 +0
 -    i
--    i
-@@ 12 -1 +1
--     b Готово на 33%
-+     b Готово на 67%
-@@ 16 -62 +205
-+     div#onb-n.eyebrow Шаг 4 из 6
-+     h2 Программа
+@@ 10 -1 +1
+-     b Готово на 50%
++     b Готово на 75%
+@@ 14 -49 +297
++     div#onb-n.eyebrow Шаг 3 из 4
++     h2 Твоя программа
++   p.note(style="margin-bottom:12px") Сила · Пн, Ср, Пт · 70 подходов в неделю
 +   div.pdots
 +    button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
 +    button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
@@ -399,15 +385,110 @@
 +          button#howto-fri-8.btn.ghost.sm.howto-btn(type="button" aria-haspopup="dialog") Как делать
 +     span.plab(aria-hidden="true") День 3
 +     span.pnotch(aria-hidden="true")
++   details#onb-fold-limits.onb-box.gear-box.onb-fold(style="margin-top:12px")
++    summary
++     span.onb-sum
++      b Есть ограничения?
++      span.sub Что болит, чего не делаешь, какие мышцы не качать
++    div#care
++     div.eyebrow(style="margin-bottom:4px") Что болит
++     p.note(style="margin-bottom:8px") Упражнения на это место останутся с красной пометкой — заменишь сам.
++     div.picks(role="group" aria-label="Что болит")
++      button#care-shoulder.btn.sm(type="button" aria-pressed="false") Плечо
++      button#care-elbow.btn.sm(type="button" aria-pressed="false") Локоть
++      button#care-wrist.btn.sm(type="button" aria-pressed="false") Запястье
++      button#care-lowback.btn.sm(type="button" aria-pressed="false") Поясница
++      button#care-hip.btn.sm(type="button" aria-pressed="false") Тазобедренный сустав
++      button#care-knee.btn.sm(type="button" aria-pressed="false") Колено
++     div#care-back
++      div.eyebrow(style="margin:14px 0 4px") Разгибатели спины
++      p.note(style="margin-bottom:8px") Без веса в конце двух тренировок: по 2 подхода, без становой и румынской тяги — по 3. Нет станка или нельзя — выключи.
++      div.picks
++       button#care-backex.btn.sm(type="button" aria-pressed="true") Гиперэкстензия
++     div.eyebrow(style="margin:14px 0 4px") Стоп-упражнения
++     p.note(style="margin-bottom:8px") Их не будет в программе и в заменах.
++     select#stop-add(aria-label="Добавить стоп-упражнение")
++      option(value="" selected="") Добавить стоп-упражнение…
++      option(value="pec_fly") Бабочка
++      option(value="leg_curl_lying") Бицепс бедра на тренажере лежа на животе
++      option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++      option(value="barbell_curl") Бицепс с EZ-штангой стоя
++      option(value="bayesian_curl") Бицепс Bayesian curl
++      option(value="lat_pulldown") Вертикальная тяга в тренажере
++      option(value="lunge") Выпады с гантелями
++      option(value="back_ext") Гиперэкстензия
++      option(value="row_machine") Горизонтальная тяга в тренажере
++      option(value="tbar_row") Горизонтальная тяга Т-бар
++      option(value="chest_press") Жим в тренажере на грудь
++      option(value="db_bench") Жим гантелей лежа
++      option(value="incline_db") Жим гантелей под углом 45
++      option(value="db_ohp") Жим гантелей сидя
++      option(value="bench") Жим лежа
++      option(value="leg_press") Жим ногами
++      option(value="wrist_cable_l") Кисть на блоке левая
++      option(value="wrist_cable_r") Кисть на блоке правая
++      option(value="wrist_db_l") Кисть с гантелью левая рука
++      option(value="wrist_db_r") Кисть с гантелью правая рука
++      option(value="lat_raise") Махи гантелями в стороны
++      option(value="lat_raise_db") Махи с гантелями на плечи
++      option(value="hammer") Молотки с гантелями
++      option(value="abduction") Отведение ног в тренажере
++      option(value="pullup") Подтягивания
++      option(value="abs") Пресс
++      option(value="squat") Приседания со штангой
++      option(value="leg_ext") Разгибания ног в тренажере
++      option(value="rdl") Румынская тяга
++      option(value="lat_raise_machine") Средние дельты в тренажере
++      option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++      option(value="tri_pushdown") Трицепс с косичкой на блоке
++      option(value="hip_thrust") Ягодичный мост со штангой
++    div#pv
++     div#pv-maint.pf(style="margin-bottom:10px")
++      span Минимальный объём
++      div.picks(role="group" aria-label="Минимальный объём")
++       button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
++       button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
++       button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
++       button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
++       button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
++       button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
++     div#pv-avoid.pf(style="margin-bottom:10px")
++      span Не тренировать
++      div.picks(role="group" aria-label="Не тренировать")
++       button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
++       button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
++       button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
++       button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
++       button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
++       button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
++    p.sub(style="margin:8px 0 0") Меняешь — программа выше пересобирается сразу.
++   div#onb-body-map(style="margin-top:14px")
++    div.eyebrow(style="margin-bottom:4px") Нагрузка мышц за неделю: 70 подходов
++    p#onb-zone.sub(style="margin:4px 0 8px") Рабочая зона — 10–⁠20 подходов на мышцу в неделю: в ней 7 мышц из 11.
++    div.bodymap.flip
++     div.flip-in
++      figure.bm-fig
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид спереди") …#e97ae8ebb9
++       figcaption Вид спереди
++      figure.bm-fig(inert="")
++       svg.bm-art(viewBox="0 0 523 503" role="group" aria-label="Нагрузка по мышцам, вид сзади") …#99cd88276f
++       figcaption Вид сзади
++     button.bm-flip(type="button" aria-label="Вид спереди: перевернуть на вид сзади")
++      svg(viewBox="0 0 24 24" aria-hidden="true") …#f2a2c05d8a
++      span Вид спереди
+@@ 65 -1 +1
+-    button#onb-next.btn.primary(type="button") Показать программу
++    button#onb-next.btn.primary(type="button") Дальше
 
 === 4. принять программу
+поля: —
 сообщение: "Программа принята: следующие тренировки пойдут по ней"
 записи:
   + config/main {"cycle":{"inc":2,"pct":{"3":87,"4":82,"5":77},"sets":4},"ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","step":1},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","step":5},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","step":5},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","round":5,"goal":"auto"},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","round":5},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","step":2.5},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","step":5},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5,"goal":"auto"},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true},"deadlift":{"n":"Становая тяга","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1},"gear":"barbell","goal":"auto"},"bench_light":{"n":"Жим лежа — лёгкий день","mode":"light","of":"bench","pat":"h_push","m":{"chest":1,"delt_front":0.5,"triceps":0.5}},"squat_light":{"n":"Приседания со штангой — лёгкий день","mode":"light","of":"squat","pat":"knee","m":{"glutes":1,"quads":1}},"deadlift_light":{"n":"Становая тяга — лёгкий день","mode":"light","of":"deadlift","pat":"hinge","m":{"hams":1,"glutes":1,"erectors":1,"forearms":0.5}},"x_rear":{"n":"Обратная бабочка","pat":"iso","m":{"delt_rear":1,"upper_back":0.5}}},"gear":{"belt":{"n":"Пояс с отягощением","step":1}},"method":"Примерный дневник: атлет выдуман, записи посчитаны генератором data/make.cjs. Занятий в неделе три. Три базовых упражнения - жим лежа, жим ногами, подтягивания - ведутся волной: четыре подхода на 5, 4 и 3 повтора при 77, 82 и 87 процентах от расчётного максимума; максимум за неделю прибавляет не больше 2 процентов. В остальных упражнениях сначала растут повторы, потом вес, у каждого подхода свой счёт; до отказа остаётся один повтор.","start":"2025-09-08","zones":{"high":20,"min":4,"opt":10},"program":{"name":"Сила: пауэрлифтерская тройка","focus":"","others":"","since":"2025-11-19","made":"2025-11-19","slots":{"mon":[{"ex":"bench"},{"ex":"squat_light"},{"ex":"lat_pulldown","n":2},{"ex":"db_ohp","n":3},{"ex":"leg_curl_seated","n":2},{"ex":"lat_raise_machine","n":4},{"ex":"x_rear","n":4},{"ex":"back_ext","n":2}],"wed":[{"ex":"squat"},{"ex":"deadlift_light"},{"ex":"incline_db","n":2},{"ex":"tbar_row","n":4},{"ex":"leg_ext","n":2},{"ex":"barbell_curl","n":2},{"ex":"lat_raise","n":3},{"ex":"x_rear","n":2},{"ex":"tri_overhead","n":2}],"fri":[{"ex":"deadlift"},{"ex":"bench_light"},{"ex":"pullup","n":4},{"ex":"pec_fly","n":2},{"ex":"leg_curl_lying","n":2},{"ex":"tri_pushdown","n":3},{"ex":"bayesian_curl","n":3},{"ex":"leg_ext","n":2},{"ex":"back_ext","n":2}]},"prev":{"goals":{"squat":"","bench":"","deadlift":""}},"day1":"2025-11-19","budget":80,"strength":true,"lean":true,"triad":["squat","bench","deadlift"]}}
 экран: правки к шагу 2
-@@ 2 -12 +1
+@@ 2 -10 +1
 +  section.card
-@@ 16 -65 +167
+@@ 14 -52 +167
 +     div.eyebrow Действует сейчас
 +     h2 Сила: пауэрлифтерская тройка
 +    span.sub 70 подходов в неделю
