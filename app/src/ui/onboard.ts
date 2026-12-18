@@ -1,6 +1,8 @@
 /* Онбординг: первый вход в пустой профиль (решение владельца, 25 ноября 2026). В эталоне этого нет.
    Пока в профиле нет ни тренировок, ни программы, «Обзор» — не карточка «В дневнике пока пусто», а мастер на весь экран, без вкладок:
-     1. Старт — собрать программу, разложить свою по дням, вставить её текстом или перенести записи из файла копии;
+     0. Тур (просьбы владельца, 18 декабря 2026; tour.ts) — только в первом входе, без номера шага: пять карточек о том, зачем дневник,
+        в конце — «Собрать программу» (шаг «Цель») и «Загрузить резервную копию»; своей программы и текста в первом входе нет;
+     1. Старт — только в мастере новой программы: собрать программу, разложить свою по дням или вставить её текстом;
         текст дневник делит на дни и упражнения (core/paste.ts), названия сверяет со справочником, незнакомые атлет выбирает сам;
      2. Цель — масса, сила или гибрид с тем же уточняющим списком, что на «Программе», дни недели (с 6 декабря 2026 вместо числа дней), время на тренировку (отдых между подходами дневник ставит упражнению сам);
      2а. Что беречь — больные места и стоп-упражнения (care.ts; решение владельца, 25 ноября 2026), только когда программу собирает дневник;
@@ -44,6 +46,7 @@ import { rulesBox } from './program.ts';
 import { TIMES, timeHint, timeOf } from './fit.ts';
 import { weekDays } from './platform.ts';
 import { importBox, pickBackup } from './importer.ts';
+import { tourView, TOUR_N } from './tour.ts';
 import { DAY_COUNTS, useDays, WEEKDAYS, weekOf, weekPairs } from '../core/days.ts';
 import { appRules, backEx, BASE_SETS, byPct, fixedStep, KIN, kinOf, stopOf, withBody } from '../core/rules.ts';
 import { pasteDays, pasteMatch } from '../core/paste.ts';
@@ -53,15 +56,15 @@ import type { Built, El, Kid, RawCfg, View } from './types.ts';
 
 declare const __DEV__: boolean;
 
-type Step = 'start' | 'goal' | 'care' | 'paste' | 'prog' | 'weights' | 'done' | 'memo';
+type Step = 'tour' | 'start' | 'goal' | 'care' | 'paste' | 'prog' | 'weights' | 'done' | 'memo';
 /** Программа из текста: text — как вставлен, days — разбор, pick — что взять в строке «день-строка» (id, '' — не брать, NEW — новое упражнение),
     gear — снаряд нового упражнения, fill — разбор ещё не разложен в черновик */
 interface Paste { text: string; days: PasteDay[] | null; pick: Record<string, string>; gear: Record<string, string>; fill: boolean }
 /** Мастер открытого профиля: gen — поколение профиля (storage.ts, openProfile), path — собрать, своя или текстом, focus — режим сборки,
     fold — какие свёрнутые блоки шага «Веса» открыты, took — программа принята в мастере (на шаге «Программа готова»);
     reps — сколько раз подряд атлет делает упражнение с весом тела, away — такие упражнения, которые пока заменены: id → чем (замена ложится в программу при «Принять»),
-    day — какой день программы открыт в карусели шага «Программа» (с 0) */
-interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; fold: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number }
+    day — какой день программы открыт в карусели шага «Программа» (с 0), card — какая карточка тура открыта (с 0) */
+interface Onb { gen: number; kind: 'first' | 'new'; step: Step; path: 'build' | 'own' | 'paste'; focus: string; fold: Record<string, boolean>; took: boolean; done: boolean; paste: Paste; reps: Record<string, number>; away: Record<string, { to: string }>; day: number; card: number }
 const NEW = '+new';
 let O: Onb | null = null;
 /* сколько дней было до того, как в мастере новой программы выбрали другое число: помнится до «Принять», и после «Отмены» тоже — число дней сохранено сразу */
@@ -82,10 +85,10 @@ export function onbOn(): boolean {
   }
   return fresh();
 }
-/** Пустой «Обзор» после «Пропустить»: вернуться к мастеру */
-export function onbAgain() { skipped.delete(S.profile); O = null; render(); }
-
-const blank = (kind: Onb['kind'], focus: string): Onb => ({ gen: S.gen, kind, step: 'start', path: 'build', focus, fold: {}, took: false, done: false, paste: { text: '', days: null, pick: {}, gear: {}, fill: false }, reps: {}, away: {}, day: 0 });
+/* первый вход начинается с тура (tour.ts), новая программа — с выбора, как собрать */
+const blank = (kind: Onb['kind'], focus: string): Onb => ({ gen: S.gen, kind, step: kind === 'first' ? 'tour' : 'start', path: 'build', focus, fold: {}, took: false, done: false, paste: { text: '', days: null, pick: {}, gear: {}, fill: false }, reps: {}, away: {}, day: 0, card: 0 });
+/** Пустой «Обзор» после «Пропустить»: «Собрать программу» ведёт сразу к шагу «Цель» — тур атлет уже видел, «Назад» вернёт к его последней карточке */
+export function onbAgain() { skipped.delete(S.profile); shown = ''; O = Object.assign(blank('first', 'even'), { step: 'goal' as Step, card: TOUR_N - 1 }); render(); }
 /** Мастер новой программы на «Программе»: идёт, пока его не закончили и не отменили */
 export function newOn(): boolean {
   return !!O && O.gen === S.gen && O.kind === 'new' && !O.done && S.conn === 'ready' && S.canWrite && !weekDays() && appRules();
@@ -125,7 +128,7 @@ export function startLine(id: string, c: Cfg = S.cfg) {   // мастер до �
   return 'старт: ' + w + ' на ' + C.rangeOf(D.W, c, id).join('–') + ' повторов' + (by ? ' — ' + by : s.src === 'work' ? '' : ' (от максимума ' + C.fmt(C.knownMax(c, id), 1) + ')');
 }
 
-const seq = (o: Onb): Step[] => (o.path === 'own' ? ['start', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : o.path === 'paste' ? ['start', 'paste', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : ['start', 'goal', 'care', 'prog', 'weights', 'done', 'memo'] as Step[]).filter(x => x !== 'memo' || o.kind === 'first');   // у новой программы памятки нет: она встречает каждую тренировку
+const seq = (o: Onb): Step[] => (o.path === 'own' ? ['start', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : o.path === 'paste' ? ['start', 'paste', 'care', 'prog', 'weights', 'done', 'memo'] as Step[] : ['start', 'goal', 'care', 'prog', 'weights', 'done', 'memo'] as Step[]).filter(x => x === 'memo' ? o.kind === 'first' : x !== 'start' || o.kind === 'new');   // у новой программы памятки нет: она встречает каждую тренировку; в первом входе вместо старта — тур, у него нет номера шага
 const to = (step: Step) => { O!.step = step; O!.day = 0; render(); };   // на шаг «Программа» мастер приходит к первому дню
 function skip() { skipped.add(S.profile); O!.done = true; render(); }
 /* новая программа: «Отмена» — действующая программа остаётся */
@@ -212,17 +215,25 @@ const daysRow = () => {
     WEEKDAYS.map((t, i) => h('button', { type: 'button', class: 'btn sm', id: 'pw-' + (i + 1), 'aria-pressed': String(cur.includes(i + 1)), onclick: () => flip(i + 1) }, t))));
 };
 
+/* собрать программу: с тура первого входа и со старта новой программы */
+const build = () => { O!.path = 'build'; if (O!.focus === 'manual') O!.focus = 'even'; S.ui.prog = null; to('goal'); };
+/* старт — только в мастере новой программы: записи уже есть, переноса из файла здесь нет — он на вкладке «Профили» → «Данные».
+   Первый вход начинается с тура (просьбы владельца, 18 декабря 2026): в конце — «Собрать программу» и «Загрузить резервную копию»; до того (2 декабря 2026)
+   там было три пункта — собрать, своя, загрузить. Своя программа и программа текстом — здесь */
 function vStart(): View {
   const opt = (id: string, title: string, text: string, act: () => void) => h('button', { type: 'button', class: 'ex-card', id, onclick: act }, h('span', { class: 'nm' }, title), h('span', { class: 'sub' }, text));
-  const now = O!.kind === 'new';                                     // новая программа: записи уже есть, переноса из файла здесь нет — он на вкладке «Профили» → «Данные»
-  /* первый вход — три пункта: собрать, своя, загрузить (просьба владельца, 2 декабря 2026); программа текстом — только в мастере новой программы */
-  return [frame(now ? 'Новая программа' : 'С чего начнём?', now ? 'Текущая действует, пока не примешь новую.' : 'Записи хранятся только на этом устройстве.', [
+  return [frame('Новая программа', 'Текущая действует, пока не примешь новую.', [
     h('div', { class: 'stack', style: 'gap:8px' },
-      opt('onb-build', 'Собрать программу', 'Под твою цель и время.', () => { O!.path = 'build'; if (O!.focus === 'manual') O!.focus = 'even'; S.ui.prog = null; to('goal'); }),
-      opt('onb-own', 'Своя программа', now ? 'Свои упражнения по дням, начиная с текущих.' : 'Свои упражнения по дням.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('care'); }),
-      now ? opt('onb-paste', 'Вставить программу текстом', 'Из заметок — дневник разложит сам.', () => { O!.path = 'paste'; O!.focus = 'manual'; to('paste'); }) : null,
-      now ? null : opt('onb-import', 'Загрузить резервную копию', 'Записи с другого устройства.', pickBackup)),
-    now ? null : importBox()], null, h('span'))];
+      opt('onb-build', 'Собрать программу', 'Под твою цель и время.', build),
+      opt('onb-own', 'Своя программа', 'Свои упражнения по дням, начиная с текущих.', () => { O!.path = 'own'; O!.focus = 'manual'; S.ui.prog = null; to('care'); }),
+      opt('onb-paste', 'Вставить программу текстом', 'Из заметок — дневник разложит сам.', () => { O!.path = 'paste'; O!.focus = 'manual'; to('paste'); }))], null, h('span'))];
+}
+/* тур первого входа (tour.ts): карточка появляется справа, когда листают вперёд, и слева — назад или с шага «Цель» */
+let tourAt = -1;
+function vTour(): View {
+  const o = O!, dir = shown !== 'tour' ? (shown ? 'back' : 'next') : o.card === tourAt ? null : o.card > tourAt ? 'next' : 'back';
+  shown = 'tour'; tourAt = o.card;
+  return [tourView(o.card, { card: n => { o.card = n; render(); }, build, upload: pickBackup }, importBox(), dir)];
 }
 
 const EXAMPLE = 'День 1\nЖим лежа 4×6–8 80 кг\nТяга верхнего блока 3×10\nМахи гантелями в стороны 3×12\n\nДень 2\nПриседания со штангой 4×6–8\nРумынская тяга 3×8\nСгибания ног лежа 3×12';
@@ -299,7 +310,7 @@ function vGoal(): View {
     timeNote(d, time),                                                 // кому какое время подходит (просьба владельца, 3 декабря 2026)
     muscleRows(),                                                      // «Минимальный объём» и «Не тренировать» — рядом с приоритетом (выбор владельца, 29 ноября 2026; care.ts)
     now ? fitNote(d) : null],
-    () => to('start'), h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('care') }, 'Дальше'))];
+    () => { if (O!.kind === 'first') { O!.card = TOUR_N - 1; to('tour'); } else to('start'); }, h('button', { type: 'button', class: 'btn primary', id: 'onb-next', onclick: () => to('care') }, 'Дальше'))];
 }
 
 /* что беречь: больные места и стоп-упражнения; ничего не отмечать — тоже ответ. На всех трёх путях — перед днями программы:
@@ -561,6 +572,6 @@ async function take(view: string) {
 /** Мастер вместо пустого «Обзора» (kind 'first') или вместо «Программы» (kind 'new', onbNew) */
 export function vOnboard(kind: Onb['kind'] = 'first'): View {
   if (!O || O.gen !== S.gen || O.kind !== kind) { shown = ''; O = blank(kind, 'even'); }
-  const v = O.step === 'goal' ? vGoal() : O.step === 'care' ? vCare() : O.step === 'paste' ? vPaste() : O.step === 'prog' ? vProg() : O.step === 'weights' ? vWeights() : O.step === 'done' ? vDone() : O.step === 'memo' ? vMemo() : vStart();
+  const v = O.step === 'goal' ? vGoal() : O.step === 'care' ? vCare() : O.step === 'paste' ? vPaste() : O.step === 'prog' ? vProg() : O.step === 'weights' ? vWeights() : O.step === 'done' ? vDone() : O.step === 'memo' ? vMemo() : O.step === 'tour' ? vTour() : vStart();
   return v;
 }
