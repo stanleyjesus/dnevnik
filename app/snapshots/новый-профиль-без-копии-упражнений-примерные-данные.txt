@@ -72,11 +72,12 @@
     div.sec-h
      div
       h2 Профили
-      p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
+      p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалишь последний — дневник начнётся заново, как в первый раз.
     div.plan-list
      div.plan-row(style="align-items:center")
       input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
       span.tag.accent открыт
+      button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
      div.plan-row(style="align-items:center")
       input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
       button.btn.sm Открыть
@@ -125,15 +126,15 @@
 черновик:
   + td-profile pmhvtwtzk
 экран: правки к шагу 1
-@@ 10 -1 +2
+@@ 10 -1 +1
 -     span.tag.accent открыт
 +     button.btn.sm Открыть
-+     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
-@@ 15 -0 +3
+@@ 16 -0 +4
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-pmhvtwtzk(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     span.tag.accent открыт
-@@ 29 -1 +1
++     button#pr-del-pmhvtwtzk.btn.ghost.sm.danger(aria-label="Удалить профиль: Новичок") Удалить
+@@ 30 -1 +1
 -     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
 +     p.note Записей в дневнике: 0. Они хранятся на этом устройстве и никуда не отправляются.
 
@@ -248,12 +249,12 @@
 адрес: "#program"
 шапка: как в шаге 2
 экран: правки к шагу 2
-@@ 5 -25 +4
+@@ 5 -26 +4
 +     div.eyebrow Действует сейчас
 +     h2 Программы нет
 +   p.sub Программы пока нет. Собери её по шагам: цель, время и дни.
 +  section#prog-new-box.card
-@@ 32 -8 +4
+@@ 33 -8 +4
 +     div.eyebrow Новая программа
 +     h2 Собрать программу
 +   p.sub(style="margin-bottom:12px") По шагам: цель, время, что беречь, дни и веса. Можно и свою — по дням.
@@ -508,10 +509,10 @@
   kw-workR-hip_thrust=
   kw-max-hip_thrust=
 экран: правки к шагу 2
-@@ 4 -23 +2
+@@ 4 -24 +2
 +    h2 Упражнения
 +    button#ex-new.btn
-@@ 28 -12 +950
+@@ 29 -12 +950
 +     | Новое упражнение
 +   div(style="margin-bottom:14px")
 +    div.row(style="justify-content:space-between;margin-bottom:4px")

@@ -7,7 +7,7 @@ import { idbBackend, keepOnDevice } from '../store/idb.ts';
 import type { Backup } from '../data/backup.ts';
 import type { Db, Downloads } from './types.ts';
 import { importBackup } from '../data/backup.ts';
-import { deleteProfile } from '../data/profiles.ts';
+import { deleteProfile, resetAll } from '../data/profiles.ts';
 import type { Profile } from '../data/profiles.ts';
 
 /** Снимок документа, как его ждут экраны. Содержимое — any: это данные из хранилища, экраны разбирают их сами (C.fromDoc, C.mergeCfg) */
@@ -97,6 +97,7 @@ interface Platform {
   use(name: string): Promise<unknown>;
   importBackup(backup: Backup): Promise<void>;
   deleteProfile(id: string): Promise<Profile[]>;
+  resetAll(): Promise<Profile[]>;
 }
 export const platform: Platform = {
   async use(name: string): Promise<any> {
@@ -108,7 +109,9 @@ export const platform: Platform = {
   /** Заменяет все записи содержимым резервной копии; экраны узнают об этом через свои подписки */
   async importBackup(backup: Backup): Promise<void> { await importBackup(await openStore(), backup); },
   /** Стирает профиль со всеми его записями (data/profiles.ts); возвращает оставшиеся профили */
-  async deleteProfile(id: string): Promise<Profile[]> { return deleteProfile(await openStore(), id); }
+  async deleteProfile(id: string): Promise<Profile[]> { return deleteProfile(await openStore(), id); },
+  /** Стирает все записи на устройстве: последний профиль удалён, дневник — как в первый раз (data/profiles.ts) */
+  async resetAll(): Promise<Profile[]> { return resetAll(await openStore()); }
 };
 
 /** Дни как в артефакте — три дня с именами дней недели. Так приложение запускает только сверка экранов с эталоном (npm run screens):

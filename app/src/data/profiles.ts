@@ -1,6 +1,7 @@
 /* Профили дневника: список лежит в config/profiles → { list: [{ id, n }] }. Без документа есть один профиль — «Мой дневник».
    Первый профиль (me) удалить можно (просьба владельца, 29 ноября 2026): тогда в документе рядом со списком — me: false,
-   иначе дневник вернул бы «Мой дневник» пустым, как список, сохранённый без него до удаления. */
+   иначе дневник вернул бы «Мой дневник» пустым, как список, сохранённый без него до удаления.
+   Последний профиль удаляется сбросом (просьба владельца, 18 декабря 2026): стирается всё хранилище, и дневник — как в первый раз (resetAll). */
 import type { Doc, Store, WriteOp } from '../store/types.ts';
 import { StoreError } from '../store/types.ts';
 import { ME, PROFILES_DOC, paths, validProfileId } from './paths.ts';
@@ -34,4 +35,12 @@ export async function deleteProfile(store: Store, id: string): Promise<Profile[]
   for (const d of bs) ops.push({ path: pt.body + '/' + d.id, data: null });
   await store.batch(ops);
   return rest;
+}
+
+/** Удаление последнего профиля — сброс (просьба владельца, 18 декабря 2026: «после её нажатия пользователю будет показываться приложение,
+    как будто он в первый раз в него заходит»): стирается всё хранилище одной записью — все профили, их тренировки, вес тела, настройка и разбор.
+    Остаётся то, что видит первый вход: один пустой «Мой дневник» без документа списка. Возвращает этот список */
+export async function resetAll(store: Store): Promise<Profile[]> {
+  await store.batch([], { wipe: true });
+  return profilesFromDoc(null);
 }

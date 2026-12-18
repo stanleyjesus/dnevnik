@@ -621,16 +621,17 @@
   pr-new=
   pr-copy=true
 экран: правки к шагу 4
-@@ 4 -2 +19
+@@ 4 -2 +20
 -    h2 Упражнения
 -    button#ex-new.btn
 +    div
 +     h2 Профили
-+     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
++     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалишь последний — дневник начнётся заново, как в первый раз.
 +   div.plan-list
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     span.tag.accent открыт
++     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     button.btn.sm Открыть
@@ -659,7 +660,7 @@
 
 === 6. удалить второй профиль: сначала вопрос
 экран: правки к шагу 5
-@@ 14 -1 +5
+@@ 15 -1 +5
 -     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
 +    div#pr-ask.confirm
 +     p Удалить профиль «Второй профиль»? Его тренировки, программа и настройка сотрутся с этого устройства. Вернуть их можно только из резервной копии.
@@ -688,54 +689,102 @@
   - workouts_p2/2025-11-14
   - workouts_p2/2025-11-17
 экран: правки к шагу 6
-@@ 11 -8 +0
+@@ 12 -8 +0
 
-=== 9. единственный профиль удалить нельзя
-сообщение: ""
-
-=== 10. новый профиль
-шапка: правки к шагу 9
+=== 9. новый профиль
+шапка: правки к шагу 8
 @@ 9 -1 +4
 -   span#week-badge Неделя 11 · 17 ноя – 23 ноя
 +    select#prof.prof(aria-label="Чей дневник открыт")
 +     option(value="me") Мой дневник
-+     option(value="pmi5tzyts" selected="") Новый
++     option(value="pmi5tzy20" selected="") Новый
 +   span#week-badge Неделя 1 · 17 ноя – 23 ноя
 @@ 15 -0 +1
-+ | " профиль=pmi5tzyts"
-поля: правки к шагу 9
++ | " профиль=pmi5tzy20"
+поля: правки к шагу 8
 @@ 2 -0 +1
-+ pr-n-pmi5tzyts=Новый
++ pr-n-pmi5tzy20=Новый
 сообщение: "Дневник: Новый"
 записи:
-  + config/pmi5tzyts {"start":"2025-11-17","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"","ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","step":1},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","step":5},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","step":5},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","round":5},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","round":5},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","step":2.5},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","step":5},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true}},"gear":{"belt":{"n":"Пояс с отягощением","step":1},"machine":{"step":5}}}
-  + config/profiles {"list":[{"id":"me","n":"Мой дневник"},{"id":"pmi5tzyts","n":"Новый"}]}
+  + config/pmi5tzy20 {"start":"2025-11-17","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"","ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","step":1},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","step":5},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","step":5},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","round":5},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","round":5},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","step":2.5},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","step":5},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true}},"gear":{"belt":{"n":"Пояс с отягощением","step":1},"machine":{"step":5}}}
+  + config/profiles {"list":[{"id":"me","n":"Мой дневник"},{"id":"pmi5tzy20","n":"Новый"}]}
 черновик:
-  + td-profile pmi5tzyts
-экран: правки к шагу 9
-@@ 10 -0 +4
+  + td-profile pmi5tzy20
+экран: правки к шагу 8
+@@ 10 -1 +1
+-     span.tag.accent открыт
 +     button.btn.sm Открыть
-+     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
+@@ 12 -0 +4
 +    div.plan-row(style="align-items:center")
-+     input#pr-n-pmi5tzyts(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
-@@ 25 -1 +1
++     input#pr-n-pmi5tzy20(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     span.tag.accent открыт
++     button#pr-del-pmi5tzy20.btn.ghost.sm.danger(aria-label="Удалить профиль: Новый") Удалить
+@@ 26 -1 +1
 -     p.note Записей в дневнике: 27. Они хранятся на этом устройстве и никуда не отправляются.
 +     p.note Записей в дневнике: 0. Они хранятся на этом устройстве и никуда не отправляются.
 
-=== 11. удалить «Мой дневник»
-шапка: правки к шагу 10
+=== 10. удалить открытый профиль: сначала вопрос
+сообщение: ""
+экран: правки к шагу 9
+@@ 15 -1 +5
+-     button#pr-del-pmi5tzy20.btn.ghost.sm.danger(aria-label="Удалить профиль: Новый") Удалить
++    div#pr-ask.confirm
++     p Удалить профиль «Новый»? Его тренировки, программа и настройка сотрутся с этого устройства, откроется профиль «Мой дневник». Вернуть их можно только из резервной копии.
++     div.row(style="margin-top:8px")
++      button#pr-del-go.btn.danger Удалить профиль
++      button#pr-del-no.btn Отмена
+
+=== 11. удалить открытый профиль
+шапка: как в шаге 8
+поля: как в шаге 8
+сообщение: "Профиль удалён: Новый"
+записи:
+  + config/profiles {"list":[{"id":"me","n":"Мой дневник"}]}
+  - config/pmi5tzy20
+черновик:
+  + td-profile me
+экран: как в шаге 8
+
+=== 12. новый профиль ещё раз
+шапка: правки к шагу 11
+@@ 9 -1 +4
+-   span#week-badge Неделя 11 · 17 ноя – 23 ноя
++    select#prof.prof(aria-label="Чей дневник открыт")
++     option(value="me") Мой дневник
++     option(value="pmi5u00dc" selected="") Новый
++   span#week-badge Неделя 1 · 17 ноя – 23 ноя
+@@ 15 -0 +1
++ | " профиль=pmi5u00dc"
+поля: правки к шагу 11
+@@ 2 -0 +1
++ pr-n-pmi5u00dc=Новый
+сообщение: "Дневник: Новый"
+записи:
+  + config/pmi5u00dc {"start":"2025-11-17","zones":{"min":4,"opt":10,"high":20},"cycle":{"inc":2,"sets":4,"pct":{"3":87,"4":82,"5":77}},"method":"","ex":{"abduction":{"hi":15,"lo":10,"m":{"glutes":1},"n":"Отведение ног в тренажере","pat":"iso","step":5},"abs":{"m":{"abs":1},"n":"Пресс","pat":"iso","step":1},"back_ext":{"hi":15,"lo":10,"m":{"erectors":1,"glutes":0.5,"hams":0.5},"n":"Гиперэкстензия","pat":"hinge","step":5},"barbell_curl":{"m":{"biceps":1},"n":"Бицепс со штангой стоя","pat":"iso","step":5},"bayesian_curl":{"m":{"biceps":1},"n":"Бицепс Bayesian curl","pat":"iso","step":5},"bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"mode":"cycle","n":"Жим лежа","pat":"h_push","round":5},"chest_press":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим в тренажере на грудь","pat":"h_push","step":2.5},"db_bench":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей лежа","pat":"h_push","step":2},"db_ohp":{"m":{"delt_front":1,"delt_mid":0.5,"triceps":0.5},"n":"Жим гантелей сидя","pat":"v_push","step":2},"hammer":{"m":{"biceps":1,"forearms":0.5},"n":"Молотки с гантелями","pat":"iso","step":1},"hip_thrust":{"m":{"glutes":1,"hams":0.5},"n":"Ягодичный мост со штангой","pat":"hinge","step":2.5},"incline_db":{"m":{"chest":1,"delt_front":0.5,"triceps":0.5},"n":"Жим гантелей под углом 45","pat":"h_push","step":1},"lat_pulldown":{"m":{"biceps":0.5,"lats":1,"upper_back":0.5},"n":"Вертикальная тяга в тренажере","pat":"v_pull","step":5},"lat_raise":{"hi":20,"lo":10,"m":{"delt_mid":1},"n":"Махи гантелями в стороны","pat":"iso","step":2},"lat_raise_db":{"m":{"delt_mid":1},"n":"Махи с гантелями на плечи","pat":"iso","step":1},"lat_raise_machine":{"m":{"delt_mid":1},"n":"Средние дельты в тренажере","pat":"iso","step":5},"leg_curl_lying":{"m":{"hams":1},"n":"Бицепс бедра на тренажере лежа на животе","pat":"iso","step":5},"leg_curl_seated":{"m":{"hams":1},"n":"Бицепс бедра сидя в тренажере","pat":"iso","step":5},"leg_ext":{"m":{"quads":1},"n":"Разгибания ног в тренажере","pat":"iso","step":5},"leg_press":{"m":{"glutes":0.5,"quads":1},"mode":"cycle","n":"Жим ногами","pat":"knee","round":5},"lunge":{"m":{"glutes":1,"quads":1},"n":"Выпады с гантелями","pat":"knee","step":2},"pec_fly":{"m":{"chest":1,"delt_front":0.5},"n":"Бабочка","pat":"iso","step":2.5},"pullup":{"gear":"belt","m":{"biceps":0.5,"lats":1,"upper_back":0.5},"mode":"cycle","n":"Подтягивания","pat":"v_pull","round":1},"rdl":{"m":{"erectors":1,"glutes":1,"hams":1},"n":"Румынская тяга","pat":"hinge","step":5},"row_machine":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга в тренажере","pat":"h_pull","step":5},"squat":{"m":{"glutes":0.5,"quads":1},"n":"Приседания со штангой","pat":"knee","step":5},"tbar_row":{"m":{"biceps":0.5,"delt_rear":0.5,"lats":0.5,"upper_back":1},"n":"Горизонтальная тяга Т-бар","pat":"h_pull","step":5},"tri_overhead":{"m":{"triceps":1},"n":"Трицепс из за головы на блоке с косичкой","pat":"iso","step":1.25},"tri_pushdown":{"m":{"triceps":1},"n":"Трицепс с косичкой на блоке","pat":"iso","step":5},"wrist_cable_l":{"m":{"forearms":1},"n":"Кисть на блоке левая","pat":"iso","step":1.25,"uni":true},"wrist_cable_r":{"m":{"forearms":1},"n":"Кисть на блоке правая","pat":"iso","step":1.25,"uni":true},"wrist_db_l":{"m":{"forearms":1},"n":"Кисть с гантелью левая рука","pat":"iso","step":1,"uni":true},"wrist_db_r":{"m":{"forearms":1},"n":"Кисть с гантелью правая рука","pat":"iso","step":1,"uni":true}},"gear":{"belt":{"n":"Пояс с отягощением","step":1},"machine":{"step":5}}}
+  + config/profiles {"list":[{"id":"me","n":"Мой дневник"},{"id":"pmi5u00dc","n":"Новый"}]}
+черновик:
+  + td-profile pmi5u00dc
+экран: правки к шагу 10
+@@ 13 -1 +1
+-     input#pr-n-pmi5tzy20(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
++     input#pr-n-pmi5u00dc(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
+@@ 15 -5 +1
++     button#pr-del-pmi5u00dc.btn.ghost.sm.danger(aria-label="Удалить профиль: Новый") Удалить
+
+=== 13. удалить «Мой дневник»
+шапка: правки к шагу 12
 @@ 9 -3 +0
 -    select#prof.prof(aria-label="Чей дневник открыт")
 -     option(value="me") Мой дневник
--     option(value="pmi5tzyts" selected="") Новый
+-     option(value="pmi5u00dc" selected="") Новый
 @@ 18 -1 +0
-- | " профиль=pmi5tzyts"
-поля: правки к шагу 10
+- | " профиль=pmi5u00dc"
+поля: правки к шагу 12
 @@ 1 -1 +0
 - pr-n-me=Мой дневник
 сообщение: "Профиль удалён: Мой дневник"
 записи:
-  + config/profiles {"list":[{"id":"pmi5tzyts","n":"Новый"}],"me":false}
+  + config/profiles {"list":[{"id":"pmi5u00dc","n":"Новый"}],"me":false}
   - body/2025-11-03
   - body/2025-11-10
   - body/2025-11-17
@@ -768,13 +817,145 @@
   - workouts/2025-11-15
   - workouts/2025-11-17
 экран: правки к шагу 10
-@@ 9 -4 +0
--     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
--     button.btn.sm Открыть
--     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
--    div.plan-row(style="align-items:center")
+@@ 9 -5 +1
++     input#pr-n-pmi5u00dc(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
+@@ 15 -5 +1
++     button#pr-del-pmi5u00dc.btn.ghost.sm.danger(aria-label="Удалить профиль: Новый") Удалить
 
-=== 12. после перезагрузки «Мой дневник» не вернулся
+=== 14. после перезагрузки «Мой дневник» не вернулся
 сообщение: ""
 
-=== 13. профиль после перезагрузки
+=== 15. профиль после перезагрузки
+
+=== 16. сохранить копию, удалить последний профиль: вопрос
+файл: "{\"filename\":\"dnevnik-backup-2025-11-19.json\",\"text\":\"{\\n \\\"format\\\": \\\"training-diary-backup\\\",\\n \\\"version\\\": 1,\\n \\\"exportedAt\\\": \\\"2025-11-19T10:00:16.000Z\\\",\\n \\\"profiles\\\": [\\n  {\\n   \\\"id\\\": \\\"pmi5u00dc\\\",\\n   \\\"name\\\": \\\"Новый\\\",\\n   \\\"config\\\": {\\n    \\\"start\\\": \\\"2025-11-17\\\",\\n    \\\"zones\\\": {\\n     \\\"min\\\": 4,\\n     \\\"opt\\\": 10,\\n     \\\"high\\\": 20\\n    },\\n    \\\"cycle\\\": {\\n     \\\"inc\\\": 2,\\n     \\\"sets\\\": 4,\\n     \\\"pct\\\": {\\n      \\\"3\\\": 87,\\n      \\\"4\\\": 82,\\n      \\\"5\\\": 77\\n     }\\n    },\\n    \\\"method\\\": \\\"\\\",\\n    \\\"ex\\\": {\\n     \\\"abduction\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1\\n      },\\n      \\\"n\\\": \\\"Отведение ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"abs\\\": {\\n      \\\"m\\\": {\\n       \\\"abs\\\": 1\\n      },\\n      \\\"n\\\": \\\"Пресс\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"back_ext\\\": {\\n      \\\"hi\\\": 15,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 0.5,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Гиперэкстензия\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"barbell_curl\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс со штангой стоя\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"bayesian_curl\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс Bayesian curl\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"bench\\\": {\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"n\\\": \\\"Жим лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"round\\\": 5\\n     },\\n     \\\"chest_press\\\": {\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим в тренажере на грудь\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"db_bench\\\": {\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей лежа\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"db_ohp\\\": {\\n      \\\"m\\\": {\\n       \\\"delt_front\\\": 1,\\n       \\\"delt_mid\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей сидя\\\",\\n      \\\"pat\\\": \\\"v_push\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"hammer\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 1,\\n       \\\"forearms\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Молотки с гантелями\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"hip_thrust\\\": {\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Ягодичный мост со штангой\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"incline_db\\\": {\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5,\\n       \\\"triceps\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Жим гантелей под углом 45\\\",\\n      \\\"pat\\\": \\\"h_push\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_pulldown\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Вертикальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"lat_raise\\\": {\\n      \\\"hi\\\": 20,\\n      \\\"lo\\\": 10,\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи гантелями в стороны\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"lat_raise_db\\\": {\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Махи с гантелями на плечи\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"lat_raise_machine\\\": {\\n      \\\"m\\\": {\\n       \\\"delt_mid\\\": 1\\n      },\\n      \\\"n\\\": \\\"Средние дельты в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_lying\\\": {\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс бедра на тренажере лежа на животе\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_curl_seated\\\": {\\n      \\\"m\\\": {\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Бицепс бедра сидя в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_ext\\\": {\\n      \\\"m\\\": {\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Разгибания ног в тренажере\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"leg_press\\\": {\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"n\\\": \\\"Жим ногами\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"round\\\": 5\\n     },\\n     \\\"lunge\\\": {\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 1,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Выпады с гантелями\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 2\\n     },\\n     \\\"pec_fly\\\": {\\n      \\\"m\\\": {\\n       \\\"chest\\\": 1,\\n       \\\"delt_front\\\": 0.5\\n      },\\n      \\\"n\\\": \\\"Бабочка\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 2.5\\n     },\\n     \\\"pullup\\\": {\\n      \\\"gear\\\": \\\"belt\\\",\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"lats\\\": 1,\\n       \\\"upper_back\\\": 0.5\\n      },\\n      \\\"mode\\\": \\\"cycle\\\",\\n      \\\"n\\\": \\\"Подтягивания\\\",\\n      \\\"pat\\\": \\\"v_pull\\\",\\n      \\\"round\\\": 1\\n     },\\n     \\\"rdl\\\": {\\n      \\\"m\\\": {\\n       \\\"erectors\\\": 1,\\n       \\\"glutes\\\": 1,\\n       \\\"hams\\\": 1\\n      },\\n      \\\"n\\\": \\\"Румынская тяга\\\",\\n      \\\"pat\\\": \\\"hinge\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"row_machine\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга в тренажере\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"squat\\\": {\\n      \\\"m\\\": {\\n       \\\"glutes\\\": 0.5,\\n       \\\"quads\\\": 1\\n      },\\n      \\\"n\\\": \\\"Приседания со штангой\\\",\\n      \\\"pat\\\": \\\"knee\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"tbar_row\\\": {\\n      \\\"m\\\": {\\n       \\\"biceps\\\": 0.5,\\n       \\\"delt_rear\\\": 0.5,\\n       \\\"lats\\\": 0.5,\\n       \\\"upper_back\\\": 1\\n      },\\n      \\\"n\\\": \\\"Горизонтальная тяга Т-бар\\\",\\n      \\\"pat\\\": \\\"h_pull\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"tri_overhead\\\": {\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс из за головы на блоке с косичкой\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1.25\\n     },\\n     \\\"tri_pushdown\\\": {\\n      \\\"m\\\": {\\n       \\\"triceps\\\": 1\\n      },\\n      \\\"n\\\": \\\"Трицепс с косичкой на блоке\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 5\\n     },\\n     \\\"wrist_cable_l\\\": {\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке левая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1.25,\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_cable_r\\\": {\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть на блоке правая\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1.25,\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_l\\\": {\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью левая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1,\\n      \\\"uni\\\": true\\n     },\\n     \\\"wrist_db_r\\\": {\\n      \\\"m\\\": {\\n       \\\"forearms\\\": 1\\n      },\\n      \\\"n\\\": \\\"Кисть с гантелью правая рука\\\",\\n      \\\"pat\\\": \\\"iso\\\",\\n      \\\"step\\\": 1,\\n      \\\"uni\\\": true\\n     }\\n    },\\n    \\\"gear\\\": {\\n     \\\"belt\\\": {\\n      \\\"n\\\": \\\"Пояс с отягощением\\\",\\n      \\\"step\\\": 1\\n     },\\n     \\\"machine\\\": {\\n      \\\"step\\\": 5\\n     }\\n    }\\n   },\\n   \\\"workouts\\\": [],\\n   \\\"body\\\": [],\\n   \\\"coach\\\": null\\n  }\\n ],\\n \\\"app\\\": true\\n}\"}"
+черновик:
+  + td-backup 2025-11-19
+экран: правки к шагу 15
+@@ 11 -1 +5
+-     button#pr-del-pmi5u00dc.btn.ghost.sm.danger(aria-label="Удалить профиль: Новый") Удалить
++    div#pr-ask.confirm
++     p Удалить профиль «Новый»? Все тренировки, программа и настройка сотрутся с этого устройства, и дневник начнётся заново — как в первый раз. Вернуть их можно только из резервной копии.
++     div.row(style="margin-top:8px")
++      button#pr-del-go.btn.danger Удалить профиль
++      button#pr-del-no.btn Отмена
+@@ 32 -1 +1
+-   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
++   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 19 ноября.
+
+=== 17. удалить последний профиль: дневник как в первый раз
+адрес: ""
+шапка: правки к шагу 16
+@@ 15 -1 +1
+- a(href="#overview") Обзор
++ a(href="#overview" aria-current="page") Обзор
+@@ 19 -1 +1
+- a(href="#more" aria-current="page") Ещё
++ a(href="#more") Ещё
+поля: —
+файл: ""
+записи:
+  - config/pmi5u00dc
+  - config/profiles
+черновик:
+  + td-profile me
+  - td-backup
+экран: целиком
+  div.wrap.stack
+   section#onb.card(data-step="tour" data-card="0" style="max-width:760px;margin:0 auto;width:100%")
+    div.tour-top
+     button#onb-tour-skip.btn.ghost.sm(type="button") Пропустить
+    div.tour-vis
+     div.tour-ex
+      b День 1
+      span.tour-sub Масса · 3 дня в неделю
+      div.tour-rows
+       div.tour-row.col
+        span Жим лежа
+        span.tour-sub 4 × 6–10 повторов · отдых 3 мин
+       div.tour-row.col
+        span Тяга верхнего блока
+        span.tour-sub 3 × 6–10 повторов · отдых 2 мин 30 с
+       div.tour-row.col
+        span Разгибания ног в тренажере
+        span.tour-sub 3 × 8–12 повторов · отдых 2 мин
+    div.tour-dots(aria-hidden="true")
+     i.on
+     i
+     i
+     i
+     i
+    div.tour-txt
+     h2 Программу составит дневник
+     p.note Подходы, повторы и отдых дневник ставит сам — под твою цель и время. Придумывать объём не нужно.
+    div.tour-foot
+     button#onb-tour-next.btn.primary(type="button") Дальше
+
+=== 18. после перезагрузки — снова первый вход
+
+=== 19. тур листается, профиль — «Мой дневник»
+поля: целиком
+  pm=even
+  pt=0
+экран: правки к шагу 18
+@@ 2 -19 +3
++  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++   div.onb-steps(aria-hidden="true")
++    i.on.now
+@@ 24 -6 +56
++   div.onb-top
++    span
++     b Готово на 25%
++    button#onb-skip.btn.ghost.sm(type="button") Пропустить
++   div.sec-h
++    div
++     div#onb-n.eyebrow Шаг 1 из 4
++     h2 Цель и дни
++   div.row(style="align-items:flex-end;margin-bottom:10px")
++    div#pg.pf
++     span Цель
++     div.seg.multi(role="group" aria-label="Цель программы")
++      button#pg-mass(type="button" aria-pressed="true")
++       | Масса
++       small Максимальный рост мышц
++      button#pg-force(type="button" aria-pressed="false")
++       | Сила
++       small Максимальный рост силы в движении
++      button#pg-mix(type="button" aria-pressed="false")
++       | Гибрид
++       small Умеренный рост силы и массы
++    label.f
++     span Мышцы в приоритете
++     select#pm
++      option(value="even" selected="") Всем поровну
++      option(value="m:pecs") Грудь
++      option(value="m:back") Спина
++      option(value="m:delts") Плечи
++      option(value="m:arms") Руки
++      option(value="m:thighs") Бёдра
++      option(value="m:glutes") Ягодицы
++    div#pw.pf
++     span Дни недели
++     div.picks(role="group" aria-label="Дни тренировок")
++      button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
++      button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
++      button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
++      button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
++      button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
++      button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
++      button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
++    label.f
++     span Время на тренировку
++     select#pt
++      option(value="0" selected="") не ограничено
++      option(value="60") до 1 ч
++      option(value="75") до 1 ч 15 мин
++      option(value="90") до 1 ч 30 мин
++      option(value="105") до 1 ч 45 мин
++      option(value="120") до 2 ч
++      option(value="135") до 2 ч 15 мин
++      option(value="150") до 2 ч 30 мин
++   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 45 мин
++   div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
++    button#onb-back.btn(type="button") Назад
++    button#onb-next.btn.primary(type="button") Показать программу

@@ -234,14 +234,14 @@ export function profilesCard() {
     if (!(await saveProfiles(S.profiles.concat([{ id, n: name }])))) return;
     switchProfile(id);
   };
-  const del = appRules() && !ro;                                    // (в эталоне нет) удалить можно любой профиль, кроме открытого (profdel.ts)
+  const del = appRules() && !ro;                                    // (в эталоне нет) удалить можно любой профиль, с 18 декабря 2026 и открытый: последний — сброс, дневник как в первый раз (profdel.ts)
   return h('section', { class: 'card' },
-    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, appRules() ? 'У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.' : 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
+    h('div', { class: 'sec-h' }, h('div', null, h('h2', null, 'Профили'), h('p', { class: 'note' }, appRules() ? 'У каждого профиля свои тренировки, программа, упражнения и веса. Удалишь последний — дневник начнётся заново, как в первый раз.' : 'У каждого профиля свои тренировки, программа, упражнения и настройка. Переключатель — в шапке страницы; всё ниже относится к открытому профилю: ' + profName() + '.'))),
     h('div', { class: 'plan-list' }, S.profiles.map(p => [h('div', { class: 'plan-row', style: 'align-items:center' },
       h('input', { type: 'text', id: 'pr-n-' + p.id, 'aria-label': 'Имя профиля', value: p.n, disabled: ro, style: 'flex:1 1 200px', onchange: e => rename(p, e.target.value) }),
       p.id === S.profile ? h('span', { class: 'tag accent' }, 'открыт') : h('button', { class: 'btn sm', onclick: () => switchProfile(p.id) }, 'Открыть'),
-      del && p.id !== S.profile ? delButton(p) : null),
-      del && p.id !== S.profile ? delAsk(p) : null])),
+      del ? delButton(p) : null),
+      del ? delAsk(p) : null])),
     ro ? null : h('div', { class: 'row', style: 'margin-top:12px;align-items:flex-end' },
       h('label', { class: 'f grow' }, h('span', null, 'Новый профиль'), h('input', { type: 'text', id: 'pr-new', placeholder: 'Имя' })),
       h('label', { class: 'row', style: 'font-size:13px;min-height:40px' }, h('input', { type: 'checkbox', id: 'pr-copy', checked: true }), 'скопировать упражнения из открытого'),

@@ -391,16 +391,17 @@
   pr-new=
   pr-copy=true
 экран: правки к шагу 1
-@@ 4 -2 +19
+@@ 4 -2 +20
 -    h2 Упражнения
 -    button#ex-new.btn
 +    div
 +     h2 Профили
-+     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалить можно профиль, который сейчас не открыт.
++     p.note У каждого профиля свои тренировки, программа, упражнения и веса. Удалишь последний — дневник начнётся заново, как в первый раз.
 +   div.plan-list
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-me(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     span.tag.accent открыт
++     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-p2(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     button.btn.sm Открыть
@@ -440,7 +441,7 @@
 записи:
   + config/profiles {"list":[{"id":"me","n":"Мой дневник"},{"id":"p2","n":"Гость"}]}
 экран: правки к шагу 2
-@@ 14 -1 +1
+@@ 15 -1 +1
 -     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Второй профиль") Удалить
 +     button#pr-del-p2.btn.ghost.sm.danger(aria-label="Удалить профиль: Гость") Удалить
 
@@ -469,15 +470,15 @@
 черновик:
   + td-profile pmhvtwwaw
 экран: правки к шагу 4
-@@ 10 -1 +2
+@@ 10 -1 +1
 -     span.tag.accent открыт
 +     button.btn.sm Открыть
-+     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
-@@ 15 -0 +3
+@@ 16 -0 +4
 +    div.plan-row(style="align-items:center")
 +     input#pr-n-pmhvtwwaw(type="text" aria-label="Имя профиля" style="flex:1 1 200px")
 +     span.tag.accent открыт
-@@ 29 -1 +1
++     button#pr-del-pmhvtwwaw.btn.ghost.sm.danger(aria-label="Удалить профиль: Гость") Удалить
+@@ 30 -1 +1
 -     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
 +     p.note Записей в дневнике: 0. Они хранятся на этом устройстве и никуда не отправляются.
 
@@ -546,15 +547,13 @@
 черновик:
   + td-profile me
 экран: правки к шагу 7
-@@ 10 -2 +1
+@@ 10 -1 +1
 -     button.btn.sm Открыть
--     button#pr-del-me.btn.ghost.sm.danger(aria-label="Удалить профиль: Мой дневник") Удалить
 +     span.tag.accent открыт
-@@ 18 -1 +2
+@@ 18 -1 +1
 -     span.tag.accent открыт
 +     button.btn.sm Открыть
-+     button#pr-del-pmhvtwwaw.btn.ghost.sm.danger(aria-label="Удалить профиль: Гость") Удалить
-@@ 33 -1 +1
+@@ 34 -1 +1
 -     p.note Записей в дневнике: 0. Они хранятся на этом устройстве и никуда не отправляются.
 +     p.note Записей в дневнике: 24. Они хранятся на этом устройстве и никуда не отправляются.
 
@@ -585,7 +584,7 @@
 черновик:
   + td-backup 2025-11-12
 экран: правки к шагу 8
-@@ 39 -1 +1
+@@ 40 -1 +1
 -   p#backup-last.note(style="margin-top:6px") Резервную копию на этом устройстве ещё не сохраняли.
 +   p#backup-last.note(style="margin-top:6px") Последняя резервная копия на этом устройстве — 12 ноября.
 
