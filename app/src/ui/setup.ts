@@ -13,7 +13,7 @@ import { deviceNote } from './device.ts';
 import { dropExButton, starterTools } from './starter.ts';
 import { EZ_WAS, exKey, lowName, smallEx, smallOwn } from '../core/starter.ts';
 import { startLine } from './onboard.ts';
-import { appRules, fixedStep, quietGear } from '../core/rules.ts';
+import { appRules, fixedStep, ownOf, quietGear } from '../core/rules.ts';
 import { markBackup } from './remind.ts';
 import { delAsk, delButton } from './profdel.ts';
 import { foldBox } from './gearbox.ts';
@@ -37,7 +37,7 @@ export function gearBlock() {
     if (await saveCfg(r => { r.gear = r.gear || {}; r.gear[g] = Object.assign({}, r.gear[g], { step: v }); })) toast('Шаг сохранён: ' + lowName(nm(g)) + ' — ' + C.fmt(v) + ' кг');
     fresh(); render(true);
   };
-  const move = async (id: string, g: string) => { if (!id || !cfg.ex[id] || !cfg.gear[g]) return; await saveCfg(r => { if (!r.ex[id]) return; if (appRules() && smallEx(id, r.ex[id].n)) smallOwn(r); const e = r.ex[id]; e.gear = g; delete e.step; delete e.round; }); fresh(); render(true); };   // (в эталоне нет) бицепс со штангой или французский жим: снаряд выбрал атлет — дневник их больше не перекладывает (core/starter.ts, smallOwn)
+  const move = async (id: string, g: string) => { if (!id || !cfg.ex[id] || !cfg.gear[g]) return; await saveCfg(r => { if (!r.ex[id]) return; if (appRules() && smallEx(id, r.ex[id].n)) smallOwn(r); const e = r.ex[id]; e.gear = g; delete e.step; delete e.round; delete e.wstep; }); fresh(); render(true); };   // (в эталоне нет) бицепс со штангой или французский жим: снаряд выбрал атлет — дневник их больше не перекладывает (core/starter.ts, smallOwn); свой шаг упражнения на другом снаряде снимается (core/rules.ts, ownStep; 18 декабря 2026)
   const rename = async (g: string, val: string) => { const v = val.trim().slice(0, 30); if (!v || v === nm(g)) { render(true); return; } await saveCfg(r => { r.gear![g] = Object.assign({}, r.gear![g], { n: v }); }); render(true); };
   /* without its kind an exercise goes where its name points, else to «без снаряда» */
   const delKind = async (g: string) => { await saveCfg(r => { delete r.gear![g]; for (const e of Object.values(r.ex)) if (e.gear === g) delete e.gear; }); fresh(); toast('Снаряд убран'); render(true); };
@@ -56,7 +56,7 @@ export function gearBlock() {
     const rest = ids.filter(id => at(id) !== g).sort((a, b) => (at(a) === NONE ? 0 : 1) - (at(b) === NONE ? 0 : 1));       // not sorted yet go first
     const name = k.own ? h('input', { type: 'text', class: 'gear-n', id: 'gear-n-' + g, 'aria-label': 'Название снаряда', value: k.n, disabled: ro, onchange: e => rename(g, e.target.value) }) : h('b', null, k.n);
     const drop = k.own && !ro ? h('button', { class: 'icon-btn', id: 'gear-del-' + g, title: 'Убрать снаряд', 'aria-label': 'Убрать снаряд: ' + k.n, onclick: () => delKind(g) }, icon('x')) : null;
-    const chips = h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id),
+    const chips = h('div', { class: 'chips', style: 'justify-content:flex-start;margin:8px 0' }, mine.length ? mine.map(id => h('span', { class: 'chip' }, C.exName(cfg, id), ownOf(cfg, id) > 0 ? h('span', { class: 'sub', id: 'own-step-' + id }, ' · шаг ' + C.fmt(ownOf(cfg, id), 3) + ' кг') : null,   // (в эталоне нет) свой шаг упражнения, поставленный на тренировке (wkstep.ts; 18 декабря 2026)
       ro || fold ? null : h('button', { class: 'icon-btn', style: 'width:20px;height:20px', title: 'Убрать со снаряда', 'aria-label': 'Убрать со снаряда: ' + C.exName(cfg, id), onclick: () => move(id, NONE) }, icon('x')))) : h('span', { class: 'sub' }, 'Упражнений пока нет.'));
     const add = ro || !rest.length ? null : h('div', { class: 'row', style: 'flex-wrap:nowrap' },
       h('select', { id: 'gear-add-' + g, class: 'grow', style: 'min-width:0', 'aria-label': 'Упражнение для снаряда: ' + k.n }, rest.map(id => h('option', { value: id, text: C.exName(cfg, id) + (at(id) === NONE ? '' : ' (' + lowName(nm(at(id))) + ')') }))),

@@ -3,7 +3,7 @@
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
 import { ezNames, smallMove } from './starter.ts';
-import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, pairList, smallGear } from './rules.ts';
+import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, ownStep, pairList, smallGear } from './rules.ts';
 import { weekList } from './days.ts';
 import type { Cfg, ExDef } from './types.ts';
 
@@ -27,8 +27,8 @@ export function mergeCfg(raw: any): Cfg {
     for (const [id, g] of Object.entries<any>(rg)) if (!c.gear[id] && id !== NO_GEAR && g && String(g.n || '').trim()) c.gear[id] = { n: String(g.n).trim(), step: +g.step > 0 ? +g.step : 2.5, own: true };
     c.gear[NO_GEAR] = { n: 'Без снаряда', step: fixedStep(NO_GEAR) || (+((rg[NO_GEAR] || {}).step) > 0 ? +rg[NO_GEAR].step : 2.5) }; }
   /* steps written by older versions are not read any more: the step is the equipment's. A light day rounds as its lift does, so it goes second */
-  for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode !== 'light') c.ex[id] = placed(c, Object.assign({ n: id }, e));
-  for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode === 'light') c.ex[id] = placed(c, Object.assign({ n: id }, e));
+  for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode !== 'light') c.ex[id] = ownStep(placed(c, Object.assign({ n: id }, e)));   // (в эталоне нет) свой шаг упражнения — с днями «День N» вместо шага снаряда (просьба владельца, 18 декабря 2026; rules.ts, ownStep)
+  for (const [id, e] of Object.entries<any>(raw.ex || {})) if (e.mode === 'light') c.ex[id] = ownStep(placed(c, Object.assign({ n: id }, e)));
   for (const id of Object.keys(c.ex)) c.ex[id] = appEx(c.ex[id]);   // (в эталоне нет) румынская тяга с картой прежнего правила по названию: разгибатели помогают (решение владельца, 23 ноября 2026)
   c.program = raw.program && raw.program.slots ? clone(raw.program) : null;
   /* muscles left out of the count: the diary gives them no sets of its own and does not call them a gap.

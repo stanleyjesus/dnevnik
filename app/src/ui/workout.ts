@@ -24,6 +24,7 @@ import { swapBtn, swapPanel, swapProgram } from './wkswap.ts';   // (в этал
 import { bigClock } from './clock.ts';   // (в эталоне нет) часы наверху идущей тренировки (просьба владельца, 29 ноября 2026)
 import { REST_TIP, restCell, stopTimer, timerBar } from './timer.ts';   // (в эталоне нет) таймеры разминки и отдыха (решение владельца, 1 декабря 2026)
 import { howBtn } from './howto.ts';   // (в эталоне нет) «Как делать» в идущей тренировке (просьба владельца, 29 ноября 2026)
+import { stepBtn, stepPanel } from './wkstep.ts';   // (в эталоне нет) шаг веса упражнения на тренировке (просьба владельца, 18 декабря 2026)
 import type { Adapted, Addition, Item, Prop, Range, SetRec, Workout } from '../core/index.ts';
 import type { LiveJump } from '../core/rules.ts';
 import type { CyclePlan, Kid, RangeTrack, SetGoal, SetsSource } from './types.ts';
@@ -200,7 +201,8 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   const card = h('div', { class: 'ex' + (it.skip ? ' skipped' : '') });
   const bare = appRules() && !!d.open;   // (в эталоне нет) идущая тренировка с днями «День N» (просьба владельца, 26 ноября 2026): каждая тренировка сама по себе — из инструментов упражнения только «не делал» (с 3 декабря 2026 и его нет), поправки под упражнением нет; вес и подходы ставит алгоритм. Правка законченной записи — как была
   const hb = bare && !it.skip ? howBtn(it.ex, ex.n, idx) : null;   // (в эталоне нет) «Как делать» — в строку с названием, а если не помещается, следом под ним (просьбы владельца, 29 ноября и 2 декабря 2026; howto.ts)
-  card.appendChild(h('div', { class: 'ex-h' }, hb ? h('div', { class: 'ex-title' }, h('h3', { text: ex.n }), ' ', hb) : h('h3', { text: ex.n }),
+  const sb = bare ? stepBtn(d, it, idx) : null;                         // (в эталоне нет) «Шаг N кг» следом — шаг веса этого упражнения (просьба владельца, 18 декабря 2026; wkstep.ts)
+  card.appendChild(h('div', { class: 'ex-h' }, hb || sb ? h('div', { class: 'ex-title' }, h('h3', { text: ex.n }), hb ? ' ' : null, hb, sb ? ' ' : null, sb) : h('h3', { text: ex.n }),
     h('div', { class: 'ex-tools' },
       bare ? null : h('button', { class: 'icon-btn', title: 'Выше', 'aria-label': 'Переместить выше', onclick: () => move(-1) }, icon('arrowU')),
       bare ? null : h('button', { class: 'icon-btn', title: 'Ниже', 'aria-label': 'Переместить ниже', onclick: () => move(1) }, icon('arrowD')),
@@ -210,6 +212,8 @@ export function exerciseCard(d: Workout, it: Item, idx: number, A: Adapted | nul
   if (it.skip) { card.appendChild(h('p', { class: 'sub' }, (isSore(it) ? 'Ушло из тренировки: болело. План: ' : 'Отмечено «не делал». План: ') + it.sets.map(s => C.fmt(s.w)).join(' · ') + ' кг.')); return card; }   // (в эталоне нет) ушедшее по боли (sore.ts)
   const swap = bare ? swapPanel(d, it, idx) : null;   // (в эталоне нет) список замен или строка о замене (wkswap.ts)
   if (swap) card.appendChild(swap);
+  const sp = bare ? stepPanel(d, it, idx) : null;      // (в эталоне нет) поле шага веса (wkstep.ts)
+  if (sp) card.appendChild(sp);
   const prop = A ? A.props.find(p => (p.ex === it.ex || (p.swap === it.ex && !d.items.some(x => x.ex === p.ex))) && !p.drop) : null;   // (в эталоне нет) возвращённое упражнение, которое убрала поправка «Не делал два раза», идёт по правилу; замена при долгом плато — по своей поправке
   if (prop && !bare) card.appendChild(adjBox(it, prop, A!));
   if (it.cyc) cycleBlock(card, d, it, prim); else dpBlock(card, d, it, prim, idx, prop, A);

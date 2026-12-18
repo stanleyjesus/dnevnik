@@ -1465,6 +1465,51 @@ export const SCENARIOS = [
       + expect('c.querySelector("h3").textContent === "Разгибания ног в тренажере" && ["w-0-0", "w-0-1", "w-0-2"].map(i => document.getElementById(i).value).join() === "15,15,15"', 'в идущей тренировке все подходы — 15 кг, а не 7.5, 15, 15')]
   ] },
 
+  /* свой шаг упражнения (просьба владельца, 18 декабря 2026: «во время тренировки можно было поменять шаг веса у упражнения, если там например необычный
+     тренажер или блок и программа запомнила изменения для этого упражнения»; docs/03, раздел 38; ui/wkstep.ts). Разгибания ног — первое упражнение дня 2
+     примерных данных, тренажёр с шагом 2.5, план 50, 50, 42.5. В идущей тренировке «Шаг 2.5 кг» следом за «Как делать»: шаг 5 — подходы без повторов
+     встают на сетку 5 (42.5 → 40), разминка и вес по ходу идут шагом 5, шаг лежит в справочнике профиля (wstep) и переживает перезагрузку;
+     «Как у снаряда» его снимает. У жима ногами (без снаряда), бицепса на EZ-грифе и тяги Т-бара (штанга) шаг всегда 2.5 — кнопки нет.
+     После тренировки план и «Упражнения» знают шаг; упражнение переложили на другой снаряд — шаг снят */
+  { name: 'тренировка: шаг веса упражнения', data: 'seed', app: true, steps: [
+    ['старт дня 2: у разгибаний ног — «Шаг 2.5 кг»', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(exCardName(0) + ' === "Разгибания ног в тренажере" && document.getElementById("wst-0").textContent === "Шаг 2.5 кг" && document.getElementById("howto-0").nextElementSibling === document.getElementById("wst-0")', 'кнопка «Шаг 2.5 кг» — в строке названия, следом за «Как делать»')
+      + expect('["w-0-0", "w-0-1", "w-0-2"].map(i => document.getElementById(i).value).join() === "50,50,42.5"', 'план разгибаний — 50, 50, 42.5')
+      + expect('["Жим ногами", "Бицепс с EZ-штангой стоя", "Горизонтальная тяга Т-бар"].every(n => { const c = ' + exCard('@') .replace('"@"', 'n') + '; return c && !c.querySelector("[id^=\\"wst-\\"]"); })', 'у жима ногами (без снаряда), бицепса на EZ-грифе и тяги Т-бара (штанга) кнопки шага нет: шаг всегда 2.5')
+      + expect('!!' + exCard('Жим гантелей под углом 45') + '.querySelector("[id^=\\"wst-\\"]")', 'у жима гантелей кнопка есть')],
+    ['открыть поле шага', click('#wst-0') + settle
+      + expect('!!document.getElementById("wst-box-0") && document.getElementById("wst-in-0").value === "2.5" && document.getElementById("wst-0").getAttribute("aria-expanded") === "true"', 'под шапкой — поле шага с 2.5')
+      + expect('!document.getElementById("wst-gear-0")', 'своего шага ещё нет — «Как у снаряда» нет')],
+    ['шаг 0 — сообщение, поле остаётся', type('#wst-in-0', '0') + click('#wst-ok-0') + settle
+      + expect(toastIs('Шаг — число больше нуля, до 50 кг') + ' && !!document.getElementById("wst-box-0")', 'сообщение, поле открыто')],
+    ['шаг 5: подходы без повторов — на сетке 5', type('#wst-in-0', '5') + click('#wst-ok-0') + settle
+      + expect(toastIs('Шаг сохранён: разгибания ног в тренажере — 5 кг'), 'сообщение «Шаг сохранён»')
+      + expect('document.getElementById("wst-0").textContent === "Шаг 5 кг" && !document.getElementById("wst-box-0")', 'на кнопке — 5, поле закрыто')
+      + expect('["w-0-0", "w-0-1", "w-0-2"].map(i => document.getElementById(i).value).join() === "50,50,40"', '42.5 → 40: к ближнему на сетке 5, ровно посередине — вниз')
+      + expect('[...document.querySelectorAll("#view input[id^=\\"ww-0-\\"]")].every(i => +i.value % 5 === 0)', 'разминка «Р» — тоже шагом 5')
+      + 'const c = ' + cfgMain + ';' + expect('c.ex.leg_ext.wstep === 5', 'в справочнике профиля — wstep 5')],
+    ['подход 1 на нижней границе: дальше легче на шаг 5', type('#r-0-0', 8) + type('#q-0-0', 1) + settle
+      + expect('+document.getElementById("w-0-1").value < 50 && +document.getElementById("w-0-1").value % 5 === 0', 'второй подход легче — вес на сетке 5')],
+    ['автосохранение', wait(AUTOSAVE)],
+    ['перезагрузка', RELOAD],
+    ['после перезагрузки шаг 5 на месте', go('workout') + settle
+      + expect('document.getElementById("wst-0").textContent === "Шаг 5 кг" && document.getElementById("w-0-2").value === "40"', 'кнопка «Шаг 5 кг», третий подход 40')],
+    ['«Как у снаряда» снимает свой шаг', click('#wst-0') + settle
+      + expect('document.getElementById("wst-gear-0").textContent === "Как у снаряда «Тренажёр»: 2.5 кг"', 'кнопка «Как у снаряда «Тренажёр»: 2.5 кг»')
+      + click('#wst-gear-0') + settle
+      + expect(toastIs('Шаг сохранён: разгибания ног в тренажере — 2.5 кг, как у снаряда') + ' && document.getElementById("wst-0").textContent === "Шаг 2.5 кг"', 'сообщение, на кнопке 2.5')
+      + 'const c = ' + cfgMain + ';' + expect('!("wstep" in c.ex.leg_ext)', 'своего шага в справочнике нет')],
+    ['снова шаг 5 и завершить', click('#wst-0') + settle + type('#wst-in-0', '5') + key('#wst-in-0', 'Enter') + settle
+      + expect('document.getElementById("wst-0").textContent === "Шаг 5 кг"', 'Enter сохраняет шаг') + FINISH],
+    ['следующая тренировка: разгибания ног на сетке 5', go('workout') + settle
+      + 'const r = [...document.querySelectorAll("#view .plan-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере");'
+      + expect('r && r.querySelectorAll(".chip").length > 0 && [...r.querySelectorAll(".chip")].every(c => parseFloat(c.textContent) % 5 === 0)', 'в карточке дня веса разгибаний — кратны 5')],
+    ['«Упражнения»: у разгибаний ног — «шаг 5 кг»', go('setup') + settle + click('#gear-machine > summary') + settle
+      + expect('document.getElementById("own-step-leg_ext").textContent === " · шаг 5 кг"', 'в группе «Тренажёр» у разгибаний ног — «· шаг 5 кг»')],
+    ['переложил на блок — свой шаг снят', click('#gear-cable > summary') + settle + pick('#gear-add-cable', 'leg_ext') + click('#gear-btn-cable') + settle
+      + 'const c = ' + cfgMain + ';' + expect('c.ex.leg_ext.gear === "cable" && !("wstep" in c.ex.leg_ext) && !document.getElementById("own-step-leg_ext")', 'на блоке — шаг блока, wstep нет')]
+  ] },
+
   /* что задано в силовом дне (просьба владельца, 2 декабря 2026; документ «Методика силы: тяжёлый и лёгкий день»; docs/03, раздел 25.2): повторы по плану,
      не больше, запас — какой вышел. В строке цели — «3 × 4 повтора, не больше · отметь запас», в поле повторов серым — «до 4», в поле запаса — «1–4» (просьба владельца, 3 декабря 2026), в памятке —
      то же; подходы строками (у подходов бывает разный вес): вписал вес сам — следующие идут за ним. По ходу: запас 4 — следующие тяжелее, 2 и 3 — тот же,
