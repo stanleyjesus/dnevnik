@@ -33,70 +33,144 @@
   td-profile me
 экран: целиком
   div.wrap.stack
-   section#onb.card(data-step="start" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on.now
+   section#onb.card(data-step="tour" data-card="0" style="max-width:760px;margin:0 auto;width:100%")
+    div.tour-top
+     button#onb-tour-skip.btn.ghost.sm(type="button") Пропустить
+    div.tour-vis
+     div.tour-ex
+      b День 1
+      span.tour-sub Масса · 3 дня в неделю
+      div.tour-rows
+       div.tour-row.col
+        span Жим лежа
+        span.tour-sub 4 × 6–10 повторов · отдых 3 мин
+       div.tour-row.col
+        span Тяга верхнего блока
+        span.tour-sub 3 × 6–10 повторов · отдых 2 мин 30 с
+       div.tour-row.col
+        span Разгибания ног в тренажере
+        span.tour-sub 3 × 8–12 повторов · отдых 2 мин
+    div.tour-dots(aria-hidden="true")
+     i.on
      i
      i
      i
      i
-     i
-     i
-    div.onb-top
-     span
-      b Готово на 14%
-     button#onb-skip.btn.ghost.sm(type="button") Пропустить
-    div.sec-h
-     div
-      div#onb-n.eyebrow Шаг 1 из 7
-      h2 С чего начнём?
-    p.note(style="margin-bottom:12px") Записи хранятся только на этом устройстве.
-    div.stack(style="gap:8px")
-     button#onb-build.ex-card(type="button")
-      span.nm Собрать программу
-      span.sub Под твою цель и время.
-     button#onb-own.ex-card(type="button")
-      span.nm Своя программа
-      span.sub Свои упражнения по дням.
-     button#onb-import.ex-card(type="button")
-      span.nm Загрузить резервную копию
-      span.sub Записи с другого устройства.
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     span
-     span
+    div.tour-txt
+     h2 Программу составит дневник
+     p.note Подходы, повторы и отдых дневник ставит сам — под твою цель и время. Придумывать объём не нужно.
+    div.tour-foot
+     button#onb-tour-next.btn.primary(type="button") Дальше
 
 === 2. пропустить: пустой обзор с двумя кнопками
-экран: правки к шагу 1
-@@ 2 -13 +16
-+  div.card.empty
-+   h2 В дневнике пока пусто
-+   p(style="margin:8px 0 14px") Собери программу по шагам или перенеси записи из резервной копии.
-+   div.row(style="justify-content:center")
-+    button#onb-again.btn.primary Собрать программу
-+    button#import-first.btn Загрузить резервную копию
-+  div#soon-tiles.tiles.two
-+   div.tile
-+    span.l Тренировок записано
-+    span.v 0
-+    span.d пока ни одной
-+   div.tile
-+    span.l Индекс силы
-+    span.v –
-+    span.d появится после первой тренировки
-+  section#soon-muscles.card
-@@ 17 -16 +4
-+     h2 Нагрузка по мышцам
-+     p.sub Подходов в неделю на каждую мышцу и зона нагрузки.
-+    a.btn.ghost.sm(href="#muscles") По неделям
-+   p.empty.soon Появится, когда пройдёт первая неделя с тренировками.
+экран: целиком
+  div.wrap.stack
+   div.card.empty
+    h2 В дневнике пока пусто
+    p(style="margin:8px 0 14px") Собери программу по шагам или перенеси записи из резервной копии.
+    div.row(style="justify-content:center")
+     button#onb-again.btn.primary Собрать программу
+     button#import-first.btn Загрузить резервную копию
+   div#soon-tiles.tiles.two
+    div.tile
+     span.l Тренировок записано
+     span.v 0
+     span.d пока ни одной
+    div.tile
+     span.l Индекс силы
+     span.v –
+     span.d появится после первой тренировки
+   section#soon-muscles.card
+    div.sec-h
+     div
+      h2 Нагрузка по мышцам
+      p.sub Подходов в неделю на каждую мышцу и зона нагрузки.
+     a.btn.ghost.sm(href="#muscles") По неделям
+    p.empty.soon Появится, когда пройдёт первая неделя с тренировками.
 
 === 3. собрать программу: снова онбординг
+поля: целиком
+  pm=even
+  pt=0
 экран: правки к шагу 1
-@@ 2 -1 +1
--  section#onb.card(data-step="start" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-+  section#onb.card(data-step="start" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
+@@ 2 -19 +3
++  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++   div.onb-steps(aria-hidden="true")
++    i.on.now
+@@ 25 -5 +70
++    i
++   div.onb-top
++    span
++     b Готово на 17%
++    button#onb-skip.btn.ghost.sm(type="button") Пропустить
++   div.sec-h
++    div
++     div#onb-n.eyebrow Шаг 1 из 6
++     h2 Цель и время
++   div.row(style="align-items:flex-end;margin-bottom:10px")
++    div#pg.pf
++     span Цель
++     div.seg.multi(role="group" aria-label="Цель программы")
++      button#pg-mass(type="button" aria-pressed="true") Масса
++      button#pg-force(type="button" aria-pressed="false") Сила
++      button#pg-mix(type="button" aria-pressed="false") Гибрид
++    label.f
++     span Мышцы в приоритете
++     select#pm
++      option(value="even" selected="") Всем поровну
++      option(value="m:pecs") Грудь
++      option(value="m:back") Спина
++      option(value="m:delts") Плечи
++      option(value="m:arms") Руки
++      option(value="m:thighs") Бёдра
++      option(value="m:glutes") Ягодицы
++    div#pw.pf
++     span Дни недели
++     div.picks(role="group" aria-label="Дни тренировок")
++      button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
++      button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
++      button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
++      button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
++      button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
++      button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
++      button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
++    label.f
++     span Время на тренировку
++     select#pt
++      option(value="0" selected="") не ограничено
++      option(value="60") до 1 ч
++      option(value="75") до 1 ч 15 мин
++      option(value="90") до 1 ч 30 мин
++      option(value="105") до 1 ч 45 мин
++      option(value="120") до 2 ч
++      option(value="135") до 2 ч 15 мин
++      option(value="150") до 2 ч 30 мин
++   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 45 мин
++   div#pv
++    div#pv-maint.pf(style="margin-bottom:10px")
++     span Минимальный объём
++     div.picks(role="group" aria-label="Минимальный объём")
++      button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
++      button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
++      button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
++      button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
++      button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
++      button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
++    div#pv-avoid.pf(style="margin-bottom:10px")
++     span Не тренировать
++     div.picks(role="group" aria-label="Не тренировать")
++      button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
++      button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
++      button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
++      button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
++      button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
++      button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
++   div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
++    button#onb-back.btn(type="button") Назад
++    button#onb-next.btn.primary(type="button") Дальше
 
 === 4. и снова пропустить
+поля: —
 экран: как в шаге 2
 
 === 5. workout: открывается
@@ -110,13 +184,13 @@
 поля: целиком
   np-date=2025-11-12
 экран: правки к шагу 3
-@@ 2 -13 +1
+@@ 2 -12 +1
 +  div.card
-@@ 17 -16 +12
+@@ 16 -9 +3
 +     div.eyebrow Новая тренировка
 +     h2 Среда, 12 ноября
 +   div.row(style="margin-bottom:12px")
-+    label.f
+@@ 26 -53 +8
 +     span Дата
 +     input#np-date(type="date")
 +   div.pday.plan-day
@@ -1469,392 +1543,329 @@
   pa-mon=pec_fly
   pa-wed=pec_fly
   pa-fri=pec_fly
-экран: целиком
-  div.wrap.stack
-   section#onb.card(data-step="prog" data-path="own" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on
-     i.on
-     i.on.now
-     i
-     i
-    div.onb-top
-     span
-      b Готово на 60%
-     button#onb-cancel.btn.ghost.sm(type="button") Отмена
-    div.sec-h
-     div
-      div#onb-n.eyebrow Шаг 3 из 5
-      h2 Твоя программа
-    div.row(style="align-items:flex-end;margin-bottom:10px")
-     div#pw.pf
-      span Дни недели
-      div.picks(role="group" aria-label="Дни тренировок")
-       button#pw-1.btn.sm(type="button" aria-pressed="true") Пн
-       button#pw-2.btn.sm(type="button" aria-pressed="false") Вт
-       button#pw-3.btn.sm(type="button" aria-pressed="true") Ср
-       button#pw-4.btn.sm(type="button" aria-pressed="false") Чт
-       button#pw-5.btn.sm(type="button" aria-pressed="true") Пт
-       button#pw-6.btn.sm(type="button" aria-pressed="false") Сб
-       button#pw-7.btn.sm(type="button" aria-pressed="false") Вс
-    div.pdots
-     button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
-     button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
-     button#onb-dot-fri(type="button" aria-label="День 3" aria-current="false")
-    div#onb-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
-     div.pslot(data-off="0")
-      div.pclip
-       div.pday
-        div.pday-h
-         b День 1
-         span.sub 0 подходов
-        p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-mon.grow(aria-label="Упражнение для дня: День 1" style="min-width:0")
-          option(value="pec_fly") Бабочка
-          option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-          option(value="barbell_curl") Бицепс с EZ-штангой стоя
-          option(value="bayesian_curl") Бицепс Bayesian curl
-          option(value="bulgarian") Болгарские выпады с гантелями
-          option(value="lat_pulldown") Вертикальная тяга в тренажере
-          option(value="lunge") Выпады с гантелями
-          option(value="hack_squat") Гакк-приседания
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="tbar_row") Горизонтальная тяга Т-бар
-          option(value="arnold") Жим Арнольда с гантелями
-          option(value="incline_press_machine") Жим в тренажере на грудь под углом
-          option(value="chest_press") Жим в тренажере на грудь сидя
-          option(value="shoulder_press_machine") Жим в тренажере на плечи
-          option(value="smith_incline") Жим в тренажере Смита под углом
-          option(value="db_bench") Жим гантелей лежа
-          option(value="incline_db") Жим гантелей под углом 45
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="bench") Жим лежа
-          option(value="close_grip_bench") Жим лежа узким хватом
-          option(value="leg_press") Жим ногами
-          option(value="incline_bench") Жим штанги под углом
-          option(value="ohp") Жим штанги стоя
-          option(value="step_up") Зашагивания на скамью с гантелями
-          option(value="wrist_cable_l") Кисть на блоке левая
-          option(value="wrist_cable_r") Кисть на блоке правая
-          option(value="wrist_db_l") Кисть с гантелью левая рука
-          option(value="wrist_db_r") Кисть с гантелью правая рука
-          option(value="goblet_squat") Кубковые приседания с гантелью
-          option(value="cable_lat_raise") Махи в стороны на блоке
-          option(value="rear_delt_db") Махи гантелями в наклоне
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="hammer") Молотки с гантелями
-          option(value="x_rear") Обратная бабочка
-          option(value="abduction") Отведение ног в тренажере
-          option(value="cable_abduction") Отведение ноги в сторону на блоке
-          option(value="kickback_machine") Отведение ноги назад в тренажере
-          option(value="cable_kickback") Отведение ноги назад на блоке
-          option(value="pullup") Подтягивания
-          option(value="calf_seated") Подъем на носки сидя
-          option(value="calf_standing") Подъем на носки стоя
-          option(value="abs") Пресс
-          option(value="smith_squat") Приседания в тренажере Смита
-          option(value="squat") Приседания со штангой
-          option(value="pullover_cable") Пуловер на верхнем блоке
-          option(value="pullover_db") Пуловер с гантелью лежа
-          option(value="db_fly") Разводка гантелей лежа
-          option(value="leg_ext") Разгибания ног в тренажере
-          option(value="rdl") Румынская тяга
-          option(value="db_rdl") Румынская тяга с гантелями
-          option(value="cable_fly") Сведение рук в кроссовере
-          option(value="cable_fly_low") Сведение рук на блоке снизу вверх
-          option(value="wrist_curl") Сгибания кистей со штангой
-          option(value="leg_curl_lying") Сгибания ног лежа
-          option(value="cable_curl") Сгибания рук на блоке
-          option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
-          option(value="db_curl") Сгибания рук с гантелями
-          option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
-          option(value="cable_crunch") Скручивания на блоке
-          option(value="lat_raise_machine") Средние дельты в тренажере
-          option(value="deadlift") Становая тяга
-          option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-          option(value="tri_overhead_db") Трицепс из-за головы с гантелью
-          option(value="tri_pushdown") Трицепс с косичкой на блоке
-          option(value="pulldown_cable") Тяга верхнего блока
-          option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
-          option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
-          option(value="db_row") Тяга гантели в наклоне
-          option(value="face_pull") Тяга к лицу на блоке
-          option(value="seated_row") Тяга нижнего блока к поясу
-          option(value="barbell_row") Тяга штанги в наклоне
-          option(value="skullcrusher") Французский жим лежа с EZ-штангой
-          option(value="shrug") Шраги с гантелями
-          option(value="glute_bridge_machine") Ягодичный мост в тренажере
-          option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-mon.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 1
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="1")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 2
-         span.sub 0 подходов
-        p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-wed.grow(aria-label="Упражнение для дня: День 2" style="min-width:0")
-          option(value="pec_fly") Бабочка
-          option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-          option(value="barbell_curl") Бицепс с EZ-штангой стоя
-          option(value="bayesian_curl") Бицепс Bayesian curl
-          option(value="bulgarian") Болгарские выпады с гантелями
-          option(value="lat_pulldown") Вертикальная тяга в тренажере
-          option(value="lunge") Выпады с гантелями
-          option(value="hack_squat") Гакк-приседания
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="tbar_row") Горизонтальная тяга Т-бар
-          option(value="arnold") Жим Арнольда с гантелями
-          option(value="incline_press_machine") Жим в тренажере на грудь под углом
-          option(value="chest_press") Жим в тренажере на грудь сидя
-          option(value="shoulder_press_machine") Жим в тренажере на плечи
-          option(value="smith_incline") Жим в тренажере Смита под углом
-          option(value="db_bench") Жим гантелей лежа
-          option(value="incline_db") Жим гантелей под углом 45
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="bench") Жим лежа
-          option(value="close_grip_bench") Жим лежа узким хватом
-          option(value="leg_press") Жим ногами
-          option(value="incline_bench") Жим штанги под углом
-          option(value="ohp") Жим штанги стоя
-          option(value="step_up") Зашагивания на скамью с гантелями
-          option(value="wrist_cable_l") Кисть на блоке левая
-          option(value="wrist_cable_r") Кисть на блоке правая
-          option(value="wrist_db_l") Кисть с гантелью левая рука
-          option(value="wrist_db_r") Кисть с гантелью правая рука
-          option(value="goblet_squat") Кубковые приседания с гантелью
-          option(value="cable_lat_raise") Махи в стороны на блоке
-          option(value="rear_delt_db") Махи гантелями в наклоне
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="hammer") Молотки с гантелями
-          option(value="x_rear") Обратная бабочка
-          option(value="abduction") Отведение ног в тренажере
-          option(value="cable_abduction") Отведение ноги в сторону на блоке
-          option(value="kickback_machine") Отведение ноги назад в тренажере
-          option(value="cable_kickback") Отведение ноги назад на блоке
-          option(value="pullup") Подтягивания
-          option(value="calf_seated") Подъем на носки сидя
-          option(value="calf_standing") Подъем на носки стоя
-          option(value="abs") Пресс
-          option(value="smith_squat") Приседания в тренажере Смита
-          option(value="squat") Приседания со штангой
-          option(value="pullover_cable") Пуловер на верхнем блоке
-          option(value="pullover_db") Пуловер с гантелью лежа
-          option(value="db_fly") Разводка гантелей лежа
-          option(value="leg_ext") Разгибания ног в тренажере
-          option(value="rdl") Румынская тяга
-          option(value="db_rdl") Румынская тяга с гантелями
-          option(value="cable_fly") Сведение рук в кроссовере
-          option(value="cable_fly_low") Сведение рук на блоке снизу вверх
-          option(value="wrist_curl") Сгибания кистей со штангой
-          option(value="leg_curl_lying") Сгибания ног лежа
-          option(value="cable_curl") Сгибания рук на блоке
-          option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
-          option(value="db_curl") Сгибания рук с гантелями
-          option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
-          option(value="cable_crunch") Скручивания на блоке
-          option(value="lat_raise_machine") Средние дельты в тренажере
-          option(value="deadlift") Становая тяга
-          option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-          option(value="tri_overhead_db") Трицепс из-за головы с гантелью
-          option(value="tri_pushdown") Трицепс с косичкой на блоке
-          option(value="pulldown_cable") Тяга верхнего блока
-          option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
-          option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
-          option(value="db_row") Тяга гантели в наклоне
-          option(value="face_pull") Тяга к лицу на блоке
-          option(value="seated_row") Тяга нижнего блока к поясу
-          option(value="barbell_row") Тяга штанги в наклоне
-          option(value="skullcrusher") Французский жим лежа с EZ-штангой
-          option(value="shrug") Шраги с гантелями
-          option(value="glute_bridge_machine") Ягодичный мост в тренажере
-          option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-wed.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 2
-      span.pnotch(aria-hidden="true")
-     div.pslot(data-off="2")
-      div.pclip(inert="")
-       div.pday
-        div.pday-h
-         b День 3
-         span.sub 0 подходов
-        p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
-        div.row(style="margin-top:8px;flex-wrap:nowrap")
-         select#pa-fri.grow(aria-label="Упражнение для дня: День 3" style="min-width:0")
-          option(value="pec_fly") Бабочка
-          option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
-          option(value="barbell_curl") Бицепс с EZ-штангой стоя
-          option(value="bayesian_curl") Бицепс Bayesian curl
-          option(value="bulgarian") Болгарские выпады с гантелями
-          option(value="lat_pulldown") Вертикальная тяга в тренажере
-          option(value="lunge") Выпады с гантелями
-          option(value="hack_squat") Гакк-приседания
-          option(value="back_ext") Гиперэкстензия
-          option(value="row_machine") Горизонтальная тяга в тренажере
-          option(value="tbar_row") Горизонтальная тяга Т-бар
-          option(value="arnold") Жим Арнольда с гантелями
-          option(value="incline_press_machine") Жим в тренажере на грудь под углом
-          option(value="chest_press") Жим в тренажере на грудь сидя
-          option(value="shoulder_press_machine") Жим в тренажере на плечи
-          option(value="smith_incline") Жим в тренажере Смита под углом
-          option(value="db_bench") Жим гантелей лежа
-          option(value="incline_db") Жим гантелей под углом 45
-          option(value="db_ohp") Жим гантелей сидя
-          option(value="bench") Жим лежа
-          option(value="close_grip_bench") Жим лежа узким хватом
-          option(value="leg_press") Жим ногами
-          option(value="incline_bench") Жим штанги под углом
-          option(value="ohp") Жим штанги стоя
-          option(value="step_up") Зашагивания на скамью с гантелями
-          option(value="wrist_cable_l") Кисть на блоке левая
-          option(value="wrist_cable_r") Кисть на блоке правая
-          option(value="wrist_db_l") Кисть с гантелью левая рука
-          option(value="wrist_db_r") Кисть с гантелью правая рука
-          option(value="goblet_squat") Кубковые приседания с гантелью
-          option(value="cable_lat_raise") Махи в стороны на блоке
-          option(value="rear_delt_db") Махи гантелями в наклоне
-          option(value="lat_raise") Махи гантелями в стороны
-          option(value="lat_raise_db") Махи с гантелями на плечи
-          option(value="hammer") Молотки с гантелями
-          option(value="x_rear") Обратная бабочка
-          option(value="abduction") Отведение ног в тренажере
-          option(value="cable_abduction") Отведение ноги в сторону на блоке
-          option(value="kickback_machine") Отведение ноги назад в тренажере
-          option(value="cable_kickback") Отведение ноги назад на блоке
-          option(value="pullup") Подтягивания
-          option(value="calf_seated") Подъем на носки сидя
-          option(value="calf_standing") Подъем на носки стоя
-          option(value="abs") Пресс
-          option(value="smith_squat") Приседания в тренажере Смита
-          option(value="squat") Приседания со штангой
-          option(value="pullover_cable") Пуловер на верхнем блоке
-          option(value="pullover_db") Пуловер с гантелью лежа
-          option(value="db_fly") Разводка гантелей лежа
-          option(value="leg_ext") Разгибания ног в тренажере
-          option(value="rdl") Румынская тяга
-          option(value="db_rdl") Румынская тяга с гантелями
-          option(value="cable_fly") Сведение рук в кроссовере
-          option(value="cable_fly_low") Сведение рук на блоке снизу вверх
-          option(value="wrist_curl") Сгибания кистей со штангой
-          option(value="leg_curl_lying") Сгибания ног лежа
-          option(value="cable_curl") Сгибания рук на блоке
-          option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
-          option(value="db_curl") Сгибания рук с гантелями
-          option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
-          option(value="cable_crunch") Скручивания на блоке
-          option(value="lat_raise_machine") Средние дельты в тренажере
-          option(value="deadlift") Становая тяга
-          option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
-          option(value="tri_overhead_db") Трицепс из-за головы с гантелью
-          option(value="tri_pushdown") Трицепс с косичкой на блоке
-          option(value="pulldown_cable") Тяга верхнего блока
-          option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
-          option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
-          option(value="db_row") Тяга гантели в наклоне
-          option(value="face_pull") Тяга к лицу на блоке
-          option(value="seated_row") Тяга нижнего блока к поясу
-          option(value="barbell_row") Тяга штанги в наклоне
-          option(value="skullcrusher") Французский жим лежа с EZ-штангой
-          option(value="shrug") Шраги с гантелями
-          option(value="glute_bridge_machine") Ягодичный мост в тренажере
-          option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
-          option(value="hip_thrust") Ягодичный мост со штангой
-         button#pb-fri.btn.sm
-          svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
-          | В день
-      span.plab(aria-hidden="true") День 3
-      span.pnotch(aria-hidden="true")
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     button#onb-back.btn(type="button") Назад
-     button#onb-next.btn.primary(type="button" disabled="") Дальше
+экран: правки к шагу 3
+@@ 2 -1 +1
+-  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
++  section#onb.card(data-step="prog" data-path="own" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
+@@ 4 -0 +2
++    i.on
++    i.on
+@@ 7 -3 +0
+-    i
+-    i
+-    i
+@@ 12 -2 +2
+-     b Готово на 17%
+-    button#onb-skip.btn.ghost.sm(type="button") Пропустить
++     b Готово на 60%
++    button#onb-cancel.btn.ghost.sm(type="button") Отмена
+@@ 16 -2 +2
+-     div#onb-n.eyebrow Шаг 1 из 6
+-     h2 Цель и время
++     div#onb-n.eyebrow Шаг 3 из 5
++     h2 Твоя программа
+@@ 19 -16 +0
+@@ 45 -31 +281
++   div.pdots
++    button#onb-dot-mon(type="button" aria-label="День 1" aria-current="true")
++    button#onb-dot-wed(type="button" aria-label="День 2" aria-current="false")
++    button#onb-dot-fri(type="button" aria-label="День 3" aria-current="false")
++   div#onb-days.pcar(role="group" aria-roledescription="карусель" aria-label="Дни программы" tabindex="0")
++    div.pslot(data-off="0")
++     div.pclip
++      div.pday
++       div.pday-h
++        b День 1
++        span.sub 0 подходов
++       p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-mon.grow(aria-label="Упражнение для дня: День 1" style="min-width:0")
++         option(value="pec_fly") Бабочка
++         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++         option(value="barbell_curl") Бицепс с EZ-штангой стоя
++         option(value="bayesian_curl") Бицепс Bayesian curl
++         option(value="bulgarian") Болгарские выпады с гантелями
++         option(value="lat_pulldown") Вертикальная тяга в тренажере
++         option(value="lunge") Выпады с гантелями
++         option(value="hack_squat") Гакк-приседания
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="tbar_row") Горизонтальная тяга Т-бар
++         option(value="arnold") Жим Арнольда с гантелями
++         option(value="incline_press_machine") Жим в тренажере на грудь под углом
++         option(value="chest_press") Жим в тренажере на грудь сидя
++         option(value="shoulder_press_machine") Жим в тренажере на плечи
++         option(value="smith_incline") Жим в тренажере Смита под углом
++         option(value="db_bench") Жим гантелей лежа
++         option(value="incline_db") Жим гантелей под углом 45
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="bench") Жим лежа
++         option(value="close_grip_bench") Жим лежа узким хватом
++         option(value="leg_press") Жим ногами
++         option(value="incline_bench") Жим штанги под углом
++         option(value="ohp") Жим штанги стоя
++         option(value="step_up") Зашагивания на скамью с гантелями
++         option(value="wrist_cable_l") Кисть на блоке левая
++         option(value="wrist_cable_r") Кисть на блоке правая
++         option(value="wrist_db_l") Кисть с гантелью левая рука
++         option(value="wrist_db_r") Кисть с гантелью правая рука
++         option(value="goblet_squat") Кубковые приседания с гантелью
++         option(value="cable_lat_raise") Махи в стороны на блоке
++         option(value="rear_delt_db") Махи гантелями в наклоне
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="hammer") Молотки с гантелями
++         option(value="x_rear") Обратная бабочка
++         option(value="abduction") Отведение ног в тренажере
++         option(value="cable_abduction") Отведение ноги в сторону на блоке
++         option(value="kickback_machine") Отведение ноги назад в тренажере
++         option(value="cable_kickback") Отведение ноги назад на блоке
++         option(value="pullup") Подтягивания
++         option(value="calf_seated") Подъем на носки сидя
++         option(value="calf_standing") Подъем на носки стоя
++         option(value="abs") Пресс
++         option(value="smith_squat") Приседания в тренажере Смита
++         option(value="squat") Приседания со штангой
++         option(value="pullover_cable") Пуловер на верхнем блоке
++         option(value="pullover_db") Пуловер с гантелью лежа
++         option(value="db_fly") Разводка гантелей лежа
++         option(value="leg_ext") Разгибания ног в тренажере
++         option(value="rdl") Румынская тяга
++         option(value="db_rdl") Румынская тяга с гантелями
++         option(value="cable_fly") Сведение рук в кроссовере
++         option(value="cable_fly_low") Сведение рук на блоке снизу вверх
++         option(value="wrist_curl") Сгибания кистей со штангой
++         option(value="leg_curl_lying") Сгибания ног лежа
++         option(value="cable_curl") Сгибания рук на блоке
++         option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
++         option(value="db_curl") Сгибания рук с гантелями
++         option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
++         option(value="cable_crunch") Скручивания на блоке
++         option(value="lat_raise_machine") Средние дельты в тренажере
++         option(value="deadlift") Становая тяга
++         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++         option(value="tri_overhead_db") Трицепс из-за головы с гантелью
++         option(value="tri_pushdown") Трицепс с косичкой на блоке
++         option(value="pulldown_cable") Тяга верхнего блока
++         option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
++         option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
++         option(value="db_row") Тяга гантели в наклоне
++         option(value="face_pull") Тяга к лицу на блоке
++         option(value="seated_row") Тяга нижнего блока к поясу
++         option(value="barbell_row") Тяга штанги в наклоне
++         option(value="skullcrusher") Французский жим лежа с EZ-штангой
++         option(value="shrug") Шраги с гантелями
++         option(value="glute_bridge_machine") Ягодичный мост в тренажере
++         option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-mon.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
++     span.plab(aria-hidden="true") День 1
++     span.pnotch(aria-hidden="true")
++    div.pslot(data-off="1")
++     div.pclip(inert="")
++      div.pday
++       div.pday-h
++        b День 2
++        span.sub 0 подходов
++       p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-wed.grow(aria-label="Упражнение для дня: День 2" style="min-width:0")
++         option(value="pec_fly") Бабочка
++         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++         option(value="barbell_curl") Бицепс с EZ-штангой стоя
++         option(value="bayesian_curl") Бицепс Bayesian curl
++         option(value="bulgarian") Болгарские выпады с гантелями
++         option(value="lat_pulldown") Вертикальная тяга в тренажере
++         option(value="lunge") Выпады с гантелями
++         option(value="hack_squat") Гакк-приседания
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="tbar_row") Горизонтальная тяга Т-бар
++         option(value="arnold") Жим Арнольда с гантелями
++         option(value="incline_press_machine") Жим в тренажере на грудь под углом
++         option(value="chest_press") Жим в тренажере на грудь сидя
++         option(value="shoulder_press_machine") Жим в тренажере на плечи
++         option(value="smith_incline") Жим в тренажере Смита под углом
++         option(value="db_bench") Жим гантелей лежа
++         option(value="incline_db") Жим гантелей под углом 45
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="bench") Жим лежа
++         option(value="close_grip_bench") Жим лежа узким хватом
++         option(value="leg_press") Жим ногами
++         option(value="incline_bench") Жим штанги под углом
++         option(value="ohp") Жим штанги стоя
++         option(value="step_up") Зашагивания на скамью с гантелями
++         option(value="wrist_cable_l") Кисть на блоке левая
++         option(value="wrist_cable_r") Кисть на блоке правая
++         option(value="wrist_db_l") Кисть с гантелью левая рука
++         option(value="wrist_db_r") Кисть с гантелью правая рука
++         option(value="goblet_squat") Кубковые приседания с гантелью
++         option(value="cable_lat_raise") Махи в стороны на блоке
++         option(value="rear_delt_db") Махи гантелями в наклоне
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="hammer") Молотки с гантелями
++         option(value="x_rear") Обратная бабочка
++         option(value="abduction") Отведение ног в тренажере
++         option(value="cable_abduction") Отведение ноги в сторону на блоке
++         option(value="kickback_machine") Отведение ноги назад в тренажере
++         option(value="cable_kickback") Отведение ноги назад на блоке
++         option(value="pullup") Подтягивания
++         option(value="calf_seated") Подъем на носки сидя
++         option(value="calf_standing") Подъем на носки стоя
++         option(value="abs") Пресс
++         option(value="smith_squat") Приседания в тренажере Смита
++         option(value="squat") Приседания со штангой
++         option(value="pullover_cable") Пуловер на верхнем блоке
++         option(value="pullover_db") Пуловер с гантелью лежа
++         option(value="db_fly") Разводка гантелей лежа
++         option(value="leg_ext") Разгибания ног в тренажере
++         option(value="rdl") Румынская тяга
++         option(value="db_rdl") Румынская тяга с гантелями
++         option(value="cable_fly") Сведение рук в кроссовере
++         option(value="cable_fly_low") Сведение рук на блоке снизу вверх
++         option(value="wrist_curl") Сгибания кистей со штангой
++         option(value="leg_curl_lying") Сгибания ног лежа
++         option(value="cable_curl") Сгибания рук на блоке
++         option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
++         option(value="db_curl") Сгибания рук с гантелями
++         option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
++         option(value="cable_crunch") Скручивания на блоке
++         option(value="lat_raise_machine") Средние дельты в тренажере
++         option(value="deadlift") Становая тяга
++         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++         option(value="tri_overhead_db") Трицепс из-за головы с гантелью
++         option(value="tri_pushdown") Трицепс с косичкой на блоке
++         option(value="pulldown_cable") Тяга верхнего блока
++         option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
++         option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
++         option(value="db_row") Тяга гантели в наклоне
++         option(value="face_pull") Тяга к лицу на блоке
++         option(value="seated_row") Тяга нижнего блока к поясу
++         option(value="barbell_row") Тяга штанги в наклоне
++         option(value="skullcrusher") Французский жим лежа с EZ-штангой
++         option(value="shrug") Шраги с гантелями
++         option(value="glute_bridge_machine") Ягодичный мост в тренажере
++         option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-wed.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
++     span.plab(aria-hidden="true") День 2
++     span.pnotch(aria-hidden="true")
++    div.pslot(data-off="2")
++     div.pclip(inert="")
++      div.pday
++       div.pday-h
++        b День 3
++        span.sub 0 подходов
++       p.sub(style="padding:10px 0") Пусто. Добавь упражнения из списка.
++       div.row(style="margin-top:8px;flex-wrap:nowrap")
++        select#pa-fri.grow(aria-label="Упражнение для дня: День 3" style="min-width:0")
++         option(value="pec_fly") Бабочка
++         option(value="leg_curl_seated") Бицепс бедра сидя в тренажере
++         option(value="barbell_curl") Бицепс с EZ-штангой стоя
++         option(value="bayesian_curl") Бицепс Bayesian curl
++         option(value="bulgarian") Болгарские выпады с гантелями
++         option(value="lat_pulldown") Вертикальная тяга в тренажере
++         option(value="lunge") Выпады с гантелями
++         option(value="hack_squat") Гакк-приседания
++         option(value="back_ext") Гиперэкстензия
++         option(value="row_machine") Горизонтальная тяга в тренажере
++         option(value="tbar_row") Горизонтальная тяга Т-бар
++         option(value="arnold") Жим Арнольда с гантелями
++         option(value="incline_press_machine") Жим в тренажере на грудь под углом
++         option(value="chest_press") Жим в тренажере на грудь сидя
++         option(value="shoulder_press_machine") Жим в тренажере на плечи
++         option(value="smith_incline") Жим в тренажере Смита под углом
++         option(value="db_bench") Жим гантелей лежа
++         option(value="incline_db") Жим гантелей под углом 45
++         option(value="db_ohp") Жим гантелей сидя
++         option(value="bench") Жим лежа
++         option(value="close_grip_bench") Жим лежа узким хватом
++         option(value="leg_press") Жим ногами
++         option(value="incline_bench") Жим штанги под углом
++         option(value="ohp") Жим штанги стоя
++         option(value="step_up") Зашагивания на скамью с гантелями
++         option(value="wrist_cable_l") Кисть на блоке левая
++         option(value="wrist_cable_r") Кисть на блоке правая
++         option(value="wrist_db_l") Кисть с гантелью левая рука
++         option(value="wrist_db_r") Кисть с гантелью правая рука
++         option(value="goblet_squat") Кубковые приседания с гантелью
++         option(value="cable_lat_raise") Махи в стороны на блоке
++         option(value="rear_delt_db") Махи гантелями в наклоне
++         option(value="lat_raise") Махи гантелями в стороны
++         option(value="lat_raise_db") Махи с гантелями на плечи
++         option(value="hammer") Молотки с гантелями
++         option(value="x_rear") Обратная бабочка
++         option(value="abduction") Отведение ног в тренажере
++         option(value="cable_abduction") Отведение ноги в сторону на блоке
++         option(value="kickback_machine") Отведение ноги назад в тренажере
++         option(value="cable_kickback") Отведение ноги назад на блоке
++         option(value="pullup") Подтягивания
++         option(value="calf_seated") Подъем на носки сидя
++         option(value="calf_standing") Подъем на носки стоя
++         option(value="abs") Пресс
++         option(value="smith_squat") Приседания в тренажере Смита
++         option(value="squat") Приседания со штангой
++         option(value="pullover_cable") Пуловер на верхнем блоке
++         option(value="pullover_db") Пуловер с гантелью лежа
++         option(value="db_fly") Разводка гантелей лежа
++         option(value="leg_ext") Разгибания ног в тренажере
++         option(value="rdl") Румынская тяга
++         option(value="db_rdl") Румынская тяга с гантелями
++         option(value="cable_fly") Сведение рук в кроссовере
++         option(value="cable_fly_low") Сведение рук на блоке снизу вверх
++         option(value="wrist_curl") Сгибания кистей со штангой
++         option(value="leg_curl_lying") Сгибания ног лежа
++         option(value="cable_curl") Сгибания рук на блоке
++         option(value="preacher_curl") Сгибания рук на скамье Скотта с EZ-штангой
++         option(value="db_curl") Сгибания рук с гантелями
++         option(value="incline_curl") Сгибания рук с гантелями на наклонной скамье
++         option(value="cable_crunch") Скручивания на блоке
++         option(value="lat_raise_machine") Средние дельты в тренажере
++         option(value="deadlift") Становая тяга
++         option(value="tri_overhead") Трицепс из за головы на блоке с косичкой
++         option(value="tri_overhead_db") Трицепс из-за головы с гантелью
++         option(value="tri_pushdown") Трицепс с косичкой на блоке
++         option(value="pulldown_cable") Тяга верхнего блока
++         option(value="pulldown_neutral") Тяга верхнего блока параллельным хватом
++         option(value="chest_row_db") Тяга гантелей лежа на наклонной скамье
++         option(value="db_row") Тяга гантели в наклоне
++         option(value="face_pull") Тяга к лицу на блоке
++         option(value="seated_row") Тяга нижнего блока к поясу
++         option(value="barbell_row") Тяга штанги в наклоне
++         option(value="skullcrusher") Французский жим лежа с EZ-штангой
++         option(value="shrug") Шраги с гантелями
++         option(value="glute_bridge_machine") Ягодичный мост в тренажере
++         option(value="smith_hip_thrust") Ягодичный мост в тренажере Смита
++         option(value="hip_thrust") Ягодичный мост со штангой
++        button#pb-fri.btn.sm
++         svg(viewBox="0 0 24 24" aria-hidden="true") …#8d1d761ff0
++         | В день
++     span.plab(aria-hidden="true") День 3
++     span.pnotch(aria-hidden="true")
+@@ 78 -1 +1
+-    button#onb-next.btn.primary(type="button") Дальше
++    button#onb-next.btn.primary(type="button" disabled="") Дальше
 
 === 17. цели: масса, сила, гибрид
-поля: целиком
-  pm=even
-  pt=0
-экран: правки к шагу 16
-@@ 2 -1 +1
--  section#onb.card(data-step="prog" data-path="own" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-+  section#onb.card(data-step="goal" data-path="build" data-enter="" style="max-width:760px;margin:0 auto;width:100%")
-@@ 5 -1 +0
--    i.on
-@@ 9 -0 +2
-+    i
-+    i
-@@ 11 -1 +1
--     b Готово на 60%
+поля: как в шаге 3
+экран: правки к шагу 3
+@@ 4 -0 +1
++    i.on
+@@ 9 -1 +0
+-    i
+@@ 12 -2 +2
+-     b Готово на 17%
+-    button#onb-skip.btn.ghost.sm(type="button") Пропустить
 +     b Готово на 33%
-@@ 15 -2 +2
--     div#onb-n.eyebrow Шаг 3 из 5
--     h2 Твоя программа
++    button#onb-cancel.btn.ghost.sm(type="button") Отмена
+@@ 16 -1 +1
+-     div#onb-n.eyebrow Шаг 1 из 6
 +     div#onb-n.eyebrow Шаг 2 из 6
-+     h2 Цель и время
-@@ 18 -0 +16
-+    div#pg.pf
-+     span Цель
-+     div.seg.multi(role="group" aria-label="Цель программы")
-+      button#pg-mass(type="button" aria-pressed="true") Масса
-+      button#pg-force(type="button" aria-pressed="false") Сила
-+      button#pg-mix(type="button" aria-pressed="false") Гибрид
-+    label.f
-+     span Мышцы в приоритете
-+     select#pm
-+      option(value="even" selected="") Всем поровну
-+      option(value="m:pecs") Грудь
-+      option(value="m:back") Спина
-+      option(value="m:delts") Плечи
-+      option(value="m:arms") Руки
-+      option(value="m:thighs") Бёдра
-+      option(value="m:glutes") Ягодицы
-@@ 28 -281 +31
-+    label.f
-+     span Время на тренировку
-+     select#pt
-+      option(value="0" selected="") не ограничено
-+      option(value="60") до 1 ч
-+      option(value="75") до 1 ч 15 мин
-+      option(value="90") до 1 ч 30 мин
-+      option(value="105") до 1 ч 45 мин
-+      option(value="120") до 2 ч
-+      option(value="135") до 2 ч 15 мин
-+      option(value="150") до 2 ч 30 мин
-+   p#pt-hint.sub(style="margin:-6px 0 14px") Если время не важно: тренировки до 1 ч 45 мин
-+   div#pv
-+    div#pv-maint.pf(style="margin-bottom:10px")
-+     span Минимальный объём
-+     div.picks(role="group" aria-label="Минимальный объём")
-+      button#maint-chest.btn.sm(type="button" aria-pressed="false") Грудь
-+      button#maint-back.btn.sm(type="button" aria-pressed="false") Спина
-+      button#maint-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#maint-arms.btn.sm(type="button" aria-pressed="false") Руки
-+      button#maint-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#maint-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
-+    div#pv-avoid.pf(style="margin-bottom:10px")
-+     span Не тренировать
-+     div.picks(role="group" aria-label="Не тренировать")
-+      button#avoid-chest.btn.sm(type="button" aria-pressed="false") Грудь
-+      button#avoid-back.btn.sm(type="button" aria-pressed="false") Спина
-+      button#avoid-delts.btn.sm(type="button" aria-pressed="false") Плечи
-+      button#avoid-arms.btn.sm(type="button" aria-pressed="false") Руки
-+      button#avoid-thighs.btn.sm(type="button" aria-pressed="false") Бёдра
-+      button#avoid-glutes.btn.sm(type="button" aria-pressed="false") Ягодицы
-@@ 311 -1 +1
--    button#onb-next.btn.primary(type="button" disabled="") Дальше
-+    button#onb-next.btn.primary(type="button") Дальше
 
 === 18. равномерно: без базовых, упражнения по мышцам
 поля: —

@@ -33,41 +33,56 @@
   td-profile me
 экран: целиком
   div.wrap.stack
-   section#onb.card(data-step="start" data-path="build" style="max-width:760px;margin:0 auto;width:100%")
-    div.onb-steps(aria-hidden="true")
-     i.on.now
+   section#onb.card(data-step="tour" data-card="4" data-go="next" style="max-width:760px;margin:0 auto;width:100%")
+    div.tour-top
+    div.tour-vis
+     div.tour-ex
+      b Нагрузка за неделю
+      span.tour-sub подходов на мышцу
+      div.tour-bars
+       div.tour-bar
+        div.tour-row
+         span Грудь
+         span.tour-sub 13 · в зоне
+        i
+         i.z-opt(style="width:65%")
+       div.tour-bar
+        div.tour-row
+         span Спина
+         span.tour-sub 15 · в зоне
+        i
+         i.z-opt(style="width:75%")
+       div.tour-bar
+        div.tour-row
+         span Плечи
+         span.tour-sub 11 · в зоне
+        i
+         i.z-opt(style="width:55%")
+       div.tour-bar
+        div.tour-row
+         span Бицепс бедра
+         span.tour-sub 6 · ниже зоны
+        i
+         i.z-base(style="width:30%")
+    div.tour-dots(aria-hidden="true")
      i
      i
      i
      i
-     i
-     i
-    div.onb-top
-     span
-      b Готово на 14%
-     button#onb-skip.btn.ghost.sm(type="button") Пропустить
-    div.sec-h
-     div
-      div#onb-n.eyebrow Шаг 1 из 7
-      h2 С чего начнём?
-    p.note(style="margin-bottom:12px") Записи хранятся только на этом устройстве.
-    div.stack(style="gap:8px")
-     button#onb-build.ex-card(type="button")
-      span.nm Собрать программу
-      span.sub Под твою цель и время.
-     button#onb-own.ex-card(type="button")
-      span.nm Своя программа
-      span.sub Свои упражнения по дням.
-     button#onb-import.ex-card(type="button")
-      span.nm Загрузить резервную копию
-      span.sub Записи с другого устройства.
-    div.row.onb-foot(style="margin-top:16px;justify-content:space-between")
-     span
-     span
+     i.on
+    div.tour-txt
+     h2 Видно, какие мышцы отстают
+     p.note Подходы на каждую мышцу за неделю. Программа держит их в зоне роста — 10–⁠20 в неделю.
+    div.tour-foot
+     button#onb-build.btn.primary(type="button") Собрать программу
+     button#onb-import.btn(type="button") Загрузить резервную копию
 
 === 2. не тот файл
 экран: правки к шагу 1
-@@ 30 -0 +6
+@@ 2 -1 +1
+-  section#onb.card(data-step="tour" data-card="4" data-go="next" style="max-width:760px;margin:0 auto;width:100%")
++  section#onb.card(data-step="tour" data-card="4" style="max-width:760px;margin:0 auto;width:100%")
+@@ 45 -0 +6
 +   div#import-box.confirm(style="margin-top:12px;text-align:left")
 +    p
 +     b "Копия не загружена. "
@@ -76,7 +91,8 @@
 +     button.btn Понятно
 
 === 3. понятно
-экран: как в шаге 1
+экран: правки к шагу 2
+@@ 45 -6 +0
 
 === 4. чужой файл
 
@@ -84,7 +100,7 @@
 
 === 6. верная копия: видно, что внутри
 экран: правки к шагу 2
-@@ 32 -2 +10
+@@ 47 -2 +10
 -     b "Копия не загружена. "
 -     | Файл не читается: это не JSON.
 +     b Загрузить копию от 12 ноября?
@@ -97,13 +113,13 @@
 +      | тренировок нет
 +    p#import-fill.sub(style="margin-bottom:6px") Справочник дополнится встроенным — «Мой дневник»: на снаряды — 6, новых упражнений — 55; «Второй профиль»: на снаряды — 5, новых упражнений — 45.
 +    p.note Все записи в приложении будут заменены. Сейчас в нём записей нет.
-@@ 35 -1 +2
+@@ 50 -1 +2
 -     button.btn Понятно
 +     button#import-go.btn.primary Заменить записи
 +     button.btn Отмена
 
 === 7. отмена: записи не тронуты
-экран: как в шаге 1
+экран: как в шаге 3
 
 === 8. заменить записи
 шапка: правки к шагу 7
