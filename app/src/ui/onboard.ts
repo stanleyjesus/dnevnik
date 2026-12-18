@@ -91,6 +91,9 @@ export function onbOn(): boolean {
 const blank = (kind: Onb['kind'], focus: string): Onb => ({ gen: S.gen, kind, step: kind === 'first' ? 'tour' : 'start', path: 'build', focus, fold: {}, took: false, done: false, paste: { text: '', days: null, pick: {}, gear: {}, fill: false }, reps: {}, away: {}, day: 0, card: 0 });
 /** Пустой «Обзор» после «Пропустить»: «Собрать программу» ведёт сразу к шагу «Цель» — тур атлет уже видел, «Назад» вернёт к его последней карточке */
 export function onbAgain() { skipped.delete(S.profile); shown = ''; O = Object.assign(blank('first', 'even'), { step: 'goal' as Step, card: TOUR_N - 1 }); render(); }
+/** Удалён последний профиль — дневник как в первый раз (profdel.ts, просьба владельца 18 декабря 2026): мастер забывает всё — где его пропускали,
+    идущий мастер, число дней до новой программы и шаг на экране; первый вход снова начинается с тура */
+export function onbForget() { skipped.clear(); O = null; was = null; shown = ''; tourAt = -1; }
 /** Мастер новой программы на «Программе»: идёт, пока его не закончили и не отменили */
 export function newOn(): boolean {
   return !!O && O.gen === S.gen && O.kind === 'new' && !O.done && S.conn === 'ready' && S.canWrite && !weekDays() && appRules();

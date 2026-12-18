@@ -1915,8 +1915,9 @@ export const SCENARIOS = [
   ] },
 
   /* только в приложении: «Настройка» короче (просьба владельца, 29 ноября 2026). Снаряд — раскрывающаяся группа: на входе во вкладку все свёрнуты,
-     раскрытая остаётся раскрытой, пока работаешь на вкладке. В «Остальных настройках» — только «Профили» и «Данные». Профиль, который сейчас не открыт,
-     удаляется после подтверждения вместе со всеми его записями; «Мой дневник» тоже, и тогда он не возвращается пустым; последний профиль удалить нельзя */
+     раскрытая остаётся раскрытой, пока работаешь на вкладке. В «Остальных настройках» — только «Профили» и «Данные». Профиль удаляется после подтверждения
+     вместе со всеми его записями; «Мой дневник» тоже, и тогда он не возвращается пустым. С 18 декабря 2026 (просьба владельца) — и открытый: есть другие —
+     открывается первый из них; последний — сброс: хранилище и память браузера дневника пустые, на «Обзоре» тур первого входа, как в первый раз */
   { name: 'настройка: снаряды свёрнуты и удаление профиля', app: true, steps: [
     ['настройка: все снаряды свёрнуты', go('setup') + settle + expect(gearBoxes + '.length >= 5 && ' + gearBoxes + '.every(d => !d.open)', 'все группы снарядов свёрнуты')
       + expect(gearBoxes + '.every(d => /^\\S.* \\d+$/.test(d.querySelector("summary").textContent))', 'в строке группы — снаряд и число упражнений')
@@ -1925,20 +1926,38 @@ export const SCENARIOS = [
     ['шаг веса в раскрытой группе: она не свернулась', type('#view .gear-box input[id^="gear-step-"]', '5') + settle + expect('document.querySelector("#view .gear-box").open', 'группа раскрыта и после сохранения шага')],
     ['уйти и вернуться: всё снова свёрнуто', go('overview') + settle + go('setup') + settle + expect(gearBoxes + '.every(d => !d.open)', 'все группы снарядов снова свёрнуты')],
     ['профили: профили и данные', go('profiles') + settle + expect(cardsH2 + ' === "Профили,Данные"', 'два раздела: профили и данные')
-      + expect('!document.getElementById("pr-del-me") && !!document.getElementById("pr-del-p2")', '«Удалить» — только у профиля, который сейчас не открыт')],
+      + expect('!!document.getElementById("pr-del-me") && !!document.getElementById("pr-del-p2")', '«Удалить» — у каждого профиля, и у открытого')],
     ['удалить второй профиль: сначала вопрос', click('#pr-del-p2') + settle + expect('document.getElementById("pr-ask").textContent.startsWith("Удалить профиль «Второй профиль»?") && !document.getElementById("pr-del-p2")', 'подтверждение в строке профиля')],
     ['передумал', click('#pr-del-no') + settle + expect('!document.getElementById("pr-ask") && !!document.getElementById("pr-del-p2") && ' + stored + '.includes("config/p2")', 'вопрос закрыт, профиль на месте')],
     ['удалить второй профиль', click('#pr-del-p2') + settle + click('#pr-del-go') + settle + expect(toastIs('Профиль удалён: Второй профиль'), 'сообщение «Профиль удалён»')
       + 'const L = JSON.parse(' + stored + ');' + expect('!L.some(x => /^(config\\/p2|workouts_p2\\/|body_p2\\/|notes\\/coach_p2)/.test(x[0])) && L.some(x => x[0].startsWith("workouts/"))', 'записей второго профиля в хранилище нет, свои на месте')
-      + expect(profRows + ' === "Мой дневник" && !document.getElementById("prof")', 'остался один профиль, переключателя в шапке нет')],
-    ['единственный профиль удалить нельзя', expect('!document.querySelector("button[id^=\\"pr-del-\\"]")', 'кнопки «Удалить» нет')],
+      + expect(profRows + ' === "Мой дневник" && !document.getElementById("prof")', 'остался один профиль, переключателя в шапке нет')
+      + expect('!!document.getElementById("pr-del-me")', 'у единственного профиля — «Удалить»: удаление начнёт дневник заново')],
     ['новый профиль', type('#pr-new', 'Новый') + click('#pr-add') + settle
       + expect('document.getElementById("prof").selectedOptions[0].textContent === "Новый" && !!document.getElementById("pr-del-me")', 'открыт новый профиль, у «Моего дневника» — «Удалить»')],
+    ['удалить открытый профиль: сначала вопрос', click('#view button[id^="pr-del-p"]') + settle
+      + expect('(t => t.startsWith("Удалить профиль «Новый»?") && t.includes("откроется профиль «Мой дневник»"))(document.getElementById("pr-ask").textContent)', 'в вопросе — какой профиль откроется')],
+    ['удалить открытый профиль', click('#pr-del-go') + settle + expect(toastIs('Профиль удалён: Новый'), 'сообщение «Профиль удалён»')
+      + 'const L = JSON.parse(' + stored + ');' + expect('!L.some(x => /^(config\\/p(?!rofiles)|workouts_p|body_p|notes\\/coach_p)/.test(x[0])) && L.some(x => x[0].startsWith("workouts/"))', 'записей «Нового» нет, у «Моего дневника» всё на месте')
+      + expect(profRows + ' === "Мой дневник" && location.hash === "#profiles"', 'открыт «Мой дневник», вкладка та же')],
+    ['новый профиль ещё раз', type('#pr-new', 'Новый') + click('#pr-add') + settle
+      + expect('document.getElementById("prof").selectedOptions[0].textContent === "Новый"', 'открыт новый профиль')],
     ['удалить «Мой дневник»', click('#pr-del-me') + settle + click('#pr-del-go') + settle + expect(toastIs('Профиль удалён: Мой дневник'), 'сообщение «Профиль удалён»')
       + 'const L = JSON.parse(' + stored + '), P = L.find(x => x[0] === "config/profiles")[1];' + expect('!L.some(x => x[0] === "config/main" || x[0] === "notes/coach" || /^(workouts|body)\\//.test(x[0]))', 'записей «Моего дневника» в хранилище нет')
       + expect('P.me === false && P.list.map(p => p.n).join() === "Новый"', 'в списке профилей — только «Новый», с пометкой me: false') + expect(profRows + ' === "Новый"', 'на экране — один профиль')],
     ['после перезагрузки «Мой дневник» не вернулся', RELOAD],
-    ['профиль после перезагрузки', go('profiles') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')]
+    ['профиль после перезагрузки', go('profiles') + settle + expect(profRows + ' === "Новый" && !document.getElementById("prof")', 'один профиль «Новый»')],
+    ['сохранить копию, удалить последний профиль: вопрос', click('#backup-all') + settle + expect('!!localStorage.getItem("td-backup")', 'дата копии запомнена')
+      + click('#view button[id^="pr-del-"]') + settle
+      + expect('(t => t.startsWith("Удалить профиль «Новый»? Все тренировки") && t.includes("дневник начнётся заново — как в первый раз"))(document.getElementById("pr-ask").textContent)', 'в вопросе — что дневник начнётся заново')],
+    ['удалить последний профиль: дневник как в первый раз', click('#pr-del-go') + settle
+      + expect('JSON.parse(' + stored + ').length === 0', 'в хранилище ничего нет: ни профилей, ни записей')
+      + expect('!location.hash && ' + tourAt(0) + ' && document.body.classList.contains("onb-on")', '«Обзор» без вкладки в адресе: тур первого входа на весь экран')
+      + expect('!document.getElementById("toast").textContent', 'сообщения прежнего действия нет')
+      + expect('Object.keys(localStorage).filter(k => k.startsWith("td-")).join() === "td-profile" && localStorage.getItem("td-profile") === "me"', 'в памяти браузера — только открытый профиль: дата копии забыта')],
+    ['после перезагрузки — снова первый вход', RELOAD],
+    ['тур листается, профиль — «Мой дневник»', click('#onb-tour-next') + settle + expect(tourAt(1), 'вторая карточка тура')
+      + click('#onb-tour-skip') + settle + click('#onb-build') + settle + expect('!!document.getElementById("onb") && document.getElementById("onb").dataset.step === "goal"', '«Собрать программу» — шаг «Цель и дни»')]
   ] },
 
   /* только в приложении: «Мелкая штанга» с весом грифа (просьба владельца, 2 декабря 2026; core/rules.ts, SMALL_BAR) — веса на ней только «гриф + шаг × n».

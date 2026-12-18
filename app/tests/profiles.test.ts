@@ -1,10 +1,11 @@
 /* Удаление профиля (просьба владельца, 29 ноября 2026): стираются все записи профиля и только они, последний профиль не удаляется,
-   удалённый «Мой дневник» не возвращается пустым — ни при чтении списка, ни после выгрузки и загрузки копии. */
+   удалённый «Мой дневник» не возвращается пустым — ни при чтении списка, ни после выгрузки и загрузки копии.
+   Последний профиль удаляется сбросом (просьба владельца, 18 декабря 2026): хранилище пустое, как в первый раз, — один пустой «Мой дневник». */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BACKENDS, seedBackup } from './helpers.ts';
 import { exportBackup, importBackup } from '../src/data/backup.ts';
-import { deleteProfile, profilesDoc, profilesFromDoc, readProfiles } from '../src/data/profiles.ts';
+import { deleteProfile, profilesDoc, profilesFromDoc, readProfiles, resetAll } from '../src/data/profiles.ts';
 import { StoreError } from '../src/store/types.ts';
 import type { Store } from '../src/store/types.ts';
 
@@ -72,6 +73,23 @@ for (const b of BACKENDS) {
     assert.deepEqual(await deleteProfile(s, 'p9'), [P2]);
     assert.deepEqual(await readProfiles(s), [P2]);
     assert.deepEqual(await keys(s), before);
+    s.close();
+  });
+
+  test(b.name + ': сброс — хранилище пустое, как в первый раз, с одним пустым «Моим дневником»', async () => {
+    const s = await b.open(), src = seedBackup();
+    await importBackup(s, src);
+    await deleteProfile(s, 'me');                                     // последний — второй профиль, «Мой дневник» удалён раньше (me: false)
+    assert.deepEqual(await resetAll(s), [ME]);
+    assert.deepEqual(await readProfiles(s), [ME], 'пометки me: false больше нет: «Мой дневник» снова есть, как в первый раз');
+    assert.equal(await s.get('config/profiles'), null, 'списка профилей в хранилище нет');
+    assert.deepEqual(await keys(s), [], 'ни тренировок, ни веса тела, ни настройки, ни разбора');
+    for (const c of ['workouts', 'workouts_p2', 'body', 'body_p2']) assert.deepEqual(await s.list(c), [], c);
+    const copy = await exportBackup(s, new Date(src.exportedAt));
+    assert.deepEqual(copy.profiles.map(p => [p.id, p.workouts.length, p.body.length]), [['me', 0, 0]], 'копия после сброса — один пустой профиль');
+    await importBackup(s, src);                                       // и копия на пустое хранилище ложится, как в первый раз
+    assert.deepEqual(await readProfiles(s), [ME, P2]);
+    assert.equal((await s.list('workouts')).length, 24);
     s.close();
   });
 }
