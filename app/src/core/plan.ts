@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, ownGrid, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
 import type { Jump, LightCap, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -198,22 +198,22 @@ export function makeItem(workouts: Workout[], cfg: Cfg, exId: string, slot: stri
     if (h.dp) {
       const sets = h.sets.slice(0, h.dp).map(x => ({ w: x.w, r: null as number | null }));
       while (sets.length < h.dp) sets.push({ w: sets.length ? sets[sets.length - 1].w : h.start, r: null });
-      return { ex: exId, cyc: null, range: h.range.slice(), sets, note: '', skip: false, rir: null };
+      return ownGrid(cfg, exId, { ex: exId, cyc: null, range: h.range.slice(), sets, note: '', skip: false, rir: null });   // (в эталоне нет) свой шаг упражнения: вес на его сетке (rules.ts, ownGrid; 18 декабря 2026)
     }
   }
   if (isLight(cfg, exId)) {
     const c = planLight(workouts, cfg, exId, date);
-    return { ex: exId, cyc: { pct: c.pct, reps: c.reps }, range: null, sets: Array.from({ length: c.sets }, () => ({ w: c.w, r: null })), note: '', skip: false, rir: null, tm: c.tm ? +c.tm.toFixed(2) : null };
+    return ownGrid(cfg, exId, { ex: exId, cyc: { pct: c.pct, reps: c.reps }, range: null, sets: Array.from({ length: c.sets }, () => ({ w: c.w, r: null })), note: '', skip: false, rir: null, tm: c.tm ? +c.tm.toFixed(2) : null });
   }
   if (byPct(cfg, exId)) {
     const c = planCycle(workouts, cfg, exId, date), top = appRules() && c.scheme === 'top';   // (в эталоне нет) top set + backoff: первый подход тяжёлый, остальные легче (rules.ts, schemePlan)
-    return { ex: exId, cyc: { pct: c.pct, reps: c.reps }, range: null, sets: Array.from({ length: c.sets }, (_, i) => ({ w: top && i ? c.back! : c.w, r: null })), note: '', skip: false, rir: null, tm: c.keep && c.tm ? +c.tm.toFixed(2) : null };
+    return ownGrid(cfg, exId, { ex: exId, cyc: { pct: c.pct, reps: c.reps }, range: null, sets: Array.from({ length: c.sets }, (_, i) => ({ w: top && i ? c.back! : c.w, r: null })), note: '', skip: false, rir: null, tm: c.keep && c.tm ? +c.tm.toFixed(2) : null });
   }
   const h = hints(workouts, cfg, exId, slot, date);
   let sets = h.sets.map(x => ({ w: x.w, r: null }));
   if (!(n! > 0) && appRules() && (isCycle(cfg, exId) || (cfg.ex[exId] || {} as ExDef).stored === 'cycle')) n = BASE_SETS;  // (в эталоне нет) базовое на двойной прогрессии — четыре подхода; и базовое справочника, которое под «Силой» идёт обычным упражнением (rules.ts)
   if (n! > 0) { if (sets.length > n!) sets = sets.slice(0, n); while (sets.length < n!) sets.push({ w: sets.length ? sets[sets.length - 1].w : h.start, r: null }); }
-  return { ex: exId, cyc: null, range: h.range.slice(), sets, note: '', skip: false, rir: null };
+  return ownGrid(cfg, exId, { ex: exId, cyc: null, range: h.range.slice(), sets, note: '', skip: false, rir: null });
 }
 export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) {
   let tpl: Workout | null = null, dlTpl: Workout | null = null;

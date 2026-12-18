@@ -8,9 +8,9 @@
 import { $, C } from './dom.ts';
 import { D } from './render.ts';
 import { S } from './state.ts';
-import { backEx, bandAt, barOf, cycleSets, liveSets, rirOf, topSets } from '../core/rules.ts';
+import { backEx, bandAt, barOf, cycleSets, liveSets, onBar, rirOf, topSets } from '../core/rules.ts';
 import type { LiveJump } from '../core/rules.ts';
-import type { Item, SetRec } from '../core/index.ts';
+import type { Cfg, Item, SetRec } from '../core/index.ts';
 
 /** Идёт тренировка недели разгрузки: вес тот же, по ходу тренировки он не меняется (решение владельца, 2 декабря 2026; core/rules.ts, DELOAD) */
 const dlOn = () => !!S.draft && !!S.draft.dl;
@@ -40,6 +40,17 @@ export function liveApply(it: Item, idx: number, step: number, jumps?: LiveJump[
     if (el) el.value = s.w == null ? '' : C.fmt(s.w, 3);
   });
   if (jumps) it.sets.forEach((s, j) => { if (s.r == null) repaintHint(it, idx, j, step, jumps); });   // подсказка повторов — и по записанным подходам: вес, взятый на нижней границе, уже не новый (10 декабря 2026)
+}
+/** (18 декабря 2026) Атлет сменил шаг упражнения на тренировке (wkstep.ts): подходы без повторов, вес которых он не вписал сам, — к ближнему весу на сетке
+    нового шага step (у снаряда с грифом — «гриф + шаг × n»); вес плана, от которого дневник считает вес по ходу, — тоже. Записанные подходы не меняются */
+export function regrid(it: Item, step: number, cfg: Cfg) {
+  const bar = barOf(cfg, it.ex), fit = (w: number | null) => w == null || !(w > 0) ? w : onBar(w, step, bar, 0);
+  for (const s of it.sets) {
+    if (s.r != null || own.has(s)) continue;
+    s.w = fit(s.w);
+    if (was.has(s)) was.set(s, fit(was.get(s)!));
+    if (plan.has(s)) plan.set(s, fit(plan.get(s)!));
+  }
 }
 /** Подсказка подбора веса у упражнения без веса */
 export const PICK = 'Подбери вес: начни с лёгкого, делай по 3–5 повторов и каждый раз бери на шаг тяжелее. Когда вес пойдёт заметно медленнее — с него первый подход';

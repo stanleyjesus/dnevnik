@@ -477,6 +477,39 @@ export const FIXED_STEP: Readonly<Record<string, number>> = { barbell: 2.5, g_sm
 export const fixedStep = (g: string) => appRules() && FIXED_STEP[g] ? FIXED_STEP[g] : null;
 /** Снаряд, которого на «Упражнениях» нет: настраивать в нём нечего (только с днями «День N») */
 export const quietGear = (g: string) => g === 'barbell' && fixedStep(g) != null;
+/* Свой шаг упражнения (просьба владельца, 18 декабря 2026: «во время тренировки можно было поменять шаг веса у упражнения, если там например необычный
+   тренажер или блок, и программа запомнила изменения для этого упражнения»). До этого шаг был только у снаряда: своего шага у упражнения не было,
+   исключение делалось снарядом («Подтягивания», шаг 1 кг). С днями «День N» у упражнения в идущей тренировке — «Шаг N кг»: атлет ставит шаг этого
+   упражнения, он хранится в справочнике профиля полем wstep (поля step и round старых версий по-прежнему не читаются) и действует вместо шага снаряда
+   везде, где считается вес: план и поправки, вес по ходу тренировки, разминка «Р», дни силовой роли и схема тяжёлого дня по шагу веса, диапазон по шагу
+   веса и крупный шаг. Лёгкий день и день техники идут шагом своего базового. У «Штанги», «EZ-грифа» и «Без снаряда» шаг всегда 2.5 (FIXED_STEP): своего
+   шага там нет, сохранённый не читается. Упражнение переложили на другой снаряд — свой шаг снимается. Вес на своём шаге — «шаг × n»: вес плана не на этой
+   сетке (записан до смены шага) — к ближнему. Это оборудование, а не методика: правила считают как раньше [В] */
+/** Свой шаг упражнения x, только что разложенного по снарядам профиля (gear.ts, placed; меняет x): вместо шага снаряда — с днями «День N», не у лёгкого дня
+    и не на снаряде с шагом 2.5; иначе поля wstep у x нет */
+export function ownStep(x: ExDef): ExDef {
+  const v = +x.wstep!;
+  if (!appRules() || !(v > 0) || x.mode === 'light' || fixedStep(x.gear || 'none')) { delete x.wstep; return x; }
+  x.wstep = v;
+  if (x.mode === 'cycle') x.round = v; else x.step = v;
+  return x;
+}
+/** Свой шаг упражнения id, кг: у лёгкого дня — его базового; 0 — шаг снаряда */
+export function ownOf(cfg: Cfg, id: string): number {
+  const e = cfg.ex[id];
+  if (!e) return 0;
+  if (e.mode === 'light') return e.of && e.of !== id ? ownOf(cfg, e.of) : 0;
+  return +e.wstep! > 0 ? +e.wstep! : 0;
+}
+/** Где задаётся шаг упражнения id в идущей тренировке: id в справочнике (у лёгкого дня — его базовое); null — шаг не меняется (таблица дней эталона,
+    снаряд с шагом 2.5, гиперэкстензия, упражнения нет в справочнике) */
+export function stepHome(cfg: Cfg, id: string): string | null {
+  const e = cfg.ex[id], home = e && e.mode === 'light' ? e.of : id, x = home ? cfg.ex[home] : null;
+  if (!appRules() || !x || x.mode === 'light' || backEx(cfg, home!) || fixedStep(x.gear || 'none')) return null;
+  return home!;
+}
+/** Вес плана упражнения id на сетке своего шага: к ближнему «шаг × n» (у снаряда с грифом — barFix); без своего шага — как есть */
+export const ownGrid = (cfg: Cfg, id: string, it: Item): Item => { if (ownOf(cfg, id) > 0) for (const s of it.sets) s.w = barFix(cfg, id, s.w); return it; };
 /* Олимпийский гриф 20 кг (ошибка, найдена владельцем 13 декабря 2026: у румынской тяги с рабочим весом 25 кг разминка «Р» была 12.5 × 6 и 20 × 3 —
    12.5 кг на штангу не поставить, пустой гриф весит 20). С днями «День N» у упражнения на «Штанге» вес — гриф 20 кг с блинами: так же, как у «EZ-грифа»
    (SMALL_BAR), только гриф не задаётся — «в каждом зале стандартный гриф 20 килограмм» (владелец, 6 декабря 2026; FIXED_STEP). Вес на нём не легче
@@ -508,12 +541,12 @@ export function onBar(x: number, step: number, bar: number, how: -1 | 0 | 1): nu
 }
 /** Самый лёгкий вес на снаряде: гриф, а без него — шаг */
 export const barLow = (step: number, bar: number) => bar > 0 ? bar : step;
-/** Вес плана w упражнения id — к ближнему весу на снаряде с грифом; без грифа и без веса — как есть */
+/** Вес плана w упражнения id — к ближнему весу на снаряде с грифом или на сетке своего шага упражнения (ownOf, 18 декабря 2026); без них и без веса — как есть */
 export function barFix(cfg: Cfg, id: string, w: number | null | undefined): number | null {
   if (w == null) return null;
-  const bar = barOf(cfg, id), e = cfg.ex[id];
-  if (!(bar > 0) || !(w > 0)) return w;
-  return onBar(w, +e.step! || +e.round! || SMALL_BAR.step, bar, 0);
+  const bar = barOf(cfg, id), e = cfg.ex[id], own = ownOf(cfg, id);
+  if (!(bar > 0 || own > 0) || !(w > 0)) return w;
+  return onBar(w, own || +e.step! || +e.round! || SMALL_BAR.step, bar, 0);
 }
 /* Порядок упражнений в дне (решение владельца, 24 ноября 2026, вопрос сборки 13; разбор — docs/03, раздел 15.3). С днями «День N» сборка
    расставляет каждый день черновика; в «Вручную» порядок атлета, сборка его не трогает:
@@ -894,7 +927,7 @@ export function applyRoles(c: Cfg, R: Roles | null) {
   const set = (id: string, mode: string) => {
     const e = c.ex[id], x: ExDef = Object.assign({}, e, { stored: e.stored !== undefined ? e.stored : e.mode || '' });
     if (mode) x.mode = mode; else delete x.mode;
-    c.ex[id] = placed(c, x);
+    c.ex[id] = ownStep(placed(c, x));                                // (18 декабря 2026) свой шаг упражнения — и после смены роли
   };
   for (const id of Object.keys(c.ex)) {
     const e = c.ex[id];
@@ -902,7 +935,7 @@ export function applyRoles(c: Cfg, R: Roles | null) {
     if (R.on.includes(id)) { if (e.mode !== 'cycle') set(id, 'cycle'); }
     else if (R.plain && e.mode === 'cycle') set(id, '');
   }
-  for (const id of Object.keys(c.ex)) { const e = c.ex[id]; if (e.mode === 'light' && R.on.includes(e.of!)) c.ex[id] = placed(c, e); }
+  for (const id of Object.keys(c.ex)) { const e = c.ex[id]; if (e.mode === 'light' && R.on.includes(e.of!)) c.ex[id] = ownStep(placed(c, e)); }
 }
 /** Настройка со справочником, как он сохранён: роли принятой программы сняты. Всегда копия — справочник и снаряды можно менять, не трогая c */
 export function asStored(c: Cfg): Cfg {
@@ -913,9 +946,9 @@ export function asStored(c: Cfg): Cfg {
     const x = Object.assign({}, e);
     if (e.stored) x.mode = e.stored; else delete x.mode;
     delete x.stored;
-    out.ex[id] = placed(out, x); back.push(id);
+    out.ex[id] = ownStep(placed(out, x)); back.push(id);              // свой шаг упражнения остаётся (18 декабря 2026)
   }
-  for (const id of Object.keys(out.ex)) { const e = out.ex[id]; if (e.mode === 'light' && back.includes(e.of!)) out.ex[id] = placed(out, e); }
+  for (const id of Object.keys(out.ex)) { const e = out.ex[id]; if (e.mode === 'light' && back.includes(e.of!)) out.ex[id] = ownStep(placed(out, e)); }
   return out;
 }
 /** Настройка, как её читает приложение; в хранилище ничего не переписывается.
