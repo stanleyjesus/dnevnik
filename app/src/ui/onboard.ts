@@ -119,9 +119,9 @@ if (__DEV__) (window as unknown as { __dnevnikProg: unknown }).__dnevnikProg = (
     hand: (pr.hand || []).map(x => x.m + ': ' + x.t).join('\n'), why: (pr.hand || []).map(x => x.m + ': ' + x.t).concat(pr.notes.map(n => n.t + ' ' + n.x)).join('\n') };
 };
 
-/** Что возьмёт дневник для первой тренировки упражнения без журнала: строка под полями известных весов (здесь и в «Настройке»).
+/** Что возьмёт дневник для первой тренировки упражнения без журнала: строка под полями известных весов в «Упражнениях» (на шаге «Веса» мастера её нет с 19 декабря 2026).
     Читает свежую настройку, поэтому строка следует за вводом без перерисовки страницы */
-export function startLine(id: string, c: Cfg = S.cfg) {   // мастер до «Принять» передаёт настройку с черновиком программы (look)
+export function startLine(id: string, c: Cfg = S.cfg) {
   const s = C.startOf(D.W, c, id);
   if (!s) return 'вес подберёшь на первой тренировке';
   const by = s.src === 'est' && s.of ? 'оценка по «' + C.exName(c, s.of) + '»' : '', w = (by ? '≈ ' : '') + C.fmt(s.w) + ' кг';
@@ -426,19 +426,7 @@ export function mainIds(cfg: Cfg, need: string[], logged: (id: string) => boolea
   }
   return out.slice(0, MAIN_MAX);
 }
-/** Что дневник оценит по главному движению lead: упражнения программы той же семьи, легче его, без своего названного веса */
-function kinFollow(cfg: Cfg, lead: string, need: string[]): string[] {
-  const me = kinOf(cfg, lead);
-  if (!me) return [];
-  return need.filter(id => { const o = kinOf(cfg, id), e = cfg.ex[id]; return id !== lead && !!o && o.fam === me.fam && o.k <= me.k && !(+e.max! > 0) && !(+e.work! > 0); });
-}
 const low = (s: string) => /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);   // «EZ-гриф» — как есть (6 декабря 2026)
-/** Строка под главным движением: что по нему оценит дневник, после ввода — с весом старта («жим гантелей лежа ≈ 30 кг») */
-function kinText(cfg: Cfg, lead: string, need: string[]): string {
-  const fol = kinFollow(cfg, lead, need);
-  if (!fol.length) return '';
-  return 'по нему дневник оценит: ' + fol.map(id => { const s = C.startOf(D.W, cfg, id); return low(C.exName(cfg, id)) + (s && s.src === 'est' ? ' ≈ ' + C.fmt(s.w) + ' кг' : ''); }).join(', ');
-}
 function vWeights(): View {
   const o = O!, fin = held(), cfg = look(fin), ids = progIds(cfg), done = D.W.filter(w => !w.open), view = o.kind === 'new' ? 'program' : 'memo';
   /* штанга и «без снаряда» — шаг 2.5, настраивать нечего; у «Мелкой штанги» — только гриф (просьба владельца, 6 декабря 2026; core/rules.ts, FIXED_STEP) */
@@ -467,11 +455,6 @@ function vWeights(): View {
   /* вес тела и упражнения, где он входит в вес: подтягивания, отжимания, брусья — без журнала, и те, что пока заменены */
   const bodyIds = ids.filter(id => withBody(cfg, id) && !logged(id)).concat(Object.keys(o.away).filter(id => cfg.ex[id] && !ids.includes(id)));
   const need = ids.filter(id => !bodyIds.includes(id) && !logged(id)), main = mainIds(cfg, need, logged), rest = ids.filter(id => !bodyIds.includes(id) && !main.includes(id));
-  const refresh = () => {
-    const c = look(held());
-    for (const id of ids) { const out = $('kw-out-' + id); if (out) out.textContent = startLine(id, c); }
-    for (const id of main) { const out = $('kw-kin-' + id); if (out) out.textContent = kinText(c, id, need); }
-  };
   const set = async (id: string, k: 'work' | 'workR' | 'max', el: El) => {
     const txt = el.value.trim(), v = toNum(txt);
     if (txt && !(v! > 0)) { toast('Нужно число больше нуля'); el.value = ''; return; }
@@ -479,17 +462,14 @@ function vWeights(): View {
     if ((+look(held()).ex[id][k]! || null) === val) return;
     if (!(await putEx(id, e => { if (val) e[k] = val; else delete e[k]; }))) return;
     S.ui.plan = null;
-    refresh();
   };
   const inp = (id: string, k: 'work' | 'workR' | 'max', ph: string, lab: string) => h('input', { class: 'num sm', type: 'text', inputmode: k === 'workR' ? 'numeric' : 'decimal', id: 'kw-' + k + '-' + id, placeholder: ph, 'aria-label': lab + ': ' + C.exName(cfg, id), value: +cfg.ex[id][k]! > 0 ? C.fmt(+cfg.ex[id][k]!, 3) : '', onchange: e => set(id, k, e.target) });
-  /* у главного движения вне программы строки старта нет — только что по нему оценит дневник */
+  /* справа от полей текста нет (просьба владельца, 19 декабря 2026): строки старта «старт: … кг» и «по нему дневник оценит: …» убраны —
+     зачем веса, говорит одна строка под «Главными движениями»; старт и оценка по похожему считаются, как раньше, и видны в плане первой тренировки */
   const row = (id: string) => {
     const nm = h('div', { class: 'kw-n' }, C.exName(cfg, id), C.isCycle(cfg, id) && ids.includes(id) ? h('span', { class: 'tag', style: 'margin-left:6px' }, 'базовое') : null);
     if (logged(id)) return h('div', { class: 'kw-row' }, nm, h('div', { class: 'kw-log sub' }, 'Есть в журнале — веса берутся из него.'));
-    const lead = main.includes(id), inProg = ids.includes(id), kin = lead ? kinText(cfg, id, need) : '';
-    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'),
-      inProg ? h('div', { class: 'kw-out sub', id: 'kw-out-' + id, text: startLine(id, cfg) }) : null,
-      lead && (kin || !inProg) ? h('div', { class: 'kw-out sub', id: 'kw-kin-' + id, text: kin }) : null);
+    return h('div', { class: 'kw-row' }, nm, inp(id, 'work', 'раб. кг', 'Рабочий вес, кг'), inp(id, 'workR', 'повт.', 'Повторов с рабочим весом'), inp(id, 'max', 'макс. кг', 'Разовый максимум, кг'));
   };
   const bw = S.body.length ? S.body[S.body.length - 1].kg : null;
   /* у подсобки повторов должно хватать на нижнюю границу диапазона; базовое в силовой роли (цель «Силы» и «Гибрида») не заменяется — по повторам дневник оценит его максимум */
@@ -514,18 +494,16 @@ function vWeights(): View {
       if (to && pr && (pr.cfg.ex[to.id] || to.def)) {
         if (!pr.cfg.ex[to.id]) { pr.create[to.id] = C.clone(to.def!); pr.cfg.ex[to.id] = C.placed(pr.cfg, Object.assign({ n: to.id }, to.def)); }
         o.away[id] = { to: to.id };
+        toast('«' + C.exName(cfg, id) + '»: меньше ' + lo(id) + ' — пока вместо них «' + C.exName(cfg, to.id) + '»');   // строки справа нет (19 декабря 2026): о замене — сообщением
       }
     } else if (n >= lo(id) && o.away[id]) delete o.away[id];
     if (!o.away[id]) await fit(id, bw);
     S.ui.plan = null; render(true);
   };
   const bodyRow = (id: string) => {
-    const n = o.reps[id], away = o.away[id] && o.away[id].to;
-    const line = away ? 'меньше ' + lo(id) + ' — пока вместо них «' + C.exName(cfg, away) + '»'
-      : n == null ? 'сколько раз подряд получается сейчас' : !bw ? 'укажи вес тела — старт посчитается от него' : startLine(id, cfg);
+    const n = o.reps[id];
     return h('div', { class: 'kw-row' }, h('div', { class: 'kw-n' }, C.exName(cfg, id)),
-      h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'bw-reps-' + id, placeholder: 'раз', 'aria-label': 'Сколько раз подряд: ' + C.exName(cfg, id), value: n != null ? String(n) : '', onchange: e => setReps(id, e.target) }),
-      h('div', { class: 'kw-out sub', id: 'bw-out-' + id, text: line }));
+      h('input', { class: 'num sm', type: 'text', inputmode: 'numeric', id: 'bw-reps-' + id, placeholder: 'раз', 'aria-label': 'Сколько раз подряд: ' + C.exName(cfg, id), value: n != null ? String(n) : '', onchange: e => setReps(id, e.target) }));
   };
   /* каждый блок шага — отдельной карточкой: шаг веса, упражнения с весом тела, веса упражнений (просьба владельца, 26 ноября 2026) */
   const bodyBox = bodyIds.length ? h('div', { class: 'onb-box' },
@@ -534,7 +512,7 @@ function vWeights(): View {
     h('div', { class: 'row', id: 'onb-bw', style: 'flex-wrap:nowrap;gap:8px;margin-bottom:8px' }, h('span', { class: 'grow', style: 'min-width:0' }, 'Вес тела'),
       h('input', { class: 'num sm', type: 'text', inputmode: 'decimal', id: 'onb-bw-kg', placeholder: 'кг', 'aria-label': 'Вес тела, кг', value: bw ? C.fmt(bw, 1) : '', onchange: e => setBw(e.target) }), h('span', { class: 'sub', style: 'min-width:96px' }, 'кг')),
     h('div', { class: 'kw', id: 'onb-body' }, bodyIds.map(bodyRow))) : null;
-  const head = h('div', { class: 'kw-row kw-head' }, h('span', null, 'Упражнение'), h('span', null, 'Рабочий вес, кг'), h('span', null, 'Повторов'), h('span', null, 'Разовый максимум, кг'), h('span', null, 'Что возьмёт дневник'));
+  const head = h('div', { class: 'kw-row kw-head' }, h('span', null, 'Упражнение'), h('span', null, 'Рабочий вес, кг'), h('span', null, 'Повторов'), h('span', null, 'Разовый максимум, кг'));
   /* шаг веса снарядов — свёрнутой строкой (просьба владельца, 2 декабря 2026): по умолчанию обычный шаг снаряда, его видно в строке и можно поправить здесь
      или во вкладке «Упражнения». До 2 декабря 2026 поля были пустыми, и «Дальше» не пускало, пока шаг не введён у каждого снаряда */
   const gearText = gears.map(g => low(cfg.gear[g].n) + (fixedStep(g) ? ': ' + C.fmt(cfg.gear[g].bar!) + ' кг' : ' ' + C.fmt(cfg.gear[g].step) + (cfg.gear[g].bar != null ? ' (гриф ' + C.fmt(cfg.gear[g].bar!) + ')' : ''))).join(' · ');
@@ -552,7 +530,7 @@ function vWeights(): View {
     skipW,
     gearBox,                                                           // шаг веса — сразу под «Не знаю» (просьба владельца, 2 декабря 2026)
     main.length ? h('div', { class: 'onb-box', id: 'onb-main' }, h('div', { class: 'eyebrow', style: 'margin-bottom:4px' }, 'Главные движения'),
-      h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Рабочий вес с повторами или разовый максимум. По ним дневник оценит похожие.'),
+      h('p', { class: 'note', style: 'margin-bottom:8px' }, 'Веса нужны, чтобы настроить программу.'),
       h('div', { class: 'kw', id: 'known' }, head, main.map(row))) : null,
     bodyBox,
     rest.length ? fold('rest', h('span', { class: 'onb-sum' }, h('b', null, main.length ? 'Остальные упражнения' : 'Веса упражнений'), h('span', { class: 'sub' }, rest.length + ' — вес можно не вводить')),
