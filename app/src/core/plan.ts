@@ -220,8 +220,10 @@ export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) 
   for (const w of workouts) if (!w.open && w.slot === slot && w.date < date && !dayStale(cfg, slot, w)) { if (isDl(w)) dlTpl = w; else tpl = w; }   // дни «День N»: см. dayStale
   if (!tpl) tpl = dlTpl;                                            // (в эталоне нет) тренировка недели разгрузки — шаблоном, только когда другой нет (rules.ts, DELOAD)
   const prog = progPending(cfg, slot, tpl);
-  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => ({ ex: it.ex })) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
-  const items = src.map(e => makeItem(workouts, cfg, e.ex, slot, date, prog ? e.n : 0));
+  /* (в эталоне нет) ушедшее по боли — с подходами, которые стояли в плане того дня: вес — от последнего раза, когда упражнение делали, а число подходов —
+     от плана, иначе упражнение без истории получало бы ноль подходов, а снижение объёма за долгую боль терялось бы (rules.ts, isSore; docs/03, раздел 35) */
+  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => isSore(it) ? { ex: it.ex, n: it.sets.filter(x => !x.warm).length } : { ex: it.ex }) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
+  const items = src.map(e => makeItem(workouts, cfg, e.ex, slot, date, prog || e.n ? e.n : 0));
   return { slot, date, template: prog ? null : tpl ? tpl.id : null, prog, items };
 }
 /* ---------- a new programme: the current one rebuilt around one priority ---------- */
