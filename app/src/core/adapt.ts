@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, pickOf, pickSets, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, pickOf, pickSets, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, soreLow, stopOf, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -97,7 +97,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
   const fitsDay = (e: ExDef, n: number) => Object.entries(e.m || {}).every(([m, c]) => !c || (dayV[m] || 0) + n * c * (e.uni ? 0.5 : 1) <= caps.day + 0.01);
   /* (в эталоне нет) мышце на поддержании «Мало объёма» — только ниже MAINT.min (пункт 11 вопросов владельца, 28 ноября 2026; rules.ts, maintOf);
      мышца в приоритете принятой программы растёт, даже если её группа отмечена (1 декабря 2026; rules.ts, prioOf) */
-  const maint = maintOf(cfg, prioOf(cfg)), lowOf = (m: string) => maint[m] ? MAINT.min : z.opt;
+  const maint = Object.assign({}, maintOf(cfg, prioOf(cfg)), soreLow(cfg)), lowOf = (m: string) => maint[m] ? MAINT.min : z.opt;   // (в эталоне нет) и мышце, которой дневник снизил объём за долгую боль (rules.ts, soreLow; docs/03, раздел 35)
   for (const m of MUSCLES) { const v = pl.pv[m.id] || 0; if (v > 0 && v < lowOf(m.id) - 0.5 && pl.prim[m.id] && !cfg.ignore[m.id]) short[m.id] = v; if (v > z.high) over[m.id] = v; }
   const q = (n: number) => n + ' ' + plural(n, ['день', 'дня', 'дней']);
   const fixes = base.prog ? [] : skipFixes(workouts, cfg, slot, date, base.items);   // (в эталоне нет) два раза подряд не сделано (skips.ts)
@@ -170,7 +170,11 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
       return;
     }
     if (s && gap >= 14 && h.sets.some(x => x.rule === 'up')) {
-      push('После перерыва', [q(gap) + ' без этого упражнения: веса прошлого раза, без повышения'], pre.map(p => ({ w: p.w, tg: [Math.max(lo, Math.min(hi, p.r == null ? lo : p.r)), hi] })));
+      const back = pre.map(p => ({ w: p.w, tg: [Math.max(lo, Math.min(hi, p.r == null ? lo : p.r)), hi] }));
+      /* (в эталоне нет) с днями «День N» подходов — сколько в плане, а не сколько было в прошлый раз: иначе перерыв возвращал бы подходы, которые программа
+         уже сняла, — снижение объёма за долгую боль (rules.ts, SORE; docs/03, раздел 35) и новую программу после перерыва */
+      const n = appRules() && it.sets.length ? it.sets.length : back.length;
+      push('После перерыва', [q(gap) + ' без этого упражнения: веса прошлого раза, без повышения'], Array.from({ length: n }, (_, i) => { const b = back[Math.min(i, back.length - 1)]; return { w: b.w, tg: b.tg.slice() }; }));
       return;
     }
     /* (в эталоне нет) первая тренировка двойной прогрессии при крупном шаге после прямых подходов или top set: веса — от того же максимума (rules.ts, schemePlan;

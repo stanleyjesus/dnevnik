@@ -11,7 +11,7 @@ import { plain, readJson, Ref } from './helpers.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { SKIP } from '../src/core/skips.ts';
-import { isSore, SORE, soreDrop, soreDue, soreList, soreMains } from '../src/core/rules.ts';
+import { isSore, SORE, soreDrop, soreDue, soreList, soreLow, soreMains } from '../src/core/rules.ts';
 import { soreCut } from '../src/core/balance.ts';
 import type { Cfg, Item, ProgSlots, Workout } from '../src/core/types.ts';
 
@@ -179,4 +179,74 @@ test('снижение объёма: на пятую часть, не меньш
   const two: ProgSlots = { mon: [{ ex: 'leg_ext', n: 1 }, { ex: 'hack', n: 4 }], wed: [{ ex: 'leg_ext', n: 1 }], fri: [] }, t = soreCut(hack, two, 'quads')!;
   assert.deepEqual([quadsOf(hack, t.slots), t.slots.wed.map(e => e.ex + ':' + e.n).join()], [5, 'leg_ext:1']);
   assert.equal((['mon', 'wed', 'fri'] as const).filter(d => t.slots[d].some(e => soreMains(hack, e.ex).includes('quads'))).length, 2);
+}));
+
+/* Разбор «болит 1–2–3 раза подряд» (21 декабря 2026): ушедшее по боли — с подходами плана того дня, а снижение объёма держится до новой программы */
+test('упражнение без истории, ушедшее по боли, в следующий раз — с подходами плана того дня, а не ноль', () => withDays(3, () => {
+  const cfg0 = Core.mergeCfg(seedRaw()), W0 = seedW(), date = Core.addDays(cfg0.start!, 7 * 9 + 2);
+  /* новая программа сегодня: в «Дне 2» — гакк-приседания, которых в журнале нет */
+  const slots = Core.currentSlots(W0, cfg0);
+  slots.wed = slots.wed.concat([{ ex: 'hack', n: 3 }]);
+  const cfg: Cfg = Object.assign({}, cfg0, { ex: Object.assign({}, cfg0.ex, { hack: Object.assign({}, cfg0.ex.leg_ext, { n: 'Гакк-приседания', m: { quads: 1, glutes: 1 } }) }), program: { name: 'п', focus: '', others: '', made: date, since: date, day1: date, slots } });
+  const A = Core.adapt(W0, cfg, 'wed', date), items: Item[] = Core.clone(Core.applyAdapt(A, A.off0).items).filter((it: Item) => cfg.ex[it.ex]);
+  const w: Workout = { id: date, date, slot: 'wed', note: '', open: false, items }, ix = soreDrop(cfg, items, ['quads']);
+  assert.ok(ix.includes(items.findIndex(it => it.ex === 'hack')), 'гакк ушёл по боли');
+  const planned = Object.fromEntries(ix.map(i => [items[i].ex, items[i].sets.length]));
+  soreOut(w, ix, ['quads']);
+  items.forEach(it => { if (!it.skip) it.sets.forEach(s => { s.r = it.cyc ? it.cyc.reps : it.range![0]; if (it.cyc) s.q = 2; if (s.w == null) s.w = 10; }); });
+  const W = Core.sortW(W0.concat([w])), next = Core.plan(W, cfg, 'wed', Core.addDays(date, 7)).items;
+  /* в следующий раз гакк — снова три подхода, вес подберёт атлет; раньше было ноль подходов, «не делал» при «Завершить» и «Не делал два раза» */
+  assert.deepEqual(setsOf(next, 'hack'), [null, null, null]);
+  for (const ex of Object.keys(planned)) assert.equal(next.find(it => it.ex === ex)!.sets.length, planned[ex], ex + ': подходов — как в плане того дня');
+}));
+
+test('снижение за долгую боль держится: «Мало объёма» его не возвращает, а после новой отметки подходов столько же', () => withDays(3, () => {
+  const { cfg: c0, date, W: W0 } = longSore(), r = soreCut(c0, Core.currentSlots(W0, c0), 'quads')!;
+  /* так программу пишет дневник после «Завершить» (ui/sore.ts, soreProgram); без пометки sore — та же неделя, принятая руками */
+  const mk = (sore: boolean): Cfg => Object.assign({}, c0, { program: Object.assign({ name: 'Своя программа', focus: '', others: '', made: date, since: Core.addDays(date, 1), slots: r.slots }, sore ? { sore: { quads: date } } : {}) });
+  const go = (cfg: Cfg, W: Workout[], slot: string, d: string, ms: string[] = []) => {
+    const A = Core.adapt(W, cfg, slot, d), items: Item[] = Core.clone(Core.applyAdapt(A, A.off0).items).filter((it: Item) => cfg.ex[it.ex]);
+    const w: Workout = { id: d, date: d, slot, note: '', open: false, items };
+    if (ms.length) soreOut(w, soreDrop(cfg, items, ms), ms);
+    items.forEach(it => { if (!it.skip) it.sets.forEach(s => { s.r = it.cyc ? it.cyc.reps : it.range![1]; if (it.cyc) s.q = 2; if (s.w == null) s.w = 10; }); });
+    return { A, items, W: Core.sortW(W.concat([w])) };
+  };
+  const ext = (items: Item[]) => items.find(it => it.ex === 'leg_ext')!.sets.length;
+  /* квадрицепс 8 — ниже рабочей зоны: без пометки «Мало объёма» сразу возвращает разгибаниям ног третий подход */
+  const plainFri = go(mk(false), W0, 'fri', '2025-11-14');
+  assert.deepEqual([ext(plainFri.items), plainFri.A.props.some(p => p.ex === 'leg_ext' && p.tag === 'Мало объёма')], [3, true]);
+  /* со снижением — как мышце на минимальном объёме: два подхода, и в «Дне 2», где квадрицепс снова болит, — тоже */
+  const cfg = mk(true);
+  let s = go(cfg, W0, 'fri', '2025-11-14');
+  assert.deepEqual([ext(s.items), s.A.props.some(p => p.tag === 'Мало объёма' && (cfg.ex[p.ex].m || {}).quads >= 1)], [2, false]);
+  s = go(cfg, s.W, 'mon', '2025-11-17');
+  s = go(cfg, s.W, 'wed', '2025-11-19', ['quads']);
+  assert.equal(ext(s.items), 2);
+  s = go(cfg, s.W, 'fri', '2025-11-21');
+  s = go(cfg, s.W, 'mon', '2025-11-24');
+  /* после новой отметки — подходы плана того дня, а не последнего раза до снижения */
+  s = go(cfg, s.W, 'wed', '2025-11-26');
+  assert.equal(ext(s.items), 2);
+  assert.equal(quadsOf(cfg, Core.currentSlots(s.W, cfg)), 8);
+  /* до новой программы: «Принять» пишет её без пометки sore — дальше обычные правила; с таблицей дней эталона правила нет */
+  assert.deepEqual([soreLow(cfg), soreLow(mk(false))], [{ quads: 1 }, {}]);
+  useDays(null, true);
+  assert.deepEqual(soreLow(cfg), {});
+}));
+
+test('«После перерыва» — веса прошлого раза без повышения, а подходов столько, сколько в плане', () => withDays(3, () => {
+  const cfg0 = Core.mergeCfg(seedRaw()), date = '2025-11-12';
+  /* в «Дне 2» две недели перерыва: последний раз жим гантелей под углом был 22 октября, 4 подхода; программа, принятая сегодня, ставит 3 */
+  const W = seedW().filter(w => !(w.slot === 'wed' && ['2025-10-29', '2025-11-05'].includes(w.date)));
+  const last = W.filter(w => w.slot === 'wed').slice(-1)[0].items.find(it => it.ex === 'incline_db')!;
+  const slots = Core.currentSlots(W, cfg0);
+  slots.wed = slots.wed.map(e => e.ex === 'incline_db' ? { ex: e.ex, n: 3 } : e);
+  const cfg: Cfg = Object.assign({}, cfg0, { program: { name: 'п', focus: '', others: '', made: date, since: date, slots } });
+  const A = Core.adapt(W, cfg, 'wed', date), p = A.props.find(x => x.ex === 'incline_db')!;
+  assert.equal(p.tag, 'После перерыва');
+  assert.deepEqual(p.sets.map(x => x.w), last.sets.filter(x => !x.warm).slice(0, 3).map(x => x.w));
+  /* с таблицей дней эталона — как у эталона: подходов, сколько было в прошлый раз */
+  useDays(null, true);
+  const R = Core.adapt(W, cfg, 'wed', date).props.find(x => x.ex === 'incline_db')!;
+  assert.deepEqual([R.tag, R.sets.length], ['После перерыва', 4]);
 }));

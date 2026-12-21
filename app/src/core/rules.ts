@@ -1708,6 +1708,14 @@ export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && 
    (Pelland и соавт., 2024), рост идёт и от 4 подходов в неделю (Iversen и соавт., 2021); снижать будущий объём, когда мышца не успевает
    восстановиться, — практика тренеров (приложение RP Hypertrophy), исследований такого правила нет */
 export const SORE = { days: 21, calm: 14, min: 3, part: 0.5, cut: 0.2, floor: 4 };
+/** Мышцы, которым дневник снизил объём в принятой программе за долгую боль: в плане они как мышцы на поддержании — «Мало объёма» только ниже MAINT.min,
+    подхода при плато нет (adapt.ts), иначе план вернул бы снятые подходы за одну-две тренировки. До новой программы: «Принять» пишет её без sore */
+export function soreLow(cfg: Cfg): Record<string, number> {
+  const P = cfg.program, out: Record<string, number> = {};
+  if (!appRules() || !P || !P.sore) return out;
+  for (const m of Object.keys(P.sore)) if (P.sore[m] && !cfg.ignore[m]) out[m] = 1;
+  return out;
+}
 /** Мышцы из ms, которые к тренировке date болят систематически: сколько раз отмечены (n) из скольких своих тренировок (of) за последние SORE.days дней.
     workouts — журнал с этой тренировкой, без тренировок прежнего дневника */
 export function soreDue(workouts: Workout[], cfg: Cfg, date: string, ms: string[]): { m: string; n: number; of: number }[] {
