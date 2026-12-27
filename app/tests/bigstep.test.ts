@@ -5,14 +5,16 @@
    - Шаг больше 20% веса: подход на новом весе не идёт назад, пока в нём от 5 повторов (с поправкой на запас), и растёт до нижней границы и выше.
    - Меньше 5 — назад на прежний вес, и подход растёт до 20, прежде чем снова прибавить.
    - Каждый подход отдельно: на новый вес переходит только подход, взявший верх.
+   - Многосуставное не остаётся на 6–10 первой тренировки: ширина от шага считается каждый раз (27 декабря 2026).
    С таблицей дней эталона — как у эталона: поправка «Диапазон по шагу веса» без потолка, своих диапазонов у подходов нет */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readJson, noBack } from './helpers.ts';
+import { withStarter } from '../src/core/starter.ts';
 import { Core } from '../src/core/index.ts';
 import { useDays } from '../src/core/days.ts';
 import { adapt, applyAdapt } from '../src/core/adapt.ts';
-import { aheadBand, bandAt, BIG, bigStep, capRange, jumpBand, liveSets, RANGE_MAX } from '../src/core/rules.ts';
+import { aheadBand, appRange, bandAt, BIG, bigStep, capRange, jumpBand, liveSets, RANGE_MAX } from '../src/core/rules.ts';
 import type { Cfg, SetRec, Workout } from '../src/core/types.ts';
 
 function withDays<T>(n: number, fn: () => T): T { useDays(n, false); try { return fn(); } finally { useDays(null, true); } }
@@ -162,4 +164,30 @@ test('подсказка «5–верх» — только на весе, нов
   assert.deepEqual(bandAt({ j: { kind: 'new', band: [5, 16] }, last: S(7.5, 4) }, 5, M, 1, 2.5, [S(7.5, 9)]), [8, 20]);
   /* правило веса не меняется: 7.5 × 6 — следующий на 7.5, хотя подсказка у него «8–16», если кто-то уже брал 8 */
   assert.deepEqual(liveSets([S(7.5, 6), { w: 7.5, r: null }], [7.5, 7.5], [false, false], M, 1, 2.5, 0, false, [x, x]).w, [7.5, 7.5]);
+}));
+
+/* Многосуставное: диапазон от шага — каждый раз, а не только в первый (ошибка, найдена владельцем 27 декабря 2026). Случай владельца: «Жим в тренажере
+   на плечи», шаг 2.5 кг, 10 → 12.5 кг (+25%): в тренировке стояло «3 × 6–10», 12.5 × 3 с запасом 0. Первая тренировка без веса пишет 6–10, и этот
+   диапазон appRange читала как свой диапазон атлета */
+test('многосуставное с крупным шагом: 6–14, а не 6–10 первой тренировки', () => withDays(3, () => {
+  const cfg = Core.mergeCfg(noBack(withStarter(null))), SP = 'shoulder_press_machine';
+  const W = (seq: string[], rng = '6-10', ex = SP): Workout[] => Core.sortW(seq.map((s, i) => Core.fromDoc(day(i), { date: day(i), slot: 'mon', items: [{ ex, rng, sets: s }] })));
+  const plan = (seq: string[], rng?: string) => { const w = W(seq, rng), date = day(seq.length), h = Core.hints(w, cfg, SP, 'mon', date), it = applyAdapt(adapt(w, cfg, 'mon', date), {}).items.find(x => x.ex === SP)!;
+    return { range: it.range!.join('–'), w: it.sets.slice(0, 3).map(s => s.w), band: h.prevSets.map((s, i) => { const a = aheadBand(h.sets[i].jb, s, it.sets[i].w, it.range!, 1, h.step); return a ? a.band.join('–') : '-'; }) }; };
+  /* первая тренировка — веса ещё нет, диапазон самый узкий */
+  assert.deepEqual(Core.hints([], cfg, SP, 'mon', day(0)).range, [6, 10]);
+  /* вес известен: 10 повторов — ещё не верх, 12.5 кг рано (по Эпли вышло бы около 3); 14 — верх, на новом весе 5–14 */
+  assert.deepEqual(plan(['10x10@1 10x9@1 10x8@1']), { range: '6–14', w: [10, 10, 10], band: ['-', '-', '-'] });
+  assert.deepEqual(plan(['10x14@1 10x12@1 10x10@1'], '6-14'), { range: '6–14', w: [12.5, 10, 10], band: ['5–14', '-', '-'] });
+  /* после тренировки со снимка: первый подход — назад на 10 кг и до 20 повторов, второй и третий — на 10 кг */
+  assert.deepEqual(plan(['10x10@1 10x9@1 10x8@1', '12.5x3@0 10x11@1 10x10@1']), { range: '6–14', w: [10, 10, 10], band: ['6–20', '-', '-'] });
+  /* вес вырос — диапазон снова уже: 6–14 прежних тренировок не остаётся; тяжёлым весам — 6–10, как было */
+  assert.deepEqual([15, 20, 25, 60].map(w => Core.hints(W([w + 'x8@1'], '6-14'), cfg, SP, 'mon', day(1)).range), [[6, 13], [6, 11], [6, 10], [6, 10]]);
+  /* свой шаг упражнения меняет ширину со следующей тренировки: 40 кг при шаге 5 — +12.5% */
+  const raw = noBack(withStarter(null)); raw.ex![SP] = Object.assign({}, raw.ex![SP], { wstep: 5 }); const own = Core.mergeCfg(raw);
+  assert.deepEqual(Core.hints(W(['40x8@1']), own, SP, 'mon', day(1)).range, [6, 11]);
+  /* свой диапазон — с другой нижней границей или lo–hi справочника — остаётся */
+  assert.deepEqual(appRange(cfg.ex[SP], [10, 15], 10, 2.5), [10, 15]);
+  assert.deepEqual(appRange(Object.assign({}, cfg.ex[SP], { lo: 6, hi: 12 }), [6, 10], 10, 2.5), [6, 12]);
+  assert.deepEqual(appRange(cfg.ex[EX] || { n: 'Махи', m: {}, pat: 'iso' }, [6, 10], 10, 2.5), [6, 10], 'у изоляции 6 — своя граница');
 }));
