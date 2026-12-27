@@ -196,6 +196,10 @@ const warmIs = (name, reps, fresh = true) => '(c => { const r = [...c.querySelec
   + ' && c.querySelector(".sets > .set:not(.head)") === r[0] && !c.querySelector("p.warm"); })(' + exCard(name) + ')';
 const exCardName = i => 'document.querySelectorAll("#view .ex h3")[' + i + '].textContent';   // i — число или выражение на странице
 const savedW = 'JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/")).map(x => x[1])';
+/* карточка упражнения идущей тренировки по названию: сама, строка цели и перейти к ней по полосе сверху */
+const cardEl = n => '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === ' + J(n) + ')';
+const goalOfCard = n => cardEl(n) + '.querySelector(".goal").textContent';
+const cardOf = n => 'document.getElementById("wk-dot-" + [...document.querySelectorAll("#view .ex")].findIndex(c => c.querySelector("h3").textContent === ' + J(n) + ')).click();' + settle;
 /* «сила по запасу»: вес тяжёлого дня движения (83%, у top set — 86%) по записям тренировок, по датам. Правило проверяется по пояснению в карточке идущей тренировки,
    а с днями «День N» пояснения о прошлом разе там нет (просьба владельца, 26 ноября 2026) — тогда по весу: последняя неделя против предыдущей */
 const heavyW = id => savedW + '.filter(w => w.items.some(i => i.ex === ' + J(id) + ' && /^8[36]\\//.test(String(i.cyc)))).sort((a, b) => a.date < b.date ? -1 : 1).map(w => Math.max(...String(w.items.find(i => i.ex === ' + J(id) + ' && /^8[36]\\//.test(String(i.cyc))).sets).split(" ").map(s => parseFloat(s) || 0)))';   // в записи: cyc "83/4", подходы "90x4@2 90x4@2 …"; у top set + backoff (2 декабря 2026) — "86/4", самый тяжёлый подход — тяжёлый
@@ -1820,14 +1824,14 @@ export const SCENARIOS = [
       + expect('document.querySelector("#view .plan-row").querySelectorAll(".chip").length === 3', 'разгибания ног — снова три подхода')]
   ] },
 
-  /* «Что-то болит?» перед тренировкой (решение владельца, 6 декабря 2026; ui/sore.ts, core/rules.ts, soreDrop): в окне после «Начать тренировку» над памяткой —
+  /* «Обычная боль в мышцах» перед тренировкой (до 27 декабря 2026 — «Что-то болит?»; решение владельца, 6 декабря 2026; ui/sore.ts, core/rules.ts, soreDrop): в окне после «Начать тренировку» над памяткой —
      мышцы, которые сегодня основные; отмеченная убирает упражнения, где она основная: в карусели их нет, в записи они «не делал» с пометкой,
      в «Журнале» — «болело». В примерном журнале последний — «День 1», следующий — «День 2» с разгибаниями ног и жимом ногами */
   { name: 'тренировка: что-то болит', data: 'seed', app: true, steps: [
     ['старт: болит квадрицепс', go('workout') + settle + press('Начать тренировку') + settle
-      + expect('document.getElementById("sore-h").textContent === "Что-то болит?" && document.querySelector("#memo-sheet .memo-in").firstElementChild.nextElementSibling.id === "sore"', 'вопрос — наверху окна, над памяткой')
+      + expect('document.getElementById("sore-h").textContent === "Обычная боль в мышцах" && document.querySelector("#memo-sheet .memo-in").firstElementChild.nextElementSibling.id === "sore"', 'вопрос — наверху окна, над памяткой')
       + expect('[...document.querySelectorAll("#sore .picks button")].map(b => b.textContent).join() === "Грудь,Верх спины,Задние дельты,Бицепс,Квадрицепс"', 'в списке — только мышцы, которые сегодня основные')
-      + expect('document.getElementById("sore-off").textContent === "Отметь мышцу — её упражнения сегодня уйдут."', 'пока ничего не отмечено — что будет')
+      + expect('document.getElementById("sore-off").textContent === "Ноет после прошлой тренировки? Отметь мышцу — её упражнения сегодня уйдут."', 'пока ничего не отмечено — что будет')
       + click('#sore-quads') + expect('document.getElementById("sore-quads").getAttribute("aria-pressed") === "true"', 'отмечено')
       + expect('document.getElementById("sore-off").textContent === "Сегодня без: Разгибания ног в тренажере, Жим ногами"', 'под списком — что уйдёт')
       + click('#memo-ok') + settle
@@ -1840,6 +1844,57 @@ export const SCENARIOS = [
       + expect(savedW + '.filter(w => w.sore).map(w => w.sore.join() + ":" + w.items.filter(i => i.sore && i.skip).map(i => i.ex).join()).join() === "quads:leg_ext,leg_press"', 'в записи — «не делал» с пометкой и мышца у тренировки')],
     ['журнал: пометка «болело»', go('journal') + settle
       + expect('[...document.querySelectorAll("#view .wo-h .tag")].filter(t => t.textContent === "болело: квадрицепс").length === 1', 'пометка у одной тренировки')]
+  ] },
+
+  /* Травма мышцы (решение владельца, 27 декабря 2026; core/injury.ts, ui/injury.ts; docs/03, раздел 39): «Кажется, травма» под «Следующим упражнением» останавливает
+     упражнения, которые задевают мышцу; перед следующей тренировкой — «Травма: как грудь?», вес возвращается ступенями от веса до травмы, «Заболело» — на ступень назад */
+  { name: 'тренировка: кажется, травма', data: 'seed', app: true, steps: [
+    ['старт, жим гантелей: два подхода', go('workout') + settle + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + cardOf('Жим гантелей под углом 45') + type('#r-2-0', 9) + type('#q-2-0', 2) + type('#r-2-1', 8) + type('#q-2-1', 1)
+      + expect('document.getElementById("inj-btn-2").textContent === "Кажется, травма"', 'ссылка на карточке упражнения')],
+    ['окно травмы', click('#inj-btn-2') + settle
+      + expect('document.querySelector("#inj-sheet .eyebrow").textContent === "Жим гантелей под углом 45, подход 3" && document.getElementById("inj-m-chest").getAttribute("aria-pressed") === "true"', 'упражнение и подход названы, основная мышца уже выбрана')
+      + expect('!/уйд|уберу/i.test(document.getElementById("inj-sheet").textContent)', 'списка упражнений, которые уйдут, нет: решает дневник')
+      + click('#inj-red-bruise') + expect('document.getElementById("inj-doc").textContent.startsWith("Сначала к врачу.")', 'синяк — сначала к врачу')
+      + click('#inj-red-bruise') + expect('!document.getElementById("inj-doc")', 'снял — плашки нет')],
+    ['продолжить без нагрузки на грудь', click('#inj-ok') + settle
+      + expect('!document.getElementById("inj-sheet") && ' + goalOfCard('Жим гантелей под углом 45') + ' === "На сегодня всё: болит грудь."', 'упражнение остановлено')
+      + expect(cardEl('Жим гантелей под углом 45') + '.querySelectorAll(\'input[id^="r-"]\').length === 2', 'остались записанные подходы')
+      + expect('JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1].inj.chest.sx.join() === "load"', 'травма — в настройке профиля')],
+    ['остальные подходы и завершить', typeAll('input[id^="r-"]', 10) + FINISH + settle
+      + expect(savedW + '.filter(w => w.inj).map(w => w.inj.chest + ":" + w.items.filter(i => i.inj).map(i => i.ex + " " + i.sets).join()).join() === "0:incline_db " + ' + savedW + '.find(w => w.inj).items.find(i => i.ex === "incline_db").sets', 'в записи — день травмы')],
+    ['журнал: метка', go('journal') + settle + expect('[...document.querySelectorAll("#view .wo-h .tag")].filter(t => t.textContent === "травма: грудь").length === 1', 'метка у одной тренировки')],
+    ['план следующего дня', go('workout') + settle + expect('[...document.querySelectorAll("#view .plan-row .chip")].some(c => c.textContent === "Травма: вес — перед стартом")', 'у упражнений на грудь вместо весов — таблетка')],
+    ['старт: травма — как грудь?', press('Начать тренировку') + settle
+      + expect('document.querySelector("#inj-chest h2").textContent === "Травма: как грудь?" && document.getElementById("sore-h").textContent === "Обычная боль в мышцах" && !document.getElementById("sore-chest")', 'вопрос о травме — отдельно от обычной боли')
+      + expect('!/Растягивай/.test(document.getElementById("memo-sheet").textContent)', 'совета растягивать мышцу нет')
+      + expect('document.getElementById("inj-chest-t").textContent === "Пока без ответа — сегодня без нагрузки на грудь."', 'без ответа — без нагрузки')],
+    ['не болит: первая ступень', click('#inj-chest-ok') + expect('/^[^:]+: сегодня [\\d.]+ кг вместо [\\d.]+, два подхода\\.$/.test(document.getElementById("inj-chest-t").textContent)', 'пример: вес сегодня и до травмы')
+      + click('#memo-ok') + settle + expect('[...document.querySelectorAll("#view .ex .goal")].some(g => g.textContent.startsWith("После травмы, ступень 1 из 5. Цель: 2 × "))', 'карточка со ступенью')
+      + expect('[...document.querySelectorAll("#view .ex")].filter(c => /После травмы/.test(c.textContent)).every(c => c.querySelector(\'input[id^="q-"]\').placeholder === "4+")', 'запас — не меньше четырёх')],
+    ['подходы и завершить', allReps() + typeAll('input[id^="r-"]', 8) + FINISH + settle
+      + expect(savedW + '.filter(w => w.inj).map(w => w.inj.chest).sort().join() === "0,1"', 'ступень засчитана')],
+    ['следующая тренировка: заболело', go('workout') + settle + press('Начать тренировку') + settle + click('#inj-chest-ok') + click('#memo-ok') + settle
+      + expect('[...document.querySelectorAll("#view .ex .goal")].some(g => g.textContent.startsWith("После травмы, ступень 2 из 5."))', 'вторая ступень')
+      + 'const hurtI = [...document.querySelectorAll("#view .ex")].findIndex(c => /После травмы/.test(c.textContent)); document.getElementById("wk-dot-" + hurtI).click();' + settle
+      + 'const hb = [...document.querySelectorAll("#view .ex")][hurtI].querySelector(\'[id^="inj-btn-"]\');' + expect('hb.textContent === "Заболело"', 'на карточке ступени ссылка — «Заболело»') + 'hb.click();' + settle
+      + expect('/В следующий раз вес будет на ступень ниже/.test(document.getElementById("inj-sheet").textContent)', 'что будет в следующий раз') + click('#inj-ok') + settle
+      + expect('![...document.querySelectorAll("#view .ex .goal")].some(g => /После травмы/.test(g.textContent))', 'на сегодня грудь закончена')]
+  ] },
+  /* то же, но травма случилась на прошлой тренировке, а отметил её атлет перед следующей: «Когда случилось?»; «Это не травма»; врач */
+  { name: 'тренировка: травма на прошлой тренировке', data: 'seed', app: true, steps: [
+    ['старт: кажется, травма', go('workout') + settle + press('Начать тренировку') + settle + click('#inj-past') + settle
+      + expect('document.getElementById("inj-ok").disabled && !document.getElementById("inj-sx-load")', 'сначала мышца') + click('#inj-m-chest')
+      + expect('document.getElementById("inj-on-" + __t.day(9)) || document.querySelectorAll(\'[id^="inj-on-"]\').length === 4', 'три последние тренировки мышцы и «Не на тренировке»')],
+    ['дальше: вопрос о груди', click('#inj-ok') + settle
+      + expect('document.querySelector("#inj-chest h2").textContent === "Травма: как грудь?"', 'вопрос — сразу')
+      + expect(savedW + '.filter(w => w.inj && !w.open).length === 1 && ' + savedW + '.find(w => w.inj && !w.open).items.some(i => i.inj)', 'прошлая тренировка помечена: её веса основой плана не служат')],
+    ['это не травма', click('#inj-chest-no') + settle
+      + expect('!document.getElementById("inj-chest") && !' + savedW + '.some(w => w.inj) && !JSON.parse(' + stored + ').find(x => x[0] === "config/main")[1].inj', 'пометок нет, план обычный')],
+    ['синяк: сначала к врачу', click('#inj-past') + settle + click('#inj-m-chest') + click('#inj-red-bruise') + click('#inj-ok') + settle
+      + expect('/Сначала к врачу/.test(document.getElementById("inj-chest").textContent) && !document.getElementById("inj-chest-ok")', 'до осмотра ответов нет')],
+    ['врач разрешил, тянет', click('#inj-chest-doc') + settle + click('#inj-chest-pull') + click('#memo-ok') + settle
+      + expect('[...document.querySelectorAll("#view .ex .goal")].some(g => g.textContent.startsWith("После травмы, ступень 1 из 5."))', 'первая ступень')]
   ] },
 
   /* Мышца болит долго (решение владельца, 6 декабря 2026; core/rules.ts, SORE; core/balance.ts, soreCut; ui/sore.ts, soreProgram): квадрицепс болел в двух прошлых

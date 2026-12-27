@@ -26,13 +26,13 @@ export interface SetRec { w: number | null; r: number | null; skip?: boolean; wa
 /** Подход по процентам: доля расчётного максимума и число повторов */
 export interface Cyc { pct: number; reps: number }
 /** Упражнение в тренировке: либо диапазон (двойная прогрессия), либо cyc (по процентам); tm — расчётный максимум */
-export interface Item { ex: string; range: Range | null; cyc: Cyc | null; sets: SetRec[]; note: string; skip: boolean; rir: null; tm?: number | null; of?: string; once?: boolean; sore?: boolean }   // (в эталоне нет) of — какое упражнение плана это заменило на тренировке; once — замена «только сегодня», без неё — «в программе» (ui/wkswap.ts, days.ts: planView); sore — упражнение ушло из тренировки: болит его основная мышца (skip тоже стоит; rules.ts, soreDrop)
+export interface Item { ex: string; range: Range | null; cyc: Cyc | null; sets: SetRec[]; note: string; skip: boolean; rir: null; tm?: number | null; of?: string; once?: boolean; sore?: boolean; inj?: number }   // (в эталоне нет) of — какое упражнение плана это заменило на тренировке; once — замена «только сегодня», без неё — «в программе» (ui/wkswap.ts, days.ts: planView); sore — упражнение ушло из тренировки: болит его основная мышца (skip тоже стоит; rules.ts, soreDrop); inj — упражнение задела травма мышцы: ушло, прервано или сделано лёгким весом, а число — сколько подходов у него в обычном плане (injury.ts, isInj)
 /** Тренировка. slot — день программы; open — ещё идёт */
-export interface Workout { id: string; date: string; slot: string | null; note: string; open: boolean; items: Item[]; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[] }   // (в эталоне нет) min — сколько минут шла тренировка: от «Начать тренировку» до «Завершить» или как поправил атлет; began — когда нажато «Начать тренировку», мс, только у идущей (pace.ts); old — тренировка из прежнего дневника, загруженная поверх своей программы: она в истории и прогрессе, но не в плане (data/backup.ts, mergeBackup); dl — тренировка недели разгрузки: план после неё берёт подходы и веса из тренировки до неё (rules.ts, DELOAD); sore — мышцы, которые атлет перед тренировкой отметил «болит» (rules.ts, soreDrop)
+export interface Workout { id: string; date: string; slot: string | null; note: string; open: boolean; items: Item[]; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[]; inj?: Record<string, number> }   // (в эталоне нет) min — сколько минут шла тренировка: от «Начать тренировку» до «Завершить» или как поправил атлет; began — когда нажато «Начать тренировку», мс, только у идущей (pace.ts); old — тренировка из прежнего дневника, загруженная поверх своей программы: она в истории и прогрессе, но не в плане (data/backup.ts, mergeBackup); dl — тренировка недели разгрузки: план после неё берёт подходы и веса из тренировки до неё (rules.ts, DELOAD); sore — мышцы, которые атлет перед тренировкой отметил «болит» (rules.ts, soreDrop); inj — травмы на этой тренировке: мышца → 0 — без нагрузки, 1–5 — ступень возврата, минус ступень — на ней заболело, 6 — обычный план (injury.ts)
 /** Упражнение тренировки в том виде, в каком оно лежит в хранилище: подходы и диапазон записаны текстом */
-export interface ItemDoc { ex: string; cyc?: string; tm?: number; rng?: string; sets?: string; note?: string; skip?: boolean; rir?: number; of?: string; once?: boolean; sore?: boolean }
+export interface ItemDoc { ex: string; cyc?: string; tm?: number; rng?: string; sets?: string; note?: string; skip?: boolean; rir?: number; of?: string; once?: boolean; sore?: boolean; inj?: number }
 /** Тренировка в том виде, в каком она лежит в хранилище */
-export interface WorkoutDoc { date: string; slot: string; items: ItemDoc[]; note?: string; open?: boolean; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[] }
+export interface WorkoutDoc { date: string; slot: string; items: ItemDoc[]; note?: string; open?: boolean; min?: number; began?: number; old?: boolean; dl?: boolean; sore?: string[]; inj?: Record<string, number> }
 /** Запись веса тела */
 export interface BodyRec { id?: string; date: string; kg: number }
 
@@ -88,6 +88,9 @@ export interface ProgramCfg { name?: string; focus?: string | null; others?: str
   trim?: { from: number; to: number; k: number; time: number }; slowOff?: boolean;
   /** (в эталоне нет) когда дневник последний раз снизил мышце объём, потому что она болела долго: мышца → дата тренировки (решение владельца, 6 декабря 2026; rules.ts, SORE) */
   sore?: Record<string, string> }
+/** (только приложение) Травма мышцы (injury.ts): on — дата тренировки, на которой она случилась; sx — когда болит: load — под нагрузкой, stretch — когда мышца
+    тянется, rest — в покое; doc — были признаки разрыва: до осмотра врача мышца без нагрузки. На какой ступени возврата мышца, считается по записям (injState) */
+export interface Injury { on: string; sx: string[]; doc?: boolean }
 /** Настройка профиля после mergeCfg: все значения по умолчанию подставлены */
 export interface Cfg {
   start: string | null;                       // понедельник первой недели программы
@@ -107,6 +110,7 @@ export interface Cfg {
   week?: number[];                            // (только приложение) дни недели, отмеченные в мастере, 1 — понедельник (days.ts, weekList): по ним промежутки между днями (rules.ts, dayPlaces)
   maint?: string[];                           // (только приложение) группы мышц на поддержании по id из MAINT_GROUPS (rules.ts, maintOf)
   avoid?: string[];                           // (только приложение) группы мышц «Не тренировать» по id из MAINT_GROUPS: с днями «День N» их мышцы вне расчёта (rules.ts, avoidOf)
+  inj?: Record<string, Injury>;               // (только приложение) травмы: мышца → когда, что болело и ждём ли врача (injury.ts; решение владельца, 27 декабря 2026)
   backEx?: boolean;                           // (только приложение) гиперэкстензия: false — атлет выключил, нет поля — по умолчанию включена у программы дневника, true — в копии настройки сборки (rules.ts, backOn)
 }
 /** Всё, что нужно замечаниям и запросу для разбора */

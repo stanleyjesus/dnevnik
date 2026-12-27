@@ -18,7 +18,7 @@ import type { Kid } from './types.ts';
 
 let at: (Car & { id: string }) | null = null;
 let open: ((i: number) => void) | null = null;
-let map: number[] = [];                                                 // карточка карусели → номер упражнения тренировки: ушедших по боли в карусели нет (sore.ts)
+let map: number[] = [];                                                 // карточка карусели → номер упражнения тренировки: ушедших по боли и из-за травмы в карусели нет (sore.ts, injury.ts)
 
 /** Упражнение сделано: в каждом подходе записаны повторы, или оно отмечено «не делал»; подходы, которые после записанных ушли в замену (wkswap.ts), не ждут повторов */
 export const exDone = (it: Item) => !!it.skip || (it.sets.length > 0 && it.sets.every(s => s.r != null || !!s.skip));
@@ -33,15 +33,19 @@ function carOf(d: Workout): Car {
 /** после перерисовки открыто упражнение за idx (замена «в программе», wkswap.ts) */
 export function wkNext(d: Workout, idx: number) { const j = map.indexOf(idx); carOf(d).day = (j < 0 ? idx : j) + 1; }
 
+/** Из тренировки ушли упражнения (травма, injury.ts): открыто первое несделанное */
+export function wkFresh() { at = null; }
+
 /* название упражнения на крае карточки — вертикальной строкой: длинное укорачивается */
 const short = (t: string) => t.length > 24 ? t.slice(0, 23).trimEnd() + '…' : t;
 
-/** Карусель тренировки: cards — карточки упражнений, names — их названия, ix — номера их упражнений в d.items (без ушедших по боли) */
-export function workCar(d: Workout, cards: HTMLElement[], names: string[], ix: number[] = cards.map((_, i) => i)): Kid[] {
+/** Карусель тренировки: cards — карточки упражнений, names — их названия, ix — номера их упражнений в d.items (без ушедших по боли и из-за травмы),
+    foot — что стоит под «Следующее упражнение» («Кажется, травма», injury.ts) */
+export function workCar(d: Workout, cards: HTMLElement[], names: string[], ix: number[] = cards.map((_, i) => i), foot?: (idx: number) => HTMLElement | null): Kid[] {
   map = ix;
   const n = cards.length, o = carOf(d);
   cards.forEach((c, i) => { if (i < n - 1) c.appendChild(h('div', { class: 'row wk-next' },
-    h('button', { type: 'button', class: 'btn', id: 'wk-next-' + i, onclick: (e: MouseEvent) => { e.stopPropagation(); restOff(); if (open) open(i + 1); } }, 'Следующее упражнение'))); });
+    h('button', { type: 'button', class: 'btn', id: 'wk-next-' + i, onclick: (e: MouseEvent) => { e.stopPropagation(); restOff(); if (open) open(i + 1); } }, 'Следующее упражнение'))); const f = foot ? foot(ix[i]) : null; if (f) c.appendChild(f); });
   const [bar, car] = carousel(cards, o, { id: 'wk-ex', dot: i => 'wk-dot-' + i, lab: i => (i + 1) + '. ' + short(names[i]), aria: 'Упражнения тренировки', ref: f => { open = f; }, go: timerPaint }) as [HTMLElement | null, HTMLElement];
   car.classList.add('wk-car');
   if (bar) bar.classList.add('wk-dots');

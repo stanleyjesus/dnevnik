@@ -3,6 +3,7 @@
 import { MUSCLES, PATTERNS } from './catalog.ts';
 import { weekNo } from './dates.ts';
 import { fmt } from './format.ts';
+import { injSoft } from './injury.ts';
 import { appRules } from './rules.ts';
 import { setVol, work } from './sets.ts';
 import type { Cfg, Volume, WeekInfo, Workout, Zones } from './types.ts';
@@ -19,7 +20,7 @@ export function volume(workouts: Workout[], cfg: Cfg) {
       const ws = work(it), n = ws.length;
       if (!n) continue;
       any = true;
-      const ex = cfg.ex[it.ex], f = ex && ex.uni ? 0.5 : 1, eff = ws.reduce((a, s) => a + setVol(s, it), 0);
+      const ex = cfg.ex[it.ex], f = ex && ex.uni ? 0.5 : 1, soft = injSoft(w, it), eff = ws.reduce((a, s) => a + (soft && s.q == null ? 0.5 : setVol(s, it)), 0);   // (в эталоне нет) лёгкий подход после травмы без отмеченного запаса — за половину: по плану запас от 3 (injury.ts)
       o.sets += n * f;
       if (!ex || !ex.m || !Object.keys(ex.m).length) { if (!o.unknown.includes(it.ex)) o.unknown.push(it.ex); continue; }
       if (ex.pat) o.pat[ex.pat] = (o.pat[ex.pat] || 0) + n * f;

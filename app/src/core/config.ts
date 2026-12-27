@@ -3,7 +3,7 @@
 import { clone } from './records.ts';
 import { GEAR, NO_GEAR, placed } from './gear.ts';
 import { ezNames, smallMove } from './starter.ts';
-import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, maintList, ownStep, pairList, smallGear } from './rules.ts';
+import { OFF_APP, SMALL_BAR, appCfg, appEx, appRules, avoidList, avoidOf, careList, fixedStep, injList, maintList, ownStep, pairList, smallGear } from './rules.ts';
 import { weekList } from './days.ts';
 import type { Cfg, ExDef } from './types.ts';
 
@@ -48,6 +48,7 @@ export function mergeCfg(raw: any): Cfg {
   if (raw.backEx === false) c.backEx = false;                        // (в эталоне нет) гиперэкстензия выключена (rules.ts, backOn): с 3 декабря 2026 она всем по умолчанию, поэтому хранится только «выключена»; прежнее true — как нет поля
   { const maint = maintList(raw.maint); if (maint.length) c.maint = maint; }   // (в эталоне нет) мышцы на поддержании (пункт 11 вопросов владельца, 28 ноября 2026; rules.ts, maintOf)
   { const avoid = avoidList(raw.avoid, c.maint); if (avoid.length) { c.avoid = avoid; Object.assign(c.ignore, avoidOf(c)); } }   // (в эталоне нет) «Не тренировать» (просьба владельца, 29 ноября 2026; rules.ts, avoidOf): с днями «День N» их мышцы вне расчёта
+  { const inj = injList(raw.inj); if (inj) c.inj = inj; }           // (в эталоне нет) травмы мышц (решение владельца, 27 декабря 2026; injury.ts)
   appCfg(c);                                                         // (в эталоне нет) программа вокруг одного базового с «Растут как раньше»: остальные базовые — сила по запасу (решение владельца, 24 ноября 2026)
   return c;
 }

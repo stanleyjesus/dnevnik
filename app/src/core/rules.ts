@@ -10,7 +10,7 @@ import { placed } from './gear.ts';
 import { e1, estRir, work } from './sets.ts';
 import { STARTER, STARTER_GEAR, exKey, starterOf } from './starter.ts';
 import { DAY_E, DAY_H, DAY_L, DL_LIGHT, EASY_AIM, ISO, ISO_LIGHT, LIGHT_AIM, SOLO, TARGETS, TRIAD } from './strength.ts';
-import type { Cfg, ExDef, Item, MuscleMap, ProgramCfg, Range, Session, SessRef, SetRec, Workout } from './types.ts';
+import type { Cfg, ExDef, Injury, Item, MuscleMap, ProgramCfg, Range, Session, SessRef, SetRec, Workout } from './types.ts';
 
 /** Цель запаса и спад тяжёлого дня — как у силы по запасу первой версии (goals.ts, AUTO.aim и AUTO.down) */
 const AUTO_AIM = 2, AUTO_DOWN = 5;
@@ -262,7 +262,7 @@ export function aheadBand(j: Jump | null | undefined, last: SetRec | null | unde
     (plan.ts, lastSessionItem): законченным, без недели разгрузки. n — сколько подходов было в прошлый раз */
 export function jumpsOf(workouts: Workout[], exId: string, slot: string | null, before: string | null | undefined, n: number, range: Range, aim: number, step: number) {
   if (!appRules()) return [];
-  const hist = workouts.filter(w => !w.open && !isDl(w) && w.slot === slot && (!before || w.date < before)).map(w => w.items.find(it => it.ex === exId && it.sets.length)).filter((it): it is Item => !!it).map(it => it.sets.filter(s => !s.warm));
+  const hist = workouts.filter(w => !w.open && !isDl(w) && w.slot === slot && (!before || w.date < before)).map(w => w.items.find(it => it.ex === exId && it.sets.length && !isInj(it))).filter((it): it is Item => !!it).map(it => it.sets.filter(s => !s.warm));
   return Array.from({ length: n }, (_, i) => jumpBand(hist.map(ss => ss[i]), range, aim, step));
 }
 /** Расчётный максимум одного подхода — Эпли от повторов плюс запас: отмеченный, у подхода по проценту — по проценту,
@@ -377,7 +377,7 @@ export function dayLines<T extends Session>(ss: T[], ctx: LineCtx = NO_CTX) {
     Упражнение, которое переехало в этот день или вернулось в него из другого, — с последнего раза в любом дне (lineBack), а не со старой записи этого дня */
 export function lineLast(workouts: Workout[], cfg: Cfg, exId: string, slot: string, before: string | null | undefined, same: SessRef | null, any: SessRef | null) {
   if (!appRules() || !same || !any || same.w === any.w) return same || any;
-  const past = workouts.filter(w => !(before && !(w.date < before))), runs = past.filter(w => !w.open && !isDl(w) && w.items.some(it => it.ex === exId && it.sets.length && !isSore(it)));
+  const past = workouts.filter(w => !(before && !(w.date < before))), runs = past.filter(w => !w.open && !isDl(w) && w.items.some(it => it.ex === exId && it.sets.length && !isSore(it) && !isInj(it)));
   return lineBack(runs, runs.length, lineCtx(cfg, past, exId), { slot, date: before || runs[runs.length - 1].date }) === runs.length - 1 ? any : same;
 }
 /** Дни, в которых упражнение идёт сейчас: последняя тренировка линии дня — не раньше чем за 4 недели до последней тренировки упражнения */
@@ -1681,7 +1681,7 @@ export function dlState(workouts: Workout[], date: string): { on: { start: strin
   return { on, can: !start || dnum(date) - dnum(start) >= DELOAD.every };
 }
 /* Болит после прошлых тренировок (решение владельца, 6 декабря 2026; docs/03, раздел 35). Только с днями «День N». Перед тренировкой — в окне
-   памятки — вопрос «Что-то болит?» с мышцами, которые в сегодняшнем плане основные (soreList). Отмеченная мышца уходит из сегодняшней тренировки
+   памятки — вопрос «Обычная боль в мышцах» (до 27 декабря 2026 — «Что-то болит?») с мышцами, которые в сегодняшнем плане основные (soreList). Отмеченная мышца уходит из сегодняшней тренировки
    вместе с упражнениями, где она основная (soreDrop): в записи они остаются «не делал» с пометкой sore, у тренировки — отмеченные мышцы (sore).
    Ушедшее по боли — не пропуск и не провал: «Не делал два раза» его не считает (skips.ts), прошлым разом упражнения оно не служит
    (plan.ts, lastSessionItem) — в следующий раз день идёт по плану от последнего раза, когда упражнение делали; в прогресс, плато, статус и
@@ -1700,6 +1700,22 @@ export function soreList(cfg: Cfg, items: Item[]): string[] {
 export const soreDrop = (cfg: Cfg, items: Item[], ms: string[]) => items.map((it, i) => !it.skip && soreMains(cfg, it.ex).some(m => ms.includes(m)) ? i : -1).filter(i => i >= 0);
 /** Упражнение ушло из тренировки по боли — с днями «День N» */
 export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && !!it.sore && !!it.skip;
+/** Упражнение задела травма мышцы: ушло из тренировки, прервано или сделано лёгким весом (inj — сколько подходов у него в обычном плане) — с днями «День N».
+    Прошлым разом оно не служит, в прогресс, плато и признаки усталости не идёт: план после травмы продолжает с весов до неё (injury.ts; docs/03, раздел 39) */
+export const isInj = (it: { inj?: number }) => appRules() && it.inj! > 0;
+/** Ушло из тренировки само: по обычной боли или из-за травмы — в карусели его нет, и «не делал» это не забытое */
+export const isAway = (it: { sore?: boolean; skip: boolean; inj?: number }) => isSore(it) || (isInj(it) && !!it.skip);
+/** Травмы из настройки профиля, как они лежат в хранилище: только мышцы справочника с датой; ничего нет — null */
+export function injList(raw: unknown): Record<string, Injury> | null {
+  const out: Record<string, Injury> = {}, src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, Partial<Injury>>;
+  for (const m of MUSCLES) {
+    const x = src[m.id];
+    if (!x || typeof x.on !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(x.on)) continue;
+    out[m.id] = { on: x.on, sx: (Array.isArray(x.sx) ? x.sx : []).filter(s => s === 'load' || s === 'stretch' || s === 'rest') };
+    if (x.doc === true) out[m.id].doc = true;
+  }
+  return Object.keys(out).length ? out : null;
+}
 /* Мышца болит долго — дневник снижает ей объём в программе (решение владельца, 6 декабря 2026: «если человек систематически выбирает какую-либо
    мышцу … дольше 3 недель — в программе сокращаем объём», а боль первых недель программу не урезает; на предложение «сам, с «Вернуть»» —
    «без кнопки «Вернуть»: пусть программа сама решает»). Систематически — за последние 3 недели мышца отмечена на половине своих тренировок

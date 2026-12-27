@@ -5,9 +5,14 @@
    с 2 декабря 2026 нет (просьба владельца): откуда каждое правило, записано в docs/01, раздел 3.
    Карточек «Время пошло» (29 ноября 2026) и «Подбери вес» (28 ноября 2026) с 2 декабря 2026 нет (просьба владельца): памятка перед тренировкой —
    те же три карточки, что в онбординге. Часы «Тренировка идёт» наверху тренировки (clock.ts) и строка «Подбери вес» у упражнения без веса (live.ts) остались.
-   С 6 декабря 2026 (решение владельца) над памяткой в окне перед тренировкой — вопрос «Что-то болит?» (sore.ts) */
+   С 6 декабря 2026 (решение владельца) над памяткой в окне перед тренировкой — вопрос об обычной боли в мышцах (sore.ts); с 27 декабря 2026 (решение владельца) он называется «Обычная боль в мышцах»,
+   над ним — «Травма: как <мышца>?», под ним — «Кажется, травма» (injury.ts); пока травма не позади, карточки «Растягивай мышцу» нет */
 import { h, sv } from './dom.ts';
 import { soreAsk } from './sore.ts';
+import { injOn, injQuestions, showInjury } from './injury.ts';
+import { render } from './render.ts';
+import { S } from './state.ts';
+import { warmStart } from './timer.ts';
 import type { SvgEl } from './types.ts';
 
 const A = { viewBox: '0 0 200 84', 'aria-hidden': 'true' };
@@ -39,19 +44,23 @@ const ITEMS: [() => SvgEl, string, string][] = [
   [tempo, 'Опускай под контролем', 'Вниз — 2–3 секунды, без броска, вверх — уверенно.'],
   [rir, 'Считай запас', 'В конце подхода спроси себя, сколько ещё повторов сделал бы чисто, и запиши это в «Запас». Обычный подход — до запаса из цели. В силовом дне — повторы по плану, не больше, запас какой вышел.']
 ];
-/** Карточки памятки: одни и те же в онбординге и в начале тренировки */
-export const memoCards = () => h('div', { class: 'memo' }, ITEMS.map(([art, t, p]) => h('div', { class: 'memo-i' }, art(), h('div', null, h('b', null, t), h('p', null, p)))));
+/** Карточки памятки: одни и те же в онбординге и в начале тренировки; hurt — есть травма: без «Растягивай мышцу» */
+export const memoCards = (hurt = false) => h('div', { class: 'memo' }, ITEMS.slice(hurt ? 1 : 0).map(([art, t, p]) => h('div', { class: 'memo-i' }, art(), h('div', null, h('b', null, t), h('p', null, p)))));
 
 /* экран поверх тренировки: он вне #view, поэтому перерисовка страницы его не трогает */
 export function showMemo() {
   if (document.getElementById('memo-sheet')) return;
   const was = document.activeElement as HTMLElement | null;
   const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-  const sore = soreAsk();                                             // вопрос «Что-то болит?» над памяткой (решение владельца, 6 декабря 2026; sore.ts)
-  const close = () => { sheet.remove(); document.removeEventListener('keydown', esc); if (was && was.isConnected) was.focus(); sore.done(); };
+  const shut = () => { sheet.remove(); document.removeEventListener('keydown', esc); };
+  const again = () => { shut(); showMemo(); };                        // травма отмечена или снята: окно строится заново
+  const link = h('button', { type: 'button', class: 'btn ghost sm inj-link', id: 'inj-past', 'aria-haspopup': 'dialog', onclick: () => showInjury(null, again) }, 'Кажется, травма');
+  const sore = soreAsk(link);                                         // вопрос об обычной боли над памяткой (решение владельца, 6 декабря 2026; sore.ts)
+  const inj = injQuestions(sore.paint, again);                        // вопрос о травме — над ним (решение владельца, 27 декабря 2026; injury.ts)
+  const close = () => { shut(); if (was && was.isConnected) was.focus(); if (inj) { render(true); if (S.draft) warmStart(S.draft); } sore.done(); };
   const ok = h('button', { type: 'button', class: 'btn primary', id: 'memo-ok', onclick: close }, 'Понятно, начинаем');
-  const sheet = h('div', { class: 'memo-sheet', id: 'memo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': sore.el ? 'sore-h' : 'memo-h' },
-    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), sore.el, h('h2', { id: 'memo-h' }, 'Памятка'), memoCards(), ok));
+  const sheet = h('div', { class: 'memo-sheet', id: 'memo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': sore.el && !inj ? 'sore-h' : 'memo-h' },
+    h('div', { class: 'memo-in' }, h('div', { class: 'eyebrow' }, 'Перед тренировкой'), inj, sore.el || link, h('h2', { id: 'memo-h' }, 'Памятка'), memoCards(injOn()), ok));
   document.body.appendChild(sheet);
   document.addEventListener('keydown', esc);
   ok.focus({ preventScroll: true });   // экран открывается сверху, Enter сразу закрывает

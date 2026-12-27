@@ -1,5 +1,6 @@
 /* Типы экранов: элементы страницы, состояние, черновики, графики. Исполняемого кода здесь нет.
    Типы данных дневника (тренировка, подход, настройка профиля) — в ../core/types.ts. */
+import type { Injury } from '../core/types.ts';
 import type { BodyRec, Cfg, Core, CycleCfg, ExDef, GearDef, Muscle, ProgEntry, ProgramCfg, Range, Swap, Workout, Zones } from '../core/index.ts';
 import type { dbOver } from './platform.ts';
 import type { derive } from './state.ts';
@@ -50,6 +51,7 @@ export interface RawCfg {
   avoid?: string[];                                                 // группы мышц «Не тренировать» (только приложение, core/rules.ts, avoidOf); нет поля — никого
   backEx?: boolean;                                                 // гиперэкстензия (только приложение, core/rules.ts, backOn): false — выключена, нет поля — у программы дневника включена (3 декабря 2026)
   small?: boolean;                                                  // бицепс со штангой и французский жим на снарядах атлета (только приложение, core/starter.ts, smallMove); нет поля — дневник кладёт их на «Мелкую штангу»
+  inj?: Record<string, Injury>;                                     // травмы мышц: мышца → с какого дня, когда болит, нужен ли врач (только приложение, core/injury.ts; 27 декабря 2026); нет поля — травм нет
   fav?: string[];                                                   // «Топ упражнения» на «Обзоре»: id упражнений, выбранных атлетом, до трёх (только приложение, ui/fav.ts); нет поля — базовые в силовой роли
 }
 /** Разбор от модели, сохранённый ещё в артефакте: приложение его хранит, но не показывает */
