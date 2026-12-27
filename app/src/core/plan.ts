@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, ownGrid, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isInj, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, ownGrid, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isInj, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, roleRange, schemePlan, withBody } from './rules.ts';
 import type { Jump, LightCap, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -164,7 +164,7 @@ export function hints(workouts: Workout[], cfg: Cfg, exId: string, slot?: string
   const par = appRules() && isLight(cfg, exId) ? ex.of! : exId, pc = appRules() && cfg.ex[par] && byPct(cfg, par) ? planCycle(workouts, cfg, par, before) : null;
   const dp = pc && pc.scheme === 'dp' && pc.range ? { R: (par === exId ? pc.range : [lightFor(cfg, exId).reps, lightFor(cfg, exId).reps + pc.range[1] - pc.range[0]]) as Range, tm: pc.tm, sets: par === exId ? pc.sets : lightFor(cfg, exId).sets } : null;
   if (dp && par !== exId) step = +((cfg.ex[par] || {} as ExDef).round!) || stepOf(workouts, cfg, par);   // шаг лёгкого дня — снаряда его базового
-  const range = dp ? dp.R : appRules() ? appRange(ex, p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, step) : (p && p.it.range) || (g && GOALS[g].lo ? goalRange(g, 0, step) : [ex.lo || 8, ex.hi || 12]);
+  const range = dp ? dp.R : appRules() ? appRange(ex, roleRange(workouts, cfg, exId, p, step) ? null : p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, step) : (p && p.it.range) || (g && GOALS[g].lo ? goalRange(g, 0, step) : [ex.lo || 8, ex.hi || 12]);
   const prevSets = p ? p.it.sets.filter(s => !s.warm) : [];
   /* (в эталоне нет) гиперэкстензия для поясницы (выбор владельца, 1 декабря 2026; rules.ts, BACK_EX): 12–15 повторов, вес прошлого раза — без веса, пока атлет сам его не вписал */
   if (backEx(cfg, exId)) { const R: Range = [BACK_EX.lo, BACK_EX.hi]; return { step, range: R, prevDate: p ? p.w.date : null, prevSlot: p ? p.w.slot : null, prevSkipped: p ? p.it.skip : false, prevSets, sets: prevSets.map((s): HintSet => ({ w: s.w == null ? 0 : s.w, rule: 'hold', target: R.slice() })), start: 0 as number | null }; }
@@ -234,7 +234,7 @@ export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) 
 export function rangeOf(workouts: Workout[], cfg: Cfg, exId: string) {
   const p = lastSessionItem(workouts.filter(w => !w.open), exId, null, null), ex = cfg.ex[exId] || {} as ExDef, g = goalOf(cfg, exId);
   if (backEx(cfg, exId)) return [BACK_EX.lo, BACK_EX.hi];          // (в эталоне нет) гиперэкстензия для поясницы (1 декабря 2026)
-  if (appRules()) return appRange(ex, p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, stepOf(workouts, cfg, exId));   // (в эталоне нет) по типу упражнения
+  if (appRules()) { const q = stepOf(workouts, cfg, exId); return appRange(ex, roleRange(workouts, cfg, exId, p, q) ? null : p && p.it.range, p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, q); }   // (в эталоне нет) по типу упражнения; диапазон силовой роли своим не считается (rules.ts, roleRange; 27 декабря 2026)
   const cur = (p && p.it.range) || [ex.lo || 8, ex.hi || 12];
   if (g && GOALS[g].lo) {
     const top = p ? p.it.sets.reduce((m, x) => Math.max(m, x.w || 0), 0) : 0, R = goalRange(g, top, stepOf(workouts, cfg, exId));
