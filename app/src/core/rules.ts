@@ -1700,7 +1700,7 @@ export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && 
 /* Мышца болит долго — дневник снижает ей объём в программе (решение владельца, 6 декабря 2026: «если человек систематически выбирает какую-либо
    мышцу … дольше 3 недель — в программе сокращаем объём», а боль первых недель программу не урезает; на предложение «сам, с «Вернуть»» —
    «без кнопки «Вернуть»: пусть программа сама решает»). Систематически — за последние 3 недели мышца отмечена на половине своих тренировок
-   или чаще, не меньше трёх раз; своя тренировка — та, где в плане было упражнение, где мышца основная (обычная картина — «через раз»: во втором
+   или чаще, не меньше трёх раз, а отметки подряд, между которыми мышца не тренировалась, — одна (27 декабря 2026, ниже); своя тренировка — та, где в плане было упражнение, где мышца основная (обычная картина — «через раз»: во втором
    дне мышца поработала, к первому ещё болит). Первые 2 недели программы (с даты «Принять», day1; у программ, принятых раньше, — since)
    не считаются: мышца привыкает, к третьей неделе боль обычно сходит сама (Damas и соавт., 2016), — самое раннее снижение в конце 5-й недели.
    Снижение — на пятую часть недельных подходов мышцы, не меньше одного, не ниже 4 в неделю и двух дней (balance.ts, soreCut); снова — не раньше
@@ -1716,8 +1716,8 @@ export function soreLow(cfg: Cfg): Record<string, number> {
   for (const m of Object.keys(P.sore)) if (P.sore[m] && !cfg.ignore[m]) out[m] = 1;
   return out;
 }
-/** Мышцы из ms, которые к тренировке date болят систематически: сколько раз отмечены (n) из скольких своих тренировок (of) за последние SORE.days дней.
-    workouts — журнал с этой тренировкой, без тренировок прежнего дневника */
+/** Мышцы из ms, которые к тренировке date болят систематически: сколько раз отмечены (n) из скольких своих тренировок (of) за последние SORE.days дней;
+    отметки подряд, между которыми мышца не тренировалась, — одна. workouts — журнал с этой тренировкой, без тренировок прежнего дневника */
 export function soreDue(workouts: Workout[], cfg: Cfg, date: string, ms: string[]): { m: string; n: number; of: number }[] {
   if (!appRules() || !ms.length) return [];
   const P = cfg.program, own = workouts.filter(w => !w.open && !w.old && w.date <= date);
@@ -1726,8 +1726,18 @@ export function soreDue(workouts: Workout[], cfg: Cfg, date: string, ms: string[
   for (const m of ms) {
     const cut = P && P.sore && P.sore[m] || '', from = cut > addDays(start, SORE.calm) ? cut : addDays(start, SORE.calm);
     if (dnum(date) - dnum(from) < SORE.days) continue;
-    const win = own.filter(w => w.date > addDays(date, -SORE.days) && w.items.some(it => soreMains(cfg, it.ex).includes(m)));
-    const n = win.filter(w => (w.sore || []).includes(m)).length;
+    const mine = own.filter(w => w.items.some(it => soreMains(cfg, it.ex).includes(m))).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0),
+      lo = addDays(date, -SORE.days);
+    /* отметки подряд, пока мышца не тренировалась, — одна (выбор владельца «Подряд — одна», 27 декабря 2026): боль после тренировки сходит
+       за 5–7 дней (Cheung и соавт., 2003), а болит снова без нагрузки между отметками — травма или перерыв, не объём программы.
+       Тренировалась — в тренировке есть рабочий подход упражнения, где мышца основная */
+    let n = 0, fresh = true;
+    for (const w of mine) {
+      const sore = (w.sore || []).includes(m), done = w.items.some(it => !it.skip && it.sets.some(x => x.r != null && !x.warm && !x.skip) && soreMains(cfg, it.ex).includes(m));
+      if (sore && fresh && w.date > lo) n++;
+      if (done) fresh = true; else if (sore) fresh = false;
+    }
+    const win = mine.filter(w => w.date > lo);
     if (n >= SORE.min && n >= win.length * SORE.part) out.push({ m, n, of: win.length });
   }
   return out;
