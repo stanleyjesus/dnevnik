@@ -1,4 +1,5 @@
-/* «Что-то болит?» перед тренировкой (решение владельца, 6 декабря 2026; core/rules.ts, soreDrop; docs/03, раздел 35). В эталоне этого нет.
+/* «Обычная боль в мышцах» перед тренировкой (до 27 декабря 2026 — «Что-то болит?») (решение владельца, 6 декабря 2026; core/rules.ts, soreDrop; docs/03, раздел 35). В эталоне этого нет.
+   С 27 декабря 2026 (просьба владельца) вопрос называется «Обычная боль в мышцах»: травма — отдельным вопросом над ним (injury.ts), и её мышцы здесь нет.
    Только с днями «День N». Вопрос стоит наверху окна, которое открывается после «Начать тренировку» (memo.ts), над памяткой: пилюли — мышцы,
    которые в сегодняшнем плане основные. Под пилюлями — какие упражнения уйдут. Окно закрыто («Понятно, начинаем» или Esc) — отмеченные мышцы
    уходят из тренировки вместе с упражнениями, где они основные: упражнение остаётся в записи «не делал» с пометкой sore, в карусели тренировки
@@ -12,26 +13,28 @@ import { D, render } from './render.ts';
 import { warmStart } from './timer.ts';
 import { appRules, isSore, soreDrop, soreDue, soreList } from '../core/rules.ts';
 import { soreCut } from '../core/balance.ts';
+import { injPlanned } from './injury.ts';
 import type { Workout } from '../core/types.ts';
 
 /** Ушедшие упражнения словами: «присед, жим ногами» */
 const names = (d: Workout, ix: number[]) => ix.map(i => C.exName(D.cfg, d.items[i].ex)).join(', ');
 
-/** Вопрос «Что-то болит?» в окне перед тренировкой: el — блок (null — спрашивать нечего), done — применить отмеченное, когда окно закрыто */
-export function soreAsk(): { el: HTMLElement | null; done: () => void } {
-  const d = S.draft, none = { el: null, done: () => {} };
+/** Вопрос об обычной боли в окне перед тренировкой: el — блок (null — спрашивать нечего), done — применить отмеченное, когда окно закрыто,
+    paint — план изменился после ответа о травме (injury.ts), foot — «Кажется, травма» под ним */
+export function soreAsk(foot?: HTMLElement | null): { el: HTMLElement | null; done: () => void; paint: () => void } {
+  const d = S.draft, none = { el: null, done: () => {}, paint: () => {} };
   if (!appRules() || !d || !d.open || d.sore) return none;
-  const list = soreList(D.cfg, d.items);
+  const { items, hurt } = injPlanned(d), list = soreList(D.cfg, items).filter(m => !hurt.includes(m));
   if (!list.length) return none;
   const on: string[] = [];
   const off = h('p', { class: 'sub', id: 'sore-off' });
-  const paint = () => { const ix = soreDrop(D.cfg, d.items, on); off.textContent = ix.length ? 'Сегодня без: ' + names(d, ix) : 'Отметь мышцу — её упражнения сегодня уйдут.'; };
+  const paint = () => { const ix = soreDrop(D.cfg, d.items, on); off.textContent = ix.length ? 'Сегодня без: ' + names(d, ix) : 'Ноет после прошлой тренировки? Отметь мышцу — её упражнения сегодня уйдут.'; };
   const flip = (m: string, b: HTMLElement) => { const k = on.indexOf(m); if (k < 0) on.push(m); else on.splice(k, 1); b.setAttribute('aria-pressed', String(k < 0)); paint(); };
-  const el = h('div', { class: 'sore', id: 'sore' }, h('h2', { id: 'sore-h' }, 'Что-то болит?'),
+  const el = h('div', { class: 'sore', id: 'sore' }, h('h2', { id: 'sore-h' }, 'Обычная боль в мышцах'),
     h('div', { class: 'picks', role: 'group', 'aria-labelledby': 'sore-h' }, list.map(m => h('button', { type: 'button', class: 'btn sm', id: 'sore-' + m, 'aria-pressed': 'false', onclick: (e: MouseEvent) => flip(m, e.currentTarget as HTMLElement) }, C.MUSCLE[m].n))),
-    off);
+    off, foot);
   paint();
-  return { el, done: () => soreApply(d, C.MUSCLES.map(m => m.id).filter(m => on.includes(m))) };
+  return { el, paint, done: () => soreApply(d, C.MUSCLES.map(m => m.id).filter(m => on.includes(m))) };
 }
 /** Мышцы ms болят: их упражнения уходят из идущей тренировки d */
 export function soreApply(d: Workout, ms: string[]) {

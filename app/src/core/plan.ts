@@ -5,7 +5,7 @@ import { DAYS, dayStale, planView } from './days.ts';
 import { addDays, dow } from './dates.ts';
 import { isCycle, isLight } from './config.ts';
 import { e1, estRir, work } from './sets.ts';
-import { aheadBand, appRange, appRules, ownGrid, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
+import { aheadBand, appRange, appRules, ownGrid, BACK_EX, backEx, barFix, barLow, barOf, BASE_SETS, bodyFloor, byPct, cycleNext, fromMax, HEAVY, heavyOf, isDl, isInj, isSore, jumpsOf, kinMax, lightAim, lightCap, lineLast, lightFor, logMax, onBar, pickOf, rirOf, schemePlan, withBody } from './rules.ts';
 import type { Jump, LightCap, SchemeOut } from './rules.ts';
 import { AUTO, goalOf, goalRange, GOALS, lightOf, progPending, waveOf } from './goals.ts';
 import { sessions } from './stats.ts';
@@ -13,15 +13,18 @@ import type { Cfg, ExDef, Item, ProgEntry, Range, SessRef, SetRec, Workout } fro
 
 /* ---------- planning by the athlete's own rules ---------- */
 export function lastSessionItem(workouts: Workout[], exId: string, slot?: string | null, before?: string | null) {
-  let same: SessRef | null = null, any: SessRef | null = null, dlSame: SessRef | null = null, dlAny: SessRef | null = null;
+  let same: SessRef | null = null, any: SessRef | null = null, dlSame: SessRef | null = null, dlAny: SessRef | null = null, inSame: SessRef | null = null, inAny: SessRef | null = null;
   for (const w of workouts) {
     if (before && !(w.date < before)) continue;
     if (w.open) continue;
+    /* (в эталоне нет) сделанное на травмированную мышцу прошлым разом не служит: план продолжает с весов до травмы. Только когда другого раза нет — упражнение
+       появилось после травмы, — берётся последнее сделанное (rules.ts, isInj; injury.ts) */
+    if (w.items.some(it => it.ex === exId && isInj(it))) { for (const it of w.items) if (it.ex === exId && work(it).length) { inAny = { w, it }; if (w.slot === slot) inSame = { w, it }; } continue; }
     /* (в эталоне нет) тренировка недели разгрузки — прошлым разом, только когда другой нет: после неё план берёт подходы и веса тренировки до неё (rules.ts, DELOAD) */
     if (isDl(w)) { for (const it of w.items) if (it.ex === exId && it.sets.length) { dlAny = { w, it }; if (w.slot === slot) dlSame = { w, it }; } continue; }
     for (const it of w.items) if (it.ex === exId && it.sets.length && !isSore(it)) { any = { w, it }; if (w.slot === slot) same = { w, it }; }   // (в эталоне нет) ушедшее по боли прошлым разом не служит: день идёт от последнего раза, когда упражнение делали (rules.ts, soreDrop)
   }
-  return same || any || dlSame || dlAny;
+  return same || any || dlSame || dlAny || inSame || inAny;
 }
 export function inferStep(workouts: Workout[], exId: string) {
   const ws: number[] = [];
@@ -221,8 +224,8 @@ export function plan(workouts: Workout[], cfg: Cfg, slot: string, date: string) 
   if (!tpl) tpl = dlTpl;                                            // (в эталоне нет) тренировка недели разгрузки — шаблоном, только когда другой нет (rules.ts, DELOAD)
   const prog = progPending(cfg, slot, tpl);
   /* (в эталоне нет) ушедшее по боли — с подходами, которые стояли в плане того дня: вес — от последнего раза, когда упражнение делали, а число подходов —
-     от плана, иначе упражнение без истории получало бы ноль подходов, а снижение объёма за долгую боль терялось бы (rules.ts, isSore; docs/03, раздел 35) */
-  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => isSore(it) ? { ex: it.ex, n: it.sets.filter(x => !x.warm).length } : { ex: it.ex }) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
+     от плана, иначе упражнение без истории получало бы ноль подходов, а снижение объёма за долгую боль терялось бы (rules.ts, isSore; docs/03, раздел 35); с травмой — так же (isInj; раздел 39) */
+  const src: ProgEntry[] = prog ? cfg.program!.slots[slot].filter(e => cfg.ex[e.ex]) : tpl ? planView(tpl).items.map(it => isSore(it) ? { ex: it.ex, n: it.sets.filter(x => !x.warm).length } : isInj(it) ? { ex: it.ex, n: it.inj } : { ex: it.ex }) : [];   // (в эталоне нет) упражнение, заменённое на тренировке, в шаблоне — прежнее (days.ts, planView)
   const items = src.map(e => makeItem(workouts, cfg, e.ex, slot, date, prog || e.n ? e.n : 0));
   return { slot, date, template: prog ? null : tpl ? tpl.id : null, prog, items };
 }

@@ -14,6 +14,7 @@ import { appRules, backEx, backOf, barOf, bodyFloor, byPct, isTop } from '../cor
 import { zoneMark } from './marks.ts';
 import { showMemo } from './memo.ts';
 import { warmStart } from './timer.ts';
+import { blank, injChip, injStart } from './injury.ts';   // (в эталоне нет) травма мышцы (решение владельца, 27 декабря 2026)
 import { SOON, soonMuscles, soonTiles } from './later.ts';   // (в эталоне нет) блоки статистики без тренировок (просьба владельца, 28 ноября 2026)
 import { vFav } from './favbox.ts';   // (в эталоне нет) «Топ упражнения» вместо «Базовых» (просьба владельца, 2 декабря 2026)
 import { bySeg, weekNote, weekVals } from './bodyweek.ts';
@@ -69,7 +70,9 @@ export function planRows(items: Item[], slot: string, date: string, A: Adapted |
     /* (в эталоне нет) с днями «День N» план — карточкой дня, как на «Программе» (просьба владельца, 2 декабря 2026): название, под ним схема «4 × 8–12» и веса подходов;
        у силового дня схема — в самих чипах («1 × 4 по 87.5 кг»), у добавленного дневником — в пунктирном чипе */
     if (two) {
-      const sch = !add && !it.cyc && it.range ? h('span', { class: 'psch' }, it.sets.length + ' × ' + it.range[0] + '–' + it.range[1]) : null;
+      const hurt = injChip(it.ex, date);                              // (в эталоне нет) травма: вес решит вопрос перед стартом (решение владельца, 27 декабря 2026; injury.ts)
+      if (hurt) right = h('div', { class: 'chips' }, hurt);
+      const sch = !hurt && !add && !it.cyc && it.range ? h('span', { class: 'psch' }, it.sets.length + ' × ' + it.range[0] + '–' + it.range[1]) : null;
       rows.push(h('div', { class: 'plan-row' }, h('span', { class: 'n' }, add ? add.name : C.exName(D.cfg, it.ex)), h('div', { class: 'psub' }, sch, right)));
       return;
     }
@@ -117,7 +120,8 @@ export function startWorkout(p: { slot: string, date: string, items: Item[], dl?
   S.draft = { id: uniqueId(p.date), date: p.date, slot: p.slot, note: '', open: true, items: C.clone(p.items) };
   if (p.dl) S.draft.dl = true;                                       // (в эталоне нет) тренировка недели разгрузки (core/rules.ts, DELOAD)
   /* (в эталоне нет) веса ещё нет — в плане «Вес подберём», а не нули прошлой записи: в идущей тренировке поля пустые и подсказка «Подбери вес», как у первой записи (просьба владельца, 2 декабря 2026) */
-  if (appRules()) for (const it of S.draft.items) if (!it.cyc && !backEx(D.cfg, it.ex) && it.sets.length && it.sets.every(s => !s.w)) it.sets.forEach(s => { s.w = null; });
+  blank(S.draft.items);
+  injStart(S.draft);                                                 // (в эталоне нет) травма мышцы: до ответа «Травма: как …?» её упражнения сегодня без нагрузки (решение владельца, 27 декабря 2026; injury.ts)
   if (appRules()) S.draft.began = Date.now();                        // (в эталоне нет) время по факту — от этого нажатия до «Завершить» (core/pace.ts)
   S.draftSaved = null; S.dirty = true; S.ui.plan = null; S.ui.confirm = null;
   backupDraft(); saveDraft();

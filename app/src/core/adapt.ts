@@ -10,7 +10,7 @@ import { goalOf, goalRange, GOALS, waveOf } from './goals.ts';
 import { allStats, exStats, program, sessions, stalledSets } from './stats.ts';
 import { formulaRange, hints, lastSessionItem, makeItem, plan, planCycle, roundTo, startWeight, suggestSet } from './plan.ts';
 import { planned } from './tally.ts';
-import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, pickOf, pickSets, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, soreLow, stopOf, isTop, TOP } from './rules.ts';
+import { appRules, backEx, backOf, barFix, barOf, bodyFloor, onBar, byPct, capRange, pickOf, pickSets, dayRuns, DELOAD, dlState, lineCtx, lineFor, lineOf, MAINT, maintOf, prioOf, PLATEAU, plateauOf, rdlDef, RIR_CHECK, rirOf, rirOver, runStatus, setCap, shown, soreLow, stopOf, isInj, isTop, TOP } from './rules.ts';
 import { estMinutes } from './time.ts';
 import { SKIP, skipFixes } from './skips.ts';
 import type { Tally } from './tally.ts';
@@ -104,7 +104,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
 
   base.items.forEach((it, idx) => {
     const ex = cfg.ex[it.ex] || { m: {} } as ExDef, s = exStats(past, cfg, it.ex, prog);
-    const seenAt = appRules() ? past.reduce((d, w) => w.date > d && w.items.some(x => x.ex === it.ex && work(x).length) ? w.date : d, '') : '';   // (в эталоне нет) неделя разгрузки — не перерыв, хотя её тренировок в статистике упражнения нет (rules.ts, DELOAD)
+    const seenAt = appRules() ? past.reduce((d, w) => w.date > d && w.items.some(x => x.ex === it.ex && !isInj(x) && work(x).length) ? w.date : d, '') : '';   // (в эталоне нет) неделя разгрузки — не перерыв, хотя её тренировок в статистике упражнения нет (rules.ts, DELOAD)
     const gap = s ? dnum(date) - dnum(seenAt > s.last.date ? seenAt : s.last.date) : 0;
     const push = (tag: string, notes: string[], sets: PropSet[], cyc?: Cyc | null, range?: Range | null) => props.push({ key: it.ex, ex: it.ex, idx, tag, notes, sets, cyc: cyc || null, range: range || null });
     const fix = fixes.find(f => f.ex === it.ex);

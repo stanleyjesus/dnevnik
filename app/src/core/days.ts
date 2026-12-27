@@ -12,6 +12,7 @@
    и nextDay — какой день дневник предлагает следующим: дни идут по порядку, атлет их не выбирает (tests/order.test.ts). */
 import { SLOT, SLOTS } from './catalog.ts';
 import { isCycle, isLight } from './config.ts';
+import { isInj } from './rules.ts';
 import { work } from './sets.ts';
 import type { Cfg, Item, ProgEntry, Slot, Workout } from './types.ts';
 
@@ -85,14 +86,22 @@ export const dayStale = (cfg: Cfg, slot: string | null | undefined, w?: { date: 
   const P = cfg && cfg.program;
   return !DAYS.week && !!(slot && P && P.slots && !(Array.isArray(P.slots[slot]) && P.slots[slot].length) && w && w.date < P.since);
 };
+/* упражнение, которое задела травма, — с числом подходов обычного плана: прерванное и сделанное вполовину не урезает день (injury.ts) */
+const whole = (it: Item): Item => {
+  if (!isInj(it)) return it;
+  const sets = it.sets.filter(s => !s.warm).slice(0, it.inj), w = sets.length ? sets[sets.length - 1].w : null;
+  while (sets.length < it.inj!) sets.push({ w, r: null, skip: true });
+  return Object.assign({}, it, { sets });
+};
 /** Тренировка, как её видит шаблон дня (просьба владельца, 29 ноября 2026; ui/wkswap.ts). Упражнение, которое заменили на тренировке, в шаблоне —
     снова то, что стояло в плане, на своём месте и с числом подходов замены; если в прежнем успели записать подходы и оно осталось в тренировке,
     в шаблоне стоит оно. Сама запись программу не меняет: замена «в программе» пишется в принятую программу явно, и та начинается со следующего дня,
     поэтому «Вернуть прежнюю» отменяет и её. Тренировку без замен возвращает как есть: в записях первой версии полей of и once нет */
 export function planView<T extends { items: Item[] }>(w: T): T {
-  if (!w.items.some(it => it.of)) return w;
+  if (!w.items.some(it => it.of || isInj(it))) return w;
   const items: Item[] = [];
-  for (const it of w.items) {
+  for (const x of w.items) {
+    const it = whole(x);
     if (!it.of) { items.push(it); continue; }
     if (w.items.some(x => x.ex === it.of) || items.some(x => x.ex === it.of)) continue;
     const o = Object.assign({}, it, { ex: it.of });
@@ -131,7 +140,7 @@ export function nextDay(workouts: Workout[], cfg: Cfg) {
   const days = SLOTS.some(s => full(s.id)) ? SLOTS.filter(s => full(s.id)) : SLOTS.slice();
   let last: Workout | null = null;
   for (const w of workouts) {
-    if (w.open || w.old || !w.slot || w.date < from || !w.items.some(it => work(it).length)) continue;
+    if (w.open || w.old || !w.slot || w.date < from || !(w.items.some(it => work(it).length) || (w.items.length && w.items.every(isInj)))) continue;
     if (!last || w.date > last.date || (w.date === last.date && w.id > last.id)) last = w;
   }
   if (!last) return days[0].id;

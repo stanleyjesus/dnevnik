@@ -7,7 +7,7 @@ import { isLight } from './config.ts';
 import { bestSet, e1, effReps, topSet, work } from './sets.ts';
 import { progPending } from './goals.ts';
 import { DAYS, dayStale, planView } from './days.ts';
-import { appRules, isDl, logMax, maxSet, rirOf, setMax } from './rules.ts';
+import { appRules, isDl, isInj, logMax, maxSet, rirOf, setMax } from './rules.ts';
 import type { Cfg, Session, Stalled, WeekInfo, Workout } from './types.ts';
 
 /* sets that have not moved for four sessions of the same day while the sets before them did not grow either.
@@ -34,7 +34,7 @@ export function sortW(workouts: Workout[]) { return workouts.slice().sort((a, b)
 export function sessions(workouts: Workout[], cfg: Cfg, exId: string): Session[] {
   const out: Session[] = [];
   for (const w of workouts) for (const it of w.items) {
-    if (it.ex !== exId || isDl(w)) continue;                          // (в эталоне нет) тренировка недели разгрузки нарочно легче: в прогресс, рекорды, статус и признаки усталости не идёт (rules.ts, DELOAD)
+    if (it.ex !== exId || isDl(w) || isInj(it)) continue;                          // (в эталоне нет) тренировка недели разгрузки нарочно легче: в прогресс, рекорды, статус и признаки усталости не идёт (rules.ts, DELOAD); сделанное на травмированную мышцу — тоже (rules.ts, isInj)
     const sets = work(it);
     if (!sets.length) continue;
     const app = appRules(), top = topSet(sets), rr = rirOf(cfg, exId), best = app ? maxSet(it, sets, rr) : bestSet(sets);   // (в эталоне нет) запас по упражнению (вывод 10 аудита)
@@ -100,7 +100,7 @@ export function strengthIndex(workouts: Workout[], cfg: Cfg) {
     const k = weekNo(w.date, cfg.start!);
     for (const it of w.items) {
       const sets = work(it);
-      if (!sets.length) continue;
+      if (!sets.length || isInj(it)) continue;                        // (в эталоне нет) лёгкие веса после травмы — не спад силы (rules.ts, isInj)
       const b = bestSet(sets), t = topSet(sets);
       const metric = appRules() ? logMax(it, rirOf(cfg, it.ex))! : it.cyc && it.cyc.pct ? t.w! / (it.cyc.pct / 100) : e1(b.w!, effReps(b));   // (в эталоне нет) с днями «День N» — по подходам, как в sessions
       if (!(metric > 0)) continue;

@@ -16,7 +16,8 @@ import { saveCfg, touch } from './storage.ts';
 import { D, render } from './render.ts';
 import { carePills } from './builtday.ts';
 import { wkNext } from './workcar.ts';
-import { appRules, massProgram, splitLinks, swappable } from '../core/rules.ts';
+import { appRules, isInj, massProgram, splitLinks, swappable } from '../core/rules.ts';
+import { hitBy, injActive } from '../core/injury.ts';
 import { swapWeek } from '../core/balance.ts';
 import { needGear } from '../core/starter.ts';
 import type { Cfg, ExDef, Item, ProgSlots, Swap, Workout } from '../core/types.ts';
@@ -29,8 +30,12 @@ const done = (it: Item) => it.sets.some(s => s.r != null);
 /** Варианты замены упражнения idx — как у «Заменить» при сборке программы; упражнения этого дня не предлагаются */
 function altsOf(d: Workout, idx: number) {
   const it = d.items[idx];
-  if (!appRules() || !d.open || !S.canWrite || it.skip || it.cyc || !swappable(D.cfg, it.ex) || (it.of && done(it))) return null;   // замену, в которой уже записаны подходы, не меняют: можно добавить упражнение
-  const a = C.swapsFor(D.cfg, it.ex, d.items.map(x => x.ex));
+  if (!appRules() || !d.open || !S.canWrite || it.skip || it.cyc || isInj(it) || !swappable(D.cfg, it.ex) || (it.of && done(it))) return null;   // замену, в которой уже записаны подходы, не меняют: можно добавить упражнение
+  const a = C.swapsFor(D.cfg, it.ex, d.items.map(x => x.ex)), hurt = injActive(D.W, D.cfg, d.date);
+  if (hurt.length) {                                                   // травма мышцы: вариант, который её задевает, не предлагается (core/injury.ts)
+    const ok = (x: Swap) => { const cfg = x.def && !D.cfg.ex[x.id] ? Object.assign({}, D.cfg, { ex: Object.assign({}, D.cfg.ex, { [x.id]: x.def }) }) as Cfg : D.cfg; return !hurt.some(v => hitBy(cfg, x.id, v.m, v.x)); };
+    a.same = a.same.filter(ok); a.near = a.near.filter(ok);
+  }
   return a.same.length + a.near.length ? a : null;
 }
 
