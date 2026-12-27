@@ -1594,6 +1594,29 @@ export function dpRange(step: number, M: number, lo: number): Range {
   const p = M > 0 ? step / M * 100 : 0;
   return [lo, lo + Math.min(6, 2 + (p > 7 ? Math.ceil((p - 7) / 3 - 1e-9) : 0))];
 }
+/** Диапазон прошлой записи p поставила силовая роль — двойная прогрессия тяжёлого дня при крупном шаге (dpRange: 4–6, у изоляции 6–8), а сейчас
+    упражнение не в ней: своим диапазоном атлета он не считается, и дальше идёт диапазон по типу (appRange). До 27 декабря 2026 после «Силы» и
+    «Гибрида» упражнение в «Массе» оставалось на 4–6 навсегда (ошибка, согласие владельца тем же днём). Роль в записи не помечена, поэтому
+    признаки: упражнение — базовое или движение цели, нижняя граница — повторы тяжёлого дня, а шаг к максимуму записи даёт двойную прогрессию
+    с таким же верхом (± повтор: схему выбирал максимум прошлой тренировки). Максимум успел вырасти — подходит и запись раньше с тем же
+    диапазоном подряд. Не сошлось — диапазон вписал атлет, он остаётся: приседания 100 кг на 4–6 при шаге 2.5 кг */
+export function roleRange(workouts: Workout[], cfg: Cfg, id: string, p: SessRef | null | undefined, step: number): boolean {
+  const e = cfg.ex[id];
+  if (!appRules() || !e || !p || p.it.cyc || !p.it.range || !(step > 0) || byPct(cfg, id)) return false;
+  const lo = (e.pat === 'iso' ? ISO : DAY_H).reps, [a, b] = p.it.range;
+  if (a !== lo || !(e.mode === 'cycle' || e.stored === 'cycle' || targetIds(cfg).includes(id))) return false;
+  for (let i = workouts.length - 1; i >= 0; i--) {
+    const w = workouts[i];
+    if (w.open || w.date > p.w.date) continue;
+    for (const it of w.items) {
+      const M = it.ex === id && !isInj(it) ? logMax(it, rirOf(cfg, id)) : null;     // не сделанное и лёгкий вес после травмы — не в счёт
+      if (!M) continue;
+      if (it.cyc || !it.range || it.range[0] !== a || it.range[1] !== b) return false;
+      if (step / M > TOP.dp * (1 - 2 * TOP.keep) && Math.abs(dpRange(step, M, lo)[1] - b) <= 1) return true;
+    }
+  }
+  return false;
+}
 /** Вес лёгких подходов по тяжёлому подходу s (повторов нет — вес плана при запасе 1): по Эпли на 6 повторов с запасом 2, к ближнему шагу, не тяжелее
     тяжёлого; не все повторы — запас 0, не отмечен — 1. body — вес тела у подтягиваний: легче него не бывает, тогда повторов по Эпли до запаса 2, от 3 до 6 */
 export function backOf(s: SetRec, step: number, body?: number | null, bar = 0): { w: number; reps: number } | null {

@@ -151,6 +151,42 @@ test('двойная прогрессия при крупном шаге: жим
   assert.deepEqual([item(W4, c, 'barbell_curl', D2).range, item(W4, c, 'barbell_curl_light', D2).range], [[6, 8], [8, 10]]);
 }));
 
+test('после «Силы» и «Гибрида» диапазон тяжёлого дня 4–6 не остаётся: в «Массе» — диапазон по типу, свой диапазон атлета — прежний (ошибка, 27 декабря 2026)', () => withDays(3, () => {
+  /* то же упражнение без силовой роли: у базового справочника роль снята (goal), остальные — обычные упражнения, движение цели «Силы» */
+  const c = cfg0(), m = cfg0();
+  delete m.ex.bench.goal;
+  for (const id of ['ohp', 'barbell_curl']) { delete m.ex[id].mode; delete m.ex[id].goal; }
+  const rng = (W: Workout[], k: Cfg, ex: string, date = D3) => [item(W, k, ex, date).range, Core.rangeOf(W, k, ex)];
+  /* 37.5 × 6, 6, 5 с запасом 2: шаг к максимуму 5.3%, тяжёлый день шёл на 4–6. Под ролью — дальше 4–6, без неё — 6–10; подходы, где вышло
+     6 повторов, держат вес, а подход с 5 — на шаг легче: обычное правило двойной прогрессии */
+  const S1 = { rng: '4-6', sets: '37.5x6@2 37.5x6@2 37.5x5@2' };
+  for (const id of ['bench', 'ohp']) {
+    const W = log(rec(D1, id, S1));
+    assert.deepEqual([item(W, c, id, D2).range, rng(W, m, id, D2)], [[4, 6], [[6, 10], [6, 10]]], id);
+  }
+  assert.deepEqual(item(log(rec(D1, 'ohp', S1)), m, 'ohp', D2), { cyc: null, range: [6, 10], w: [37.5, 37.5, 35] });
+  /* изоляция: 6–8 тяжёлого дня — снова 8–12 */
+  const C1 = log(rec(D1, 'barbell_curl', { rng: '6-8', sets: '30x8@2 30x7@2 30x7@2' }));
+  assert.deepEqual([item(C1, c, 'barbell_curl', D2).range, rng(C1, m, 'barbell_curl', D2)], [[6, 8], [[8, 12], [8, 12]]]);
+  /* упражнение уже застряло и на 4–6 выросло: по последней записи шаг — 3.9%, но раньше с тем же диапазоном шёл тяжёлый день */
+  const up = { rng: '4-6', sets: '50x6@2 50x6@2 50x6@2' };
+  assert.deepEqual(rng(log(rec(D1, 'ohp', S1), rec(D2, 'ohp', up)), m, 'ohp'), [[6, 10], [6, 10]]);
+  /* свой диапазон атлета остаётся: 4–6 на весе, где силовая роль шла бы по проценту, — и после тяжёлых дней по проценту; другой верх;
+     диапазон, вписанный позже прежнего; упражнение, которое целью не бывает */
+  assert.deepEqual(rng(log(rec(D1, 'ohp', up)), m, 'ohp'), [[4, 6], [4, 6]]);
+  assert.deepEqual(rng(log(rec(D1, 'ohp', { cyc: '83/4', sets: '50x4@2 50x4@2 50x4@2' }), rec(D2, 'ohp', up)), m, 'ohp'), [[4, 6], [4, 6]]);
+  assert.deepEqual(rng(log(rec(D1, 'ohp', { rng: '4-10', sets: '37.5x6@2 37.5x6@2 37.5x5@2' })), m, 'ohp', D2), [[4, 10], [4, 10]]);
+  assert.deepEqual(rng(log(rec(D1, 'ohp', { rng: '5-8', sets: '37.5x6@2 37.5x6@2' }), rec(D2, 'ohp', up)), m, 'ohp'), [[4, 6], [4, 6]]);
+  assert.deepEqual(rng(log(rec(D1, 'barbell_curl', { rng: '6-10', sets: '30x8@2 30x8@2' })), m, 'barbell_curl', D2), [[6, 10], [6, 10]]);
+  const row = Object.keys(m.ex).find(id => m.ex[id].pat === 'h_pull' && m.ex[id].mode !== 'cycle')!;
+  assert.deepEqual(rng(log(rec(D1, row, { rng: '4-6', sets: '20x6@2 20x6@2' })), m, row, D2), [[4, 6], [4, 6]]);
+}));
+
+test('с таблицей дней эталона диапазон прошлой записи остаётся, как у эталона', () => {
+  const c = cfg0(); delete c.ex.ohp.mode; delete c.ex.ohp.goal;
+  assert.deepEqual(Core.rangeOf(log(rec(D1, 'ohp', { rng: '4-6', sets: '37.5x6@2 37.5x6@2' })), c, 'ohp'), [4, 6]);
+});
+
 test('лёгкий день не тяжелее подходов легче тяжёлого дня: разница с тяжёлым подходом в процентах не тает (просьба владельца, 13 декабря 2026)', () => withDays(3, () => {
   const c = cfg0(), day = (k: number) => new Date(Date.UTC(2025, 8, 1 + k)).toISOString().slice(0, 10);
   const doc = (date: string, slot: string, ex: string, cyc: string, sets: string) => Core.fromDoc(date, { date, slot, items: [{ ex, cyc, sets }] });
