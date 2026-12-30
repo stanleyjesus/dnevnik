@@ -196,6 +196,9 @@ const warmIs = (name, reps, fresh = true) => '(c => { const r = [...c.querySelec
   + ' && c.querySelector(".sets > .set:not(.head)") === r[0] && !c.querySelector("p.warm"); })(' + exCard(name) + ')';
 const exCardName = i => 'document.querySelectorAll("#view .ex h3")[' + i + '].textContent';   // i — число или выражение на странице
 const savedW = 'JSON.parse(' + stored + ').filter(x => x[0].startsWith("workouts/")).map(x => x[1])';
+/* разгибания ног в записи сегодняшней тренировки дня 2 и их строка в «Журнале» (сценарий «тренировка: сделал не все подходы») */
+const LEFT_REC = savedW + '.find(w => w.slot === "wed" && w.date === __t.day(0)).items.find(it => it.ex === "leg_ext")';
+const LEFT_ROW = '[...document.querySelector("#view .wo").querySelectorAll(".wo-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере")';
 /* карточка упражнения идущей тренировки по названию: сама, строка цели и перейти к ней по полосе сверху */
 const cardEl = n => '[...document.querySelectorAll("#view .ex")].find(c => c.querySelector("h3").textContent === ' + J(n) + ')';
 const goalOfCard = n => cardEl(n) + '.querySelector(".goal").textContent';
@@ -1484,6 +1487,27 @@ export const SCENARIOS = [
     ['старт: подход 1 — 15 кг', press('Начать тренировку') + settle + click('#memo-ok') + settle
       + 'const c = document.getElementById("w-0-0").closest(".ex");'
       + expect('c.querySelector("h3").textContent === "Разгибания ног в тренажере" && ["w-0-0", "w-0-1", "w-0-2"].map(i => document.getElementById(i).value).join() === "15,15,15"', 'в идущей тренировке все подходы — 15 кг, а не 7.5, 15, 15')]
+  ] },
+
+  /* несделанные подходы остаются в плане (решение владельца, 30 декабря 2026, выбор «Как в плане»; docs/03, раздел 40): у разгибаний ног — первого упражнения
+     дня 2 примерных данных, в плане три подхода — сделан один. «Завершить» говорит, что два без повторов, в записи они «не делал» (x-), в «Журнале» виден
+     один сделанный, а в плане следующего раза снова три. В правке записи несделанные подходы — пустые строки: вписал повторы — подход сделан */
+  { name: 'тренировка: сделал не все подходы', data: 'seed', app: true, steps: [
+    ['старт дня 2: у разгибаний ног три подхода', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 0) + press('Начать тренировку') + settle + click('#memo-ok') + settle
+      + expect(exCardName(0) + ' === "Разгибания ног в тренажере" && __t.count("input[id^=\\"r-0-\\"]") === 3', 'первое упражнение — разгибания ног, три подхода')],
+    ['сделан один подход, остальные упражнения — все', typeAll('input[id^="r-"]:not([id^="r-0-"])', 10) + allReps() + '__t.type("#r-0-0", 0, 10);' + settle],
+    ['завершить: два подхода без повторов', press('Завершить тренировку') + settle
+      + expect('document.querySelector("#view .confirm").textContent.includes("Без повторов осталось 2 подхода — в журнал они не попадут.")', 'вопрос говорит о двух подходах')
+      + press('Завершить') + OUT + settle
+      + expect(LEFT_REC + '.sets === "50x10 50x- 42.5x-"', 'в записи — сделанный подход и два несделанных со своим весом')],
+    ['журнал: виден один подход', go('journal') + settle + expect(LEFT_ROW + '.querySelectorAll(".chip").length === 1', 'у разгибаний ног — один сделанный подход')],
+    ['следующий раз: снова три подхода', go('workout') + settle + press('День 2') + settle + typeDay('#np-date', 7) + settle
+      + expect('[...document.querySelectorAll("#view .plan-row")].find(r => r.querySelector(".n").textContent === "Разгибания ног в тренажере").querySelectorAll(".chip").length === 3', 'в плане — три подхода, как и было')],
+    ['правка записи: несделанные — пустые строки', go('journal') + settle + press('Изменить') + settle
+      + expect('__t.count("input[id^=\\"r-0-\\"]") === 3 && document.getElementById("r-0-1").value === "" && document.getElementById("w-0-1").value === "50"', 'в правке — три строки, вторая без повторов')
+      + '__t.type("#r-0-1", 0, 9);' + settle + press('Сохранить изменения') + OUT + settle
+      + expect(LEFT_REC + '.sets === "50x10 50x9 42.5x-"', 'вписал повторы — подход сделан')],
+    ['журнал: два подхода', go('journal') + settle + expect(LEFT_ROW + '.querySelectorAll(".chip").length === 2', 'у разгибаний ног — два сделанных подхода')]
   ] },
 
   /* свой шаг упражнения (просьба владельца, 18 декабря 2026: «во время тренировки можно было поменять шаг веса у упражнения, если там например необычный
