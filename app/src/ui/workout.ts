@@ -8,7 +8,7 @@ import { backupDraft, flushSave, saveCfg, saveT, setSaveState, touch, uniqueId }
 import { D, go, render } from './render.ts';
 import { dayTitle, durText, paintEta, planLegend, planRows, planSets, propList, restSelect, setWord, startWorkout } from './overview.ts';
 import { exForm } from './setup.ts';
-import { appRules, backEx, backOf, barOf, bodyFloor, capRange, cutAsk, DELOAD, HEAVY, heavyOf, isAway, isInj, isSore, isTop, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
+import { appRules, backEx, backOf, barOf, bodyFloor, capRange, cutAsk, DELOAD, HEAVY, heavyOf, isAway, isInj, isSore, isTop, keepLeft, lightWhy, restTag, RIR_CHECK, rirBand, rirOf, TOP } from '../core/rules.ts';
 import { byButtons, okMin } from '../core/pace.ts';
 import { lightAim } from '../core/rules.ts';   // (в эталоне нет) цель лёгкого дня — запас 2, дня техники — 3 (просьбы владельца, 4 декабря 2026)
 import { goneOf, movesOf, skipProgram } from './skipfix.ts';
@@ -368,7 +368,7 @@ export async function finishWorkout(confirmed: boolean) {
     const f = it.sets.filter(s => s.r != null).length;
     if (appRules() && !it.skip && !d.dl && !backEx(D.cfg, it.ex) && it.note === RIR_CHECK.note) { const l = it.sets[it.sets.map(s => !s.skip).lastIndexOf(true)]; if (l && l.r != null && l.q == null) l.q = 0; }   // (в эталоне нет) проверка запаса: пустой запас последнего подхода — отказ, как 0 серым в поле (просьба владельца, 2 декабря 2026)   // (в эталоне нет) у прежнего упражнения остаются и подходы, которые ушли в замену: число подходов в плане дня — прежнее (wkswap.ts)
     if (!f || it.skip) { it.skip = true; it.sets.forEach(s => { s.r = null; s.skip = true; }); }
-    else { it.sets = it.sets.filter(s => s.r != null || (appRules() && !!s.skip)); it.sets.forEach(s => { if (s.w == null) s.w = 0; }); }
+    else { keepLeft(it); it.sets = it.sets.filter(s => s.r != null || (appRules() && !!s.skip)); it.sets.forEach(s => { if (s.w == null) s.w = 0; }); }   // (в эталоне нет) несделанные подходы остаются в плане следующего раза (решение владельца, 30 декабря 2026; rules.ts, keepLeft)
   }
   d.items = d.items.filter(it => it.sets.length);
   d.items.forEach(it => it.sets.forEach(s => { if (s.w == null) s.w = 0; }));
@@ -389,6 +389,7 @@ export async function saveEdit() {
   const d = S.draft as Workout;
   d.items.forEach(it => it.sets.forEach(s => { if (s.w == null) s.w = 0; }));
   d.items = d.items.filter(it => it.sets.length);
+  if (appRules()) d.items.forEach(it => { if (it.sets.every(s => s.skip)) it.skip = true; });   // (в эталоне нет) сделанные подходы убраны, остались несделанные — упражнение «не делал» (rules.ts, keepLeft)
   const ok = await flushSave();
   if (!ok) return;
   S.draft = null; S.dirty = false; toast('Запись обновлена'); go('journal');

@@ -203,7 +203,7 @@ export function adapt(workouts: Workout[], cfg: Cfg, slot: string, date: string)
             return;
           }
           const low = Object.entries(ex.m || {}).filter(([m, c]) => c >= 1 && !cfg.ignore[m] && !maint[m] && (pl.pv[m] || 0) < PLATEAU.vol).map(([m]) => m).sort((a, c) => (pl.pv[a] || 0) - (pl.pv[c] || 0))[0];   // (в эталоне нет) мышце на поддержании подход при плато не прибавляется
-          const grew = mine.length > 1 && mine[mine.length - 1].sets.length > mine[0].sets.length;
+          const cnt = (x: Session) => x.item.sets.filter(k => !k.warm).length, grew = mine.length > 1 && cnt(mine[mine.length - 1]) > cnt(mine[0]);   // (в эталоне нет) подходы плана, а не сделанные: недоделанная тренировка — не прибавка (rules.ts, keepLeft)
           if (low && !grew) stuck = { kind: 'add', m: low, why: why + ', а запас проверен: +1 подход — ' + MUSCLE[low].n.toLowerCase() + ' по программе ' + nSets(+(pl.pv[low] || 0).toFixed(1)) + ' в неделю, меньше ' + PLATEAU.vol };
         }
       } else {

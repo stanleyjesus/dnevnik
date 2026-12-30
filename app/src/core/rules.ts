@@ -1728,6 +1728,19 @@ export const isSore = (it: { sore?: boolean; skip?: boolean }) => appRules() && 
 export const isInj = (it: { inj?: number }) => appRules() && it.inj! > 0;
 /** Ушло из тренировки само: по обычной боли или из-за травмы — в карусели его нет, и «не делал» это не забытое */
 export const isAway = (it: { sore?: boolean; skip: boolean; inj?: number }) => isSore(it) || (isInj(it) && !!it.skip);
+/* Несделанные подходы остаются в плане (решение владельца, 30 декабря 2026, выбор «Как в плане»; docs/03, раздел 40). Число подходов упражнения на двойной
+   прогрессии план берёт из прошлой записи дня, а «Завершить» выбрасывало подходы без повторов: сделал один подход из четырёх — дальше в плане стоял один,
+   и там, где дневник подходов сам не прибавляет («Сила» и «Гибрид»), так и оставался. Теперь такие подходы остаются в записи несделанными (x-, records.ts),
+   как у упражнения, которое целиком «не делал»: в следующий раз подходов столько же, а в объём по факту, прогресс и журнал идут только сделанные.
+   Дни силовой роли этого не требуют: число подходов в них задаёт схема дня. У задетых травмой число подходов плана помнит inj */
+/** «Завершить»: подходы упражнения it без повторов — несделанные, а не выброшенные; веса у подхода нет — вес последнего сделанного */
+export function keepLeft(it: Item) {
+  if (!appRules() || it.cyc || isInj(it)) return;
+  const done = it.sets.filter(s => s.r != null && s.w != null), w = done.length ? done[done.length - 1].w : null;
+  for (const s of it.sets) if (s.r == null && !s.warm) { s.skip = true; if (s.w == null) s.w = w; }
+}
+/** Подходы записи, которые видны в «Журнале»: с днями «День N» — без несделанных */
+export const seenSets = (it: Item) => appRules() ? it.sets.filter(s => !s.skip) : it.sets;
 /** Травмы из настройки профиля, как они лежат в хранилище: только мышцы справочника с датой; ничего нет — null */
 export function injList(raw: unknown): Record<string, Injury> | null {
   const out: Record<string, Injury> = {}, src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, Partial<Injury>>;
